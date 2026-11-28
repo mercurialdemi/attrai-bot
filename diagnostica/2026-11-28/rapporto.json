@@ -1,35 +1,35 @@
 {
  "giorno": "2026-11-28",
- "post_preparati": 18,
- "slide_totali": 152,
+ "post_preparati": 21,
+ "slide_totali": 203,
  "slide_fallite": 0,
  "lavorazione": {
-  "testo-su-sfondo-uniforme": {
-   "totali": 76,
-   "fallite": 0
-  },
-  "cta-stile-post": {
-   "totali": 15,
-   "fallite": 0
-  },
   "openai-testo": {
-   "totali": 18,
+   "totali": 20,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 111,
    "fallite": 0
   },
   "blocchi-pulizia-codice": {
-   "totali": 7,
+   "totali": 8,
    "fallite": 0
   },
   "blocchi-sfondo-pieno": {
-   "totali": 26,
+   "totali": 34,
+   "fallite": 0
+  },
+  "cta-stile-post": {
+   "totali": 17,
    "fallite": 0
   },
   "blocchi-ricostruzione-codice": {
-   "totali": 7,
+   "totali": 9,
    "fallite": 0
   },
   "cta-illustrata": {
-   "totali": 3,
+   "totali": 4,
    "fallite": 0
   }
  },
@@ -48,6 +48,11 @@
    "job_id": 197,
    "testo": "ancora non mstte le emoj",
    "quando": "2026-11-28T17:07:50+00:00"
+  },
+  {
+   "job_id": 196,
+   "testo": "scritta troppo piccola",
+   "quando": "2026-11-28T23:32:38+00:00"
   }
  ],
  "post_con_problemi": [
@@ -871,6 +876,49 @@
    "descrizione": "Quante volte ti sei sentito chiedere «perché non mi pubblichi?» con quel tono che non è una domanda ma un'accusa? E tu lì a giustificarti, come se tenere la tua vita lontana dagli sconosciuti fosse una colpa da confessare.\n\nQuella frase ti costa più di una foto. Se cedi, posti per dimostrare qualcosa, e da quel giorno il tuo amore si misura in like e didascalie. Se resisti senza sapere perché, diventi il sospettato di casa, quello che nasconde qualcosa. In tutti e due i casi hai lasciato a lei, e a internet, il compito di decidere che uomo sei.\n\nSotto quella richiesta c'è quasi sempre una prova, anche se lei non lo sa. Non vuole davvero la foto: vuole vedere se il tuo modo di vivere regge alla pressione o se basta un broncio per spostarlo. Un uomo che cambia le sue regole per calmarla le ha appena insegnato che le sue regole si trattano. E una donna non si lascia andare accanto a un uomo che si piega al primo sbuffo.\n\nIl luogo comune poi crolla anche sui dati. Nel 2014 Lydia Emery, Amy Muise e colleghi hanno pubblicato una ricerca su Facebook: nei giorni in cui le persone si sentivano più insicure dei sentimenti del partner, rendevano la relazione più visibile online. La vetrina spesso serve a rassicurare chi la allestisce, non a dimostrare amore.\n\nPer questo l'uomo del post non si difende. Spiega una volta, con calma, e chiude. Privacy non è segreto: chi conta sa chi è lei, perché lui la presenta come sua moglie. Il resto lo dimostra dove internet non arriva: la parola mantenuta, la dignità di lei protetta quando non c'è, lo stesso uomo davanti agli amici e a cena da soli.\n\nUna coppia che ha bisogno di pubblico per sentirsi vera è già in difficoltà. Un uomo che non ne ha bisogno è la sua garanzia.\n\nL'ultima volta che ti ha chiesto una prova d'amore, gliel'hai data con i fatti o con una giustificazione?\n\nLei non ti rispetta per quanto la mostri: ti rispetta per quanto resti fermo quando ti chiede di cambiare. Ogni giustificazione abbassa un po' la sua stima, e la prova successiva arriva più dura. Ho scritto un manuale che ti spiega come tenerti il tuo valore dentro la coppia quando lei mette alla prova chi sei, senza diventare freddo e senza piegarti.",
    "segnalazioni": [
     "quando vai a mettere il nostro teschio (brand) nella cta ricorda che il manuale non deve essere \"incollato\" sopra ma il teschio lo tiene con le mani quindi migliora il fatto che fa parte dell'immagine il manuale"
+   ]
+  },
+  {
+   "job_id": 196,
+   "fonte": "https://www.instagram.com/p/DfccwZrzOkX/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Menspittingfacts\n@Menspittingfact\nWhen a man is trying to teach and correct you, he's trying to keep you.",
+     "testo": "Se un uomo si prende la briga di insegnarti\ne di correggerti, è perché vuole tenerti.",
+     "blocchi": [
+      {
+       "x": 88,
+       "y": 522,
+       "w": 745,
+       "h": 92,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "cta-stile-post",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "Se questa frase ti ha colpito, se\nanche tu ogni sera ti senti dire\n\"sono stanca\"\ne hai smesso di cercarla per\nnon umiliarti,\n\nsegui @attraiseduci.\n\nOgni giorno parliamo di relazioni,\nseduzione e psicologia femminile.\n\nPer smettere di essere\nquello che supplica.",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Se un uomo si prende la briga di insegnarti qualcosa e di correggerti quando sbagli, non ti sta attaccando: vuole tenerti nella sua vita. Chi non ci tiene lascia correre, chi vede un futuro con te si mette a costruire. Registro: frase d'impatto, diretta, un po' provocatoria.",
+   "descrizione": "Quand'è stata l'ultima volta che le hai detto «secondo me stai sbagliando», guardandola negli occhi, senza addolcirlo?\n\nSe devi pensarci, la sensazione la conosci già. Lei prende una decisione che non ti convince, si lamenta della stessa amica per la decima volta, ti risponde male davanti agli altri. E tu lasci correre: «Fai come vuoi.» Lo chiami quieto vivere. Intanto ogni volta lei ti stima un grammo in meno, e tu ti senti sempre più ospite in casa tua.\n\nQuesto post rovescia il modo in cui leggi il silenzio. L'uomo che non corregge più la sua donna non è diventato paziente: ha smesso di investire. Correggere costa. Rischi il broncio, la discussione, la serata rovinata, e quel prezzo lo paghi solo per una persona che ti interessa davvero. Il «va bene tutto» è la voce di chi ha già un piede fuori dalla porta.\n\nJohn Gottman, osservando per decenni le coppie nel suo laboratorio, ha messo tra i segnali più affidabili di una rottura il muro di silenzio: il partner che smette di reagire, annuisce e se ne va con la testa. Nelle sue ricerche a farlo erano soprattutto gli uomini. Quel silenzio somigliava alla pace e intanto preparava la fine.\n\nLei lo sente prima di te. Una donna mette alla prova l'uomo che ha accanto per tutta la relazione, e spinge per capire se dall'altra parte c'è qualcuno. Se trova un muro di gomma che le dà sempre ragione, smette di sentirsi guidata e comincia a sentirsi sola. Riesce ad abbandonarsi solo accanto a un uomo con una direzione, e la direzione si vede proprio quando lui le dice di no.\n\nCorreggerla però non vuol dire controllarla, sorvegliarla o farla sentire piccola. Vuol dire avere una visione e non metterla in pausa per paura del suo umore. Lo dici una volta, con calma, e poi lasci che sia lei a fare i conti con quello che hai detto. Senza insistere e senza chiedere scusa dopo.\n\nChi ti dà sempre ragione ti ha già lasciato andare. Chi ti contraddice ha ancora intenzione di restare.\n\nSei d'accordo con il post?\n\n#leadershipmaschile #dinamichedicoppia #frame #psicologiafemminile #rapportiuomodonna",
+   "segnalazioni": [
+    "scritta troppo piccola"
    ]
   },
   {
