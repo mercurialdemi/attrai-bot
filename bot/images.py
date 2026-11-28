@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import asyncio
 import io
+
+import numpy as np
 import re
 import logging
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from . import config, textslide, writer
 
@@ -53,6 +55,35 @@ def _fit(img: Image.Image, size: tuple[int, int]) -> Image.Image:
     img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
     left, top = (img.width - tw) // 2, (img.height - th) // 2
     return img.crop((left, top, left + tw, top + th))
+
+
+def a_verticale(data: bytes) -> bytes:
+    """Le slide escono sempre verticali 4:5 come i post di Instagram (Gabriele 29/11). Un originale più largo
+    (quadrato, orizzontale) si allunga in alto e in basso senza tagliare niente: con lo stesso colore se i bordi
+    sono a tinta unita, altrimenti con la foto stessa sfocata e scurita dietro."""
+    try:
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+    except Exception:
+        return data
+    w, h = im.size
+    if w / h <= 0.8 * 1.02:
+        return data
+    H = round(w * 5 / 4)
+    pad_top = (H - h) // 2
+    a = np.asarray(im).astype(np.float32)
+    bordo_su, bordo_giu = a[: max(2, h // 40)].reshape(-1, 3), a[-max(2, h // 40):].reshape(-1, 3)
+    unita = float(np.concatenate([bordo_su, bordo_giu]).std(axis=0).max()) < 12
+    if unita:
+        out = Image.new("RGB", (w, H), tuple(int(c) for c in np.median(bordo_su, axis=0)))
+        giu = Image.new("RGB", (w, H - pad_top - h), tuple(int(c) for c in np.median(bordo_giu, axis=0)))
+        out.paste(giu, (0, pad_top + h))
+    else:
+        dietro = _fit(im, (w, H)).filter(ImageFilter.GaussianBlur(max(20, w // 30)))
+        out = ImageEnhance.Brightness(dietro).enhance(0.55)
+    out.paste(im, (0, pad_top))
+    buf = io.BytesIO()
+    out.save(buf, "JPEG", quality=95)
+    return buf.getvalue()
 
 
 def output_size(original: Image.Image) -> tuple[int, int]:
@@ -828,6 +859,24 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
         lay = textslide.analyze(original, slide.get("testo_originale", ""),
                                 has_mark=bool((slide.get("watermark_originale") or "").strip()),
                                 escludi=_marchi(original))
+        if lay and _marchi(original):
+            # il riquadro del marchio dell'altra pagina (stile tweet) a volte sconfina sulla prima riga di testo:
+            # la riga tagliata fa misurare un corpo minuscolo (post 196 del 28/11: scritta a 22 px invece di 52).
+            # Si misura anche senza i riquadri: se il corpo viene molto più grande, vale quello
+            lay_libero = textslide.analyze(original, slide.get("testo_originale", ""),
+                                           has_mark=bool((slide.get("watermark_originale") or "").strip()))
+            if lay_libero and lay.size < 0.75 * lay_libero.size:
+                log.info("Slide %s: corpo %s tagliato dal riquadro del marchio, uso %s", slide.get("numero"),
+                         lay.size, lay_libero.size)
+                lay.size, lay.line_ratio = lay_libero.size, lay_libero.line_ratio
+                lay.width = max(lay.width, lay_libero.width)
+                lay.centered_v = lay.centered_v or lay_libero.centered_v
+        if lay:
+            # mai scritte illeggibili su Instagram: almeno ~36 px su 1080 (Gabriele 28/11, "scritta troppo piccola")
+            minimo = int(original.width * 0.033)
+            if lay.size < minimo:
+                log.info("Slide %s: corpo %s sotto il minimo leggibile, porto a %s", slide.get("numero"), lay.size, minimo)
+                lay.size = minimo
         if lay and slide.get("_peso_post"):
             lay.weight = slide["_peso_post"]          # stesso font e spessore in tutte le slide del post
         if lay and slide.get("_size_post") and lay.size < 0.8 * slide["_size_post"]:

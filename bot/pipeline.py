@@ -24,6 +24,7 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
 
     if originals is None:
         originals = await asyncio.to_thread(instagram.download_images, src.image_urls)
+    originals = [images.a_verticale(d) for d in originals]   # sempre 4:5 verticale (Gabriele 29/11)
     await status(f"Traduco e adatto {len(originals)} slide…")
     post = await asyncio.to_thread(writer.create_post, src.caption, src.owner, originals, brand,
                                    storage.list_rules(), storage.recent_style())
