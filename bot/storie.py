@@ -253,8 +253,9 @@ LANCIO_TESTO = (
     "capitolo) e lascia aperta una domanda che solo il manuale chiude. Mai riassumere tutto il libro.\n"
     "- Il lettore è dentro: lo sa prima degli altri, vede il dietro le quinte.\n"
     "- Date e orari concreti battono 'presto' e 'a breve'.\n"
-    "- Prima dell'uscita chiudi coinvolgendo: 'Rispondi a questa storia con [PAROLA] e ti avviso per primo' "
-    "(una parola breve legata al tema, in maiuscolo). All'uscita chiudi col link.\n"
+    "- Nelle storie niente parole da commentare o da rispondere (Gabriele 29/11: le parole funzionano nei post, "
+    "nelle storie vuole i clic sul link). Prima dell'uscita chiudi con data e ora e lo sticker conto alla "
+    "rovescia di Instagram; all'uscita chiudi con lo sticker link al manuale.\n"
     "- Scarsità e urgenza SOLO vere (prezzo di lancio, copie, data). MAI inventare numeri di richieste, vendite, "
     "messaggi ricevuti o testimonianze: se il tema li riporta, usali uguali, altrimenti non parlarne.\n"
     "- Niente toni da televendita ('imperdibile', 'occasione unica', esclamativi a raffica): l'hype nasce dalla "
@@ -796,8 +797,8 @@ def istruzioni(serie: dict) -> str:
         if tipo == "vendita":
             righe.append("Ultima slide: metti lo sticker link MANUALE sotto il testo.")
         if tipo == "lancio":
-            righe.append("Se è la storia d'uscita: sticker link sull'ultima slide. Se chiude con 'rispondi con [PAROLA]': "
-                         "chi risponde va avvisato in DM all'uscita.")
+            righe.append("Se è la storia d'uscita: sticker link sull'ultima slide. Prima dell'uscita: sticker conto alla "
+                         "rovescia con la data e l'ora del lancio.")
     righe.append("Il file Canva ha i testi modificabili.")
     return "\n".join(righe)
 
