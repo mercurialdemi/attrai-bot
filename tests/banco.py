@@ -149,6 +149,11 @@ CASI = {
     "emoji_croce_spunta.jpg": ("tinta_unita", '❌ "Good morning, beautiful."\n\n✅ "Morning. Try not to be too distracting today."', [
         dict(testo='"Buongiorno, bellissima."', x=128, y=386, w=600, h=44, colore="#FFFFFF", allineamento="left", carattere=S, peso="regular"),
         dict(testo='"Buongiorno. Oggi vedi di non\ndistrarmi troppo."', x=128, y=557, w=810, h=99, colore="#FFFFFF", allineamento="left", carattere=S, peso="regular")]),
+    # post 197 (28/11): segnalato "ancora non mette le emoji": nell'originale letto da Claude le righe con ❌ e ✅
+    # erano separate da un solo a capo, la traduzione da una riga vuota, e le emoji non si rimettevano
+    "emoji_righe_singole.jpg": ("tinta_unita", "❌ Good morning, beautiful.\n✅ You played a surprising role in my dream last night.", [
+        dict(testo="Buongiorno, bellissima.", x=294, y=433, w=470, h=40, colore="#FFFFFF", allineamento="center", carattere=S),
+        dict(testo="Stanotte ti ho sognata.\nE hai fatto una parte che non mi aspettavo.", x=220, y=503, w=610, h=75, colore="#FFFFFF", allineamento="center", carattere=S)]),
     # post 149 (19/11): segnalato "la prima riga in alto termina precisa con lo sfondo nero dietro: un pelino di spazio in più"
     "cover_bloodline.jpg": ("foto", "FOR THE SAKE OF YOUR BLOODLINE, AVOID THESE 8 TYPES OF WOMEN AT ALL COSTS", [
         dict(testo="PER IL [[BENE]] DELLA TUA\n[[DISCENDENZA,]] STAI LONTANO\nDA QUESTI [[8 TIPI]] DI\n[[DONNE.]] A [[OGNI COSTO.]]", x=35, y=580, w=930, h=400, colore="#FFFFFF", colore_evidenziato="#F5C518", allineamento="center", maiuscolo=True, carattere=S, peso="bold")]),

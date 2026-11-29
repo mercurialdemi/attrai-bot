@@ -107,9 +107,25 @@ def _emoji_png(seq: str):
 def rimetti_emoji(originale: str, italiano: str) -> str:
     """Se un paragrafo dell'originale inizia (o finisce) con un'emoji e la traduzione l'ha persa, la rimette
     nello stesso paragrafo italiano. Solo se i paragrafi si corrispondono uno a uno."""
-    po = [x.strip() for x in (originale or "").split("\n\n") if x.strip()]
     pi = (italiano or "").split("\n\n")
-    if not po or len(po) != len([x for x in pi if x.strip()]) or _EMOJI_SEQ.search(italiano or ""):
+    n_it = len([x for x in pi if x.strip()])
+    po = [x.strip() for x in (originale or "").split("\n\n") if x.strip()]
+    if len(po) != n_it:
+        # 28/11 (post 197): l'originale letto da Claude separa le righe con ❌ e ✅ con un solo a capo, la
+        # traduzione con una riga vuota. Si raggruppano le righe dell'originale: ogni riga che inizia con
+        # un'emoji apre un nuovo paragrafo (le righe senza emoji continuano quello prima)
+        gruppi: list = []
+        for r in (originale or "").split("\n"):
+            r = r.strip()
+            if not r:
+                continue
+            if not gruppi or _re.match(_EMOJI_SEQ.pattern, r):
+                gruppi.append(r)
+            else:
+                gruppi[-1] += " " + r
+        if len(gruppi) == n_it and any(_re.match(_EMOJI_SEQ.pattern, g) for g in gruppi):
+            po = gruppi
+    if not po or len(po) != n_it or _EMOJI_SEQ.search(italiano or ""):
         return italiano
     out, k = [], 0
     for par in pi:
