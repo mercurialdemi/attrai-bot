@@ -145,3 +145,6 @@ storie_voce: "Smaschera con calma. Riporta la frase o il gesto di lui, tra virgo
 # personaggio della pagina (Gabriele 26/11, riferimento ufficiale 27/11): compare nella scena della CTA illustrata quando il post ha persone
 personaggio: assets/personaggio_amoreinfedele.jpg
 personaggio_descrizione: "a female angel carved in warm cream marble with fine cracks, curly hair gathered up, large stone wings, a long draped classical robe with a round brooch at the shoulder, holding a sword lowered at her side, face lifted, proud and determined; deep blood-red smoky background; she is the woman who takes back her power"
+
+# parole da commentare attive su Stan (AutoDM): il bot conta i commenti che le contengono per giudicare le CTA
+parole_cta: [narcisista, libertà, liberta]

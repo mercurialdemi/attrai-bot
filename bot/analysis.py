@@ -65,7 +65,7 @@ def run_analysis(brand: dict, n_posts: int = 40) -> dict:
     stats: dict = {}
     if instagram_api.enabled():
         try:
-            stats = instagram_api.stats_by_shortcode(n_posts)
+            stats = instagram_api.stats_by_shortcode(n_posts, parole=brand.get("parole_cta") or [])
         except Exception as e:
             log.warning("Statistiche Instagram non lette, uso like e commenti: %s", e)
     def value(p):
@@ -223,7 +223,8 @@ def studio_conversioni_cta(brand: dict, posts: list, stats: dict, min_reach: int
         reach = st.get("reach") or 0
         if reach < min_reach or len((p.caption or "").strip()) < 80:
             continue
-        righe.append({"post": p, "reach": reach,
+        righe.append({"post": p, "reach": reach, "parole": st.get("parole_chieste") or [],
+                      "parola": round(1000 * (st.get("commenti_parola") or 0) / reach, 2),
                       "clic": round(1000 * (st.get("clic_link") or 0) / reach, 2),
                       "follow": round(1000 * (st.get("follows") or 0) / reach, 2),
                       "commenti": round(1000 * (st.get("comments") or 0) / reach, 2)})
@@ -231,13 +232,14 @@ def studio_conversioni_cta(brand: dict, posts: list, stats: dict, min_reach: int
         return {}
     # le migliori e le peggiori per clic (vendita) e per follow (crescita), senza doppioni
     scelti: list = []
-    for chiave in ("clic", "follow"):
+    for chiave in ("parola", "clic", "follow"):
         ordinati = sorted(righe, key=lambda r: -r[chiave])
         for r in ordinati[:6] + ordinati[-4:]:
             if r not in scelti:
                 scelti.append(r)
     testo = "\n\n".join(
-        f"{i}. {r['clic']} clic sul link, {r['follow']} nuovi follower, {r['commenti']} commenti ogni 1000 persone "
+        f"{i}. " + (f"{r['parola']} commenti con la parola {'/'.join(w.upper() for w in r['parole'])}, " if r['parole'] else "")
+        + f"{r['clic']} clic sul link, {r['follow']} nuovi follower, {r['commenti']} commenti ogni 1000 persone "
         f"raggiunte ({r['reach']} raggiunte)\n<<<\n{r['post'].caption.strip()[-900:]}\n>>>"
         for i, r in enumerate(scelti, 1))
     manuali = "; ".join(f"{m['id']}: {m['nome']}" for m in brand.get("manuali", []))
@@ -245,7 +247,9 @@ def studio_conversioni_cta(brand: dict, posts: list, stats: dict, min_reach: int
               "di ogni post: clic sul link in bio (le vendite dei manuali passano da lì), nuovi follower e commenti "
               "(le CTA con la parola da commentare portano in DM) ogni 1000 persone raggiunte. "
               "Per ogni descrizione estrai la CTA finale, poi capisci dai numeri cosa fa convertire: una CTA al manuale "
-              "si giudica sui clic (e sui commenti se chiede una parola da commentare), una CTA 'segui' sui nuovi "
+              "che chiede una parola da commentare si giudica sui COMMENTI CON QUELLA PAROLA (è la strada vera della vendita: "
+              "commento -> DM con il link; nei clic sul link in bio non compare); una CTA 'link in bio' sui clic; "
+              "una CTA 'segui' sui nuovi "
               "follower. Spiega il perché in modo concreto (leva, dolore, urgenza, falsa credenza distrutta, domanda, "
               "lunghezza, posizione, parola da commentare, aggancio al post). Niente consigli generici: solo ciò che i "
               f"numeri mostrano. Manuali: {manuali}. Tono della pagina: {' '.join(brand.get('tono') or [])}")
@@ -258,8 +262,11 @@ def studio_conversioni_cta(brand: dict, posts: list, stats: dict, min_reach: int
             r = scelti[n - 1]
             cta.append({**{k: c.get(k) for k in ("testo", "tipo", "manuale", "leva", "perche")},
                         "testo": writer.clean_text(c["testo"]), "clic_ogni_1000": r["clic"],
-                        "follow_ogni_1000": r["follow"], "commenti_ogni_1000": r["commenti"], "url": r["post"].url})
-    metrica = lambda c: c["clic_ogni_1000"] + 0.3 * c["commenti_ogni_1000"] if c["tipo"] == "manuale" else c["follow_ogni_1000"]
+                        "follow_ogni_1000": r["follow"], "commenti_ogni_1000": r["commenti"], "url": r["post"].url,
+                        "parola_ogni_1000": r["parola"], "parole": r["parole"]})
+    # CTA al manuale: con la parola da commentare vale quella (commento -> DM -> acquisto), altrimenti i clic in bio
+    metrica = lambda c: ((c["parola_ogni_1000"] if c.get("parole") else c["clic_ogni_1000"]) if c["tipo"] == "manuale"
+                         else c["follow_ogni_1000"])
     cta.sort(key=metrica, reverse=True)
     risc = []
     for r_ in out.get("riscritture", []):
@@ -275,14 +282,18 @@ def report_cta(conv: dict) -> str:
     if not conv.get("cta"):
         return ""
     def riga(c):
-        num = (f"{c['clic_ogni_1000']} clic/1000" + (f", {c['commenti_ogni_1000']} commenti/1000" if c['commenti_ogni_1000'] else "")
-               if c["tipo"] == "manuale" else f"{c['follow_ogni_1000']} follow/1000")
+        if c["tipo"] != "manuale":
+            num = f"{c['follow_ogni_1000']} follow/1000"
+        elif c.get("parole"):
+            num = f"{c.get('parola_ogni_1000', 0)} commenti con {'/'.join(w.upper() for w in c['parole'])} ogni 1000"
+        else:
+            num = f"{c['clic_ogni_1000']} clic in bio/1000"
         return f"• [{c['tipo']}{' ' + c['manuale'] if c.get('manuale') else ''} · {num}] {c['testo'][:220]}\n  ↳ {c['perche']}"
     man = [c for c in conv["cta"] if c["tipo"] == "manuale"]
     seg = [c for c in conv["cta"] if c["tipo"] == "segui"]
     parti = [f"🎯 CTA: COSA CONVERTE DAVVERO (statistiche Instagram su {conv.get('post_misurati')} post)"]
     if man:
-        parti.append("Manuali, quelle che portano più clic:\n" + "\n".join(riga(c) for c in man[:3])
+        parti.append("Manuali, quelle che convertono di più (parola commentata o clic in bio):\n" + "\n".join(riga(c) for c in man[:3])
                      + ("\nLe più deboli:\n" + "\n".join(riga(c) for c in man[-2:]) if len(man) > 4 else ""))
     if seg:
         parti.append("Segui la pagina, quelle che portano più follower:\n" + "\n".join(riga(c) for c in seg[:3])

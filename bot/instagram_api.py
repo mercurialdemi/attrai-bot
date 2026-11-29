@@ -118,13 +118,41 @@ def media_insights(media_id: str) -> dict:
     return res
 
 
+def _norm(t: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+def parole_nel_testo(testo: str, parole: list[str]) -> list[str]:
+    """Le parole da commentare (ATTRAZIONE, BUNDLE, ...) citate in un testo, senza badare a maiuscole e accenti."""
+    t = _norm(testo)
+    return [w for w in parole if _norm(w) and _norm(w) in t]
+
+
+def commenti_con_parola(media_id: str, parole: list[str], massimo: int = 1500) -> int:
+    """Quanti commenti contengono una delle parole: è la conversione vera delle CTA "commenta X e te lo mando in
+    DM" (Gabriele 29/11), che nei clic sul link in bio non compare."""
+    n, letti, params = 0, 0, {"fields": "text", "limit": 50}
+    while letti < massimo:
+        data = _get(f"{media_id}/comments", params)
+        righe = data.get("data") or []
+        letti += len(righe)
+        n += sum(1 for c in righe if parole_nel_testo(c.get("text", ""), parole))
+        nxt = (data.get("paging") or {}).get("cursors", {}).get("after")
+        if not nxt or not righe or not (data.get("paging") or {}).get("next"):
+            break
+        params = {**params, "after": nxt}
+    return n
+
+
 def shortcode(permalink: str) -> str:
     parts = [p for p in (permalink or "").rstrip("/").split("/") if p]
     return parts[-1] if parts else ""
 
 
-def stats_by_shortcode(limit: int = 80) -> dict[str, dict]:
-    """{codice del post: statistiche} per gli ultimi post della pagina."""
+def stats_by_shortcode(limit: int = 80, parole: list[str] | None = None) -> dict[str, dict]:
+    """{codice del post: statistiche} per gli ultimi post della pagina. Con `parole` (le parole da commentare della
+    pagina), per i post la cui descrizione ne chiede una si contano anche i commenti che la contengono."""
     out = {}
     for m in recent_media(limit):
         try:
@@ -134,6 +162,17 @@ def stats_by_shortcode(limit: int = 80) -> dict[str, dict]:
             continue
         ins.setdefault("likes", m.get("like_count"))
         ins.setdefault("comments", m.get("comments_count"))
+        # la parola è "chiesta" solo se nella descrizione compare in MAIUSCOLO (commenta "ATTRAZIONE"): una
+        # "seduzione" qualunque nel testo non è una CTA
+        import unicodedata
+        cap = "".join(c for c in unicodedata.normalize("NFD", m.get("caption") or "") if unicodedata.category(c) != "Mn")
+        chieste = [w for w in (parole or []) if _norm(w).upper() in cap]
+        if chieste and (m.get("comments_count") or 0) > 0:
+            try:
+                ins["parole_chieste"] = chieste
+                ins["commenti_parola"] = commenti_con_parola(m["id"], chieste)
+            except Exception as e:
+                log.warning("Commenti di %s non letti: %s", m.get("permalink"), e)
         out[shortcode(m.get("permalink", ""))] = ins
     return out
 
