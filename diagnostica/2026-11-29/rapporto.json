@@ -1,0 +1,49 @@
+{
+ "giorno": "2026-11-29",
+ "post_preparati": 8,
+ "slide_totali": 72,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "blocchi-ricostruzione-codice": {
+   "totali": 4,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 43,
+   "fallite": 0
+  },
+  "cta-stile-post": {
+   "totali": 6,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 14,
+   "fallite": 0
+  },
+  "cta-illustrata": {
+   "totali": 2,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 2,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 1,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [
+  {
+   "job_id": 197,
+   "testo": "ancora non mstte le emoj",
+   "quando": "2026-11-28T17:07:50+00:00"
+  },
+  {
+   "job_id": 196,
+   "testo": "scritta troppo piccola",
+   "quando": "2026-11-28T23:32:38+00:00"
+  }
+ ],
+ "post_con_problemi": []
+}
