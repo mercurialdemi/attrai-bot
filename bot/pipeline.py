@@ -180,7 +180,38 @@ def illustrated_cta(post: dict, jdir: Path, style: str | None = None):
     return None
 
 
+def _una_sola_cta(post: dict, paths: list[Path], failed: list[int], tieni: int):
+    """Una sola CTA per post (Gabriele 29/11): tolte le altre slide che sono solo una CTA (quelle della pagina
+    di origine rimaste a metà carosello), si tiene la nostra in posizione `tieni`."""
+    slides = post["slides"]
+    # solo le slide che sono SOLO una CTA (testo breve): una slide di contenuto con un invito in fondo resta
+    via = [i for i, sl in enumerate(slides) if sl.get("e_cta") and i != tieni and i < len(paths)
+           and len((sl.get("testo_originale") or sl.get("testo") or "").strip()) < 160]
+    if not via or len(slides) - len(via) < 2:
+        return paths, failed
+    nuove_s, nuovi_p, mappa = [], [], {}
+    for i, (sl, p) in enumerate(zip(slides, paths)):
+        if i in via:
+            continue
+        mappa[i + 1] = len(nuove_s) + 1
+        nuove_s.append({**sl, "numero": len(nuove_s) + 1})
+        nuovi_p.append(p)
+    post["slides"] = nuove_s + slides[len(paths):]
+    import logging
+    logging.getLogger(__name__).info("Tolte %d slide CTA in più (una sola CTA per post)", len(via))
+    return nuovi_p, [mappa[n] for n in failed if n in mappa]
+
+
 def apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path):
+    paths, failed = _apply_cta_slide(post, paths, failed, jdir)
+    ultima = len(paths) - 1
+    slides = post.get("slides") or []
+    if paths and ultima < len(slides) and slides[ultima].get("e_cta"):
+        paths, failed = _una_sola_cta(post, paths, failed, ultima)
+    return paths, failed
+
+
+def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path):
     """In fondo al carosello va sempre la nostra slide CTA: sostituisce la CTA della pagina di origine
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""
     if paths:

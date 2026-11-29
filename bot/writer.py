@@ -487,6 +487,9 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
 - Stesso numero di slide e stesso ordine.
 - Unica eccezione alla fedeltà: se una slide contiene una CTA o un riferimento alla pagina di origine
   (segui @..., link in bio, nome della pagina), sostituiscilo con il nostro equivalente per {brand['nome']}.
+  Ma UNA SOLA CTA PER POST (Gabriele 29/11): la CTA è solo l'ultima slide, che aggiungiamo noi. Un invito a
+  metà carosello o in fondo a una slide di contenuto (segui, salva, condividi, link in bio, commenta) si TOGLIE
+  invece di tradurlo; una slide che è solo una CTA va segnata e_cta.
 - Niente asterischi (salvo la censura), niente trattini lunghi, niente emoji nel testo delle slide.
 - Niente volgarità gratuite o parole che suonano basse ('cesso', 'sfigato', 'sbruffone' come insulto facile):
   usa parole forti ma pulite ('uno qualunque', 'il primo che passa', 'uno che si vende meglio di te').
@@ -902,6 +905,8 @@ Ingredienti (usali nell'ordine e nella misura che il post chiede):
 5. CHIUSURA CHE RESTA: una frase forte che fissa il concetto e ridà speranza ("Non sei tu che vali poco. È la
    posizione che hai accettato."), poi (solo nei post col manuale) una domanda introspettiva specifica sul tema, poi la CTA.
    Nei post senza manuale si chiude con "Sei d'accordo con il post?" (vedi POST SENZA MANUALE).
+   UNA SOLA CTA PER POST (Gabriele 29/11): nella descrizione c'è un'unica chiamata, alla fine. Mai due inviti
+   (manuale + segui, due parole da commentare, link in bio + DM), mai una CTA a metà testo.
 Tono:
 - Autorevole: parla da chi studia questa materia da anni e l'ha vista succedere mille volte. Affermazioni nette e
   motivate, niente "forse", "potrebbe", "in alcuni casi". Niente frasi motivazionali vuote ("credi in te stesso",
