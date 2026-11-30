@@ -243,6 +243,18 @@ def _paste_covers(img: Image.Image, quads: list[np.ndarray], covers: list[Path],
         out[m > 0] = warped[m > 0]
     rimetti = (davanti > 0) | (intorno > 0)
     out[rimetti] = orig[rimetti]
+    # dita "tinte di verde" dal riquadro verde (post Reset del 30/11: mani dell'angelo verdi): attorno ai libri
+    # il verde che domina su rosso e blu si riporta neutro (despill), la pelle torna del suo colore
+    zona = np.zeros((H, W), np.uint8)
+    for q in quads:
+        cv2.fillConvexPoly(zona, q.astype(np.int32), 255)
+    lato_z = max(15, int(0.08 * max(H, W)))
+    zona = cv2.dilate(zona, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (lato_z, lato_z)))
+    b_, g_, r_ = out[..., 0].astype(np.int16), out[..., 1].astype(np.int16), out[..., 2].astype(np.int16)
+    tetto = np.maximum(r_, b_)
+    spill = (zona > 0) & (g_ - tetto > 18)
+    if spill.any():
+        out[..., 1][spill] = np.minimum(g_, tetto + 6)[spill].astype(np.uint8)
     # bordini verdi rimasti attorno alle copertine: si ricostruiscono
     a = out.astype(np.int16)
     left = ((a[..., 1] > 140) & (a[..., 1] - a[..., 2] > 60) & (a[..., 1] - a[..., 0] > 60)).astype(np.uint8) * 255
@@ -406,8 +418,9 @@ def _texts_sopra(img: Image.Image, text: str, font_path: Path = COMIC) -> Image.
     body = " ".join(paras[1:-1]) if len(paras) > 2 else ""
     close = paras[-1].upper() if len(paras) > 1 else ""
     red = (205, 30, 30)
-    margin = int(W * 0.05)
-    inner = W - 2 * margin - int(W * 0.06)
+    # margini larghi: anche se Instagram ritaglia un po' i lati, nessuna lettera si perde (Gabriele 30/11)
+    margin = int(W * 0.07)
+    inner = W - 2 * margin - int(W * 0.08)
     d = ImageDraw.Draw(img)
     max_h = int(H * 0.40)
     sh, sb, sc = int(W * 0.062), int(W * 0.036), int(W * 0.046)

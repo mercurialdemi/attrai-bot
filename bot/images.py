@@ -66,6 +66,24 @@ def a_verticale(data: bytes) -> bytes:
     except Exception:
         return data
     w, h = im.size
+    if w / h < 0.8 * 0.98:
+        # più alto di 4:5 (3:4, 9:16): si allarga ai lati, sempre senza tagliare niente (Gabriele 30/11: un post
+        # in 3:4 con la CTA in 4:5 è uscito con le scritte tagliate ai lati su Instagram)
+        W = round(h * 4 / 5)
+        pad_sx = (W - w) // 2
+        a = np.asarray(im).astype(np.float32)
+        k = max(2, w // 40)
+        sx, dx = a[:, :k].reshape(-1, 3), a[:, -k:].reshape(-1, 3)
+        if float(np.concatenate([sx, dx]).std(axis=0).max()) < 12:
+            out = Image.new("RGB", (W, h), tuple(int(c) for c in np.median(sx, axis=0)))
+            out.paste(Image.new("RGB", (W - pad_sx - w, h), tuple(int(c) for c in np.median(dx, axis=0))), (pad_sx + w, 0))
+        else:
+            dietro = _fit(im, (W, h)).filter(ImageFilter.GaussianBlur(max(20, w // 30)))
+            out = ImageEnhance.Brightness(dietro).enhance(0.55)
+        out.paste(im, (pad_sx, 0))
+        buf = io.BytesIO()
+        out.save(buf, "JPEG", quality=95)
+        return buf.getvalue()
     if w / h <= 0.8 * 1.02:
         return data
     H = round(w * 5 / 4)
