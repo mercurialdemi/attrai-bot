@@ -99,7 +99,7 @@ TEMI_TOOL = {
 
 
 def proponi_temi(brand: dict) -> list[dict]:
-    fatti = [f"{s.get('tipo')}: {s.get('tema')}" for s in _storico()[-25:]]
+    fatti = [f"{s.get('tipo')}: {s.get('tema')}" for s in _storico()[-60:]]
     vendita = 3 if brand.get("manuali") else 0
     # 12/11 (Gabriele): i temi partono da quello che rende davvero (studio dei caroselli virali della pagina)
     try:
@@ -124,7 +124,12 @@ def proponi_temi(brand: dict) -> list[dict]:
     richiesta = (f"Proponi 8 temi per serie di storie: {7 - vendita} didattica, {vendita} vendita, 1 domande "
                  "(box domande). Parti dai dolori che rendono di più (sotto, se ci sono): ogni tema è una situazione "
                  "precisa che il lettore riconosce come sua, con dentro un meccanismo che può sorprenderlo. Tutti "
-                 "diversi tra loro" + (" e diversi da quelli già fatti:\n" + "\n".join(fatti) if fatti else ".") + mix + dati)
+                 "diversi tra loro" + (" e diversi da quelli già fatti:\n" + "\n".join(fatti) if fatti else ".")
+                 + "\nVARIARE SEMPRE (Gabriele 30/11): non basta cambiare le parole. Ogni tema nuovo deve avere un "
+                 "DOLORE diverso dalle ultime 10 serie (non lo stesso dolore detto con un'altra scena), un momento "
+                 "diverso della storia con lei (prima di conoscerla, la chat, l'appuntamento, la coppia, la rottura, "
+                 "dopo), e un angolo diverso (errore da smontare, meccanismo nella testa di lei, verità scomoda, "
+                 "scena quotidiana, confronto tra due uomini). Nei temi di vendita ruota i manuali." + mix + dati)
     out = writer._tool_call("Sei lo stratega delle storie Instagram di una pagina italiana.\n" + _profilo(brand),
                             [{"type": "text", "text": richiesta}], TEMI_TOOL, model=config.CLAUDE_MODEL, max_tokens=6000)
     temi = [t for t in out.get("temi") or [] if t.get("tipo") in TIPI_TEMI and (t.get("tema") or "").strip()][:8]
