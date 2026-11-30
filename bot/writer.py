@@ -76,6 +76,7 @@ _SLIDE_ITEM = {
         "sfondo": {"type": "string", "enum": ["tinta_unita", "foto", "disegno"],
                    "description": "Che cosa c'è dietro il testo: tinta_unita = colore pieno o sfumatura semplice; foto = fotografia vera; disegno = illustrazione, fumetto, vignetta, grafica disegnata."},
         "uomo_disegnato": {"type": "boolean", "description": "true se la slide è un DISEGNO (illustrazione, fumetto, anime, pittura digitale; non una foto) in cui compare un uomo adulto. false per foto, slide di solo testo, o disegni senza uomini."},
+        "donna_disegnata": {"type": "boolean", "description": "true se la slide è un DISEGNO (illustrazione, fumetto, anime, pittura digitale; non una foto) in cui compare una donna adulta. false per foto, slide di solo testo, o disegni senza donne."},
         "personaggio": {"type": "boolean", "description": "true se nell'immagine della slide si vede una persona o un personaggio (fotografato o disegnato, anche solo il volto o una sagoma riconoscibile). false se ci sono solo testo, oggetti, paesaggi o grafica."},
         "da_modificare": {"type": "boolean", "description": "true solo se la slide va cambiata: testo non in italiano, oppure CTA/handle/watermark di un'altra pagina. false se è già in italiano e non ha riferimenti ad altre pagine: in quel caso la slide resta identica all'originale."},
     },

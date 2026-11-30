@@ -148,3 +148,6 @@ storie_libro: cornice           # come risalta il libro nelle storie: cornice ar
 # personaggio della pagina (Gabriele 26/11, riferimento ufficiale 27/11): compare nella scena della CTA illustrata quando il post ha persone
 personaggio: assets/personaggio_resetrelazionale.jpg
 personaggio_descrizione: "a young fallen angel with copper-red curly hair, skin like warm cracked marble, large brown-grey feathered wings, a cream drape with a deep red cloth, an intense wounded and proud gaze (often half-covered by his arm); dark orange smoky clouds; academic painting look; he is the man who fell and is rising again"
+
+# post disegnati: l uomo diventa il personaggio della pagina (Gabriele 30/11)
+personaggio_al_posto: uomo

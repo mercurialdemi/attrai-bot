@@ -236,5 +236,5 @@ storie_voce: "(Gabriele 12/11) Brutale e quasi machiavellico, senza addolcire: p
 # parole da commentare attive su Stan (AutoDM): il bot conta i commenti che le contengono per giudicare le CTA
 parole_cta: [attrazione, seduzione, risveglio, bundle, friendzone]
 
-# post disegnati con un uomo (es. "good woman / bad woman"): l'uomo diventa il nostro scheletro (Gabriele 30/11)
-scheletro_al_posto_uomo: true
+# post disegnati: l uomo diventa il personaggio della pagina (Gabriele 30/11)
+personaggio_al_posto: uomo

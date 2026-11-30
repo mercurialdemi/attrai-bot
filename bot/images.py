@@ -261,10 +261,18 @@ def _base_prompt(slide: dict, mode: str, feedback: str = "") -> str:
     )
 
 
+def _chi_sostituire(brand: dict) -> str:
+    """Chi diventa il personaggio della pagina nei post disegnati (Gabriele 30/11): "uomo" o "donna" (vuoto = no)."""
+    chi = str(brand.get("personaggio_al_posto") or "").strip().lower()
+    return chi or ("uomo" if brand.get("scheletro_al_posto_uomo") else "")
+
+
 def _scheletro_al_posto_uomo(slide: dict, brand: dict) -> Image.Image | None:
-    """Gabriele 30/11: nei post disegnati (illustrazioni con un uomo, tipo "good woman / bad woman") l'uomo
-    diventa il nostro scheletro. Restituisce il riferimento del personaggio se la slide va trattata così."""
-    if not (brand.get("scheletro_al_posto_uomo") and slide.get("uomo_disegnato") and config.OPENAI_API_KEY):
+    """Gabriele 30/11: nei post disegnati (es. "good woman / bad woman") l'uomo (o la donna, per Amore Infedele)
+    diventa il personaggio della pagina. Restituisce il riferimento del personaggio se la slide va trattata così."""
+    chi = _chi_sostituire(brand)
+    flag = {"uomo": "uomo_disegnato", "donna": "donna_disegnata"}.get(chi)
+    if not (flag and slide.get(flag) and config.OPENAI_API_KEY):
         return None
     rel = str(brand.get("personaggio") or "").strip()
     try:
@@ -273,16 +281,24 @@ def _scheletro_al_posto_uomo(slide: dict, brand: dict) -> Image.Image | None:
         return None
 
 
-SCAMBIO_UOMO = (
-    "\n4. CHARACTER SWAP: replace every adult MAN in the illustration with the character of the SECOND reference "
-    "image (our mascot): an elegant skeleton with a straw hat, dark pinstripe three-piece suit, white shirt, red tie "
-    "and red flower on the lapel. Keep exactly the man's pose, position, size, gestures, body language and his "
-    "interaction with the other characters (if he was hugging her, the skeleton hugs her the same way). Draw the "
-    "skeleton in the SAME art style, line work, shading and colors as this slide, so it looks like part of the "
-    "original illustration; he stays clearly recognizable (skull face, straw hat, suit, red tie), with exactly two "
-    "arms and two bony hands. Women, background, text areas and everything else stay exactly as they are. "
-    "Everyone fully and elegantly dressed; nothing suggestive."
-)
+SCHELETRO_DESC = ("an elegant skeleton with a straw hat, dark pinstripe three-piece suit, white shirt, red tie and red "
+                  "flower on the lapel; he stays clearly recognizable (skull face, straw hat, suit, red tie)")
+
+
+def scambio_prompt(brand: dict) -> str:
+    chi = _chi_sostituire(brand)
+    desc = str(brand.get("personaggio_descrizione") or "").strip() or SCHELETRO_DESC
+    chi_en = "adult WOMAN" if chi == "donna" else "adult MAN"
+    pron = "her" if chi == "donna" else "his"
+    return (
+        f"\n4. CHARACTER SWAP: replace every {chi_en} in the illustration with the character of the SECOND reference "
+        f"image (the mascot of the page): {desc}. Keep exactly {pron} pose, position, size, gestures, body language "
+        "and the interaction with the other characters (if they were hugging, the new character hugs the same way). "
+        "Draw the new character in the SAME art style, line work, shading and colors as this slide, so it looks like "
+        "part of the original illustration, but clearly recognizable as the reference character; exactly two arms and "
+        "two hands. Everyone and everything else (the other characters, background, text areas) stays exactly as it "
+        "is. Everyone fully and elegantly dressed; nothing suggestive."
+    )
 
 
 def _openai_text_prompt(slide: dict) -> str:
@@ -331,7 +347,7 @@ def _openai_text_prompt(slide: dict) -> str:
 def _prompt(slide: dict, mode: str, feedback: str = "") -> str:
     p = _openai_text_prompt(slide) if mode == "openai-testo" else _base_prompt(slide, mode)
     if slide.get("_scheletro") and mode == "openai-testo":
-        p += SCAMBIO_UOMO
+        p += slide.get("_scambio_prompt") or ""
     if feedback:
         p += f"\n\nA previous attempt had these problems, fix them: {feedback}"
     return p
@@ -873,6 +889,8 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
     _fix_block_scale(slide, *original.size)
     rif_scheletro = _scheletro_al_posto_uomo(slide, brand)
     slide["_scheletro"] = rif_scheletro is not None
+    if rif_scheletro is not None:
+        slide["_scambio_prompt"] = scambio_prompt(brand)
     if rif_scheletro is None and not slide.get("da_modificare", True) and not (slide.get("watermark_originale") or "").strip():
         # già in italiano e senza marchi di altre pagine: si consegna l'originale, nessun ritocco
         slide["_via"] = "originale"
@@ -1102,9 +1120,10 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
         if config.SLIDE_CHECK:
             ok, problems = writer.check_slide(
                 _jpeg(img), testo, slide.get("watermark_originale", ""), original_jpeg,
-                nota=("VOLUTO, NON è un errore: l'uomo del disegno è stato sostituito apposta dal nostro personaggio, "
-                      "uno scheletro elegante con cappello di paglia e completo. È un errore solo se lo scheletro è "
-                      "deformato (braccia o mani in più) o se l'uomo originale è ancora visibile."
+                nota=(f"VOLUTO, NON è un errore: {'la donna' if _chi_sostituire(brand) == 'donna' else 'l uomo'} del "
+                      "disegno è stato sostituito apposta dal personaggio della pagina (come nell'immagine di "
+                      "riferimento). È un errore solo se il personaggio è deformato (braccia o mani in più) o se la "
+                      "persona originale sostituita è ancora visibile."
                       if slide.get("_scheletro") else ""))
             if not ok:
                 log.info("Slide %s scartata al controllo (tentativo %s): %s", slide.get("numero"), attempt + 1, problems)
