@@ -261,6 +261,30 @@ def _base_prompt(slide: dict, mode: str, feedback: str = "") -> str:
     )
 
 
+def _scheletro_al_posto_uomo(slide: dict, brand: dict) -> Image.Image | None:
+    """Gabriele 30/11: nei post disegnati (illustrazioni con un uomo, tipo "good woman / bad woman") l'uomo
+    diventa il nostro scheletro. Restituisce il riferimento del personaggio se la slide va trattata così."""
+    if not (brand.get("scheletro_al_posto_uomo") and slide.get("uomo_disegnato") and config.OPENAI_API_KEY):
+        return None
+    rel = str(brand.get("personaggio") or "").strip()
+    try:
+        return Image.open(config.ROOT / rel).convert("RGB") if rel else None
+    except Exception:
+        return None
+
+
+SCAMBIO_UOMO = (
+    "\n4. CHARACTER SWAP: replace every adult MAN in the illustration with the character of the SECOND reference "
+    "image (our mascot): an elegant skeleton with a straw hat, dark pinstripe three-piece suit, white shirt, red tie "
+    "and red flower on the lapel. Keep exactly the man's pose, position, size, gestures, body language and his "
+    "interaction with the other characters (if he was hugging her, the skeleton hugs her the same way). Draw the "
+    "skeleton in the SAME art style, line work, shading and colors as this slide, so it looks like part of the "
+    "original illustration; he stays clearly recognizable (skull face, straw hat, suit, red tie), with exactly two "
+    "arms and two bony hands. Women, background, text areas and everything else stay exactly as they are. "
+    "Everyone fully and elegantly dressed; nothing suggestive."
+)
+
+
 def _openai_text_prompt(slide: dict) -> str:
     """Prompt per OpenAI quando scrive lui il testo italiano (come nella Carousel Factory del collaboratore:
     testo esatto tra due marcatori, mai aggiungere o togliere parole), ma partendo dalla slide originale."""
@@ -272,6 +296,12 @@ def _openai_text_prompt(slide: dict) -> str:
         parti = re.findall(r"\[\[(.+?)\]\]", slide.get("testo") or "", flags=re.S)
         hl = (" Words highlighted in a different color in the original stay highlighted in the same color"
               + (f" ({evid[0]})" if evid else "") + ": " + "; ".join(" ".join(x.split()) for x in parti) + ".")
+    if not testo:      # slide senza testo da tradurre (solo il cambio del personaggio)
+        return ("Edit this Instagram carousel slide. Produce ONE single finished slide, same format, no grid, no "
+                "frame, no Instagram interface.\n1. Keep any existing text exactly as it is.\n"
+                f"2. Completely remove the watermark of the original page ({wm}) and rebuild the background underneath.\n"
+                "3. Keep everything else IDENTICAL to the original. Do not add any other text, logo, handle or "
+                "watermark. Keep the bottom-right corner clean.")
     return (
         "Edit this Instagram carousel slide. Produce ONE single finished slide, same format, no grid, no frame, "
         "no Instagram interface.\n"
@@ -300,6 +330,8 @@ def _openai_text_prompt(slide: dict) -> str:
 
 def _prompt(slide: dict, mode: str, feedback: str = "") -> str:
     p = _openai_text_prompt(slide) if mode == "openai-testo" else _base_prompt(slide, mode)
+    if slide.get("_scheletro") and mode == "openai-testo":
+        p += SCAMBIO_UOMO
     if feedback:
         p += f"\n\nA previous attempt had these problems, fix them: {feedback}"
     return p
@@ -360,13 +392,13 @@ def _openai_scrive(slide: dict) -> bool:
             and bool((slide.get("testo") or "").strip()))
 
 
-def _gemini_edit(original: Image.Image, prompt: str) -> Image.Image | None:
+def _gemini_edit(original: Image.Image, prompt: str, extra: list | None = None) -> Image.Image | None:
     """Motore immagini scelto (il nome è rimasto per compatibilità). Con "gemini-poi-openai" si prova Gemini e,
     solo se non risponde, non produce l'immagine o il credito è finito, si passa a OpenAI."""
     m = config.MOTORE_IMMAGINI
-    if m == "openai" and config.OPENAI_API_KEY:
+    if (m == "openai" or extra) and config.OPENAI_API_KEY:
         _ULTIMO_MOTORE["nome"] = "OpenAI"
-        return _openai_edit(original, prompt)
+        return _openai_edit(original, prompt, extra)
     if m == "gemini-poi-openai" and config.OPENAI_API_KEY:
         try:
             out = _gemini_only(original, prompt)
@@ -839,7 +871,9 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
     size = output_size(original)
     misura_watermark(original, slide)
     _fix_block_scale(slide, *original.size)
-    if not slide.get("da_modificare", True) and not (slide.get("watermark_originale") or "").strip():
+    rif_scheletro = _scheletro_al_posto_uomo(slide, brand)
+    slide["_scheletro"] = rif_scheletro is not None
+    if rif_scheletro is None and not slide.get("da_modificare", True) and not (slide.get("watermark_originale") or "").strip():
         # già in italiano e senza marchi di altre pagine: si consegna l'originale, nessun ritocco
         slide["_via"] = "originale"
         if needs_logo(slide, brand):
@@ -855,7 +889,7 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
         W_, H_ = im.size
         wb_ = textslide.wm_box(slide, W_, H_)
         return ([wb_] if wb_ else []) + textslide.other_marks(slide, W_, H_)
-    if config.SLIDE_TEXT_MODE != "gemini-sempre" and not special:
+    if config.SLIDE_TEXT_MODE != "gemini-sempre" and not special and rif_scheletro is None:
         lay = textslide.analyze(original, slide.get("testo_originale", ""),
                                 has_mark=bool((slide.get("watermark_originale") or "").strip()),
                                 escludi=_marchi(original))
@@ -908,7 +942,7 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
         for b in blocks0:
             if (b.get("carattere") or "normale") == "normale" and "_" not in (b.get("peso") or ""):
                 b["peso"] = (b.get("peso") or "bold") + "_" + fam
-    if mode == "codice" and blocks0 and slide.get("sfondo") == "disegno" and config.RICOSTRUISCI_DISEGNI == "gemini":
+    if rif_scheletro is None and mode == "codice" and blocks0 and slide.get("sfondo") == "disegno" and config.RICOSTRUISCI_DISEGNI == "gemini":
         rebuilt = _rebuild_drawing(original, orig_fit, size, slide, blocks0, brand, testo, original_jpeg)
         if rebuilt is not None:
             return rebuilt
@@ -921,6 +955,7 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
     # li rifà subito OpenAI; "se-serve" = prima il codice, OpenAI solo se il controllo boccia la slide.
     fumetto_ai = (config.FUMETTI_OPENAI == "subito" and mode == "codice" and _openai_scrive(slide)
                   and (slide.get("sfondo") == "disegno" or any(b.get("carattere") == "fumetto" for b in blocks0)))
+    fumetto_ai = fumetto_ai or rif_scheletro is not None      # lo scheletro lo disegna solo OpenAI
     if fumetto_ai:
         slide["_motivo_codice"] = ""
     if mode == "codice" and blocks0 and not fumetto_ai:
@@ -1031,9 +1066,10 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
             has_blocks = any((b.get("testo") or "").strip() for b in (slide.get("blocchi") or []))
             # con OpenAI il testo italiano lo scrive direttamente il modello (è molto bravo con il testo);
             # con Gemini, che sbaglia le lettere, Gemini pulisce e il testo lo scrive il codice
-            gmode = ("openai-testo" if (_openai_scrive(slide) and mode in ("codice", "gemini"))
+            gmode = ("openai-testo" if ((_openai_scrive(slide) or rif_scheletro is not None) and mode in ("codice", "gemini"))
                      else "overlay" if (mode == "codice" and has_blocks) else ("gemini" if mode == "codice" else mode))
-            edited = _gemini_edit(original, _prompt(slide, gmode, feedback))
+            edited = _gemini_edit(original, _prompt(slide, gmode, feedback),
+                                  [rif_scheletro] if (rif_scheletro is not None and gmode == "openai-testo") else None)
         except Exception as e:  # rete, quota, filtri di sicurezza
             log.warning("Gemini tentativo %s fallito: %s", attempt + 1, e)
             problems = f"{_motore()} non ha risposto ({str(e)[:140]})"
@@ -1064,7 +1100,12 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
         elif mode == "overlay":
             img = draw_text_overlay(img, testo, brand)
         if config.SLIDE_CHECK:
-            ok, problems = writer.check_slide(_jpeg(img), testo, slide.get("watermark_originale", ""), original_jpeg)
+            ok, problems = writer.check_slide(
+                _jpeg(img), testo, slide.get("watermark_originale", ""), original_jpeg,
+                nota=("VOLUTO, NON è un errore: l'uomo del disegno è stato sostituito apposta dal nostro personaggio, "
+                      "uno scheletro elegante con cappello di paglia e completo. È un errore solo se lo scheletro è "
+                      "deformato (braccia o mani in più) o se l'uomo originale è ancora visibile."
+                      if slide.get("_scheletro") else ""))
             if not ok:
                 log.info("Slide %s scartata al controllo (tentativo %s): %s", slide.get("numero"), attempt + 1, problems)
                 feedback, best = problems, img

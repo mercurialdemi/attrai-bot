@@ -75,6 +75,7 @@ _SLIDE_ITEM = {
         "e_cta": {"type": "boolean", "description": "true se la slide è una call to action (segui la pagina, salva, condividi, link in bio, acquista), di qualsiasi pagina."},
         "sfondo": {"type": "string", "enum": ["tinta_unita", "foto", "disegno"],
                    "description": "Che cosa c'è dietro il testo: tinta_unita = colore pieno o sfumatura semplice; foto = fotografia vera; disegno = illustrazione, fumetto, vignetta, grafica disegnata."},
+        "uomo_disegnato": {"type": "boolean", "description": "true se la slide è un DISEGNO (illustrazione, fumetto, anime, pittura digitale; non una foto) in cui compare un uomo adulto. false per foto, slide di solo testo, o disegni senza uomini."},
         "personaggio": {"type": "boolean", "description": "true se nell'immagine della slide si vede una persona o un personaggio (fotografato o disegnato, anche solo il volto o una sagoma riconoscibile). false se ci sono solo testo, oggetti, paesaggi o grafica."},
         "da_modificare": {"type": "boolean", "description": "true solo se la slide va cambiata: testo non in italiano, oppure CTA/handle/watermark di un'altra pagina. false se è già in italiano e non ha riferimenti ad altre pagine: in quel caso la slide resta identica all'originale."},
     },
@@ -1225,7 +1226,7 @@ def create_post(caption: str, owner: str, images: list[bytes], brand: dict,
 # ---------------------------------------------------------------- 3. controllo slide
 
 def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
-                original_jpeg: bytes | None = None) -> tuple[bool, str]:
+                original_jpeg: bytes | None = None, nota: str = "") -> tuple[bool, str]:
     """Controlla una slide generata (confrontandola con l'originale). Restituisce (ok, problemi)."""
     attese = (f'Testo atteso sulla slide, esattamente:\n"""\n{expected_text}\n"""' if expected_text.strip()
               else "Sulla slide non deve esserci nessun testo, a parte eventualmente il nostro logo " + load_brand()["nome"] + ".")
@@ -1251,6 +1252,7 @@ def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
             "nuvoletta di un fumetto o ne tocca il contorno. Anche gli ACCENTI delle maiuscole "
             "(È, À, Ù...) che toccano o entrano nella riga di sopra sono un errore grave.\n"
             "Il logo circolare con la scritta " + load_brand()["nome"] + ", se presente, è corretto e non è un residuo.\n"
+            + (nota + "\n" if nota else "") +
             "Firme, handle, nomi o watermark di ALTRE pagine (es. una firma piccola in basso come 'be.poets') vanno "
             "tolti apposta: se nella slide nuova mancano NON è un errore, non bocciare la slide per questo. "
             "Lo stesso vale per un piccolo logo, simbolo, icona o disegnino in un angolo o sul bordo (es. in basso a "
