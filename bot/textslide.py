@@ -35,6 +35,9 @@ for _fam in ("montserrat", "poppins", "arimo"):
         FONTS[f"{_w}_{_fam}"] = config.ROOT / "assets" / f"{_fam}_{_w}.ttf"
 SAFE_X = 0.065   # margine laterale minimo: dentro la zona che Instagram mostra sempre (anche nella griglia 3:4)
 SAFE_Y = 0.05    # margine minimo sopra e sotto
+# Gabriele 01/12: "c'è una dimensione sotto la quale non possiamo andare col font", qualunque sia il post
+# originale. 4,2% della larghezza = 45 px su 1080: mai meno, per nessun testo delle slide.
+MIN_CORPO = 0.042
 for _fam, _file in (("gaegu", "mano_gaegu.ttf"), ("schoolbell", "mano_schoolbell.ttf"), ("architects", "mano_architects.ttf")):
     for _w in ("regular", "semibold", "bold"):                 # scrittura a mano: un solo spessore
         FONTS[f"{_w}_{_fam}"] = config.ROOT / "assets" / _file
@@ -811,7 +814,8 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
     W, H = out.size
     draw_img = ImageDraw.Draw(out)
     draw = _DrawEmoji(draw_img, mappa) if mappa else draw_img
-    size = lay.size
+    minimo = int(W * MIN_CORPO)
+    size = max(lay.size, minimo)
     max_h = H * 0.84
     while True:
         font = _font(lay.weight, size)
@@ -819,9 +823,9 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
         line_h = int(size * lay.line_ratio)
         blank_h = int(size * lay.blank_ratio)
         total = sum(blank_h if not ln else line_h for ln in lines)
-        if total <= max_h or size <= 14:
+        if total <= max_h or size <= minimo:
             break
-        size -= 2
+        size = max(minimo, size - 2)
     if lay.centered_v:
         y = int((H - total) / 2)
     else:
@@ -1769,9 +1773,12 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
             start = min(start, cap[idx]) if not (grow and idx in grow) else cap[idx]
         flat = [[[w for r in rows for w in r]] for rows in paras]
 
+        minimo = int(W * MIN_CORPO)
+        start = max(start, minimo)
+
         def fit(p_):
             sz = start
-            while sz >= 14:
+            while sz >= minimo:
                 f_, b_ = _font(weight, sz), _font(_bold_weight(weight), sz)
                 lh_ = int(sz * ratio)
                 cand = _layout(draw, p_, f_, int(max_w), b_)
@@ -1779,7 +1786,9 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
                 if tot - lh_ + sz * 0.95 <= bh * 1.04 and \
                         max((_line_w(draw, ln, f_, b_) for ln in cand if ln), default=0) <= max_w:
                     return (f_, b_, cand, lh_, tot)
-                sz -= 1 if sz < 40 else 2
+                if sz == minimo:      # al minimo non si scende più: il testo può occupare più spazio
+                    return (f_, b_, cand, lh_, tot)
+                sz = max(minimo, sz - (1 if sz < 40 else 2))
             return None
         # prima gli a capo dell'originale (elenchi, frasi brevi una per riga); le parole si ridistribuiscono
         # solo se così il testo verrebbe molto più piccolo
@@ -1797,9 +1806,9 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
             if n_keep > n_orig and n_flow <= n_orig:
                 best = reflow
         if not best:
-            font, bfont = _font(weight, 14), _font(_bold_weight(weight), 14)
+            font, bfont = _font(weight, minimo), _font(_bold_weight(weight), minimo)
             lines = _layout(draw, paras, font, bw, bfont)
-            best = (font, bfont, lines, int(14 * ratio), len(lines) * int(14 * ratio))
+            best = (font, bfont, lines, int(minimo * ratio), len(lines) * int(minimo * ratio))
         font, bfont, lines, lh, total = best
         if info is not None:
             info[idx] = (car, partenza, font.size)

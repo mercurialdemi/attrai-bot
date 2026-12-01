@@ -943,7 +943,7 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
                 lay.centered_v = lay.centered_v or lay_libero.centered_v
         if lay:
             # mai scritte illeggibili su Instagram: almeno ~36 px su 1080 (Gabriele 28/11, "scritta troppo piccola")
-            minimo = int(original.width * 0.033)
+            minimo = int(original.width * textslide.MIN_CORPO)
             if lay.size < minimo:
                 log.info("Slide %s: corpo %s sotto il minimo leggibile, porto a %s", slide.get("numero"), lay.size, minimo)
                 lay.size = minimo

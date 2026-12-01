@@ -34,11 +34,11 @@ PROMPT = (
     "Create a NEW vertical 4:5 illustration in EXACTLY the same art style, colors and rendering as the reference "
     "image (same kind of drawing, same lighting, same mood). Scene: a confident, well-dressed man, the kind of "
     "character that appears in the reference style, standing or sitting and proudly holding up {n} towards the "
-    "viewer. The books are seen from the front, slightly tilted, really GRIPPED by the hands like a real book: "
-    "fingers wrapped around the side edges and the thumbs resting ON the front cover near its outer edges, "
-    "covering only a small part of the edge, never the middle (the 3D thickness will be added later, do not draw it). "
+    "viewer. The books are seen from the front, slightly tilted, really HELD in the hands like a real book: the "
+    "hands grip the book from BEHIND and from the side edges / bottom edge, so NO finger and NO thumb touches or "
+    "covers the front cover at all (the 3D thickness will be added later, do not draw it). "
     "Each book's FRONT COVER must be a perfectly flat, solid, pure bright green (#00FF00) rectangle, "
-    "with no texture and no drawing on it; only the thumbs may overlap it. "
+    "with no texture and no drawing on it; nothing at all may overlap it, not even a fingertip. "
     "The background is a stylish city/office setting in the same style. "
     "IMPORTANT: absolutely NO text, letters, numbers, logos or speech bubbles anywhere in the image. "
     "Keep the top 30% of the image and the bottom 16% of the image calm and simple (sky, wall or floor), "
@@ -241,7 +241,8 @@ def _paste_covers(img: Image.Image, quads: list[np.ndarray], covers: list[Path],
         m = np.zeros((H, W), np.uint8)
         cv2.fillConvexPoly(m, q.astype(np.int32), 255)
         out[m > 0] = warped[m > 0]
-    rimetti = (davanti > 0) | (intorno > 0)
+    # Gabriele 01/12: le dita NON devono stare sulla copertina, il personaggio tiene il libro da dietro e dai lati
+    rimetti = intorno > 0
     out[rimetti] = orig[rimetti]
     # dita "tinte di verde" dal riquadro verde (post Reset del 30/11: mani dell'angelo verdi): attorno ai libri
     # il verde che domina su rosso e blu si riporta neutro (despill), la pelle torna del suo colore
@@ -368,7 +369,7 @@ def _texts(img: Image.Image, text: str, font_path: Path = COMIC) -> Image.Image:
     # testo + chiusura in basso
     fb = ImageFont.truetype(str(BODY), int(W * 0.04))
     fc = ImageFont.truetype(str(MARKER), int(W * 0.058))
-    min_b, min_c = int(W * 0.028), int(W * 0.036)
+    min_b, min_c = int(W * 0.042), int(W * 0.046)   # mai sotto il minimo leggibile (01/12)
     while True:
         lines_b = _wrap(d, body, fb, inner) if body else []
         lines_c = _wrap(d, close, fc, inner) if close else []
@@ -432,7 +433,7 @@ def _texts_sopra(img: Image.Image, text: str, font_path: Path = COMIC) -> Image.
             (_wrap(d, close, fc, inner) if close else [])
         tot = (int(sh * 1.12) * len(lh_) + int(sb * 1.25) * len(lb_) + int(sc * 1.15) * len(lc_)
                + int(W * 0.03) * (bool(lb_) + bool(lc_)) + int(W * 0.05))
-        if tot <= max_h or sb <= int(W * 0.026):
+        if tot <= max_h or sb <= int(W * 0.042):
             break
         sh, sb, sc = max(int(W * 0.04), sh - 2), sb - 1, max(int(W * 0.03), sc - 2)
     box = (margin, int(H * 0.03), W - margin, int(H * 0.03) + tot)
