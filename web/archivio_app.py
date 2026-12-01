@@ -106,6 +106,75 @@ def segna(path: str, pubblicato: bool) -> None:
     schede(forza=True)
 
 
+def _deposito() -> int:
+    r = http.get(f"{API}/repos/{REPO}/contents/_config/deposito.json", headers=_gh(), params={"ref": RAMO})
+    if r.status_code != 200:
+        raise RuntimeError("il bot non ha ancora impostato la chat deposito: riavvialo una volta")
+    return int(json.loads(base64.b64decode(r.json()["content"]))["chat"])
+
+
+def su_telegram(chat: int, nome: str, dati: bytes) -> dict:
+    """Appoggia il file su Telegram (come fa il bot), tiene il file_id e cancella subito il messaggio."""
+    r = http.post(f"https://api.telegram.org/bot{TG}/sendDocument",
+                  data={"chat_id": str(chat), "disable_notification": "true"},
+                  files={"document": (nome, dati)}, timeout=120)
+    j = r.json()
+    if not j.get("ok"):
+        raise RuntimeError(f"Telegram: {j.get('description', 'errore')}")
+    m = j["result"]
+    doc = m["document"]
+    try:
+        http.post(f"https://api.telegram.org/bot{TG}/deleteMessage", data={"chat_id": str(chat), "message_id": m["message_id"]})
+    except Exception:
+        pass
+    th = doc.get("thumbnail") or doc.get("thumb") or {}
+    return {"file": doc["file_id"], "anteprima": th.get("file_id") or doc["file_id"], "nome": nome}
+
+
+def aggiungi(campi: dict, files: list[tuple[str, str, bytes]]) -> str:
+    pagina = campi.get("pagina", "")
+    if pagina not in {p["id"] for p in pagine()}:
+        raise ValueError("pagina sconosciuta")
+    genere = "storie" if campi.get("genere") == "storie" else "post"
+    validi = {"post": ("didattici", "virali"), "storie": ("vendita", "didattica")}[genere]
+    categoria = campi.get("categoria") if campi.get("categoria") in validi else validi[0]
+    slide_f = [f for f in files if f[0] == "slide"]
+    if not slide_f:
+        raise ValueError("nessuna slide")
+    chat = _deposito()
+    slide = [su_telegram(chat, nome, dati) for _, nome, dati in slide_f]
+    canva = next((su_telegram(chat, nome, dati)["file"] for k, nome, dati in files if k == "canva"), None)
+    ora = time.strftime("%Y%m%d_%H%M%S", time.gmtime())
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    scheda = {"job": f"m{ora}", "pagina": pagina, "genere": genere, "categoria": categoria,
+              "data": datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M"),
+              "titolo": (campi.get("titolo") or campi.get("descrizione") or "").strip().split("\n")[0][:90],
+              "descrizione": campi.get("descrizione", ""), "cta": {"tipo": "", "manuale": "", "frase": ""},
+              "slide": slide, "canva": canva, "fonte": "manuale", "pubblicato": False}
+    path = f"archivio/{pagina}/m{ora}.json"
+    http.put(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), json={
+        "message": f"Archivio: {pagina} {genere} aggiunto a mano", "branch": RAMO,
+        "content": base64.b64encode(json.dumps(scheda, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    schede(forza=True)
+    return path
+
+
+def leggi_form(tipo: str, corpo: bytes) -> tuple[dict, list]:
+    import email
+    from email import policy
+    msg = email.message_from_bytes(b"Content-Type: " + tipo.encode() + b"\r\n\r\n" + corpo, policy=policy.default)
+    campi, files = {}, []
+    for part in msg.iter_parts():
+        nome = part.get_param("name", header="content-disposition")
+        fn = part.get_filename()
+        if fn:
+            files.append((nome, fn, part.get_payload(decode=True) or b""))
+        else:
+            campi[nome] = (part.get_payload(decode=True) or b"").decode("utf-8", "replace")
+    return campi, files
+
+
 def file_tg(file_id: str) -> bytes:
     dest = CACHE / hashlib.sha1(file_id.encode()).hexdigest()
     if dest.exists():
@@ -183,6 +252,8 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         n = int(self.headers.get("Content-Length") or 0)
+        if n > 120_000_000:
+            return self._json({"errore": "file troppo grandi (max 120 MB in tutto)"}, 413)
         corpo = self.rfile.read(n) if n else b""
         if u.path == "/login":
             pw = parse_qs(corpo.decode()).get("password", [""])[0]
@@ -196,6 +267,12 @@ class H(BaseHTTPRequestHandler):
                               "text/html; charset=utf-8")
         if not self._ok():
             return self._json({"errore": "accesso"}, 401)
+        if u.path == "/api/carica":
+            try:
+                campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)
+                return self._json({"ok": True, "path": aggiungi(campi, files)})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 400)
         if u.path == "/api/pubblicato":
             try:
                 d = json.loads(corpo or b"{}")

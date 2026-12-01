@@ -1733,6 +1733,12 @@ def main():
             for cid in destinatari:
                 asyncio.run_coroutine_threadsafe(application.bot.send_message(cid, testo), loop)
         costi.avvisa = _avvisa
+        try:   # il sito dell'archivio carica le slide aggiunte a mano su questa chat (Gabriele 01/12)
+            from bot import archivio
+            if destinatari:
+                archivio.deposito(min(config.ALLOWED_USER_IDS or destinatari))
+        except Exception:
+            log.exception("Archivio: deposito non impostato")
         try:
             await application.bot.set_my_commands(
                 [BotCommand(c, short) for _g, cmds in COMMANDS for c, short, _l in cmds])

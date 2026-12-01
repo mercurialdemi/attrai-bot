@@ -101,3 +101,28 @@ def registra(job_id, post: dict, messaggi: list, canva=None, genere: str = "post
             log.warning("Archivio: post %s non salvato (%s)", job_id, e)
 
     threading.Thread(target=lavoro, daemon=True).start()
+
+
+def deposito(chat_id: int) -> None:
+    """Dice al sito dell'archivio in quale chat Telegram appoggiare le slide caricate a mano (servono i file_id).
+    I messaggi vengono cancellati subito dopo: il file resta su Telegram."""
+    if not attivo():
+        return
+
+    def lavoro():
+        try:
+            with httpx.Client(timeout=30) as http:
+                _ramo(http)
+                url = f"{API}/repos/{config.GITHUB_REPO}/contents/_config/deposito.json"
+                r = http.get(url, headers=_h(), params={"ref": RAMO})
+                if r.status_code == 200 and json.loads(base64.b64decode(r.json()["content"])).get("chat") == chat_id:
+                    return
+                body = {"message": "Archivio: chat deposito", "branch": RAMO,
+                        "content": base64.b64encode(json.dumps({"chat": chat_id}).encode()).decode()}
+                if r.status_code == 200:
+                    body["sha"] = r.json()["sha"]
+                http.put(url, headers=_h(), json=body).raise_for_status()
+        except Exception as e:
+            log.warning("Archivio: deposito non scritto (%s)", e)
+
+    threading.Thread(target=lavoro, daemon=True).start()

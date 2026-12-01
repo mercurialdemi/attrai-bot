@@ -71,11 +71,31 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .caption{white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;user-select:text}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:99px;font:600 13px var(--text);z-index:40}
 .loading{color:var(--muted);padding:40px 0;text-align:center}
+header.top .count{margin-left:auto;white-space:nowrap}
+@media (max-width:480px){header.top .count{display:none}}
+.add{border:0;background:var(--gold);color:#14110d;font:700 13px var(--text);padding:9px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.form{padding:4px 16px 8px;display:grid;gap:14px}
+.form label.t{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.form select,.form textarea{width:100%;font:15px var(--text);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px}
+.form textarea{min-height:140px;resize:vertical;line-height:1.45}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 14px var(--text);padding:10px;border-radius:10px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--fg);box-shadow:inset 0 0 0 1px var(--gold)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;font-size:14px}
+.drop.over{border-color:var(--gold);color:var(--fg)}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.thumbs div{position:relative;aspect-ratio:4/5;background:var(--surface);border-radius:6px;overflow:hidden}
+.thumbs.st div{aspect-ratio:9/16}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs span{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.65);color:#fff;font:700 10px var(--text);padding:1px 5px;border-radius:99px}
+.thumbs button{position:absolute;right:3px;top:3px;border:0;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:12px;line-height:1}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.err{color:#e07a6a;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><h1>Archivio</h1><span class="count" id="count"></span></header>
+  <header class="top"><h1>Archivio</h1><span class="count" id="count"></span><button class="add" id="add">+ Aggiungi</button></header>
   <nav class="pages" id="pages" aria-label="Pagine"></nav>
   <div class="sez" role="group" aria-label="Tipo">
     <button data-g="post" aria-pressed="true">Post<b id="g-post"></b></button>
@@ -97,7 +117,7 @@ try{page=localStorage.getItem("arch_page");gen=localStorage.getItem("arch_gen")|
 const GRUPPI={post:[["didattici","Didattici","CTA al manuale · vendono"],["virali","Virali","CTA segui · portano follower"]],
   storie:[["vendita","Vendita","Sticker link al manuale"],["didattica","Didattiche","Valore e domande"]]};
 const genDi=x=>x.genere==="storie"?"storie":"post";
-const grpDi=x=>x.genere==="storie"?(x.categoria==="vendita"?"vendita":"didattica"):((x.cta&&x.cta.tipo&&x.cta.tipo!=="segui")||(x.cta&&x.cta.manuale)?"didattici":"virali");
+const grpDi=x=>x.genere==="storie"?(x.categoria==="vendita"?"vendita":"didattica"):x.categoria||((x.cta&&x.cta.tipo&&x.cta.tipo!=="segui")||(x.cta&&x.cta.manuale)?"didattici":"virali");
 const P=id=>PAGES.find(x=>x.id===id)||{nome:id,colore:"#888",sigla:"?"};
 const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dataIt=d=>{const m=(d||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}`:""};
@@ -155,6 +175,51 @@ document.addEventListener("click",e=>{
   const ch=e.target.closest(".chip"); if(ch){filtro=ch.dataset.f;render();return}
   const t=e.target.closest(".tile"); if(t) openPost(t.dataset.path);
 });
+function openAdd(){
+  const sh=document.getElementById("sheet"); let g=gen, k=grp[gen], files=[], canva=null;
+  const draw=()=>{
+    sh.innerHTML=`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Aggiungi">
+    <div class="sheet-head"><div class="who"><b>Aggiungi ${g==="storie"?"storie":"un post"}</b><span>Fatto fuori dal bot: finisce nell'archivio come gli altri</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
+    <div class="form">
+      <div><label class="t" for="a-pg">Pagina</label><select id="a-pg">${PAGES.map(p=>`<option value="${p.id}" ${p.id===page?"selected":""}>${esc(p.nome)}</option>`).join("")}</select></div>
+      <div><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Tipo</span>
+        <div class="seg" id="a-g"><button data-v="post" aria-pressed="${g==="post"}">Post</button><button data-v="storie" aria-pressed="${g==="storie"}">Storie</button></div>
+        <div class="seg" id="a-k" style="margin-top:6px">${GRUPPI[g].map(([v,n])=>`<button data-v="${v}" aria-pressed="${k===v}">${n}</button>`).join("")}</div></div>
+      <div><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${g==="storie"?"Storie":"Slide"} (in ordine)</span>
+        <div class="drop" id="drop">Trascina qui le immagini o <u>sceglile</u><input type="file" id="a-f" accept="image/*" multiple hidden></div>
+        <div class="thumbs ${g==="storie"?"st":""}" id="th">${files.map((f,i)=>`<div><img src="${f.url}" alt=""><span>${i+1}</span><button data-rm="${i}" aria-label="Togli">×</button></div>`).join("")}</div>
+        <div class="hint">Vanno in ordine di nome file: rinominale 01, 02, 03… se serve.</div></div>
+      <div><label class="t" for="a-d">${g==="storie"?"Istruzioni (sticker, link)":"Descrizione"}</label><textarea id="a-d">${esc(desc)}</textarea></div>
+      <div><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">File per Canva (facoltativo)</span>
+        <button class="btn" id="a-cv" style="width:100%">${canva?esc(canva.name):"Scegli file"}</button><input type="file" id="a-cvf" hidden></div>
+      <div class="err" id="a-err"></div>
+      <button class="btn primary" id="a-ok">Aggiungi all'archivio</button>
+    </div></div></div>`;
+    sh.hidden=false;
+    const $=id=>document.getElementById(id), fin=$("a-f");
+    $("close").onclick=()=>{sh.hidden=true;sh.innerHTML=""}; $("bg").onclick=e=>{if(e.target.id==="bg"){sh.hidden=true;sh.innerHTML=""}};
+    $("a-d").oninput=e=>desc=e.target.value; $("a-pg").onchange=e=>pg=e.target.value;
+    $("a-g").onclick=e=>{const b=e.target.closest("button");if(b){g=b.dataset.v;k=GRUPPI[g][0][0];draw()}};
+    $("a-k").onclick=e=>{const b=e.target.closest("button");if(b){k=b.dataset.v;draw()}};
+    $("th").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){files.splice(+b.dataset.rm,1);draw()}};
+    const add=l=>{[...l].filter(f=>f.type.startsWith("image/")).forEach(f=>files.push({f,url:URL.createObjectURL(f),name:f.name}));files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));draw()};
+    const d=$("drop"); d.onclick=()=>fin.click(); fin.onchange=()=>add(fin.files);
+    d.ondragover=e=>{e.preventDefault();d.classList.add("over")}; d.ondragleave=()=>d.classList.remove("over");
+    d.ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+    $("a-cv").onclick=()=>$("a-cvf").click(); $("a-cvf").onchange=e=>{canva=e.target.files[0]||null;draw()};
+    $("a-ok").onclick=async e=>{
+      if(!files.length){$("a-err").textContent="Aggiungi almeno un'immagine.";return}
+      const b=e.currentTarget;b.disabled=true;b.textContent="Carico "+files.length+" file…";
+      const fd=new FormData(); fd.append("pagina",pg);fd.append("genere",g);fd.append("categoria",k);fd.append("descrizione",desc);
+      files.forEach((x,i)=>fd.append("slide",x.f,String(i+1).padStart(2,"0")+"_"+x.name)); if(canva) fd.append("canva",canva,canva.name);
+      try{const r=await fetch("/api/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
+        if(!r.ok) throw new Error(j.errore||"errore "+r.status);
+        sh.hidden=true;sh.innerHTML="";page=pg;gen=g;grp[g]=k;filtro="todo";await load();toast("Aggiunto all'archivio")}
+      catch(err){$("a-err").textContent="Non caricato: "+err.message;b.disabled=false;b.textContent="Aggiungi all'archivio"}};
+  };
+  let desc="", pg=page; draw();
+}
+document.getElementById("add").onclick=openAdd;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const s=document.getElementById("sheet");s.hidden=true;s.innerHTML=""}});
 load().catch(()=>{document.getElementById("grid").innerHTML='<div class="empty">Non riesco a caricare i post. Ricarica la pagina tra qualche secondo.</div>'});
 </script>
