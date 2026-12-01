@@ -347,6 +347,12 @@ async def send_post(bot, chat_id: int, job_id: int, post: dict, paths: list[Path
                     con_descrizione: bool = True) -> None:
     """Invia slide, descrizione e riepilogo. Le slide fallite non vengono inviate.
     `numbers` = numero di slide di ogni percorso (se si invia solo una parte delle slide)."""
+    try:   # sempre nei 2200 caratteri di Instagram e sempre con gli hashtag finali (Gabriele 01/12)
+        from . import writer
+        post["descrizione"] = writer.descrizione_instagram(post.get("descrizione", ""))
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception("Controllo descrizione non riuscito")
     sent: list[Message] = []
     numbers_given = numbers is not None
     if not only_text:

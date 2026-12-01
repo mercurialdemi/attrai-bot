@@ -453,11 +453,68 @@ def _tool_call(system: str, content: list, tool: dict, model: str | None = None,
     raise RuntimeError("Claude non ha restituito il risultato.")
 
 
+IG_MAX = 2200          # limite di Instagram per la descrizione
+
+
+def descrizione_instagram(desc: str, brand: dict | None = None) -> str:
+    """Gabriele 01/12: la descrizione deve stare SEMPRE nei 2200 caratteri di Instagram e finire SEMPRE con gli
+    hashtag, su tutte le pagine. Se mancano si prendono dal bacino della pagina (i più vicini al testo); se è troppo
+    lunga si accorcia la spiegazione in mezzo, mai l'aggancio iniziale, la CTA o "Sei d'accordo con il post?"."""
+    import re as _re
+    brand = brand if brand is not None else load_brand()
+    testo = (desc or "").strip()
+    righe = testo.split("\n")
+    tags: list[str] = []
+    while righe and (not righe[-1].strip() or _re.fullmatch(r"(\s*#[\wÀ-ÿ]+[\s,]*)+", righe[-1])):
+        tags = _re.findall(r"#[\wÀ-ÿ]+", righe[-1]) + tags
+        righe.pop()
+    corpo = "\n".join(righe).strip()
+    tags = list(dict.fromkeys(t.lower() for t in tags))
+    if len(tags) < 3:
+        bacino = _re.findall(r"#[\wÀ-ÿ]+", str(brand.get("hashtag") or ""))
+        low = corpo.lower()
+        vicini = sorted(bacino, key=lambda h: -sum(1 for w in _re.findall(r"[a-zà-ÿ]{4,}", h[1:].lower()) if w in low
+                                                    or h[1:].lower()[:6] in low))
+        for h in vicini:
+            if len(tags) >= 5:
+                break
+            if h.lower() not in tags:
+                tags.append(h.lower())
+    tags = tags[:5]
+    coda = " ".join(tags)
+    spazio = IG_MAX - (len(coda) + 2 if coda else 0)
+    if len(corpo) > spazio:
+        par = [x for x in corpo.split("\n\n") if x.strip()]
+        protetti = {0, len(par) - 1}
+        for i, x in enumerate(par):        # CTA e domanda finale non si toccano
+            if _re.search(r"commenta|link in bio|sei d.accordo|segui", x, _re.I):
+                protetti.add(i)
+        while len("\n\n".join(par)) > spazio:
+            liberi = [i for i in range(len(par)) if i not in protetti]
+            if not liberi:
+                break
+            i = max(liberi, key=lambda j: len(par[j]))
+            frasi = _re.split(r"(?<=[.!?])\s+", par[i])
+            if len(frasi) > 1:
+                par[i] = " ".join(frasi[:-1])          # si toglie l'ultima frase del paragrafo più lungo
+            else:
+                par.pop(i)
+                protetti = {j - (1 if j > i else 0) for j in protetti}
+        corpo = "\n\n".join(par)
+        if len(corpo) > spazio:                        # caso estremo: si taglia a una frase intera
+            cut = corpo[:spazio]
+            corpo = cut[: max(cut.rfind(". ") + 1, cut.rfind("\n"), spazio - 200)].strip()
+    return (corpo + ("\n\n" + coda if coda else "")).strip()
+
+
 def _finalize(post: dict) -> dict:
     post["descrizione"] = clean_text(post.get("descrizione", ""))
-    if len(post["descrizione"]) > 2200:
-        cut = post["descrizione"][:2200]
-        post["descrizione"] = cut[: max(cut.rfind("\n"), cut.rfind(". ") + 1, 1800)].strip()
+    if len(post["descrizione"]) > IG_MAX:
+        try:
+            post["descrizione"] = descrizione_instagram(post["descrizione"])
+        except Exception:
+            cut = post["descrizione"][:IG_MAX]
+            post["descrizione"] = cut[: max(cut.rfind("\n"), cut.rfind(". ") + 1, 1800)].strip()
     for s in post.get("slides", []):
         s["testo"] = clean_text(s.get("testo", ""))
     post.setdefault("slide_da_rifare", [])
