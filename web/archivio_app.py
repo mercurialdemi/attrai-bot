@@ -214,6 +214,13 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/salute":
             return self._send(200, b"ok", "text/plain")
+        # app sulla schermata Home del telefono (Gabriele 01/12): manifest e icone sono pubblici, i dati no
+        if u.path == "/manifest.webmanifest":
+            return self._send(200, MANIFEST.encode(), "application/manifest+json")
+        if u.path in ("/icona-180.png", "/icona-192.png", "/icona-512.png", "/apple-touch-icon.png"):
+            nome = "icona-180.png" if u.path == "/apple-touch-icon.png" else u.path[1:]
+            return self._send(200, (Path(__file__).parent / nome).read_bytes(), "image/png",
+                              {"Cache-Control": "public, max-age=604800"})
         if not PASSWORD:
             return self._send(503, "Archivio chiuso: manca ARCHIVIO_PASSWORD nelle impostazioni di Render.".encode(),
                               "text/plain; charset=utf-8")
@@ -284,12 +291,18 @@ class H(BaseHTTPRequestHandler):
 
 
 LOGIN = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Archivio</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0d0c;color:#f3efe9;font-family:system-ui,sans-serif}
+<title>Archivio</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Archivio"><meta name="theme-color" content="#0e0d0c"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0d0c;color:#f3efe9;font-family:system-ui,sans-serif}
 form{display:grid;gap:10px;width:min(320px,90vw)}h1{font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin:0 0 6px}
 input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2a2724;background:#181614;color:inherit}
 button{background:#f3efe9;color:#0e0d0c;font-weight:600;cursor:pointer}.err{color:#e07a6a;margin:0}</style></head>
 <body><form method="post" action="/login"><h1>Archivio</h1><!--err--><input type="password" name="password" placeholder="Password" autofocus required>
 <button>Entra</button></form></body></html>"""
+
+MANIFEST = json.dumps({"name": "Archivio", "short_name": "Archivio", "start_url": "/", "scope": "/",
+                       "display": "standalone", "background_color": "#0e0d0c", "theme_color": "#0e0d0c",
+                       "icons": [{"src": "/icona-192.png", "sizes": "192x192", "type": "image/png"},
+                                 {"src": "/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]})
 
 PAGINA = (Path(__file__).parent / "archivio.html").read_text(encoding="utf-8")
 
