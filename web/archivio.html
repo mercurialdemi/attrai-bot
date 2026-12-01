@@ -21,10 +21,17 @@ header.top .count{color:var(--muted);font-size:13px}
 .page-btn .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--display);color:#fff}
 .page-btn[aria-pressed="true"]{border-color:var(--fg)}
 .filters{display:flex;gap:6px;margin:14px 0 12px}
-.sez{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
-.sez button{border:0;background:transparent;color:var(--muted);font:600 13px var(--text);padding:9px 4px;border-radius:9px;cursor:pointer;white-space:nowrap}
-.sez button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
-.sez b{margin-left:4px;font-weight:600;color:var(--todo)}
+.sez{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.sez button{border:0;background:transparent;color:var(--muted);font:600 15px var(--display);letter-spacing:1px;text-transform:uppercase;padding:11px 4px;border-radius:11px;cursor:pointer}
+.sez button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.sez b{margin-left:6px;font:700 11px var(--text);vertical-align:2px;color:var(--todo)}
+.sez button[aria-pressed="true"] b{color:var(--bg);opacity:.7}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sub button{text-align:left;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;min-width:0}
+.sub button b{font:600 14px var(--text);display:flex;justify-content:space-between;gap:6px}
+.sub button b i{font-style:normal;color:var(--todo);font-variant-numeric:tabular-nums}
+.sub button span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub button[aria-pressed="true"]{border-color:var(--gold);background:var(--surface);box-shadow:inset 3px 0 0 var(--gold)}
 .grid.st .tile,.car.st > div{aspect-ratio:9/16}
 .car.st > div{max-height:68vh}
 .chip{border:0;background:transparent;color:var(--muted);font:600 13px var(--text);padding:6px 10px;border-radius:8px;cursor:pointer}
@@ -69,11 +76,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <div class="wrap">
   <header class="top"><h1>Archivio</h1><span class="count" id="count"></span></header>
   <nav class="pages" id="pages" aria-label="Pagine"></nav>
-  <div class="sez" role="group" aria-label="Sezione">
-    <button data-s="post" aria-pressed="true">Post<b id="s-post"></b></button>
-    <button data-s="vendita" aria-pressed="false">Storie vendita<b id="s-vendita"></b></button>
-    <button data-s="didattica" aria-pressed="false">Storie didattiche<b id="s-didattica"></b></button>
+  <div class="sez" role="group" aria-label="Tipo">
+    <button data-g="post" aria-pressed="true">Post<b id="g-post"></b></button>
+    <button data-g="storie" aria-pressed="false">Storie<b id="g-storie"></b></button>
   </div>
+  <div class="sub" id="sub" role="group" aria-label="Gruppo"></div>
   <div class="filters" role="group" aria-label="Filtro">
     <button class="chip" data-f="todo" aria-pressed="true" id="f-todo">Da pubblicare<b id="n-todo"></b></button>
     <button class="chip" data-f="done" aria-pressed="false" id="f-done">Pubblicati<b id="n-done"></b></button>
@@ -84,9 +91,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <div id="sheet" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <script>
-let PAGES=[],POSTS=[],page=null,filtro="todo",sez="post";
-try{page=localStorage.getItem("arch_page");sez=localStorage.getItem("arch_sez")||"post"}catch(e){}
-const sezDi=x=>x.genere==="storie"?(x.categoria==="vendita"?"vendita":"didattica"):"post";
+let PAGES=[],POSTS=[],page=null,filtro="todo",gen="post",grp={post:"didattici",storie:"vendita"};
+try{page=localStorage.getItem("arch_page");gen=localStorage.getItem("arch_gen")||"post";Object.assign(grp,JSON.parse(localStorage.getItem("arch_grp")||"{}"))}catch(e){}
+const GRUPPI={post:[["didattici","Didattici","CTA al manuale · vendono"],["virali","Virali","CTA segui · portano follower"]],
+  storie:[["vendita","Vendita","Sticker link al manuale"],["didattica","Didattiche","Valore e domande"]]};
+const genDi=x=>x.genere==="storie"?"storie":"post";
+const grpDi=x=>x.genere==="storie"?(x.categoria==="vendita"?"vendita":"didattica"):((x.cta&&x.cta.tipo&&x.cta.tipo!=="segui")||(x.cta&&x.cta.manuale)?"didattici":"virali");
 const P=id=>PAGES.find(x=>x.id===id)||{nome:id,colore:"#888",sigla:"?"};
 const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dataIt=d=>{const m=(d||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}`:""};
@@ -100,9 +110,11 @@ async function load(){
 function render(){
   document.getElementById("pages").innerHTML=PAGES.map(pg=>{const n=POSTS.filter(x=>x.pagina===pg.id&&!x.pubblicato).length;
     return `<button class="page-btn" aria-pressed="${pg.id===page}" data-p="${pg.id}"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span>${esc(pg.nome)}${n?` <span style="color:var(--todo)">· ${n}</span>`:""}</button>`}).join("");
-  ["post","vendita","didattica"].forEach(k=>{document.getElementById("s-"+k).textContent=POSTS.filter(x=>x.pagina===page&&sezDi(x)===k&&!x.pubblicato).length||"";document.querySelector(`.sez [data-s="${k}"]`).setAttribute("aria-pressed",k===sez)});
-  const isSt=sez!=="post"; document.getElementById("grid").classList.toggle("st",isSt);
-  const mine=POSTS.filter(x=>x.pagina===page&&sezDi(x)===sez), todo=mine.filter(x=>!x.pubblicato), done=mine.filter(x=>x.pubblicato);
+  const qui=POSTS.filter(x=>x.pagina===page), aperti=k=>qui.filter(x=>!x.pubblicato&&k(x)).length||"";
+  ["post","storie"].forEach(g=>{document.getElementById("g-"+g).textContent=aperti(x=>genDi(x)===g);document.querySelector(`.sez [data-g="${g}"]`).setAttribute("aria-pressed",g===gen)});
+  document.getElementById("sub").innerHTML=GRUPPI[gen].map(([k,n,d])=>`<button data-k="${k}" aria-pressed="${grp[gen]===k}"><b>${n}<i>${aperti(x=>genDi(x)===gen&&grpDi(x)===k)}</i></b><span>${d}</span></button>`).join("");
+  const isSt=gen==="storie"; document.getElementById("grid").classList.toggle("st",isSt);
+  const mine=qui.filter(x=>genDi(x)===gen&&grpDi(x)===grp[gen]), todo=mine.filter(x=>!x.pubblicato), done=mine.filter(x=>x.pubblicato);
   document.getElementById("n-todo").textContent=todo.length;document.getElementById("n-done").textContent=done.length;document.getElementById("n-all").textContent=mine.length;
   document.getElementById("count").textContent=`${POSTS.filter(x=>!x.pubblicato).length} da pubblicare in tutto`;
   ["todo","done","all"].forEach(f=>document.getElementById("f-"+f).setAttribute("aria-pressed",f===filtro));
@@ -137,7 +149,8 @@ function openPost(path){
 }
 document.addEventListener("click",e=>{
   const pb=e.target.closest(".page-btn"); if(pb){page=pb.dataset.p;try{localStorage.setItem("arch_page",page)}catch(_){};render();return}
-  const sb=e.target.closest(".sez button"); if(sb){sez=sb.dataset.s;try{localStorage.setItem("arch_sez",sez)}catch(_){};render();return}
+  const sb=e.target.closest(".sez button"); if(sb){gen=sb.dataset.g;try{localStorage.setItem("arch_gen",gen)}catch(_){};render();return}
+  const gb=e.target.closest(".sub button"); if(gb){grp[gen]=gb.dataset.k;try{localStorage.setItem("arch_grp",JSON.stringify(grp))}catch(_){};render();return}
   const ch=e.target.closest(".chip"); if(ch){filtro=ch.dataset.f;render();return}
   const t=e.target.closest(".tile"); if(t) openPost(t.dataset.path);
 });
