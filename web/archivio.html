@@ -17,6 +17,7 @@ header.top h1{font-family:var(--display);font-weight:600;font-size:26px;letter-s
 header.top .count{color:var(--muted);font-size:13px}
 .pages{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
 .pages::-webkit-scrollbar{display:none}
+@media (min-width:700px){.pages{flex-wrap:wrap;overflow:visible}}
 .page-btn{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px 6px 6px;font:600 13px var(--text);cursor:pointer}
 .page-btn .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--display);color:#fff}
 .page-btn[aria-pressed="true"]{border-color:var(--fg)}
