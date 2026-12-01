@@ -124,7 +124,7 @@ class H(BaseHTTPRequestHandler):
 
     def _ok(self) -> bool:
         if not PASSWORD:
-            return True
+            return False          # senza password il sito resta chiuso
         c = SimpleCookie(self.headers.get("Cookie", ""))
         return "arch" in c and hmac.compare_digest(c["arch"].value, _chiave())
 
@@ -145,6 +145,9 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/salute":
             return self._send(200, b"ok", "text/plain")
+        if not PASSWORD:
+            return self._send(503, "Archivio chiuso: manca ARCHIVIO_PASSWORD nelle impostazioni di Render.".encode(),
+                              "text/plain; charset=utf-8")
         if not self._ok():
             return self._send(200, LOGIN.encode(), "text/html; charset=utf-8")
         try:
