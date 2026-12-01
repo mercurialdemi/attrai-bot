@@ -52,6 +52,7 @@ header.top .count{color:var(--muted);font-size:13px}
 .tile .n{position:absolute;top:6px;right:7px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:99px}
 .state{display:inline-flex;align-items:center;gap:5px}.dot{width:8px;height:8px;border-radius:50%}
 .dot.todo{background:var(--todo)}.dot.done{background:var(--ok)}
+.piu{grid-column:1/-1;margin:8px 0}
 .empty{grid-column:1/-1;padding:40px 10px;text-align:center;color:var(--muted)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -119,7 +120,7 @@ header.top .count{margin-left:auto;white-space:nowrap}
 <div id="sheet" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <script>
-let PAGES=[],POSTS=[],page=null,filtro="todo",gen="post",grp={post:"didattici",storie:"vendita"};
+let vecchiTutti=false,PAGES=[],POSTS=[],page=null,filtro="todo",gen="post",grp={post:"didattici",storie:"vendita"};
 try{page=localStorage.getItem("arch_page");gen=localStorage.getItem("arch_gen")||"post";Object.assign(grp,JSON.parse(localStorage.getItem("arch_grp")||"{}"))}catch(e){}
 const GRUPPI={post:[["didattici","Didattici","CTA al manuale · vendono"],["virali","Virali","CTA segui · portano follower"]],
   storie:[["vendita","Vendita","Sticker link al manuale"],["didattica","Didattiche","Valore e domande"]]};
@@ -146,8 +147,15 @@ function render(){
   document.getElementById("n-todo").textContent=todo.length;document.getElementById("n-done").textContent=done.length;document.getElementById("n-all").textContent=mine.length;
   document.getElementById("count").textContent=`${POSTS.filter(x=>!x.pubblicato).length} da pubblicare in tutto`;
   ["todo","done","all"].forEach(f=>document.getElementById("f-"+f).setAttribute("aria-pressed",f===filtro));
-  const list=filtro==="todo"?todo:filtro==="done"?done:mine;
-  document.getElementById("grid").innerHTML=list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?"Pubblicato":"Da fare"}</span></span></button>`).join(""):`<div class="empty">${filtro==="todo"?"Niente da pubblicare qui.":(isSt?"Nessuna storia qui per ora.":"Nessun post qui per ora.")}</div>`;
+  // pubblicati: prima solo gli ultimi 30 giorni, i più vecchi con un tasto (restano tutti salvati)
+  const limite=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  const vecchio=x=>x.pubblicato&&(x.data||"").slice(0,10)<limite;
+  let list=filtro==="todo"?todo:filtro==="done"?done:mine;
+  const nascosti=vecchiTutti?0:list.filter(vecchio).length;
+  if(nascosti) list=list.filter(x=>!vecchio(x));
+  document.getElementById("grid").innerHTML=(list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?"Pubblicato":"Da fare"}</span></span></button>`).join(""):`<div class="empty">${filtro==="todo"?"Niente da pubblicare qui.":(isSt?"Nessuna storia qui per ora.":"Nessun post qui per ora.")}</div>`)
+    +(nascosti?`<button class="btn piu" id="piu">Mostra i più vecchi (${nascosti})</button>`:"");
+  const piu=document.getElementById("piu"); if(piu) piu.onclick=()=>{vecchiTutti=true;render()};
 }
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2200)}
 function openPost(path){
