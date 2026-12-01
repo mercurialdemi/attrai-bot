@@ -1,34 +1,675 @@
 {
  "giorno": "2026-12-01",
- "post_preparati": 2,
- "slide_totali": 32,
+ "post_preparati": 19,
+ "slide_totali": 175,
  "slide_fallite": 0,
  "lavorazione": {
-  "openai-testo": {
-   "totali": 3,
+  "blocchi-ricostruzione-codice": {
+   "totali": 9,
    "fallite": 0
   },
   "testo-su-sfondo-uniforme": {
-   "totali": 17,
+   "totali": 114,
    "fallite": 0
   },
   "cta-stile-post": {
-   "totali": 2,
+   "totali": 15,
    "fallite": 0
   },
   "blocchi-sfondo-pieno": {
+   "totali": 21,
+   "fallite": 0
+  },
+  "cta-illustrata": {
+   "totali": 3,
+   "fallite": 0
+  },
+  "openai-testo": {
    "totali": 7,
    "fallite": 0
   },
-  "blocchi-ricostruzione-codice": {
-   "totali": 2,
+  "blocchi-pulizia-codice": {
+   "totali": 4,
    "fallite": 0
   },
-  "blocchi-pulizia-codice": {
+  "creato-testo-su-nero": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "openai-codice": {
    "totali": 1,
    "fallite": 0
   }
  },
- "segnalazioni": [],
- "post_con_problemi": []
+ "segnalazioni": [
+  {
+   "job_id": 197,
+   "testo": "ancora non mstte le emoj",
+   "quando": "2026-11-28T17:07:50+00:00"
+  },
+  {
+   "job_id": 196,
+   "testo": "scritta troppo piccola",
+   "quando": "2026-11-28T23:32:38+00:00"
+  },
+  {
+   "job_id": 214,
+   "testo": "Non voglio mai le scritte così poccole",
+   "quando": "2026-12-01T13:22:21+00:00"
+  }
+ ],
+ "post_con_problemi": [
+  {
+   "job_id": 214,
+   "fonte": "https://www.instagram.com/p/Df0Iyl2Ewu2/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "HOW TO APPROACH A 10/10 WOMAN",
+     "testo": "COME PARLARE\nA UNA DONNA DA 10",
+     "blocchi": [
+      {
+       "x": 171,
+       "y": 835,
+       "w": 659,
+       "h": 103,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Stop asking her stupid questions like \"what's your favorite color.\"",
+     "testo": "Smettila di farle\ndomande stupide come\n\n“qual è il tuo\ncolore preferito?”",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 361,
+       "w": 600,
+       "h": 113,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 522,
+       "w": 450,
+       "h": 108,
+       "carattere": "normale",
+       "colore": "#A3472C",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "ASK LIKE A MAN.",
+     "testo": "FAI DOMANDE\nDA UOMO.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 435,
+       "w": 513,
+       "h": 141,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "20 Power Questions That Separate You From Every Other Guy:",
+     "testo": "20 domande forti\nche ti staccano\nda tutti gli altri:",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 405,
+       "w": 684,
+       "h": 181,
+       "carattere": "normale",
+       "colore": "#A3472C",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "1. What kind of life would you build if money stopped being a problem tomorrow?\n2. What's something you're secretly proud of but rarely talk about?",
+     "testo": "1. Che vita ti costruiresti\nse da domani i soldi non\nfossero più un problema?\n\n2. Di cosa vai fiera in segreto,\nanche se ne parli poco?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 317,
+       "w": 702,
+       "h": 162,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 518,
+       "w": 702,
+       "h": 161,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "3. What kind of people drain your energy the fastest?\n4. What experience changed how you see the world?",
+     "testo": "3. Quali persone ti svuotano\npiù in fretta?\n\n4. Quale esperienza ti ha cambiato\nil modo di vedere il mondo?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 372,
+       "w": 730,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 520,
+       "w": 745,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "5. What's something most people misunderstand about you?\n6. If you could master one skill instantly, what would it be?",
+     "testo": "5. Cosa di te\nfraintendono\nquasi tutti?\n\n6. Se potessi imparare una cosa\nall'istante, cosa sceglieresti?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 342,
+       "w": 668,
+       "h": 162,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 543,
+       "w": 785,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "7. What kind of lifestyle would actually make you happy long term?\n8. What's a place you visited that felt completely different than you expected?",
+     "testo": "7. Che vita\nti renderebbe felice davvero,\nnon solo per un po'?\n\n8. Qual è un posto che si è rivelato\ntutto diverso da come\nte lo immaginavi?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 317,
+       "w": 600,
+       "h": 162,
+       "carattere": "normale",
+       "colore": "#181409",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 518,
+       "w": 735,
+       "h": 161,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "9. What's something you believe that most people disagree with?\n10. What's a small thing that instantly improves your mood?",
+     "testo": "9. Su cosa la pensi\nal contrario di quasi tutti?\n\n10. Quale piccola cosa\nti mette subito di buon umore?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 382,
+       "w": 835,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 528,
+       "w": 800,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 10,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "11. When do you feel the most confident?\n12. What kind of people do you naturally respect?",
+     "testo": "11. Quando\nti senti più sicura di te?\n\n12. Che persone\nrispetti d'istinto?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 400,
+       "w": 530,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 548,
+       "w": 640,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#18140A",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 11,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "13. What kind of life would feel like a waste to you?\n14. What kind of partner actually brings out the best version of you?",
+     "testo": "13. Che vita ti\nsembrerebbe sprecata?\n\n14. Accanto a chi tiri fuori\nla parte migliore\ndi te?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 352,
+       "w": 712,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 500,
+       "w": 620,
+       "h": 162,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 12,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "15. What's something about you that people notice immediately?\n16. What kind of environment makes you feel most alive?",
+     "testo": "15. Qual è la prima cosa\nche la gente nota di te?\n\n16. In quali ambienti\nti senti più viva?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 382,
+       "w": 800,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 528,
+       "w": 770,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 13,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "17. What's a goal you've never told anyone about?\n18. What lesson did life teach you the hard way?",
+     "testo": "17. Che obiettivo hai\nche non hai mai detto a nessuno?\n\n18. Quale lezione hai imparato\na tue spese?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 382,
+       "w": 665,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 528,
+       "w": 635,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 14,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "19. What kind of memories do you want to look back on when you're older?\n20. What's something you'd regret never trying?",
+     "testo": "19. Quali ricordi vuoi avere,\nquando ti guarderai\nindietro?\n\n20. Cosa ti pentiresti\ndi non aver mai provato?",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 317,
+       "w": 690,
+       "h": 162,
+       "carattere": "normale",
+       "colore": "#191409",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 518,
+       "w": 680,
+       "h": 110,
+       "carattere": "normale",
+       "colore": "#19140A",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 15,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Here's what most men don't understand: Attraction isn't random.",
+     "testo": "Ecco cosa quasi nessun\nuomo capisce:\n\nL'attrazione non è un caso.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 391,
+       "w": 650,
+       "h": 88,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 552,
+       "w": 712,
+       "h": 44,
+       "carattere": "normale",
+       "colore": "#A3472C",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 16,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "The way you lead conversations determines how women see you. Most men never learn this.",
+     "testo": "Le donne ti giudicano\nda come guidi\nla conversazione.\n\nE quasi nessun uomo lo impara mai.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 395,
+       "w": 711,
+       "h": 147,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 581,
+       "w": 751,
+       "h": 44,
+       "carattere": "normale",
+       "colore": "#A3472C",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 17,
+     "via": "blocchi-pulizia-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "They talk too much. Ask boring questions. Kill attraction before it even starts. Then they wonder why they get friend-zoned or ignored.",
+     "testo": "Parlano troppo.\nFanno domande noiose.\n\nSpengono l'attrazione\nprima ancora che nasca.\n\nPoi si chiedono perché\nfiniscono nella friend zone\no ignorati.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 278,
+       "w": 600,
+       "h": 98,
+       "carattere": "normale",
+       "colore": "#18140A",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 420,
+       "w": 620,
+       "h": 93,
+       "carattere": "normale",
+       "colore": "#994B31",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 557,
+       "w": 640,
+       "h": 156,
+       "carattere": "normale",
+       "colore": "#19130A",
+       "colore_evidenziato": "#A3472C",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 18,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "But once you understand: female psychology attraction dynamics masculine frame conversational control Interactions become completely different.",
+     "testo": "Ma quando capisci\nla psicologia femminile,\nle dinamiche dell'attrazione,\nil frame maschile\ne come si guida una conversazione,\n\nle interazioni cambiano\ndel tutto.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 317,
+       "w": 711,
+       "h": 249,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 605,
+       "w": 560,
+       "h": 103,
+       "carattere": "normale",
+       "colore": "#A3472C",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 19,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Most men go their entire life guessing when it comes to women. A small percentage decide to learn the game properly.",
+     "testo": "Quasi tutti gli uomini\npassano la vita a tirare\na indovinare con le donne.\n\nPochi decidono di\nimparare il gioco sul serio.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 317,
+       "w": 656,
+       "h": 162,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 79,
+       "y": 518,
+       "w": 716,
+       "h": 127,
+       "carattere": "normale",
+       "colore": "#A3472C",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 20,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "THOSE MEN OPERATE ON A COMPLETELY DIFFERENT LEVEL.",
+     "testo": "QUEGLI UOMINI\nGIOCANO\nUN'ALTRA\nPARTITA.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 283,
+       "w": 831,
+       "h": 435,
+       "carattere": "normale",
+       "colore": "#1E1A17",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 21,
+     "via": "cta-stile-post",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "La prossima volta che ti siedi davanti a lei\ne le chiedi cosa fa nel weekend...\nti archivia tra i tanti prima del dessert.\n\nSe vuoi smettere di farle interviste\ne iniziare a guidare la conversazione...\ndevi cambiare il modo in cui\ninterpreti ogni interazione.\n\nNel mio manuale\n\"Diventa l'uomo a cui nessuna donna sa resistere\"\ntrovi le dinamiche psicologiche che spiegano\nperché alcune attenzioni aumentano l'attrazione\ne altre la distruggono, anche se sembrano giuste.\n\nDai un'occhiata al link in bi",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Se vuoi conquistare una donna di alto livello, smettila con le domande banali da colloquio tipo 'qual è il tuo colore preferito' e fai domande da uomo, che la facciano pensare e aprire. Il carosello dà 20 domande profonde e concrete da usare. Poi spiega che l'attrazione non è casuale: dipende da come guidi la conversazione. La maggior parte degli uomini lo ignora e finisce nella friend zone; i pochi che studiano psicologia femminile e dinamiche dell'attrazione giocano su un altro livello. Registro diretto, provocatorio e motivazionale.",
+   "descrizione": "Un uomo mi ha scritto: \"Due ore al tavolo con lei. Ha riso, ha parlato, è stata gentile. Il giorno dopo mi ha risposto con un pollice.\"\n\nConosci quella serata. Lavoro, città, serie tv, cosa fai nel weekend. Tu chiedi, lei risponde, e senti la tensione scendere come l'acqua da una vasca. Ti costa più di un appuntamento: ti costa la sensazione di essere stato uno dei tanti, quello simpatico che non le ha lasciato niente.\n\nQuelle domande lei le ha già sentite da dieci uomini questo mese. Ai suoi occhi stai compilando un modulo, e chi compila moduli non guida niente. Le domande del post invece la costringono a guardarsi dentro e a raccontare chi è davvero. A Harvard, nel 2012, Diana Tamir e Jason Mitchell hanno messo dei volontari in uno scanner: parlare di sé accendeva le stesse aree di ricompensa del cibo e del denaro, e pur di farlo rinunciavano a qualche soldo. Lei quella sensazione la lega a te.\n\nUna domanda forte sparata a freddo però resta un'intervista. Karen Huang e i colleghi di Harvard, nel 2017, hanno analizzato le conversazioni di uno speed dating: chi faceva più domande di approfondimento, quelle che riprendono ciò che l'altro ha appena detto, otteneva più secondi appuntamenti.\n\nGuidare vuol dire questo. Ne scegli una, non venti. Se ti dice che si sente viva in montagna, non passi alla numero diciassette: la provochi, le chiedi cosa ci fa una come lei in città, le racconti il tuo posto. Lei non valuta la domanda, valuta chi la fa. Se aspetti la sua risposta come un voto, anche la domanda migliore suona come una richiesta di approvazione.\n\nL'uomo che fa domande raccoglie informazioni. L'uomo che guida la conversazione si fa ricordare.\n\nQual è l'ultima serata da cui sei uscito sapendo tutto di lei e lasciandole niente di te? La prossima volta che ti siedi davanti a una donna che ti piace rifarai la stessa intervista con domande più belle, e lei ti risponderà con lo stesso pollice. Il problema non è cosa le chiedi ma da dove parli. Ho scritto un manuale che ti spiega come creare tensione in una conversazione e guidarla invece di subirla.",
+   "segnalazioni": [
+    "Non voglio mai le scritte così poccole"
+   ]
+  }
+ ]
 }
