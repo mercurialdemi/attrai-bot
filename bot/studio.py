@@ -1,0 +1,181 @@
+"""Studio Video, la parte che lavora (Gabriele 01/12): gira sul server del bot, a bassa priorità.
+
+Il sito (web/archivio_app.py, pagina /studio) carica clip e voce su Telegram e lascia una scheda
+"studio/<id>.json" nel ramo "archivio" con stato "in coda". Qui ogni 30 secondi si guarda se c'è un lavoro:
+si scaricano i file, si trascrive la voce per i sottotitoli (OpenAI, meno di 1 centesimo al minuto),
+si monta con video/monta.py in un processo a parte (nice 15, il bot ha sempre la precedenza), si rimanda il
+video su Telegram e la scheda diventa "pronto". Un lavoro alla volta.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import logging
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import httpx
+
+from . import archivio, config
+
+log = logging.getLogger(__name__)
+API = archivio.API
+TG = "https://api.telegram.org"
+CARTELLA = Path("/data/studio") if Path("/data").exists() else Path("/tmp/studio")
+_avviato = False
+
+
+def _h() -> dict:
+    return archivio._h()
+
+
+def _lavori(http: httpx.Client) -> list[tuple[str, str]]:
+    r = http.get(f"{API}/repos/{config.GITHUB_REPO}/contents/studio", headers=_h(), params={"ref": archivio.RAMO})
+    if r.status_code != 200:
+        return []
+    return [(x["path"], x["sha"]) for x in r.json() if x["name"].endswith(".json")]
+
+
+def _leggi(http: httpx.Client, path: str) -> tuple[dict, str]:
+    r = http.get(f"{API}/repos/{config.GITHUB_REPO}/contents/{path}", headers=_h(), params={"ref": archivio.RAMO})
+    r.raise_for_status()
+    return json.loads(base64.b64decode(r.json()["content"])), r.json()["sha"]
+
+
+def _scrivi(http: httpx.Client, path: str, dati: dict, sha: str) -> str:
+    r = http.put(f"{API}/repos/{config.GITHUB_REPO}/contents/{path}", headers=_h(), json={
+        "message": f"Studio: {path} {dati.get('stato')}", "branch": archivio.RAMO, "sha": sha,
+        "content": base64.b64encode(json.dumps(dati, ensure_ascii=False, indent=1).encode()).decode()})
+    r.raise_for_status()
+    return r.json()["content"]["sha"]
+
+
+def _scarica(http: httpx.Client, file_id: str, dest: Path) -> Path:
+    r = http.get(f"{TG}/bot{config.TELEGRAM_BOT_TOKEN}/getFile", params={"file_id": file_id})
+    r.raise_for_status()
+    p = r.json()["result"]["file_path"]
+    dest.write_bytes(http.get(f"{TG}/file/bot{config.TELEGRAM_BOT_TOKEN}/{p}", timeout=120).content)
+    return dest
+
+
+def _carica(http: httpx.Client, chat: int, path: Path) -> dict:
+    with path.open("rb") as f:
+        r = http.post(f"{TG}/bot{config.TELEGRAM_BOT_TOKEN}/sendDocument", timeout=300,
+                      data={"chat_id": str(chat), "disable_notification": "true",
+                            "disable_content_type_detection": "true"},
+                      files={"document": (path.name, f, "video/mp4")})
+    j = r.json()
+    if not j.get("ok"):
+        raise RuntimeError(f"Telegram: {j.get('description')}")
+    m = j["result"]
+    try:
+        http.post(f"{TG}/bot{config.TELEGRAM_BOT_TOKEN}/deleteMessage",
+                  data={"chat_id": str(chat), "message_id": m["message_id"]})
+    except Exception:
+        pass
+    doc = m.get("document") or m.get("video") or {}
+    th = doc.get("thumbnail") or doc.get("thumb") or {}
+    return {"file": doc["file_id"], "anteprima": th.get("file_id"), "mb": round(path.stat().st_size / 1e6, 1)}
+
+
+def _trascrivi(audio: Path) -> list[dict]:
+    if not config.OPENAI_API_KEY:
+        return []
+    from openai import OpenAI
+    with audio.open("rb") as f:
+        r = OpenAI(api_key=config.OPENAI_API_KEY).audio.transcriptions.create(
+            model="whisper-1", file=f, response_format="verbose_json", timestamp_granularities=["word"],
+            language="it")
+    try:
+        from . import costi
+        costi._aggiungi("trascrizione video", float(getattr(r, "duration", 0) or 0) / 60 * 0.006 * costi.EURO_PER_DOLLARO)
+    except Exception:
+        pass
+    return [{"word": w.word, "start": w.start, "end": w.end} for w in (getattr(r, "words", None) or [])]
+
+
+def _accento(pagina: str) -> str:
+    try:
+        from . import storie
+        return (storie.PALETTE_PAGINA.get(pagina) or {}).get("accento") or "#D9B46A"
+    except Exception:
+        return "#D9B46A"
+
+
+def _lavora(http: httpx.Client, path: str) -> None:
+    job, sha = _leggi(http, path)
+    if job.get("stato") != "in coda":
+        return
+    job["stato"], job["inizio"] = "in lavorazione", time.strftime("%Y-%m-%d %H:%M")
+    sha = _scrivi(http, path, job, sha)
+    cart = CARTELLA / job["id"]
+    shutil.rmtree(cart, ignore_errors=True)
+    cart.mkdir(parents=True, exist_ok=True)
+    try:
+        clip = [str(_scarica(http, c["file"], cart / f"clip{i:02d}.mp4")) for i, c in enumerate(job["clip"])]
+        audio = _scarica(http, job["audio"]["file"], cart / ("voce" + Path(job["audio"].get("nome", "a.mp3")).suffix)) \
+            if job.get("audio") else None
+        parole = _trascrivi(audio) if audio and job.get("sottotitoli", True) else []
+        uscita = cart / f"{job.get('pagina', 'video')}_{job['id']}.mp4"
+        lavoro = {"clip": clip, "audio": str(audio) if audio else None, "uscita": str(uscita),
+                  "accento": _accento(job.get("pagina", "")), "parole": parole,
+                  "sottotitoli": job.get("sottotitoli", True), "formato": job.get("formato", "9:16")}
+        (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
+        p = subprocess.run(["nice", "-n", "15", sys.executable, "-m", "video.monta", str(cart / "lavoro.json")],
+                           cwd=str(config.ROOT), capture_output=True, text=True, timeout=1800)
+        if p.returncode != 0 or not uscita.exists():
+            raise RuntimeError((p.stderr or "montaggio non riuscito").strip().splitlines()[-1][:300])
+        info = json.loads(p.stdout.strip().splitlines()[-1])
+        chat = json.loads(base64.b64decode(http.get(
+            f"{API}/repos/{config.GITHUB_REPO}/contents/_config/deposito.json", headers=_h(),
+            params={"ref": archivio.RAMO}).json()["content"]))["chat"]
+        job["video"] = _carica(http, int(chat), uscita)
+        job.update(stato="pronto", fine=time.strftime("%Y-%m-%d %H:%M"), info=info,
+                   sottotitoli_testo=" ".join(w["word"] for w in parole)[:4000])
+        log.info("Studio: video %s pronto (%s s)", job["id"], info.get("durata"))
+    except Exception as e:
+        log.exception("Studio: lavoro %s non riuscito", job.get("id"))
+        job.update(stato="errore", errore=str(e)[:300])
+    finally:
+        shutil.rmtree(cart, ignore_errors=True)
+    _, sha = _leggi(http, path)
+    _scrivi(http, path, job, sha)
+
+
+def _giro() -> None:
+    try:   # dopo un riavvio del bot: i lavori rimasti a metà tornano in coda
+        with httpx.Client(timeout=60) as http:
+            for path, _sha in _lavori(http):
+                job, sha = _leggi(http, path)
+                if job.get("stato") == "in lavorazione":
+                    job["stato"] = "in coda"
+                    _scrivi(http, path, job, sha)
+    except Exception as e:
+        log.warning("Studio: ripristino coda non riuscito (%s)", e)
+    while True:
+        try:
+            with httpx.Client(timeout=60) as http:
+                for path, _sha in sorted(_lavori(http)):
+                    try:
+                        job, _ = _leggi(http, path)
+                    except Exception:
+                        continue
+                    if job.get("stato") == "in coda":
+                        _lavora(http, path)
+                        break                      # uno alla volta, poi si ricontrolla
+        except Exception as e:
+            log.warning("Studio: controllo coda non riuscito (%s)", e)
+        time.sleep(30)
+
+
+def avvia() -> None:
+    global _avviato
+    if _avviato or not archivio.attivo():
+        return
+    _avviato = True
+    threading.Thread(target=_giro, daemon=True, name="studio-video").start()
+    log.info("Studio Video: in ascolto dei lavori")

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio Video</title>
+<link rel="manifest" href="/studio.webmanifest">
+<link rel="apple-touch-icon" href="/studio-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600&display=swap">
+<style>
+:root{--bg:#0e0d0c;--surface:#181614;--raised:#211e1b;--line:#2a2724;--fg:#f3efe9;--muted:#9a938a;--gold:#d9b46a;--ok:#58b07a;--todo:#e0a040;--err:#e07a6a;
+--display:"Oswald","Arial Narrow",Impact,sans-serif;--text:"Inter",system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark}
+@media (prefers-color-scheme: light){:root{--bg:#f6f4f1;--surface:#fff;--raised:#f1ede8;--line:#e4dfd8;--fg:#191715;--muted:#6f6860;--gold:#9a7428;--ok:#2f8a55;--todo:#b9761a;--err:#b8473a;color-scheme:light}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--text);margin:0;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:6px 14px}
+h1{font:600 26px var(--display);letter-spacing:.5px;margin:0;text-transform:uppercase}
+header a{color:var(--muted);font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+.pages{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.pages::-webkit-scrollbar{display:none}
+@media (min-width:700px){.pages{flex-wrap:wrap;overflow:visible}}
+.pg{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px 6px 6px;font:600 13px var(--text);cursor:pointer}
+.pg i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--display);font-style:normal;color:#fff}
+.pg[aria-pressed="true"]{border-color:var(--fg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font:600 14px var(--display);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;font-size:14px}
+.drop.over{border-color:var(--gold);color:var(--fg)}
+.drop b{color:var(--fg)}
+.list{display:grid;gap:6px;margin-top:10px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--raised);border-radius:10px;padding:8px 10px}
+.it span.n{font:600 13px var(--display);color:var(--gold);text-align:center}
+.it b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:var(--muted);font-size:12px;display:block}
+.it .acts{display:flex;gap:4px}
+.ib{border:0;background:var(--surface);color:var(--fg);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.seg{display:flex;gap:3px;background:var(--raised);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 13px var(--text);padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+label.chk input{accent-color:var(--gold);width:18px;height:18px}
+input.txt{width:100%;font:15px var(--text);color:var(--fg);background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.go{margin-top:14px;width:100%;border:0;border-radius:12px;background:var(--gold);color:#14110d;font:700 16px var(--text);padding:14px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:default}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.err{color:var(--err);font-size:13px;margin-top:8px}
+.job{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+.job:first-child{border-top:0;padding-top:0}
+.jh{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.jh b{display:block;font-size:15px}.jh small{color:var(--muted);font-size:12px}
+.pill{font:600 11px var(--text);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pill.coda,.pill.lav{background:rgba(224,160,64,.15);color:var(--todo)}
+.pill.ok{background:rgba(88,176,122,.15);color:var(--ok)}
+.pill.err{background:rgba(224,122,106,.15);color:var(--err)}
+video{width:100%;max-width:340px;aspect-ratio:9/16;background:#000;border-radius:12px;display:block}
+video.f45{aspect-ratio:4/5}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--raised);color:var(--fg);border-radius:10px;padding:10px 14px;font:600 13px var(--text);cursor:pointer}
+.btn.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.warn{font-size:13px;color:var(--todo)}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:99px;font:600 14px var(--text)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Studio Video</h1><a href="/">Archivio</a></header>
+  <div class="pages" id="pages" role="group" aria-label="Pagina"></div>
+
+  <section class="card">
+    <h2>1 · Clip (in ordine) e voce</h2>
+    <div class="drop" id="drop"><b>Tocca o trascina qui</b> le clip e il vocale<br><small>Ogni file al massimo 20 MB</small>
+      <input type="file" id="fin" accept="video/*,audio/*" multiple hidden></div>
+    <div class="list" id="list"></div>
+    <input class="txt" id="titolo" placeholder="Titolo (facoltativo), es. Il test della distanza" maxlength="80">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Formato" id="fmt"><button data-v="9:16" aria-pressed="true">9:16 Reel</button><button data-v="4:5" aria-pressed="false">4:5 Feed</button></div>
+      <label class="chk" for="subs"><input type="checkbox" id="subs" checked> Sottotitoli</label>
+    </div>
+    <button class="go" id="go">Monta il video</button>
+    <div class="err" id="err"></div>
+    <p class="note">Ogni pezzo di clip si usa una volta sola, tagli sulle pause della voce. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
+  </section>
+
+  <section class="card">
+    <h2>Video</h2>
+    <div id="jobs"><div class="empty">Carico…</div></div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let PAGES=[],page=null,files=[],audio=null,fmt="9:16",timer=null;
+try{page=localStorage.getItem("arch_page")}catch(e){}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function mb(n){return (n/1e6).toFixed(1)+" MB"}
+function drawPages(){
+  $("pages").innerHTML=PAGES.map(p=>`<button class="pg" data-id="${p.id}" aria-pressed="${p.id===page}"><i style="background:${p.colore}">${esc(p.sigla)}</i>${esc(p.nome)}</button>`).join("");
+}
+$("pages").onclick=e=>{const b=e.target.closest(".pg");if(!b)return;page=b.dataset.id;try{localStorage.setItem("arch_page",page)}catch(_){};drawPages();drawJobs()};
+function drawList(){
+  const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>Clip · ${mb(f.size)}</small></div><div class="acts"><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
+  if(audio) it.push(`<div class="it"><span class="n">♪</span><div style="min-width:0"><b>${esc(audio.name)}</b><small>Voce · ${mb(audio.size)}</small></div><div class="acts"><button class="ib" data-rma="1" aria-label="Togli">×</button></div></div>`);
+  $("list").innerHTML=it.join("");
+}
+$("list").onclick=e=>{const u=e.target.closest("[data-up]"),r=e.target.closest("[data-rm]"),a=e.target.closest("[data-rma]");
+  if(u){const i=+u.dataset.up;if(i>0)[files[i-1],files[i]]=[files[i],files[i-1]]}
+  if(r)files.splice(+r.dataset.rm,1); if(a)audio=null; drawList()};
+function add(list){
+  for(const f of list){
+    if(f.size>19.5e6){$("err").textContent=`${f.name} supera i 20 MB: esportala più leggera.`;continue}
+    if(f.type.startsWith("audio/")||/\.(mp3|m4a|wav|aac|ogg|opus)$/i.test(f.name)) audio=f; else files.push(f);
+  }
+  files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})); drawList();
+}
+const d=$("drop"); d.onclick=()=>$("fin").click(); $("fin").onchange=()=>{add($("fin").files);$("fin").value=""};
+d.ondragover=e=>{e.preventDefault();d.classList.add("over")}; d.ondragleave=()=>d.classList.remove("over");
+d.ondrop=e=>{e.preventDefault();d.classList.remove("over");add(e.dataTransfer.files)};
+$("fmt").onclick=e=>{const b=e.target.closest("button");if(!b)return;fmt=b.dataset.v;$("fmt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("go").onclick=async()=>{
+  $("err").textContent="";
+  if(!files.length){$("err").textContent="Aggiungi almeno una clip.";return}
+  const b=$("go");b.disabled=true;b.textContent=`Carico ${files.length+(audio?1:0)} file…`;
+  const fd=new FormData();fd.append("pagina",page);fd.append("formato",fmt);fd.append("sottotitoli",$("subs").checked?"1":"0");fd.append("titolo",$("titolo").value);
+  files.forEach((f,i)=>fd.append("clip",f,String(i+1).padStart(2,"0")+"_"+f.name)); if(audio)fd.append("audio",audio,audio.name);
+  try{const r=await fetch("/api/studio/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.errore||"errore "+r.status);
+    files=[];audio=null;$("titolo").value="";drawList();toast("In coda: lo monto io");await load()}
+  catch(e){$("err").textContent="Non caricato: "+e.message}
+  b.disabled=false;b.textContent="Monta il video";
+};
+let JOBS=[];
+const STATO={"in coda":["coda","In coda"],"in lavorazione":["lav","Lo sto montando"],"pronto":["ok","Pronto"],"errore":["err","Non riuscito"]};
+function drawJobs(){
+  const mine=JOBS.filter(j=>j.pagina===page);
+  $("jobs").innerHTML=mine.length?mine.map(j=>{const [c,t]=STATO[j.stato]||["coda",j.stato];const v=j.video;const info=j.info||{};
+    return `<div class="job"><div class="jh"><div><b>${esc(j.titolo)}</b><small>${esc(j.creato)} · ${j.clip.length} clip${j.audio?" + voce":""}${info.durata?` · ${info.durata} s`:""}</small></div><span class="pill ${c}">${t}</span></div>
+    ${v?`<video class="${j.formato==="4:5"?"f45":""}" controls playsinline preload="metadata" src="/f/${encodeURIComponent(v.file)}?tipo=mp4"></video>
+      <div class="btns"><button class="btn p" data-save="${esc(v.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}.mp4">Salva nel telefono</button></div>`:""}
+    ${(info.avvisi||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join("")}
+    ${j.errore?`<div class="err">${esc(j.errore)}</div>`:""}</div>`}).join(""):`<div class="empty">Nessun video per questa pagina. Carica le clip qui sopra.</div>`;
+}
+$("jobs").onclick=async e=>{const b=e.target.closest("[data-save]");if(!b)return;
+  b.disabled=true;b.textContent="Preparo…";
+  try{const blob=await (await fetch("/f/"+encodeURIComponent(b.dataset.save)+"?tipo=mp4")).blob();const f=new File([blob],b.dataset.nome,{type:"video/mp4"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}
+    else{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
+  catch(err){if(!err||err.name!=="AbortError")toast("Non riuscito, riprova")}
+  b.disabled=false;b.textContent="Salva nel telefono"};
+async function load(){
+  const r=await fetch("/api/studio/lavori",{cache:"no-store"});if(!r.ok)throw new Error();const j=await r.json();
+  PAGES=j.pagine;JOBS=j.lavori;if(!PAGES.some(p=>p.id===page))page=PAGES[0]&&PAGES[0].id;drawPages();drawJobs();
+  clearTimeout(timer); if(JOBS.some(x=>x.stato==="in coda"||x.stato==="in lavorazione")) timer=setTimeout(()=>load().catch(()=>{}),15000);
+}
+load().catch(()=>{$("jobs").innerHTML='<div class="empty">Non riesco a caricare. Ricarica tra qualche secondo.</div>'});
+</script>
+</body>
+</html>

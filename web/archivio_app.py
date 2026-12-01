@@ -116,13 +116,16 @@ def _deposito() -> int:
 def su_telegram(chat: int, nome: str, dati: bytes) -> dict:
     """Appoggia il file su Telegram (come fa il bot), tiene il file_id e cancella subito il messaggio."""
     r = http.post(f"https://api.telegram.org/bot{TG}/sendDocument",
-                  data={"chat_id": str(chat), "disable_notification": "true"},
+                  data={"chat_id": str(chat), "disable_notification": "true",
+                        "disable_content_type_detection": "true"},
                   files={"document": (nome, dati)}, timeout=120)
     j = r.json()
     if not j.get("ok"):
         raise RuntimeError(f"Telegram: {j.get('description', 'errore')}")
     m = j["result"]
-    doc = m["document"]
+    doc = m.get("document") or m.get("video") or m.get("audio") or m.get("voice") or m.get("animation")
+    if not doc:
+        raise RuntimeError("Telegram non ha restituito il file")
     try:
         http.post(f"https://api.telegram.org/bot{TG}/deleteMessage", data={"chat_id": str(chat), "message_id": m["message_id"]})
     except Exception:
@@ -158,6 +161,54 @@ def aggiungi(campi: dict, files: list[tuple[str, str, bytes]]) -> str:
         "content": base64.b64encode(json.dumps(scheda, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
     schede(forza=True)
     return path
+
+
+_lavori_blob: dict[str, dict] = {}
+
+
+def lavori_studio() -> list[dict]:
+    r = http.get(f"{API}/repos/{REPO}/contents/studio", headers=_gh(), params={"ref": RAMO})
+    if r.status_code != 200:
+        return []
+    out = []
+    for x in r.json():
+        if not x["name"].endswith(".json"):
+            continue
+        if x["sha"] not in _lavori_blob:
+            b = http.get(f"{API}/repos/{REPO}/git/blobs/{x['sha']}", headers=_gh())
+            if b.status_code != 200:
+                continue
+            _lavori_blob[x["sha"]] = json.loads(base64.b64decode(b.json()["content"]))
+        out.append(_lavori_blob[x["sha"]])
+    out.sort(key=lambda j: j.get("creato", ""), reverse=True)
+    return out[:60]
+
+
+def nuovo_lavoro(campi: dict, files: list) -> str:
+    pagina = campi.get("pagina", "")
+    if pagina not in {p["id"] for p in pagine()}:
+        raise ValueError("pagina sconosciuta")
+    clip_f = [f for f in files if f[0] == "clip"]
+    if not clip_f:
+        raise ValueError("carica almeno una clip")
+    for _, nome, dati in files:
+        if len(dati) > 19_500_000:
+            raise ValueError(f"{nome} supera i 20 MB: esportala più leggera")
+    chat = _deposito()
+    clip = [su_telegram(chat, nome, dati) for _, nome, dati in clip_f]
+    audio = next(({**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "audio"), None)
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    ora = datetime.now(ZoneInfo("Europe/Rome"))
+    jid = ora.strftime("%Y%m%d_%H%M%S")
+    job = {"id": jid, "pagina": pagina, "creato": ora.strftime("%Y-%m-%d %H:%M"), "stato": "in coda",
+           "titolo": (campi.get("titolo") or "").strip()[:80] or f"Video del {ora.strftime('%d/%m %H:%M')}",
+           "sottotitoli": campi.get("sottotitoli", "1") == "1", "formato": "4:5" if campi.get("formato") == "4:5" else "9:16",
+           "clip": [{"file": c["file"], "nome": c["nome"]} for c in clip], "audio": audio}
+    http.put(f"{API}/repos/{REPO}/contents/studio/{jid}.json", headers=_gh(), json={
+        "message": f"Studio: nuovo video {pagina}", "branch": RAMO,
+        "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    return jid
 
 
 def leggi_form(tipo: str, corpo: bytes) -> tuple[dict, list]:
@@ -215,6 +266,11 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/salute":
             return self._send(200, b"ok", "text/plain")
         # app sulla schermata Home del telefono (Gabriele 01/12): manifest e icone sono pubblici, i dati no
+        if u.path == "/studio.webmanifest":
+            return self._send(200, MANIFEST_STUDIO.encode(), "application/manifest+json")
+        if u.path in ("/studio-180.png", "/studio-192.png", "/studio-512.png"):
+            return self._send(200, (Path(__file__).parent / u.path[1:]).read_bytes(), "image/png",
+                              {"Cache-Control": "public, max-age=604800"})
         if u.path == "/manifest.webmanifest":
             return self._send(200, MANIFEST.encode(), "application/manifest+json")
         if u.path in ("/icona-180.png", "/icona-192.png", "/icona-512.png", "/apple-touch-icon.png"):
@@ -229,6 +285,10 @@ class H(BaseHTTPRequestHandler):
         try:
             if u.path == "/":
                 return self._send(200, PAGINA.encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+            if u.path == "/studio":
+                return self._send(200, STUDIO.encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+            if u.path == "/api/studio/lavori":
+                return self._json({"pagine": pagine(), "lavori": lavori_studio()})
             if u.path == "/api/dati":
                 return self._json({"pagine": pagine(), "post": schede()})
             if u.path.startswith("/f/"):
@@ -237,8 +297,20 @@ class H(BaseHTTPRequestHandler):
                 extra = {"Cache-Control": "private, max-age=604800"}
                 if "nome" in q:
                     extra["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(q['nome'][0])}"
-                tipo = "application/octet-stream" if q.get("nome", [""])[0].endswith(".pptx") else "image/jpeg"
-                return self._send(200, file_tg(fid), tipo, extra)
+                nome = q.get("nome", [""])[0]
+                tipo = ("application/octet-stream" if nome.endswith(".pptx") else
+                        "video/mp4" if (nome.endswith(".mp4") or q.get("tipo", [""])[0] == "mp4") else "image/jpeg")
+                dati = file_tg(fid)
+                rng = self.headers.get("Range", "")
+                if tipo == "video/mp4":
+                    extra["Accept-Ranges"] = "bytes"
+                if rng.startswith("bytes="):
+                    a_, _, b_ = rng[6:].partition("-")
+                    a_ = int(a_ or 0)
+                    b_ = min(len(dati) - 1, int(b_) if b_ else len(dati) - 1)
+                    extra["Content-Range"] = f"bytes {a_}-{b_}/{len(dati)}"
+                    return self._send(206, dati[a_:b_ + 1], tipo, extra)
+                return self._send(200, dati, tipo, extra)
             if u.path == "/zip":
                 path = parse_qs(u.query).get("p", [""])[0]
                 s = next((x for x in schede() if x["_path"] == path), None)
@@ -263,17 +335,26 @@ class H(BaseHTTPRequestHandler):
             return self._json({"errore": "file troppo grandi (max 120 MB in tutto)"}, 413)
         corpo = self.rfile.read(n) if n else b""
         if u.path == "/login":
-            pw = parse_qs(corpo.decode()).get("password", [""])[0]
+            form = parse_qs(corpo.decode())
+            pw = form.get("password", [""])[0]
+            torna = form.get("torna", ["/"])[0]
+            torna = torna if torna in ("/", "/studio") else "/"
             if PASSWORD and hmac.compare_digest(pw, PASSWORD):
                 self.send_response(303)
                 self.send_header("Set-Cookie", f"arch={_chiave()}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax")
-                self.send_header("Location", "/")
+                self.send_header("Location", torna)
                 self.end_headers()
                 return
             return self._send(200, LOGIN.replace("<!--err-->", '<p class="err">Password sbagliata</p>').encode(),
                               "text/html; charset=utf-8")
         if not self._ok():
             return self._json({"errore": "accesso"}, 401)
+        if u.path == "/api/studio/carica":
+            try:
+                campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)
+                return self._json({"ok": True, "id": nuovo_lavoro(campi, files)})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 400)
         if u.path == "/api/carica":
             try:
                 campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)
@@ -297,13 +378,21 @@ form{display:grid;gap:10px;width:min(320px,90vw)}h1{font-weight:600;letter-spaci
 input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2a2724;background:#181614;color:inherit}
 button{background:#f3efe9;color:#0e0d0c;font-weight:600;cursor:pointer}.err{color:#e07a6a;margin:0}</style></head>
 <body><form method="post" action="/login"><h1>Archivio</h1><!--err--><input type="password" name="password" placeholder="Password" autofocus required>
-<button>Entra</button></form></body></html>"""
+<input type="hidden" name="torna" id="torna" value="/"><button>Entra</button></form>
+<script>document.getElementById("torna").value=location.pathname</script></body></html>"""
 
 MANIFEST = json.dumps({"name": "Archivio", "short_name": "Archivio", "start_url": "/", "scope": "/",
                        "display": "standalone", "background_color": "#0e0d0c", "theme_color": "#0e0d0c",
                        "icons": [{"src": "/icona-192.png", "sizes": "192x192", "type": "image/png"},
                                  {"src": "/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]})
 
+MANIFEST_STUDIO = json.dumps({"name": "Studio Video", "short_name": "Studio", "start_url": "/studio", "scope": "/",
+                              "id": "/studio", "display": "standalone", "background_color": "#0e0d0c",
+                              "theme_color": "#0e0d0c",
+                              "icons": [{"src": "/studio-192.png", "sizes": "192x192", "type": "image/png"},
+                                        {"src": "/studio-512.png", "sizes": "512x512", "type": "image/png",
+                                         "purpose": "any maskable"}]})
+STUDIO = (Path(__file__).parent / "studio.html").read_text(encoding="utf-8")
 PAGINA = (Path(__file__).parent / "archivio.html").read_text(encoding="utf-8")
 
 

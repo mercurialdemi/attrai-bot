@@ -1739,6 +1739,11 @@ def main():
                 archivio.deposito(min(config.ALLOWED_USER_IDS or destinatari))
         except Exception:
             log.exception("Archivio: deposito non impostato")
+        try:   # Studio Video: monta i video caricati dal sito, a bassa priorità (Gabriele 01/12)
+            from bot import studio
+            studio.avvia()
+        except Exception:
+            log.exception("Studio Video non avviato")
         try:
             await application.bot.set_my_commands(
                 [BotCommand(c, short) for _g, cmds in COMMANDS for c, short, _l in cmds])
