@@ -1,72 +1,38 @@
 {
  "giorno": "2026-12-01",
- "post_preparati": 21,
- "slide_totali": 185,
+ "post_preparati": 7,
+ "slide_totali": 63,
  "slide_fallite": 0,
  "lavorazione": {
-  "blocchi-ricostruzione-codice": {
-   "totali": 10,
-   "fallite": 0
-  },
-  "testo-su-sfondo-uniforme": {
-   "totali": 121,
-   "fallite": 0
-  },
-  "cta-stile-post": {
-   "totali": 17,
-   "fallite": 0
-  },
-  "blocchi-sfondo-pieno": {
-   "totali": 21,
+  "openai-testo": {
+   "totali": 55,
    "fallite": 0
   },
   "cta-illustrata": {
-   "totali": 3,
-   "fallite": 0
-  },
-  "openai-testo": {
    "totali": 7,
    "fallite": 0
   },
-  "blocchi-pulizia-codice": {
-   "totali": 4,
-   "fallite": 0
-  },
-  "creato-testo-su-nero": {
-   "totali": 1,
-   "fallite": 0
-  },
-  "openai-codice": {
+  "originale": {
    "totali": 1,
    "fallite": 0
   }
  },
  "segnalazioni": [
   {
-   "job_id": 197,
-   "testo": "ancora non mstte le emoj",
-   "quando": "2026-11-28T17:07:50+00:00"
+   "job_id": 61,
+   "testo": "il personaggio viene tagliato dalla scritta",
+   "quando": "2026-12-01T14:31:15+00:00"
   },
   {
-   "job_id": 196,
-   "testo": "scritta troppo piccola",
-   "quando": "2026-11-28T23:32:38+00:00"
-  },
-  {
-   "job_id": 214,
-   "testo": "Non voglio mai le scritte così poccole",
-   "quando": "2026-12-01T13:22:21+00:00"
-  },
-  {
-   "job_id": 218,
-   "testo": "metti solo un *",
-   "quando": "2026-12-01T14:31:52+00:00"
+   "job_id": 64,
+   "testo": "non tagliarea testa dell'avatar nostro, smettila di farlo. Il box non deve tagliare mai il volto o il nostro omino",
+   "quando": "2026-12-01T16:57:46+00:00"
   }
  ],
  "post_con_problemi": [
   {
-   "job_id": 214,
-   "fonte": "https://www.instagram.com/p/Df0Iyl2Ewu2/",
+   "job_id": 61,
+   "fonte": "https://www.instagram.com/p/DgPaiIMj75d/",
    "fallite": [],
    "slides": [
     {
@@ -75,16 +41,26 @@
      "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "HOW TO APPROACH A 10/10 WOMAN",
-     "testo": "COME PARLARE\nA UNA DONNA DA 10",
+     "testo_originale": "I want a breakup. / Okay.",
+     "testo": "Voglio lasciarti.\n\nVa bene.",
      "blocchi": [
       {
-       "x": 171,
-       "y": 835,
-       "w": 659,
-       "h": 103,
+       "x": 89,
+       "y": 379,
+       "w": 324,
+       "h": 29,
        "carattere": "normale",
-       "colore": "#1E1A17",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 695,
+       "y": 344,
+       "w": 104,
+       "h": 30,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
        "colore_evidenziato": "",
        "allineamento": "center"
       }
@@ -92,135 +68,425 @@
     },
     {
      "numero": 2,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "Stop asking her stupid questions like \"what's your favorite color.\"",
-     "testo": "Smettila di farle\ndomande stupide come\n\n“qual è il tuo\ncolore preferito?”",
+     "testo_originale": "That's all you have to say? / What else do you want me to say?",
+     "testo": "Non hai altro\nda dire?\n\nE cosa\ndovrei\ndirti?",
      "blocchi": [
       {
-       "x": 79,
-       "y": 361,
-       "w": 600,
-       "h": 113,
+       "x": 98,
+       "y": 340,
+       "w": 345,
+       "h": 66,
        "carattere": "normale",
-       "colore": "#1E1A17",
+       "colore": "#FFFFFF",
        "colore_evidenziato": "",
-       "allineamento": "left"
+       "allineamento": "center"
       },
       {
-       "x": 79,
-       "y": 522,
-       "w": 450,
-       "h": 108,
+       "x": 584,
+       "y": 283,
+       "w": 296,
+       "h": 105,
        "carattere": "normale",
-       "colore": "#A3472C",
+       "colore": "#FFFFFF",
        "colore_evidenziato": "",
-       "allineamento": "left"
+       "allineamento": "center"
       }
      ]
     },
     {
      "numero": 3,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "ASK LIKE A MAN.",
-     "testo": "FAI DOMANDE\nDA UOMO.",
+     "testo_originale": "I thought you'd ask me to stay. / Would that change your decision?",
+     "testo": "Pensavo mi avresti chiesto\ndi restare.\n\nE avresti\ncambiato idea?",
      "blocchi": [
       {
-       "x": 79,
-       "y": 435,
-       "w": 513,
-       "h": 141,
+       "x": 89,
+       "y": 342,
+       "w": 363,
+       "h": 66,
        "carattere": "normale",
-       "colore": "#1E1A17",
+       "colore": "#FFFFFF",
        "colore_evidenziato": "",
-       "allineamento": "left"
+       "allineamento": "center"
+      },
+      {
+       "x": 564,
+       "y": 298,
+       "w": 352,
+       "h": 72,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
       }
      ]
     },
     {
      "numero": 4,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "20 Power Questions That Separate You From Every Other Guy:",
-     "testo": "20 domande forti\nche ti staccano\nda tutti gli altri:",
+     "testo_originale": "Maybe I wanted to know if you still cared. / .....",
+     "testo": "Forse volevo capire\nse ci tieni\nancora.\n\n.....",
      "blocchi": [
       {
-       "x": 79,
-       "y": 405,
-       "w": 684,
-       "h": 181,
+       "x": 81,
+       "y": 301,
+       "w": 353,
+       "h": 105,
        "carattere": "normale",
-       "colore": "#A3472C",
+       "colore": "#FFFFFF",
        "colore_evidenziato": "",
-       "allineamento": "left"
+       "allineamento": "center"
+      },
+      {
+       "x": 706,
+       "y": 363,
+       "w": 90,
+       "h": 12,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
       }
      ]
     },
     {
      "numero": 5,
-     "via": "blocchi-sfondo-pieno",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "1. What kind of life would you build if money stopped being a problem tomorrow?\n2. What's something you're secretly proud of but rarely talk about?",
-     "testo": "1. Che vita ti costruiresti\nse da domani i soldi non\nfossero più un problema?\n\n2. Di cosa vai fiera in segreto,\nanche se ne parli poco?",
+     "testo_originale": "..... / I care. That's why I'm not forcing you to stay.",
+     "testo": ".....\n\nCi tengo. È per questo\nche non ti trattengo.",
      "blocchi": [
       {
-       "x": 79,
-       "y": 317,
-       "w": 702,
-       "h": 162,
+       "x": 189,
+       "y": 396,
+       "w": 92,
+       "h": 10,
        "carattere": "normale",
-       "colore": "#191409",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 552,
+       "y": 278,
+       "w": 365,
+       "h": 103,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "So you're really letting me go? / You asked for freedom. I won't turn my love into a prison.",
+     "testo": "Quindi mi lasci\nandare così?\n\nHai chiesto di essere libera.\nIl mio amore\nnon diventerà una prigione.",
+     "blocchi": [
+      {
+       "x": 107,
+       "y": 337,
+       "w": 284,
+       "h": 70,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 494,
+       "y": 249,
+       "w": 440,
+       "h": 142,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "He didn't shout. He didn't argue. He didn't beg. He just accepted her decision and walked away.",
+     "testo": "Non ha urlato.\nNon ha discusso.\nNon l'ha implorata.\n\nHa accettato la scelta\ne se n'è andato.",
+     "blocchi": [
+      {
+       "x": 236,
+       "y": 130,
+       "w": 200,
+       "h": 80,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
        "colore_evidenziato": "",
        "allineamento": "left"
       },
       {
-       "x": 79,
-       "y": 518,
-       "w": 702,
-       "h": 161,
+       "x": 236,
+       "y": 225,
+       "w": 546,
+       "h": 68,
        "carattere": "normale",
-       "colore": "#19140A",
+       "colore": "#FFFFFF",
        "colore_evidenziato": "",
        "allineamento": "left"
       }
      ]
     },
     {
-     "numero": 6,
-     "via": "blocchi-ricostruzione-codice",
+     "numero": 8,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Because love means choosing someone freely, not forcing them to stay.",
+     "testo": "Perché l'amore si sceglie.\nNon si implora,\ne non si impone.",
+     "blocchi": [
+      {
+       "x": 199,
+       "y": 146,
+       "w": 603,
+       "h": 113,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "cta-illustrata",
      "tentativi": null,
      "fallita": false,
      "problema": "",
-     "testo_originale": "3. What kind of people drain your energy the fastest?\n4. What experience changed how you see the world?",
-     "testo": "3. Quali persone ti svuotano\npiù in fretta?\n\n4. Quale esperienza ti ha cambiato\nil modo di vedere il mondo?",
+     "testo_originale": "",
+     "testo": "Ogni volta che l'hai pregata di restare,\nle hai insegnato\nche minacciarti funziona.\n\nNon sei arrivato qui per caso.\n\nSe questi contenuti ti parlano,\nseguici prima di dimenticarti di noi.",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Una coppia in macchina, di notte. Lei dice che vuole lasciarlo, convinta che lui la pregherà di restare. Lui invece risponde con calma: ci tiene, ed è proprio per questo che non la trattiene. Se lei vuole essere libera, lui non trasformerà il suo amore in una prigione. Non urla, non discute, non implora: accetta la decisione e se ne va. Il tono è drammatico e fiero, gioca sull'orgoglio e sulla dignità maschile.",
+   "descrizione": "Quando una donna ti dice \"voglio lasciarti\" e poi resta seduta lì ad aspettare, spesso non ti sta comunicando una decisione. Ti sta mettendo alla prova.\n\nE tu quella prova la conosci. L'hai già affrontata. Hai alzato la voce, hai promesso che saresti cambiato, le hai chiesto di restare con quel tono che dopo, da solo in macchina, ti vergognavi di aver usato. Lei è rimasta. Tre mesi dopo la stessa frase è tornata, detta con più leggerezza, perché ormai sapeva come sarebbe andata a finire.\n\nOgni volta che la trattieni supplicando le confermi una cosa precisa: che il fatto che resti conta più del rispetto che hai per te stesso. Nel 1938 il sociologo Willard Waller lo chiamò principio del minimo interesse: in una coppia ha più potere chi è meno coinvolto. Chi implora si dichiara il più coinvolto, e da quel momento le consegna le chiavi.\n\nC'è anche un secondo meccanismo. Negli anni Sessanta lo psicologo Jack Brehm ha mostrato che quando una persona sente minacciata la propria libertà la desidera ancora di più. Tradotto: più la stringi, più lei sente il bisogno di scappare. La gabbia che costruisci per tenerla diventa proprio il motivo per cui vuole uscire.\n\nL'uomo della scena fa l'unica cosa che salva sia il sentimento sia la dignità. Non finge indifferenza: le dice che ci tiene. Ma non trasforma quello che prova in una trattativa.\n\nNon è colpa tua se la paura di perderla ti ha portato a supplicare. Ma è una tua responsabilità decidere se il tuo posto in una relazione dipende dalle sue minacce o dalle tue scelte.\n\nPuoi continuare a superare la prova ogni volta, lasciandoci sopra un pezzo di te. Oppure dire \"va bene\" e scoprire chi resta quando nessuno la trattiene.\n\nUna donna che resta perché l'hai pregata, alla crisi successiva se ne andrà comunque. Una che ti sceglie non ha bisogno di minacciarti.\n\nSei d'accordo con il post?\n\n#amorproprio #dignita #finediunamore #rottura #crescitapersonaleuomo",
+   "segnalazioni": [
+    "il personaggio viene tagliato dalla scritta"
+   ]
+  },
+  {
+   "job_id": 64,
+   "fonte": "https://www.instagram.com/p/DgYfWr5kreB/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "So I cheated on you. / I already knew.",
+     "testo": "Ti ho\ntradito.\n\nLo sapevo\ngià.",
      "blocchi": [
       {
-       "x": 79,
-       "y": 372,
-       "w": 730,
-       "h": 110,
+       "x": 92,
+       "y": 112,
+       "w": 427,
+       "h": 103,
        "carattere": "normale",
-       "colore": "#191409",
+       "colore": "#111111",
        "colore_evidenziato": "",
-       "allineamento": "left"
+       "allineamento": "center"
       },
       {
-       "x": 79,
-       "y": 520,
-       "w": 745,
-       "h": 110,
+       "x": 607,
+       "y": 103,
+       "w": 333,
+       "h": 127,
        "carattere": "normale",
-       "colore": "#191409",
-       "colore_evidenziato": "#A3472C",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "openai-testo",
+     "tentativi": 2,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "It only happened once. / I asked you about that night three times. All three times, you looked me in the eye and told me I was imagining things. Count those, too.",
+     "testo": "È successo\nuna volta\nsola.\n\nDi quella sera te l'ho chiesto\ntre volte. E tutte e tre le volte\nmi hai guardato negli occhi\ne mi hai detto che me l'ero immaginato.\nAllora conta anche quelle.",
+     "blocchi": [
+      {
+       "x": 98,
+       "y": 117,
+       "w": 280,
+       "h": 147,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 446,
+       "y": 103,
+       "w": 500,
+       "h": 195,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "You know how lonely I've been. / Yeah. I was lonely in the same marriage. And every night I came home, you knew exactly where I'd been.",
+     "testo": "Lo sai quanto\nmi sono\nsentita sola.\n\nSì. Ero solo anch'io,\nnello stesso matrimonio.\nMa ogni sera, quando tornavo a casa,\nsapevi benissimo\ndov'ero stato.",
+     "blocchi": [
+      {
+       "x": 85,
+       "y": 132,
+       "w": 293,
+       "h": 141,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 452,
+       "y": 83,
+       "w": 482,
+       "h": 190,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Aren't you going to call him? / What would I ask him? I remember who stood beside me and made a promise. She's sitting right here.",
+     "testo": "Non vuoi\nchiamarlo?\n\nPer chiedergli cosa?\nLa promessa non me l'ha fatta lui.\nMe l'ha fatta chi stava al mio fianco.\nEd è seduta qui.",
+     "blocchi": [
+      {
+       "x": 92,
+       "y": 117,
+       "w": 262,
+       "h": 156,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 433,
+       "y": 93,
+       "w": 507,
+       "h": 185,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "I'll give you my password. You can check my phone whenever you want. / I can already picture myself awake at two in the morning, scrolling through your messages while you sleep. I don't want that life.",
+     "testo": "Ti do la\npassword. Puoi\ncontrollarmi il telefono\nquando vuoi.\n\nMi vedo già\nalle due di notte, sveglio,\na scorrere i tuoi messaggi\nmentre dormi. Non è la vita\nche voglio.",
+     "blocchi": [
+      {
+       "x": 85,
+       "y": 112,
+       "w": 336,
+       "h": 181,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 500,
+       "y": 83,
+       "w": 440,
+       "h": 215,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Men, before you ask for every detail, ask yourself one question. \"What answer would actually change my decision?\" If you need a fact to decide what to do, ask for it. If you already know you're leaving, you can put the phone down. You have enough to make your own call.",
+     "testo": "Prima di pretendere ogni dettaglio,\nfatti una domanda sola.\n\n\"Quale risposta cambierebbe\ndavvero la mia decisione?\"\n\nSe ti serve un fatto per decidere cosa fare, chiedilo.\nSe sai già che te ne vai, posa il telefono.\nQuello che sai ti basta per decidere da solo.",
+     "blocchi": [
+      {
+       "x": 128,
+       "y": 39,
+       "w": 745,
+       "h": 83,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 98,
+       "y": 137,
+       "w": 806,
+       "h": 132,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 92,
+       "y": 273,
+       "w": 836,
+       "h": 132,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
        "allineamento": "left"
       }
      ]
@@ -231,502 +497,46 @@
      "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "5. What's something most people misunderstand about you?\n6. If you could master one skill instantly, what would it be?",
-     "testo": "5. Cosa di te\nfraintendono\nquasi tutti?\n\n6. Se potessi imparare una cosa\nall'istante, cosa sceglieresti?",
+     "testo_originale": "Wait. Those are my bags. You packed them before you picked me up? / Yeah. I knew on the drive over. I wanted you to hear it from me. We're done. I want you out of my house.",
+     "testo": "Aspetta. Quelle sono le mie\nborse. Le hai preparate\nprima di venirmi\na prendere?\n\nSì. Lo sapevo già mentre\nvenivo da te. Volevo che lo\nsentissi da me. È finita.\nTi voglio fuori da casa mia.",
      "blocchi": [
       {
        "x": 79,
-       "y": 342,
-       "w": 668,
-       "h": 162,
+       "y": 73,
+       "w": 391,
+       "h": 132,
        "carattere": "normale",
-       "colore": "#191409",
+       "colore": "#111111",
        "colore_evidenziato": "",
-       "allineamento": "left"
+       "allineamento": "center"
       },
       {
-       "x": 79,
-       "y": 543,
-       "w": 785,
-       "h": 110,
+       "x": 494,
+       "y": 54,
+       "w": 440,
+       "h": 151,
        "carattere": "normale",
-       "colore": "#19140A",
+       "colore": "#111111",
        "colore_evidenziato": "",
-       "allineamento": "left"
+       "allineamento": "center"
       }
      ]
     },
     {
      "numero": 8,
-     "via": "blocchi-sfondo-pieno",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "7. What kind of lifestyle would actually make you happy long term?\n8. What's a place you visited that felt completely different than you expected?",
-     "testo": "7. Che vita\nti renderebbe felice davvero,\nnon solo per un po'?\n\n8. Qual è un posto che si è rivelato\ntutto diverso da come\nte lo immaginavi?",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 317,
-       "w": 600,
-       "h": 162,
-       "carattere": "normale",
-       "colore": "#181409",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 518,
-       "w": 735,
-       "h": 161,
-       "carattere": "normale",
-       "colore": "#19140A",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 9,
-     "via": "blocchi-sfondo-pieno",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "9. What's something you believe that most people disagree with?\n10. What's a small thing that instantly improves your mood?",
-     "testo": "9. Su cosa la pensi\nal contrario di quasi tutti?\n\n10. Quale piccola cosa\nti mette subito di buon umore?",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 382,
-       "w": 835,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#19140A",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 528,
-       "w": 800,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#19140A",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 10,
-     "via": "blocchi-sfondo-pieno",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "11. When do you feel the most confident?\n12. What kind of people do you naturally respect?",
-     "testo": "11. Quando\nti senti più sicura di te?\n\n12. Che persone\nrispetti d'istinto?",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 400,
-       "w": 530,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#191409",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 548,
-       "w": 640,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#18140A",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 11,
-     "via": "blocchi-sfondo-pieno",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "13. What kind of life would feel like a waste to you?\n14. What kind of partner actually brings out the best version of you?",
-     "testo": "13. Che vita ti\nsembrerebbe sprecata?\n\n14. Accanto a chi tiri fuori\nla parte migliore\ndi te?",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 352,
-       "w": 712,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#19140A",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 500,
-       "w": 620,
-       "h": 162,
-       "carattere": "normale",
-       "colore": "#191409",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 12,
-     "via": "blocchi-ricostruzione-codice",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "15. What's something about you that people notice immediately?\n16. What kind of environment makes you feel most alive?",
-     "testo": "15. Qual è la prima cosa\nche la gente nota di te?\n\n16. In quali ambienti\nti senti più viva?",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 382,
-       "w": 800,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#191409",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 528,
-       "w": 770,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#19140A",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 13,
-     "via": "blocchi-sfondo-pieno",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "17. What's a goal you've never told anyone about?\n18. What lesson did life teach you the hard way?",
-     "testo": "17. Che obiettivo hai\nche non hai mai detto a nessuno?\n\n18. Quale lezione hai imparato\na tue spese?",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 382,
-       "w": 665,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#191409",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 528,
-       "w": 635,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#19140A",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 14,
-     "via": "blocchi-sfondo-pieno",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "19. What kind of memories do you want to look back on when you're older?\n20. What's something you'd regret never trying?",
-     "testo": "19. Quali ricordi vuoi avere,\nquando ti guarderai\nindietro?\n\n20. Cosa ti pentiresti\ndi non aver mai provato?",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 317,
-       "w": 690,
-       "h": 162,
-       "carattere": "normale",
-       "colore": "#191409",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 518,
-       "w": 680,
-       "h": 110,
-       "carattere": "normale",
-       "colore": "#19140A",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 15,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "Here's what most men don't understand: Attraction isn't random.",
-     "testo": "Ecco cosa quasi nessun\nuomo capisce:\n\nL'attrazione non è un caso.",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 391,
-       "w": 650,
-       "h": 88,
-       "carattere": "normale",
-       "colore": "#1E1A17",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 552,
-       "w": 712,
-       "h": 44,
-       "carattere": "normale",
-       "colore": "#A3472C",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 16,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "The way you lead conversations determines how women see you. Most men never learn this.",
-     "testo": "Le donne ti giudicano\nda come guidi\nla conversazione.\n\nE quasi nessun uomo lo impara mai.",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 395,
-       "w": 711,
-       "h": 147,
-       "carattere": "normale",
-       "colore": "#1E1A17",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 581,
-       "w": 751,
-       "h": 44,
-       "carattere": "normale",
-       "colore": "#A3472C",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 17,
-     "via": "blocchi-pulizia-codice",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "They talk too much. Ask boring questions. Kill attraction before it even starts. Then they wonder why they get friend-zoned or ignored.",
-     "testo": "Parlano troppo.\nFanno domande noiose.\n\nSpengono l'attrazione\nprima ancora che nasca.\n\nPoi si chiedono perché\nfiniscono nella friend zone\no ignorati.",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 278,
-       "w": 600,
-       "h": 98,
-       "carattere": "normale",
-       "colore": "#18140A",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 420,
-       "w": 620,
-       "h": 93,
-       "carattere": "normale",
-       "colore": "#994B31",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 557,
-       "w": 640,
-       "h": 156,
-       "carattere": "normale",
-       "colore": "#19130A",
-       "colore_evidenziato": "#A3472C",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 18,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "But once you understand: female psychology attraction dynamics masculine frame conversational control Interactions become completely different.",
-     "testo": "Ma quando capisci\nla psicologia femminile,\nle dinamiche dell'attrazione,\nil frame maschile\ne come si guida una conversazione,\n\nle interazioni cambiano\ndel tutto.",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 317,
-       "w": 711,
-       "h": 249,
-       "carattere": "normale",
-       "colore": "#1E1A17",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 605,
-       "w": 560,
-       "h": 103,
-       "carattere": "normale",
-       "colore": "#A3472C",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 19,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "Most men go their entire life guessing when it comes to women. A small percentage decide to learn the game properly.",
-     "testo": "Quasi tutti gli uomini\npassano la vita a tirare\na indovinare con le donne.\n\nPochi decidono di\nimparare il gioco sul serio.",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 317,
-       "w": 656,
-       "h": 162,
-       "carattere": "normale",
-       "colore": "#1E1A17",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 79,
-       "y": 518,
-       "w": 716,
-       "h": 127,
-       "carattere": "normale",
-       "colore": "#A3472C",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 20,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "THOSE MEN OPERATE ON A COMPLETELY DIFFERENT LEVEL.",
-     "testo": "QUEGLI UOMINI\nGIOCANO\nUN'ALTRA\nPARTITA.",
-     "blocchi": [
-      {
-       "x": 79,
-       "y": 283,
-       "w": 831,
-       "h": 435,
-       "carattere": "normale",
-       "colore": "#1E1A17",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 21,
-     "via": "cta-stile-post",
+     "via": "cta-illustrata",
      "tentativi": null,
      "fallita": false,
      "problema": "",
      "testo_originale": "",
-     "testo": "La prossima volta che ti siedi davanti a lei\ne le chiedi cosa fa nel weekend...\nti archivia tra i tanti prima del dessert.\n\nSe vuoi smettere di farle interviste\ne iniziare a guidare la conversazione...\ndevi cambiare il modo in cui\ninterpreti ogni interazione.\n\nNel mio manuale\n\"Diventa l'uomo a cui nessuna donna sa resistere\"\ntrovi le dinamiche psicologiche che spiegano\nperché alcune attenzioni aumentano l'attrazione\ne altre la distruggono, anche se sembrano giuste.\n\nDai un'occhiata al link in bi",
+     "testo": "Il problema non è sapere\ncon chi, dove e quante volte.\nÈ quanto di te lasci lì\nper saperlo.\n\nUn uomo che sa il suo valore,\nnon litiga con qualcuno\nche gli ha appena mostrato\nchi è veramente...\n\nSeguici: se credi che il rispetto\ndi se stessi vuol dire\nandarsene in silenzio",
      "blocchi": []
     }
    ],
-   "concetto": "Se vuoi conquistare una donna di alto livello, smettila con le domande banali da colloquio tipo 'qual è il tuo colore preferito' e fai domande da uomo, che la facciano pensare e aprire. Il carosello dà 20 domande profonde e concrete da usare. Poi spiega che l'attrazione non è casuale: dipende da come guidi la conversazione. La maggior parte degli uomini lo ignora e finisce nella friend zone; i pochi che studiano psicologia femminile e dinamiche dell'attrazione giocano su un altro livello. Registro diretto, provocatorio e motivazionale.",
-   "descrizione": "Un uomo mi ha scritto: \"Due ore al tavolo con lei. Ha riso, ha parlato, è stata gentile. Il giorno dopo mi ha risposto con un pollice.\"\n\nConosci quella serata. Lavoro, città, serie tv, cosa fai nel weekend. Tu chiedi, lei risponde, e senti la tensione scendere come l'acqua da una vasca. Ti costa più di un appuntamento: ti costa la sensazione di essere stato uno dei tanti, quello simpatico che non le ha lasciato niente.\n\nQuelle domande lei le ha già sentite da dieci uomini questo mese. Ai suoi occhi stai compilando un modulo, e chi compila moduli non guida niente. Le domande del post invece la costringono a guardarsi dentro e a raccontare chi è davvero. A Harvard, nel 2012, Diana Tamir e Jason Mitchell hanno messo dei volontari in uno scanner: parlare di sé accendeva le stesse aree di ricompensa del cibo e del denaro, e pur di farlo rinunciavano a qualche soldo. Lei quella sensazione la lega a te.\n\nUna domanda forte sparata a freddo però resta un'intervista. Karen Huang e i colleghi di Harvard, nel 2017, hanno analizzato le conversazioni di uno speed dating: chi faceva più domande di approfondimento, quelle che riprendono ciò che l'altro ha appena detto, otteneva più secondi appuntamenti.\n\nGuidare vuol dire questo. Ne scegli una, non venti. Se ti dice che si sente viva in montagna, non passi alla numero diciassette: la provochi, le chiedi cosa ci fa una come lei in città, le racconti il tuo posto. Lei non valuta la domanda, valuta chi la fa. Se aspetti la sua risposta come un voto, anche la domanda migliore suona come una richiesta di approvazione.\n\nL'uomo che fa domande raccoglie informazioni. L'uomo che guida la conversazione si fa ricordare.\n\nQual è l'ultima serata da cui sei uscito sapendo tutto di lei e lasciandole niente di te? La prossima volta che ti siedi davanti a una donna che ti piace rifarai la stessa intervista con domande più belle, e lei ti risponderà con lo stesso pollice. Il problema non è cosa le chiedi ma da dove parli. Ho scritto un manuale che ti spiega come creare tensione in una conversazione e guidarla invece di subirla.",
+   "concetto": "In macchina lei gli confessa di averlo tradito, e lui risponde che lo sapeva già. Ogni scusa che lei tira fuori (è successo una volta sola, mi sentivo sola, chiamalo, ti do la password) si scontra con la calma di un uomo che ha già deciso. Non pretende dettagli: si chiede solo quale risposta cambierebbe davvero la sua decisione. Quando arrivano a casa, le borse di lei sono già pronte sulla porta. Il tono è asciutto e tagliente, quello di un uomo che ha il controllo della situazione e del proprio rispetto.",
+   "descrizione": "Lo sapeva già. Per questo non alza la voce, non chiede con chi, non le strappa il telefono di mano.\n\nForse tu hai fatto il contrario. Hai voluto sapere l'ora, il posto, il nome, i messaggi. Ti sei detto che ti serviva per capire, e intanto ogni dettaglio diventava un film da rivedere alle tre di notte, con lei che dorme nella stanza accanto e tu sveglio a ricostruire una serata in cui non c'eri.\n\nShirley Glass, psicologa che ha passato decenni a lavorare con coppie dopo un tradimento, sosteneva che le domande di chi è stato tradito hanno senso dentro un progetto di ricostruzione: servono a ridisegnare insieme una mappa della fiducia. Fuori da quel progetto diventano solo benzina. Susan Nolen-Hoeksema, psicologa di Yale, ha mostrato per anni che rimuginare non produce soluzioni: allunga e appesantisce il malessere, perché la mente gira sempre sullo stesso punto senza uscirne. Tradotto: se hai già deciso di andartene, i dettagli non ti aiutano a decidere. Ti tengono legato a lei per altri mesi, con la scusa della verità.\n\nGuarda le frasi di lei nel fumetto. \"Mi sentivo sola.\" \"Non vuoi chiamarlo?\" \"Ti do la password.\" Sono tre modi di spostare il centro: sulla tua colpa, su un altro uomo, sul controllo. Lui le rifiuta tutte e tre, senza rabbia. La promessa l'ha fatta lei, e lei è seduta lì davanti.\n\nNon è colpa tua se sei stato tradito. Ma è una tua responsabilità non trasformare la tua vita in un'indagine sulla sua. Puoi passare un anno a fare il guardiano del suo telefono. Oppure farti una domanda sola: quale risposta cambierebbe la mia decisione? Una strada costa una conversazione dura. L'altra, il rispetto che hai di te.\n\nLe borse pronte prima di andarla a prendere non sono freddezza. Sono un uomo che ha smesso di aspettare il permesso per difendersi.\n\nSei d'accordo con il post?\n\n#resetrelazionale #tradimento #separazione #finediunamore #crescitapersonaleuomo",
    "segnalazioni": [
-    "Non voglio mai le scritte così poccole"
-   ]
-  },
-  {
-   "job_id": 218,
-   "fonte": "https://www.instagram.com/p/DgIM01GJSSK/",
-   "fallite": [],
-   "slides": [
-    {
-     "numero": 1,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "Ryan Unhinged @ryan_unhinged\nMany relationships only exist because the man is silently tolerating a whole bunch of bullshit.\n\nTell me I'm wrong.",
-     "testo": "Tante relazioni stanno in piedi solo perché lui ingoia in silenzio un mucchio di stron*a*e.\n\nDimmi che sbaglio.",
-     "blocchi": [
-      {
-       "x": 90,
-       "y": 437,
-       "w": 791,
-       "h": 139,
-       "carattere": "normale",
-       "colore": "#FFFFFF",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      },
-      {
-       "x": 90,
-       "y": 635,
-       "w": 374,
-       "h": 51,
-       "carattere": "normale",
-       "colore": "#FFFFFF",
-       "colore_evidenziato": "",
-       "allineamento": "left"
-      }
-     ]
-    },
-    {
-     "numero": 2,
-     "via": "cta-stile-post",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "",
-     "testo": "Dimmi la verità:\nquante cose hai ingoiato questa settimana\nsolo per non rovinare la serata?\n\nsegui @attraiseduci.\n\nOgni giorno parliamo di relazioni,\nseduzione e psicologia femminile.\n\nPer smettere di essere\nquello che sopporta in silenzio.",
-     "blocchi": []
-    }
-   ],
-   "concetto": "Tante coppie restano insieme solo perché lui ingoia in silenzio un mucchio di cose che non dovrebbe accettare. Non lo dice, non si lamenta, e intanto la relazione va avanti. Il tono è provocatorio: è una verità scomoda buttata lì per sfidare chi legge a smentirla.",
-   "descrizione": "Un uomo mi ha scritto: «Sette anni insieme, e ho capito che la pace in casa dipende solo da quanto sto zitto io.»\n\nForse conosci la stessa sequenza. Lei alza il tono per una sciocchezza, tu senti la risposta salire in gola e la rimandi giù. Lascia correre, domani passa. E il giorno dopo passa davvero, ma qualcosa resta: la battuta su di te davanti agli amici, il \"come vuoi tu\" detto per la decima volta in un mese.\n\nTi costa la voce in casa tua, la fiducia nel tuo giudizio e, alla lunga, il suo desiderio. Una donna non legge il tuo silenzio come maturità: lo legge come un confine che non esiste.\n\nAndrew Christensen e Christopher Heavey, nel 1990, hanno descritto lo schema che regge tante coppie: lei incalza, lui si ritira. Più lui si chiude, più lei alza la pressione. John Gottman ha osservato in laboratorio che a fare muro nei conflitti sono soprattutto gli uomini, con il cuore che accelera mentre fuori sembrano calmi. Tu credi di tenere la pace. Il tuo corpo intanto incassa colpi.\n\nNella testa di lei succede altro. Ogni provocazione è anche una prova: vuole vedere se reggi, se hai un limite, se sai guidare. Ogni volta che ingoi, impara che può spingere ancora. E una donna che non trova mai un muro smette di rispettare l'uomo che ha davanti.\n\nLa mossa giusta è dire la tua subito, a voce bassa, una volta sola: \"Questo non mi va bene.\" Senza processi e senza scuse dopo. Dentro di te, essere pronto ad alzarti e andartene con calma se quel limite non conta niente. Un episodio si perdona; uno schema che si ripete ti dice chi hai accanto.\n\nUna relazione che sta in piedi solo sul tuo silenzio è un debito che paghi a rate. E prima o poi ti chiede il conto intero.\n\nSei d'accordo con il post?\n\n#confini #comunicazionedicoppia #dinamichedicoppia #psicologiafemminile #uominidivalore",
-   "segnalazioni": [
-    "metti solo un *"
+    "non tagliarea testa dell'avatar nostro, smettila di farlo. Il box non deve tagliare mai il volto o il nostro omino"
    ]
   }
  ]
