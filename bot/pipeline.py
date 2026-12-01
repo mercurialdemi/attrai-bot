@@ -255,10 +255,19 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
         styled = None
         plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
         if not plain_post:
-            # Gabriele 01/12: le CTA con il personaggio e le caselle bianche "sono brutte", gli piacciono quelle su
-            # sfondo monocolore. Sui post disegnati/fotografici la CTA va su tinta unita della pagina.
+            # Gabriele 01/12: post con personaggi (es. dialogo tra A e B) -> l'ultima slide è la CTA fatta dal
+            # NOSTRO personaggio della pagina (che tiene il manuale, testo in alto senza coprirlo). Tutti gli altri
+            # post -> CTA su sfondo monocolore della pagina (le caselle bianche sul disegno "sono brutte").
+            from . import cta_illustrata
+            if cta_illustrata._personaggio(post) is not None:
+                op = jdir / "originali" / "01.jpg"
+                try:
+                    styled = cta_illustrata.make(post, [op.read_bytes()], jdir) if op.exists() else None
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception("CTA con il personaggio non creata")
             try:
-                styled = _cta_monocolore(post, jdir, paths[0])
+                styled = styled or _cta_monocolore(post, jdir, paths[0])
             except Exception:
                 import logging
                 logging.getLogger(__name__).exception("CTA monocolore non creata")
