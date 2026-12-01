@@ -542,14 +542,26 @@ async def _crea_one(bot, chat_id: int, user_id: int, hint: str, label: str = "")
         storage.end_work(work)
 
 
-async def _manda_storie(bot, chat_id: int, paths: list, canva_path, testo: str) -> None:
+async def _manda_storie(bot, chat_id: int, paths: list, canva_path, testo: str,
+                        titolo: str = "", tipo: str = "") -> None:
     from telegram import InputMediaDocument
+    msgs, cmsg = [], None
     for k in range(0, len(paths), 10):
         gruppo = [InputMediaDocument(p.read_bytes(), filename=p.name) for p in paths[k:k + 10]]
-        await bot.send_media_group(chat_id, gruppo)
+        if len(gruppo) == 1:
+            msgs.append(await bot.send_document(chat_id, paths[k].read_bytes(), filename=paths[k].name))
+        else:
+            msgs += await bot.send_media_group(chat_id, gruppo)
     if canva_path and Path(canva_path).exists():
-        await bot.send_document(chat_id, Path(canva_path).read_bytes(), filename=Path(canva_path).name)
+        cmsg = await bot.send_document(chat_id, Path(canva_path).read_bytes(), filename=Path(canva_path).name)
     await bot.send_message(chat_id, testo)
+    try:   # anche le storie vanno nell'archivio, nella loro sezione (Gabriele 01/12)
+        from bot import archivio
+        chiave = "storie_" + (Path(paths[0]).parent.name.split("_", 1)[-1] if paths else datetime.now().strftime("%Y%m%d_%H%M%S"))
+        archivio.registra(chiave, {"_titolo": titolo or "Storie", "descrizione": testo,
+                                   "cta": {"tipo": tipo}}, msgs, cmsg, genere="storie")
+    except Exception:
+        log.exception("Storie non salvate nell'archivio")
 
 
 async def cmd_analizzareel(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -702,7 +714,8 @@ async def cmd_storie(update: Update, context: ContextTypes.DEFAULT_TYPE):
             jdir = config.DATA_DIR / "jobs" / f"storie_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             serie, paths, cv = await asyncio.to_thread(storie.crea, brand, slug, tema, tipo, storage.list_rules(), jdir)
             await status.delete()
-            await _manda_storie(context.bot, chat_id, paths, cv, storie.istruzioni(serie))
+            await _manda_storie(context.bot, chat_id, paths, cv, storie.istruzioni(serie),
+                                titolo=serie.get("tema") or tema, tipo=serie.get("tipo") or tipo or "")
         except Exception as e:
             log.exception("Storie non create")
             await msg.reply_text(_causa_errore(e, "le storie"))
@@ -729,7 +742,9 @@ async def _rispondi_domanda(update: Update, context: ContextTypes.DEFAULT_TYPE, 
                                 "è libera per lo sticker con la domanda. Il file Canva ha i testi modificabili.\n"
                                 + ("Ultima slide: metti lo sticker link MANUALE sotto il testo.\n"
                                    if out.get("chiusura") == "vendita" else "")
-                                + "Per forzare la chiusura scrivi \"risposta vendita\" o \"risposta didattica\".")
+                                + "Per forzare la chiusura scrivi \"risposta vendita\" o \"risposta didattica\".",
+                                titolo="Risposta: " + (out.get("domanda") or "")[:70],
+                                tipo="vendita" if out.get("chiusura") == "vendita" else "didattica")
         except Exception as e:
             log.exception("Risposta alla domanda non creata")
             await status.edit_text(_causa_errore(e, "la risposta"))

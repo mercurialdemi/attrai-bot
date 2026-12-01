@@ -21,6 +21,12 @@ header.top .count{color:var(--muted);font-size:13px}
 .page-btn .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--display);color:#fff}
 .page-btn[aria-pressed="true"]{border-color:var(--fg)}
 .filters{display:flex;gap:6px;margin:14px 0 12px}
+.sez{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.sez button{border:0;background:transparent;color:var(--muted);font:600 13px var(--text);padding:9px 4px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.sez button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
+.sez b{margin-left:4px;font-weight:600;color:var(--todo)}
+.grid.st .tile,.car.st > div{aspect-ratio:9/16}
+.car.st > div{max-height:68vh}
 .chip{border:0;background:transparent;color:var(--muted);font:600 13px var(--text);padding:6px 10px;border-radius:8px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 .chip b{margin-left:4px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
@@ -63,6 +69,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <div class="wrap">
   <header class="top"><h1>Archivio</h1><span class="count" id="count"></span></header>
   <nav class="pages" id="pages" aria-label="Pagine"></nav>
+  <div class="sez" role="group" aria-label="Sezione">
+    <button data-s="post" aria-pressed="true">Post<b id="s-post"></b></button>
+    <button data-s="vendita" aria-pressed="false">Storie vendita<b id="s-vendita"></b></button>
+    <button data-s="didattica" aria-pressed="false">Storie didattiche<b id="s-didattica"></b></button>
+  </div>
   <div class="filters" role="group" aria-label="Filtro">
     <button class="chip" data-f="todo" aria-pressed="true" id="f-todo">Da pubblicare<b id="n-todo"></b></button>
     <button class="chip" data-f="done" aria-pressed="false" id="f-done">Pubblicati<b id="n-done"></b></button>
@@ -73,8 +84,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <div id="sheet" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <script>
-let PAGES=[],POSTS=[],page=null,filtro="todo";
-try{page=localStorage.getItem("arch_page")}catch(e){}
+let PAGES=[],POSTS=[],page=null,filtro="todo",sez="post";
+try{page=localStorage.getItem("arch_page");sez=localStorage.getItem("arch_sez")||"post"}catch(e){}
+const sezDi=x=>x.genere==="storie"?(x.categoria==="vendita"?"vendita":"didattica"):"post";
 const P=id=>PAGES.find(x=>x.id===id)||{nome:id,colore:"#888",sigla:"?"};
 const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dataIt=d=>{const m=(d||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}`:""};
@@ -88,26 +100,28 @@ async function load(){
 function render(){
   document.getElementById("pages").innerHTML=PAGES.map(pg=>{const n=POSTS.filter(x=>x.pagina===pg.id&&!x.pubblicato).length;
     return `<button class="page-btn" aria-pressed="${pg.id===page}" data-p="${pg.id}"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span>${esc(pg.nome)}${n?` <span style="color:var(--todo)">· ${n}</span>`:""}</button>`}).join("");
-  const mine=POSTS.filter(x=>x.pagina===page), todo=mine.filter(x=>!x.pubblicato), done=mine.filter(x=>x.pubblicato);
+  ["post","vendita","didattica"].forEach(k=>{document.getElementById("s-"+k).textContent=POSTS.filter(x=>x.pagina===page&&sezDi(x)===k&&!x.pubblicato).length||"";document.querySelector(`.sez [data-s="${k}"]`).setAttribute("aria-pressed",k===sez)});
+  const isSt=sez!=="post"; document.getElementById("grid").classList.toggle("st",isSt);
+  const mine=POSTS.filter(x=>x.pagina===page&&sezDi(x)===sez), todo=mine.filter(x=>!x.pubblicato), done=mine.filter(x=>x.pubblicato);
   document.getElementById("n-todo").textContent=todo.length;document.getElementById("n-done").textContent=done.length;document.getElementById("n-all").textContent=mine.length;
   document.getElementById("count").textContent=`${POSTS.filter(x=>!x.pubblicato).length} da pubblicare in tutto`;
   ["todo","done","all"].forEach(f=>document.getElementById("f-"+f).setAttribute("aria-pressed",f===filtro));
   const list=filtro==="todo"?todo:filtro==="done"?done:mine;
-  document.getElementById("grid").innerHTML=list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?"Pubblicato":"Da fare"}</span></span></button>`).join(""):`<div class="empty">${filtro==="todo"?"Niente da pubblicare per questa pagina.":"Nessun post qui per ora."}</div>`;
+  document.getElementById("grid").innerHTML=list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?"Pubblicato":"Da fare"}</span></span></button>`).join(""):`<div class="empty">${filtro==="todo"?"Niente da pubblicare qui.":(isSt?"Nessuna storia qui per ora.":"Nessun post qui per ora.")}</div>`;
 }
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2200)}
 function openPost(path){
   const x=POSTS.find(p=>p._path===path); if(!x) return; const pg=P(x.pagina), sh=document.getElementById("sheet");
   sh.innerHTML=`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Post del ${dataIt(x.data)}">
-   <div class="sheet-head"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span><div class="who"><b>${esc(pg.nome)}</b><span>${dataIt(x.data)} · ${x.slide.length} slide</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
-   <div class="car" id="car" tabindex="0" aria-label="Slide">${x.slide.map((s,k)=>`<div><img loading="lazy" src="/f/${encodeURIComponent(s.file)}" alt="Slide ${k+1}"><a class="one" href="/f/${encodeURIComponent(s.file)}?nome=${String(k+1).padStart(2,"0")}.jpg">Scarica</a></div>`).join("")}</div>
+   <div class="sheet-head"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span><div class="who"><b>${esc(pg.nome)}</b><span>${dataIt(x.data)} · ${x.genere==="storie"?(x.categoria==="vendita"?"Storie vendita":"Storie didattiche"):x.slide.length+" slide"}${x.genere==="storie"&&x.titolo?" · "+esc(x.titolo):""}</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
+   <div class="car${x.genere==="storie"?" st":""}" id="car" tabindex="0" aria-label="Slide">${x.slide.map((s,k)=>`<div><img loading="lazy" src="/f/${encodeURIComponent(s.file)}" alt="Slide ${k+1}"><a class="one" href="/f/${encodeURIComponent(s.file)}?nome=${String(k+1).padStart(2,"0")}.jpg">Scarica</a></div>`).join("")}</div>
    <div class="dots" id="dots">${x.slide.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>
    <div class="body"><div class="actions">
      <a class="btn primary" href="/zip?p=${encodeURIComponent(x._path)}">Scarica tutte le slide</a>
-     <button class="btn" id="cp">Copia descrizione</button>
+     <button class="btn" id="cp">${x.genere==="storie"?"Copia istruzioni":"Copia descrizione"}</button>
      ${x.canva?`<a class="btn wide" href="/f/${encodeURIComponent(x.canva)}?nome=Canva_${x.job}.pptx">File per Canva</a>`:""}
      <button class="btn pub wide" id="pub" aria-pressed="${!!x.pubblicato}">${x.pubblicato?"✓ Pubblicato":"Segna come pubblicato"}</button></div>
-     <div class="cap-label"><span>Descrizione</span>${ctaTxt(x.cta)?`<span class="cta-pill">${esc(ctaTxt(x.cta))}</span>`:""}</div>
+     <div class="cap-label"><span>${x.genere==="storie"?"Istruzioni (sticker)":"Descrizione"}</span>${x.genere!=="storie"&&ctaTxt(x.cta)?`<span class="cta-pill">${esc(ctaTxt(x.cta))}</span>`:""}</div>
      <div class="caption" id="cap">${esc(x.descrizione)}</div></div></div></div>`;
   sh.hidden=false;
   const car=document.getElementById("car"),dots=[...document.querySelectorAll("#dots i")];
@@ -115,7 +129,7 @@ function openPost(path){
   car.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();car.scrollBy({left:(e.key==="ArrowRight"?1:-1)*car.clientWidth,behavior:"smooth"})}});
   const close=()=>{sh.hidden=true;sh.innerHTML=""};
   document.getElementById("close").onclick=close; document.getElementById("bg").onclick=e=>{if(e.target.id==="bg")close()};
-  document.getElementById("cp").onclick=()=>{navigator.clipboard.writeText(x.descrizione).then(()=>toast("Descrizione copiata")).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("cap"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Testo selezionato: copialo")})};
+  document.getElementById("cp").onclick=()=>{navigator.clipboard.writeText(x.descrizione).then(()=>toast("Copiato")).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("cap"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Testo selezionato: copialo")})};
   document.getElementById("pub").onclick=async e=>{const b=e.currentTarget,nuovo=!x.pubblicato;b.disabled=true;
     try{const r=await fetch("/api/pubblicato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x._path,pubblicato:nuovo})});
       if(!r.ok) throw 0; x.pubblicato=nuovo;b.setAttribute("aria-pressed",nuovo);b.textContent=nuovo?"✓ Pubblicato":"Segna come pubblicato";render();toast(nuovo?"Segnato come pubblicato":"Tornato tra i da pubblicare")}
@@ -123,6 +137,7 @@ function openPost(path){
 }
 document.addEventListener("click",e=>{
   const pb=e.target.closest(".page-btn"); if(pb){page=pb.dataset.p;try{localStorage.setItem("arch_page",page)}catch(_){};render();return}
+  const sb=e.target.closest(".sez button"); if(sb){sez=sb.dataset.s;try{localStorage.setItem("arch_sez",sez)}catch(_){};render();return}
   const ch=e.target.closest(".chip"); if(ch){filtro=ch.dataset.f;render();return}
   const t=e.target.closest(".tile"); if(t) openPost(t.dataset.path);
 });

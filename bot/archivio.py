@@ -61,8 +61,9 @@ def _titolo(post: dict) -> str:
     return (post.get("descrizione") or "Post").split("\n")[0][:90]
 
 
-def registra(job_id: int, post: dict, messaggi: list, canva=None) -> None:
-    """Da chiamare dopo l'invio di un post completo: `messaggi` sono i messaggi Telegram delle slide (documenti)."""
+def registra(job_id, post: dict, messaggi: list, canva=None, genere: str = "post") -> None:
+    """Da chiamare dopo l'invio di un post completo (o di una serie di storie, genere="storie"): `messaggi` sono i
+    messaggi Telegram delle slide (documenti)."""
     if not attivo():
         return
     slide = []
@@ -78,21 +79,23 @@ def registra(job_id: int, post: dict, messaggi: list, canva=None) -> None:
     slug = pagine.corrente()
     cta = post.get("cta") or {}
     scheda = {
-        "job": job_id, "pagina": slug,
+        "job": job_id, "pagina": slug, "genere": genere,
         "data": datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M"),
-        "titolo": _titolo(post),
+        "titolo": post.get("_titolo") or _titolo(post),
         "descrizione": post.get("descrizione") or "",
         "cta": {"tipo": cta.get("tipo") or "", "manuale": cta.get("manuale") or "", "frase": cta.get("frase") or ""},
         "slide": slide,
         "canva": getattr(getattr(canva, "document", None), "file_id", None),
         "fonte": post.get("_url") or post.get("url") or "",
     }
+    if genere == "storie":   # sezione storie divisa in vendita / didattiche (Gabriele 01/12)
+        scheda["categoria"] = "vendita" if (cta.get("tipo") or "") in ("vendita", "lancio") else "didattica"
 
     def lavoro():
         try:
             with httpx.Client(timeout=30) as http:
                 _ramo(http)
-                scrivi(http, f"archivio/{slug}/{job_id}.json", scheda, f"Archivio: {slug} post {job_id}")
+                scrivi(http, f"archivio/{slug}/{job_id}.json", scheda, f"Archivio: {slug} {genere} {job_id}")
             log.info("Post %s (%s) nell'archivio", job_id, slug)
         except Exception as e:
             log.warning("Archivio: post %s non salvato (%s)", job_id, e)
