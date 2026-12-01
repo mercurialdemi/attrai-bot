@@ -974,6 +974,10 @@ async def process_link(update: Update, context: ContextTypes.DEFAULT_TYPE, url: 
 
 
 async def _elabora_link(bot, chat_id: int, user_id: int, msg_id: int, url: str):
+    # Gabriele 01/12: "se ti mando un reel, non mi devi fare il post". Nessun post e nessuna risposta dai reel.
+    if re.search(r"instagram\.com/(?:[^/]+/)?(?:reel|reels|tv)/", url or ""):
+        log.info("Reel ricevuto: nessun post, come da regola")
+        return
     try:
         status = await bot.send_message(chat_id, "Leggo il post…", reply_to_message_id=msg_id,
                                         allow_sending_without_reply=True)
@@ -987,8 +991,11 @@ async def _elabora_link(bot, chat_id: int, user_id: int, msg_id: int, url: str):
     try:
         brand = writer.load_brand()
         src = await asyncio.to_thread(instagram.fetch_post, url)
-        if src.is_video:
-            await _da_reel(bot, chat_id, user_id, url, brand, status)
+        if src.is_video:            # anche un video pubblicato come /p/: niente post (regola del 01/12)
+            try:
+                await status.delete()
+            except Exception:
+                pass
             return
         await bot.send_chat_action(chat_id, ChatAction.TYPING)
         post, paths, failed = await pipeline.build_post(src, brand, str(msg_id), on_status=status.edit_text)
