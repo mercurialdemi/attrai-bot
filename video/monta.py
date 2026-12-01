@@ -23,7 +23,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = ROOT / "assets" / "montserrat_bold.ttf"
@@ -58,7 +58,7 @@ def pause(path: str) -> list[float]:
     return [float(x) for x in re.findall(r"silence_end: ([\d.]+)", out)]
 
 
-def tagli(path: str, totale: float, minimo: float = 1.6, massimo: float = 3.0) -> list[tuple[float, float]]:
+def tagli(path: str, totale: float, minimo: float = 0.8, massimo: float = 2.0) -> list[tuple[float, float]]:
     punti = [0.0] + [p for p in pause(path) if 0 < p < totale - 0.5] + [totale]
     shots, a = [], 0.0
     for p in punti[1:]:
@@ -125,6 +125,7 @@ class Clip:
         nit = np.array([cv2.Laplacian(x, cv2.CV_32F).var() for x in piccoli]) if piccoli else np.zeros(0)
         self.punti = mov / (mov.max() + 1e-6) * 0.6 + nit / (nit.max() + 1e-6) * 0.4 if self.n else mov
         self.usato = int(SALTA * self.fps)            # da qui in poi il girato è libero
+        self.usata = False
 
     @property
     def resto(self) -> float:
@@ -184,52 +185,62 @@ def inquadra(f: np.ndarray, W: int, H: int, zoom: float, t: float, cx: float, cy
 
 # ------------------------------------------------------------------ sottotitoli
 
-def blocchi_sottotitoli(parole: list[dict], max_parole: int = 3, max_dur: float = 1.3) -> list[dict]:
+def blocchi_sottotitoli(parole: list[dict], max_parole: int = 7, max_dur: float = 2.2) -> list[dict]:
+    """Sottotitoli a frase (stile Semidio, Gabriele 01/12): una frase breve alla volta, si va a capo sulla
+    punteggiatura o dopo circa 7 parole."""
     out, cur = [], []
     for p in parole:
         w = (p.get("word") or "").strip()
         if not w:
             continue
-        if cur and (len(cur) >= max_parole or p["end"] - cur[0]["start"] > max_dur or cur[-1]["word"][-1:] in ".?!,"):
+        if cur and (len(cur) >= max_parole or p["end"] - cur[0]["start"] > max_dur or cur[-1]["word"][-1:] in ".?!,;:"):
             out.append({"start": cur[0]["start"], "end": cur[-1]["end"], "parole": [c["word"] for c in cur]})
             cur = []
         cur.append({"word": w, "start": float(p["start"]), "end": float(p["end"])})
     if cur:
         out.append({"start": cur[0]["start"], "end": cur[-1]["end"], "parole": [c["word"] for c in cur]})
     for i in range(len(out) - 1):                     # niente buchi brevi tra un sottotitolo e l'altro
-        if out[i + 1]["start"] - out[i]["end"] < 0.35:
+        if out[i + 1]["start"] - out[i]["end"] < 0.5:
             out[i]["end"] = out[i + 1]["start"]
     return out
 
 
+FONT_SUB = ROOT / "assets" / "montserrat_semibold.ttf"
+
+
 def disegna_sottotitolo(img: np.ndarray, parole: list[str], accento: tuple, W: int, H: int) -> np.ndarray:
-    pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-    d = ImageDraw.Draw(pil)
-    size = int(W * 0.072)
-    font = ImageFont.truetype(str(FONT), size)
-    parole = [re.sub(r"[^\wÀ-ÿ'’!?%€$-]", "", p).upper() for p in parole]
-    parole = [p for p in parole if p]
-    if not parole:
+    """Stile Semidio: piccolo, bianco, minuscolo normale, ombra morbida, centrato a metà schermo, max 2 righe."""
+    testo = " ".join(parole).strip()
+    testo = re.sub(r"\s+([,.!?;:])", r"\1", testo)
+    testo = testo.rstrip(".,;:")                     # il punto finale non si scrive, come nei loro video
+    if not testo:
         return img
-    forte = max(range(len(parole)), key=lambda i: len(parole[i]))   # la parola più lunga va in colore
-    righe, cur = [], []
-    for i, p in enumerate(parole):
-        prova = " ".join(parole[j] for j in cur + [i])
-        if cur and d.textlength(prova, font=font) > W * 0.84:
+    size = int(W * 0.046)
+    font = ImageFont.truetype(str(FONT_SUB if FONT_SUB.exists() else FONT), size)
+    tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
+    righe, cur = [], ""
+    for w in testo.split():
+        prova = (cur + " " + w).strip()
+        if cur and tmp.textlength(prova, font=font) > W * 0.72:
             righe.append(cur)
-            cur = []
-        cur.append(i)
+            cur = w
+        else:
+            cur = prova
     righe.append(cur)
-    y = int(H * 0.66)
-    sp = d.textlength(" ", font=font)
-    for riga in righe:
-        larg = sum(d.textlength(parole[i], font=font) for i in riga) + sp * (len(riga) - 1)
-        x = (W - larg) / 2
-        for i in riga:
-            col = accento if i == forte and len(parole) > 1 else (255, 255, 255)
-            d.text((x, y), parole[i], font=font, fill=col, stroke_width=max(4, size // 11), stroke_fill=(0, 0, 0))
-            x += d.textlength(parole[i], font=font) + sp
-        y += int(size * 1.15)
+    lh = int(size * 1.22)
+    y0 = int(H * 0.47) - (len(righe) * lh) // 2
+    ombra = Image.new("L", (W, H), 0)
+    do = ImageDraw.Draw(ombra)
+    for i, r in enumerate(righe):
+        x = (W - tmp.textlength(r, font=font)) / 2
+        do.text((x, y0 + i * lh + 2), r, font=font, fill=230, stroke_width=3, stroke_fill=230)
+    ombra = ombra.filter(ImageFilter.GaussianBlur(size * 0.18))
+    pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    pil.paste((0, 0, 0), (0, 0), ombra.point(lambda v: int(v * 0.85)))
+    d = ImageDraw.Draw(pil)
+    for i, r in enumerate(righe):
+        x = (W - d.textlength(r, font=font)) / 2
+        d.text((x, y0 + i * lh), r, font=font, fill=(255, 255, 255))
     return cv2.cvtColor(np.asarray(pil), cv2.COLOR_RGB2BGR)
 
 
@@ -266,7 +277,7 @@ def monta_parlate(lavoro: dict) -> dict:
             t0, t_fine = t_fine, t_fine + dur
             quanti = int(round(t_fine * FPS)) - scritti          # niente deriva tra voce e video
             largo_prima = k % 2 == 0
-            cambio = quanti // 2 if dur >= 2.6 else quanti + 1   # battuta lunga: cambio a metà
+            cambio = quanti // 2 if dur >= 4.5 else quanti + 1   # zoom solo se serve: battute molto lunghe
             cx, cy = fuoco(fr[0])
             scene.append({"da": round(t0, 2), "clip": Path(path).name, "durata": round(dur, 2)})
             for j in range(quanti):
@@ -345,14 +356,19 @@ def monta(lavoro: dict) -> dict:
                 b = a + dur
                 bisogno = dur * vel
             else:
-                c = max(liberi, key=lambda x: x.resto)
+                nuove = [x for x in liberi if not x.usata]
+                c = nuove[0] if nuove else max(liberi, key=lambda x: x.resto)   # in ordine: 01, 02, 03…
+            riuso = c.usata
+            c.usata = True
             prec = c
             i0 = c.prendi(bisogno)
             quanti = int(round(dur * FPS))
             fr = c.fotogrammi(i0, quanti, vel)
             if not fr:
                 continue
-            zoom = 1.0 if n % 2 == 0 else 1.4
+            # Gabriele 01/12: lo zoom solo se serve, cioè quando si riprende una clip già usata (altrimenti sembra
+            # la stessa inquadratura); con clip nuove l'inquadratura resta quella della clip
+            zoom = 1.4 if riuso else 1.0
             cx, cy = fuoco(fr[0]) if zoom > 1 else (fr[0].shape[1] / 2, fr[0].shape[0] * 0.33)
             scene.append({"da": round(a, 2), "clip": Path(c.path).name, "da_sec": round(i0 / c.fps, 2), "zoom": zoom})
             for j in range(quanti):
