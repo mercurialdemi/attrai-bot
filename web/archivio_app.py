@@ -1,0 +1,224 @@
+"""Sito dell'archivio dei post (Gabriele 01/12): griglia per pagina, post con slide, descrizione da copiare,
+download e spunta "pubblicato". Gira come servizio web gratuito su Render, separato dal bot.
+
+Legge le schede dei post dal ramo "archivio" del repository GitHub (le scrive il bot, bot/archivio.py) e le
+immagini da Telegram (file_id dei documenti che il bot ha mandato), senza mai mostrare i token al browser.
+
+Variabili d'ambiente: ARCHIVIO_PASSWORD, TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, GITHUB_REPO (facoltativa), PORT.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import io
+import json
+import os
+import threading
+import time
+import zipfile
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, quote, urlparse
+
+import httpx
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+PASSWORD = os.getenv("ARCHIVIO_PASSWORD", "").strip()
+TG = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+GH = os.getenv("GITHUB_TOKEN", "").strip()
+REPO = os.getenv("GITHUB_REPO", "mercurialdemi/attrai-bot").strip()
+RAMO = "archivio"
+API = "https://api.github.com"
+CACHE = Path(os.getenv("ARCHIVIO_CACHE", "/tmp/archivio_cache"))
+CACHE.mkdir(parents=True, exist_ok=True)
+http = httpx.Client(timeout=40)
+_lock = threading.Lock()
+_albero = {"t": 0.0, "voci": []}
+_blob: dict[str, dict] = {}
+
+SIGLE = {"attraiseduci": "AS", "amoreinfedele": "AI", "resetrelazionale": "RR", "ilpensatore": "IP",
+         "poteresociale": "PS", "ascesamentale": "AM"}
+COLORI = {"attraiseduci": "#b8863a", "amoreinfedele": "#c23a3a", "resetrelazionale": "#e07a2c",
+          "ilpensatore": "#6b8fd6", "poteresociale": "#9da3ad", "ascesamentale": "#3f8f86"}
+
+
+def _gh() -> dict:
+    return {"Authorization": f"Bearer {GH}", "Accept": "application/vnd.github+json"}
+
+
+def _chiave() -> str:
+    return hmac.new(PASSWORD.encode(), b"archivio-attraiseduci", hashlib.sha256).hexdigest()
+
+
+def pagine() -> list[dict]:
+    out = []
+    for p in sorted((ROOT / "brands").glob("*.yaml")):
+        if p.stem.endswith("_cta"):
+            continue
+        try:
+            nome = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("nome") or p.stem
+        except Exception:
+            nome = p.stem
+        out.append({"id": p.stem, "nome": nome, "colore": COLORI.get(p.stem, "#888"),
+                    "sigla": SIGLE.get(p.stem) or "".join(w[0] for w in nome.split()[:2]).upper()})
+    out.sort(key=lambda x: (x["id"] != "attraiseduci", x["nome"]))
+    return out
+
+
+def schede(forza: bool = False) -> list[dict]:
+    with _lock:
+        if forza or time.time() - _albero["t"] > 30:
+            r = http.get(f"{API}/repos/{REPO}/git/trees/{RAMO}", headers=_gh(), params={"recursive": "1"})
+            voci = []
+            if r.status_code == 200:
+                voci = [(t["path"], t["sha"]) for t in r.json().get("tree", [])
+                        if t["path"].startswith("archivio/") and t["path"].endswith(".json")]
+            _albero.update(t=time.time(), voci=voci)
+        voci = list(_albero["voci"])
+    out = []
+    for path, sha in voci:
+        if sha not in _blob:
+            b = http.get(f"{API}/repos/{REPO}/git/blobs/{sha}", headers=_gh())
+            if b.status_code != 200:
+                continue
+            try:
+                _blob[sha] = json.loads(base64.b64decode(b.json()["content"]))
+            except Exception:
+                continue
+        out.append({**_blob[sha], "_path": path})
+    out.sort(key=lambda s: s.get("data", ""), reverse=True)
+    return out
+
+
+def segna(path: str, pubblicato: bool) -> None:
+    url = f"{API}/repos/{REPO}/contents/{path}"
+    r = http.get(url, headers=_gh(), params={"ref": RAMO})
+    r.raise_for_status()
+    dati = json.loads(base64.b64decode(r.json()["content"]))
+    dati["pubblicato"] = bool(pubblicato)
+    http.put(url, headers=_gh(), json={
+        "message": f"Archivio: {path} {'pubblicato' if pubblicato else 'da pubblicare'}", "branch": RAMO,
+        "sha": r.json()["sha"],
+        "content": base64.b64encode(json.dumps(dati, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    schede(forza=True)
+
+
+def file_tg(file_id: str) -> bytes:
+    dest = CACHE / hashlib.sha1(file_id.encode()).hexdigest()
+    if dest.exists():
+        return dest.read_bytes()
+    r = http.get(f"https://api.telegram.org/bot{TG}/getFile", params={"file_id": file_id})
+    r.raise_for_status()
+    path = r.json()["result"]["file_path"]
+    data = http.get(f"https://api.telegram.org/file/bot{TG}/{path}").content
+    dest.write_bytes(data)
+    return data
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _ok(self) -> bool:
+        if not PASSWORD:
+            return True
+        c = SimpleCookie(self.headers.get("Cookie", ""))
+        return "arch" in c and hmac.compare_digest(c["arch"].value, _chiave())
+
+    def _send(self, code: int, body: bytes, tipo: str, extra: dict | None = None):
+        self.send_response(code)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(body)))
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, obj, code=200):
+        self._send(code, json.dumps(obj, ensure_ascii=False).encode(), "application/json; charset=utf-8",
+                   {"Cache-Control": "no-store"})
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == "/salute":
+            return self._send(200, b"ok", "text/plain")
+        if not self._ok():
+            return self._send(200, LOGIN.encode(), "text/html; charset=utf-8")
+        try:
+            if u.path == "/":
+                return self._send(200, PAGINA.encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+            if u.path == "/api/dati":
+                return self._json({"pagine": pagine(), "post": schede()})
+            if u.path.startswith("/f/"):
+                fid = u.path[3:]
+                q = parse_qs(u.query)
+                extra = {"Cache-Control": "private, max-age=604800"}
+                if "nome" in q:
+                    extra["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(q['nome'][0])}"
+                tipo = "application/octet-stream" if q.get("nome", [""])[0].endswith(".pptx") else "image/jpeg"
+                return self._send(200, file_tg(fid), tipo, extra)
+            if u.path == "/zip":
+                path = parse_qs(u.query).get("p", [""])[0]
+                s = next((x for x in schede() if x["_path"] == path), None)
+                if not s:
+                    return self._send(404, b"Post non trovato", "text/plain")
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+                    for i, sl in enumerate(s.get("slide") or [], 1):
+                        z.writestr(f"{i:02d}.jpg", file_tg(sl["file"]))
+                    z.writestr("descrizione.txt", s.get("descrizione", ""))
+                nome = f"{s.get('pagina', 'post')}_{s.get('job', '')}.zip"
+                return self._send(200, buf.getvalue(), "application/zip",
+                                  {"Content-Disposition": f"attachment; filename={nome}"})
+            return self._send(404, b"Non trovato", "text/plain")
+        except Exception as e:
+            return self._send(502, f"Errore: {e}".encode()[:300], "text/plain; charset=utf-8")
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        n = int(self.headers.get("Content-Length") or 0)
+        corpo = self.rfile.read(n) if n else b""
+        if u.path == "/login":
+            pw = parse_qs(corpo.decode()).get("password", [""])[0]
+            if PASSWORD and hmac.compare_digest(pw, PASSWORD):
+                self.send_response(303)
+                self.send_header("Set-Cookie", f"arch={_chiave()}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax")
+                self.send_header("Location", "/")
+                self.end_headers()
+                return
+            return self._send(200, LOGIN.replace("<!--err-->", '<p class="err">Password sbagliata</p>').encode(),
+                              "text/html; charset=utf-8")
+        if not self._ok():
+            return self._json({"errore": "accesso"}, 401)
+        if u.path == "/api/pubblicato":
+            try:
+                d = json.loads(corpo or b"{}")
+                segna(d["path"], d.get("pubblicato", True))
+                return self._json({"ok": True})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 502)
+        return self._send(404, b"Non trovato", "text/plain")
+
+
+LOGIN = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archivio</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0d0c;color:#f3efe9;font-family:system-ui,sans-serif}
+form{display:grid;gap:10px;width:min(320px,90vw)}h1{font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin:0 0 6px}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2a2724;background:#181614;color:inherit}
+button{background:#f3efe9;color:#0e0d0c;font-weight:600;cursor:pointer}.err{color:#e07a6a;margin:0}</style></head>
+<body><form method="post" action="/login"><h1>Archivio</h1><!--err--><input type="password" name="password" placeholder="Password" autofocus required>
+<button>Entra</button></form></body></html>"""
+
+PAGINA = (Path(__file__).parent / "archivio.html").read_text(encoding="utf-8")
+
+
+def main():
+    porta = int(os.getenv("PORT", "10000"))
+    print(f"Archivio in ascolto sulla porta {porta}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", porta), H).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

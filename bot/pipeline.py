@@ -310,10 +310,20 @@ async def send_post(bot, chat_id: int, job_id: int, post: dict, paths: list[Path
                 sent += await bot.send_media_group(chat_id, [
                     InputMediaDocument(p.read_bytes(), filename=f"{_nome_file()}_{job_id}_slide_{n:02d}.jpg")
                     for n, p in chunk])
+    slide_msgs = list(sent)
+    canva_msg = None
     if not only_text and numbers_given is False:
         m = await send_canva(bot, chat_id, job_id, post, paths, failed)
         if m:
             sent.append(m)
+            canva_msg = m
+        if not failed:   # post completo: va nell'archivio (Gabriele 01/12)
+            try:
+                from . import archivio
+                archivio.registra(job_id, post, slide_msgs, canva_msg)
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception("Archivio non aggiornato")
     if con_descrizione:
         sent.append(await bot.send_message(chat_id, post["descrizione"]))
         testo = summary(post, failed, header)

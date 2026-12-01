@@ -1,0 +1,100 @@
+"""Archivio dei post (Gabriele 01/12): ogni post completo che il bot consegna finisce nell'archivio web, una
+griglia per pagina con slide, descrizione e stato "pubblicato".
+
+Niente spazio nuovo da pagare: le slide restano su Telegram (il bot le ha appena mandate come file, a qualità
+piena: si salvano i loro file_id) e la scheda del post (testi, CTA, file_id) va su GitHub, nel ramo "archivio",
+in archivio/<pagina>/<job>.json. Il sito (web/archivio_app.py) legge da lì.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import logging
+import threading
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import httpx
+
+from . import config, pagine
+
+log = logging.getLogger(__name__)
+API = "https://api.github.com"
+RAMO = "archivio"
+
+
+def attivo() -> bool:
+    return bool(config.GITHUB_TOKEN and config.GITHUB_REPO)
+
+
+def _h() -> dict:
+    return {"Authorization": f"Bearer {config.GITHUB_TOKEN}", "Accept": "application/vnd.github+json"}
+
+
+def _ramo(http: httpx.Client) -> None:
+    r = http.get(f"{API}/repos/{config.GITHUB_REPO}/git/ref/heads/{RAMO}", headers=_h())
+    if r.status_code == 200:
+        return
+    main = http.get(f"{API}/repos/{config.GITHUB_REPO}/git/ref/heads/main", headers=_h()).json()
+    http.post(f"{API}/repos/{config.GITHUB_REPO}/git/refs", headers=_h(),
+              json={"ref": f"refs/heads/{RAMO}", "sha": main["object"]["sha"]}).raise_for_status()
+
+
+def scrivi(http: httpx.Client, path: str, data: dict, messaggio: str) -> None:
+    url = f"{API}/repos/{config.GITHUB_REPO}/contents/{path}"
+    r = http.get(url, headers=_h(), params={"ref": RAMO})
+    body = {"message": messaggio, "branch": RAMO,
+            "content": base64.b64encode(json.dumps(data, ensure_ascii=False, indent=1).encode()).decode()}
+    if r.status_code == 200:
+        vecchio = json.loads(base64.b64decode(r.json()["content"]))
+        data.setdefault("pubblicato", vecchio.get("pubblicato", False))   # un nuovo invio non toglie la spunta
+        body["content"] = base64.b64encode(json.dumps(data, ensure_ascii=False, indent=1).encode()).decode()
+        body["sha"] = r.json()["sha"]
+    http.put(url, headers=_h(), json=body).raise_for_status()
+
+
+def _titolo(post: dict) -> str:
+    for sl in post.get("slides") or []:
+        t = " ".join((sl.get("testo") or "").split())
+        if t:
+            return t[:90]
+    return (post.get("descrizione") or "Post").split("\n")[0][:90]
+
+
+def registra(job_id: int, post: dict, messaggi: list, canva=None) -> None:
+    """Da chiamare dopo l'invio di un post completo: `messaggi` sono i messaggi Telegram delle slide (documenti)."""
+    if not attivo():
+        return
+    slide = []
+    for m in messaggi:
+        doc = getattr(m, "document", None)
+        if not doc:
+            continue
+        thumb = getattr(doc, "thumbnail", None) or getattr(doc, "thumb", None)
+        slide.append({"file": doc.file_id, "anteprima": thumb.file_id if thumb else doc.file_id,
+                      "nome": doc.file_name or ""})
+    if not slide:
+        return
+    slug = pagine.corrente()
+    cta = post.get("cta") or {}
+    scheda = {
+        "job": job_id, "pagina": slug,
+        "data": datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M"),
+        "titolo": _titolo(post),
+        "descrizione": post.get("descrizione") or "",
+        "cta": {"tipo": cta.get("tipo") or "", "manuale": cta.get("manuale") or "", "frase": cta.get("frase") or ""},
+        "slide": slide,
+        "canva": getattr(getattr(canva, "document", None), "file_id", None),
+        "fonte": post.get("_url") or post.get("url") or "",
+    }
+
+    def lavoro():
+        try:
+            with httpx.Client(timeout=30) as http:
+                _ramo(http)
+                scrivi(http, f"archivio/{slug}/{job_id}.json", scheda, f"Archivio: {slug} post {job_id}")
+            log.info("Post %s (%s) nell'archivio", job_id, slug)
+        except Exception as e:
+            log.warning("Archivio: post %s non salvato (%s)", job_id, e)
+
+    threading.Thread(target=lavoro, daemon=True).start()

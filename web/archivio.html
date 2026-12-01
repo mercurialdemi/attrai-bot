@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Archivio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600&display=swap">
+<style>
+:root{--bg:#0e0d0c;--surface:#181614;--line:#2a2724;--fg:#f3efe9;--muted:#9a938a;--gold:#d9b46a;--ok:#58b07a;--todo:#e0a040;
+--display:"Oswald","Arial Narrow",Impact,sans-serif;--text:"Inter",system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark}
+@media (prefers-color-scheme: light){:root{--bg:#f6f4f1;--surface:#fff;--line:#e4dfd8;--fg:#191715;--muted:#6f6860;--gold:#9a7428;--ok:#2f8a55;--todo:#b9761a;color-scheme:light}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);margin:0;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:6px 14px}
+header.top h1{font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:.5px;margin:0;text-transform:uppercase}
+header.top .count{color:var(--muted);font-size:13px}
+.pages{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.pages::-webkit-scrollbar{display:none}
+.page-btn{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px 6px 6px;font:600 13px var(--text);cursor:pointer}
+.page-btn .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--display);color:#fff}
+.page-btn[aria-pressed="true"]{border-color:var(--fg)}
+.filters{display:flex;gap:6px;margin:14px 0 12px}
+.chip{border:0;background:transparent;color:var(--muted);font:600 13px var(--text);padding:6px 10px;border-radius:8px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.chip b{margin-left:4px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.tile{position:relative;aspect-ratio:4/5;border:0;padding:0;cursor:pointer;overflow:hidden;background:var(--surface);border-radius:2px}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .meta{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:6px 7px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:11px;font-weight:600}
+.tile .n{position:absolute;top:6px;right:7px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:99px}
+.state{display:inline-flex;align-items:center;gap:5px}.dot{width:8px;height:8px;border-radius:50%}
+.dot.todo{background:var(--todo)}.dot.done{background:var(--ok)}
+.empty{grid-column:1/-1;padding:40px 10px;text-align:center;color:var(--muted)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow-y:auto;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:12px 16px 10px}
+.sheet-head .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--display);color:#fff;flex:0 0 auto}
+.sheet-head .who{flex:1;min-width:0}.sheet-head .who b{display:block;font-size:14px}.sheet-head .who span{color:var(--muted);font-size:12px}
+.x{border:0;background:var(--surface);color:var(--fg);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#000}
+.car::-webkit-scrollbar{display:none}
+.car > div{flex:0 0 100%;aspect-ratio:4/5;scroll-snap-align:center;min-width:0;position:relative}
+.car img{width:100%;height:100%;object-fit:contain;display:block}
+.car a.one{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font:600 12px var(--text);padding:5px 9px;border-radius:99px;text-decoration:none}
+.dots{display:flex;justify-content:center;gap:5px;padding:9px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold)}
+.body{padding:0 16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}
+.btn{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:11px 12px;font:600 14px var(--text);cursor:pointer}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.wide{grid-column:1/-1}
+.btn.pub[aria-pressed="true"]{background:transparent;color:var(--ok);border-color:var(--ok)}
+.cap-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.cta-pill{font-size:11px;letter-spacing:.3px;text-transform:none;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.caption{white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;user-select:text}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:99px;font:600 13px var(--text);z-index:40}
+.loading{color:var(--muted);padding:40px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h1>Archivio</h1><span class="count" id="count"></span></header>
+  <nav class="pages" id="pages" aria-label="Pagine"></nav>
+  <div class="filters" role="group" aria-label="Filtro">
+    <button class="chip" data-f="todo" aria-pressed="true" id="f-todo">Da pubblicare<b id="n-todo"></b></button>
+    <button class="chip" data-f="done" aria-pressed="false" id="f-done">Pubblicati<b id="n-done"></b></button>
+    <button class="chip" data-f="all" aria-pressed="false" id="f-all">Tutti<b id="n-all"></b></button>
+  </div>
+  <main class="grid" id="grid"><div class="loading empty">Carico i post…</div></main>
+</div>
+<div id="sheet" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+let PAGES=[],POSTS=[],page=null,filtro="todo";
+try{page=localStorage.getItem("arch_page")}catch(e){}
+const P=id=>PAGES.find(x=>x.id===id)||{nome:id,colore:"#888",sigla:"?"};
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dataIt=d=>{const m=(d||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}`:""};
+const ctaTxt=c=>!c||!c.tipo?"":c.tipo==="segui"?"Segui la pagina":("Manuale"+(c.manuale?" · "+c.manuale:""));
+async function load(){
+  const r=await fetch("/api/dati",{cache:"no-store"}); if(r.status===401){location.reload();return}
+  const d=await r.json(); PAGES=d.pagine; POSTS=d.post;
+  if(!page||!PAGES.some(p=>p.id===page)){const conPost=PAGES.find(p=>POSTS.some(x=>x.pagina===p.id));page=(conPost||PAGES[0]||{}).id}
+  render();
+}
+function render(){
+  document.getElementById("pages").innerHTML=PAGES.map(pg=>{const n=POSTS.filter(x=>x.pagina===pg.id&&!x.pubblicato).length;
+    return `<button class="page-btn" aria-pressed="${pg.id===page}" data-p="${pg.id}"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span>${esc(pg.nome)}${n?` <span style="color:var(--todo)">· ${n}</span>`:""}</button>`}).join("");
+  const mine=POSTS.filter(x=>x.pagina===page), todo=mine.filter(x=>!x.pubblicato), done=mine.filter(x=>x.pubblicato);
+  document.getElementById("n-todo").textContent=todo.length;document.getElementById("n-done").textContent=done.length;document.getElementById("n-all").textContent=mine.length;
+  document.getElementById("count").textContent=`${POSTS.filter(x=>!x.pubblicato).length} da pubblicare in tutto`;
+  ["todo","done","all"].forEach(f=>document.getElementById("f-"+f).setAttribute("aria-pressed",f===filtro));
+  const list=filtro==="todo"?todo:filtro==="done"?done:mine;
+  document.getElementById("grid").innerHTML=list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?"Pubblicato":"Da fare"}</span></span></button>`).join(""):`<div class="empty">${filtro==="todo"?"Niente da pubblicare per questa pagina.":"Nessun post qui per ora."}</div>`;
+}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2200)}
+function openPost(path){
+  const x=POSTS.find(p=>p._path===path); if(!x) return; const pg=P(x.pagina), sh=document.getElementById("sheet");
+  sh.innerHTML=`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Post del ${dataIt(x.data)}">
+   <div class="sheet-head"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span><div class="who"><b>${esc(pg.nome)}</b><span>${dataIt(x.data)} · ${x.slide.length} slide</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
+   <div class="car" id="car" tabindex="0" aria-label="Slide">${x.slide.map((s,k)=>`<div><img loading="lazy" src="/f/${encodeURIComponent(s.file)}" alt="Slide ${k+1}"><a class="one" href="/f/${encodeURIComponent(s.file)}?nome=${String(k+1).padStart(2,"0")}.jpg">Scarica</a></div>`).join("")}</div>
+   <div class="dots" id="dots">${x.slide.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>
+   <div class="body"><div class="actions">
+     <a class="btn primary" href="/zip?p=${encodeURIComponent(x._path)}">Scarica tutte le slide</a>
+     <button class="btn" id="cp">Copia descrizione</button>
+     ${x.canva?`<a class="btn wide" href="/f/${encodeURIComponent(x.canva)}?nome=Canva_${x.job}.pptx">File per Canva</a>`:""}
+     <button class="btn pub wide" id="pub" aria-pressed="${!!x.pubblicato}">${x.pubblicato?"✓ Pubblicato":"Segna come pubblicato"}</button></div>
+     <div class="cap-label"><span>Descrizione</span>${ctaTxt(x.cta)?`<span class="cta-pill">${esc(ctaTxt(x.cta))}</span>`:""}</div>
+     <div class="caption" id="cap">${esc(x.descrizione)}</div></div></div></div>`;
+  sh.hidden=false;
+  const car=document.getElementById("car"),dots=[...document.querySelectorAll("#dots i")];
+  car.addEventListener("scroll",()=>{const k=Math.round(car.scrollLeft/car.clientWidth);dots.forEach((d,j)=>d.classList.toggle("on",j===k))});
+  car.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();car.scrollBy({left:(e.key==="ArrowRight"?1:-1)*car.clientWidth,behavior:"smooth"})}});
+  const close=()=>{sh.hidden=true;sh.innerHTML=""};
+  document.getElementById("close").onclick=close; document.getElementById("bg").onclick=e=>{if(e.target.id==="bg")close()};
+  document.getElementById("cp").onclick=()=>{navigator.clipboard.writeText(x.descrizione).then(()=>toast("Descrizione copiata")).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("cap"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Testo selezionato: copialo")})};
+  document.getElementById("pub").onclick=async e=>{const b=e.currentTarget,nuovo=!x.pubblicato;b.disabled=true;
+    try{const r=await fetch("/api/pubblicato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x._path,pubblicato:nuovo})});
+      if(!r.ok) throw 0; x.pubblicato=nuovo;b.setAttribute("aria-pressed",nuovo);b.textContent=nuovo?"✓ Pubblicato":"Segna come pubblicato";render();toast(nuovo?"Segnato come pubblicato":"Tornato tra i da pubblicare")}
+    catch(_){toast("Non salvato, riprova")} b.disabled=false};
+}
+document.addEventListener("click",e=>{
+  const pb=e.target.closest(".page-btn"); if(pb){page=pb.dataset.p;try{localStorage.setItem("arch_page",page)}catch(_){};render();return}
+  const ch=e.target.closest(".chip"); if(ch){filtro=ch.dataset.f;render();return}
+  const t=e.target.closest(".tile"); if(t) openPost(t.dataset.path);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const s=document.getElementById("sheet");s.hidden=true;s.innerHTML=""}});
+load().catch(()=>{document.getElementById("grid").innerHTML='<div class="empty">Non riesco a caricare i post. Ricarica la pagina tra qualche secondo.</div>'});
+</script>
+</body>
+</html>
