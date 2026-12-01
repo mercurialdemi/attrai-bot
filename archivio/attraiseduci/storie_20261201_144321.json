@@ -1,0 +1,33 @@
+{
+ "job": "storie_20261201_144321",
+ "pagina": "attraiseduci",
+ "genere": "storie",
+ "data": "2026-12-01 15:44",
+ "titolo": "Nessuno ti ha insegnato come funziona una donna: hai imparato dalle amiche di tua madre e dai film a essere gentile, ascoltare e non pretendere. Era la versione dell'uomo comoda per loro, non quella che desiderano quando scelgono.",
+ "descrizione": "STORIE · didattica · Nessuno ti ha insegnato come funziona una donna: hai imparato dalle amiche di tua madre e dai film a essere gentile, ascoltare e non pretendere. Era la versione dell'uomo comoda per loro, non quella che desiderano quando scelgono.\nStruttura: SCQA · situazione, complicazione, domanda, risposta\nIl file Canva ha i testi modificabili.",
+ "cta": {
+  "tipo": "didattica",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxUHaw7dODoxqezJg4geOJha43L04AADsSMAAm4PeFCa1KO22SdvyD0E",
+   "anteprima": "AAMCBAADFQdrDt04OjGp7MmDiB44mFrjcvTgAAOxIwACbg94UJrUo7bZJ2_IAQAHbQADPQQ",
+   "nome": "storia_01.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaw7dOPvb6BMAAUcw7nomL9lUPsj0AAKyIwACbg94UHnGs3lHKIImPQQ",
+   "anteprima": "AAMCBAADFQdrDt04-9voEwABRzDueiYv2VQ-yPQAArIjAAJuD3hQecazeUcogiYBAAdtAAM9BA",
+   "nome": "storia_02.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaw7dOObtJpULcPK-O5ojLRxNzSEAArMjAAJuD3hQXR3QHGunJvQ9BA",
+   "anteprima": "AAMCBAADFQdrDt045u0mlQtw8r47miMtHE3NIQACsyMAAm4PeFBdHdAca6cm9AEAB20AAz0E",
+   "nome": "storia_03.jpg"
+  }
+ ],
+ "canva": "BQACAgQAAxkDAAIQxmsO3Tjip6agHhVqjxS2DytjP4m5AAK0IwACbg94UBIY-DVzZqDSPQQ",
+ "fonte": "",
+ "categoria": "didattica"
+}
