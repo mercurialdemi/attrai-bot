@@ -119,11 +119,16 @@ def _lavora(http: httpx.Client, path: str) -> None:
         clip = [str(_scarica(http, c["file"], cart / f"clip{i:02d}.mp4")) for i, c in enumerate(job["clip"])]
         audio = _scarica(http, job["audio"]["file"], cart / ("voce" + Path(job["audio"].get("nome", "a.mp3")).suffix)) \
             if job.get("audio") else None
+        if job.get("modo") == "parlate":           # la voce è dentro le clip: si mette in fila e si trascrive quella
+            sys.path.insert(0, str(config.ROOT))
+            from video import monta as _m
+            audio = Path(_m.audio_da_clip(clip, str(cart / "voce_clip.wav")))
         parole = _trascrivi(audio) if audio and job.get("sottotitoli", True) else []
         uscita = cart / f"{job.get('pagina', 'video')}_{job['id']}.mp4"
         lavoro = {"clip": clip, "audio": str(audio) if audio else None, "uscita": str(uscita),
                   "accento": _accento(job.get("pagina", "")), "parole": parole,
-                  "sottotitoli": job.get("sottotitoli", True), "formato": job.get("formato", "9:16")}
+                  "sottotitoli": job.get("sottotitoli", True), "formato": job.get("formato", "9:16"),
+                  "modo": job.get("modo", "voce")}
         (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
         p = subprocess.run(["nice", "-n", "15", sys.executable, "-m", "video.monta", str(cart / "lavoro.json")],
                            cwd=str(config.ROOT), capture_output=True, text=True, timeout=1800)
