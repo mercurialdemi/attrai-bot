@@ -1,0 +1,38 @@
+{
+ "job": "storie_20261201_144443",
+ "pagina": "attraiseduci",
+ "genere": "storie",
+ "data": "2026-12-01 15:45",
+ "titolo": "[friendzone] Ti chiama alle due di notte perché l'altro l'ha delusa: arrivi, la ascolti, la consoli, e il giorno dopo lei è di nuovo con lui. Per lei sei il posto sicuro dove ricaricarsi, non l'uomo da scegliere.",
+ "descrizione": "STORIE · vendita · [friendzone] Ti chiama alle due di notte perché l'altro l'ha delusa: arrivi, la ascolti, la consoli, e il giorno dopo lei è di nuovo con lui. Per lei sei il posto sicuro dove ricaricarsi, non l'uomo da scegliere.\nStruttura: PAS · problema, agitazione, soluzione · manuale citato\nUltima slide: metti lo sticker link MANUALE sotto il testo.\nIl file Canva ha i testi modificabili.",
+ "cta": {
+  "tipo": "vendita",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxUHaw7dj1krV9Tn6k_zCXlcvhItYcsAArUjAAJuD3hQdqRHhhQqsgk9BA",
+   "anteprima": "AAMCBAADFQdrDt2PWStX1OfqT_MJeVy-Ei1hywACtSMAAm4PeFB2pEeGFCqyCQEAB20AAz0E",
+   "nome": "storia_01.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaw7dj-N5QscaOiGMaoa1EKdjoq0AArYjAAJuD3hQ3MqmRNSZQSE9BA",
+   "anteprima": "AAMCBAADFQdrDt2P43lCxxo6IYxqhrUQp2OirQACtiMAAm4PeFDcyqZE1JlBIQEAB20AAz0E",
+   "nome": "storia_02.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaw7dj83ezVNk4aHs3m8AATBiMLI2AAK4IwACbg94UGXszYB_S3HCPQQ",
+   "anteprima": "AAMCBAADFQdrDt2Pzd7NU2ThoezebwABMGIwsjYAArgjAAJuD3hQZezNgH9LccIBAAdtAAM9BA",
+   "nome": "storia_03.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaw7dj0UvAxEEs05fn7bHSYbZpxcAArcjAAJuD3hQuEmjTs0YeDg9BA",
+   "anteprima": "AAMCBAADFQdrDt2PRS8DEQSzTl-ftsdJhtmnFwACtyMAAm4PeFC4SaNOzRh4OAEAB20AAz0E",
+   "nome": "storia_04.jpg"
+  }
+ ],
+ "canva": "BQACAgQAAxkDAAIQ0GsO3ZCdrhRrAAF9lLjIQ2nvpVOfHgACuSMAAm4PeFDCop9kovumRj0E",
+ "fonte": "",
+ "categoria": "vendita"
+}
