@@ -189,7 +189,14 @@ function openPost(path){
       setTimeout(()=>URL.revokeObjectURL(u),60000);await new Promise(r=>setTimeout(r,700))}
     toast(lista.length>1?`${lista.length} immagini scaricate`:"Immagine scaricata")};
   const all=document.getElementById("all"),n=x.slide.length;
-  pronti.then(fs=>{all.disabled=false;all.textContent=n>1?`Salva tutte le ${n} immagini (PNG)`:"Salva l'immagine (PNG)";all.onclick=()=>salva(fs);
+  const android=/Android/i.test(navigator.userAgent);
+  pronti.then(fs=>{all.disabled=false;
+    if(android&&n>1){
+      // Android blocca i download a raffica: uno per tocco, sempre consentito (Gabriele 01/12: ne arrivavano 2 su 20)
+      let k=0;const et=()=>{all.textContent=k<n?`Salva immagine ${k+1} di ${n} (PNG)`:`Fatto: ${n} immagini salvate · ricomincia`};et();
+      all.onclick=()=>{if(k>=n)k=0;const f=fs[k],u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;
+        document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);k++;et()};
+    }else{all.textContent=n>1?`Salva tutte le ${n} immagini (PNG)`:"Salva l'immagine (PNG)";all.onclick=()=>salva(fs)}
     car.querySelectorAll(".one").forEach(b=>b.onclick=()=>salva([fs[+b.dataset.k]]))})
    .catch(()=>{all.disabled=false;all.textContent="Riprova a preparare le immagini";all.onclick=()=>openPost(path)});
   car.querySelectorAll(".one").forEach(b=>b.onclick=()=>toast("Un attimo, preparo le immagini…"));
