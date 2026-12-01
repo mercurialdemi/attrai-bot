@@ -179,10 +179,14 @@ function openPost(path){
     const im=await createImageBitmap(b),c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);
     const out=await new Promise(r=>c.toBlob(r,"image/png"));return new File([out],`${nomeBase}_${String(k+1).padStart(2,"0")}.png`,{type:"image/png"})};
   const pronti=Promise.all(x.slide.map(png));
+  // iPhone: menu Condividi -> "Salva immagini" (le mette tutte nel rullino). Android e computer: download diretti uno
+  // dopo l'altro (su Android il menu Condividi non ha "salva", e da lì ne arrivavano solo 2 su 20: Gabriele 01/12)
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const salva=async lista=>{
-    try{if(navigator.canShare&&navigator.canShare({files:lista})){await navigator.share({files:lista});return}}catch(e){if(e&&e.name==="AbortError")return}
+    if(ios){try{if(navigator.canShare&&navigator.canShare({files:lista})){await navigator.share({files:lista});return}}catch(e){if(e&&e.name==="AbortError")return}}
+    if(lista.length>1)toast("Se il telefono chiede di consentire più download, premi Consenti");
     for(const f of lista){const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(u),4000);await new Promise(r=>setTimeout(r,350))}
+      setTimeout(()=>URL.revokeObjectURL(u),60000);await new Promise(r=>setTimeout(r,700))}
     toast(lista.length>1?`${lista.length} immagini scaricate`:"Immagine scaricata")};
   const all=document.getElementById("all"),n=x.slide.length;
   pronti.then(fs=>{all.disabled=false;all.textContent=n>1?`Salva tutte le ${n} immagini (PNG)`:"Salva l'immagine (PNG)";all.onclick=()=>salva(fs);
