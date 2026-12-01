@@ -995,6 +995,25 @@ def _cta_da_natura(slides_out: dict) -> str:
               "preciso, altrimenti 'segui'. " if ult and n_man > len(ult) - n_man + 1 else
               "Ultimamente ci sono poche CTA al manuale: se il post ha valore o tocca un dolore, scegli il manuale. "
               if ult and len(ult) - n_man > n_man + 1 else "")
+    # Gabriele 01/12: si guarda anche l'archivio, cioè i post già pronti e non ancora pubblicati. Se un tipo è
+    # almeno il doppio dell'altro, la CTA di questo post spinge a pareggiare (se il post lo regge).
+    try:
+        from . import archivio, pagine
+        pronti = archivio.da_pubblicare(pagine.corrente())
+    except Exception:
+        pronti = None
+    if pronti and pronti["manuale"] + pronti["segui"] >= 3:
+        m_, s_ = pronti["manuale"], pronti["segui"]
+        quota += (f"Nell'archivio, pronti da pubblicare: {m_} post con CTA al manuale (didattici) e {s_} con 'segui' "
+                  "(virali). ")
+        if s_ >= 2 * max(m_, 1) and s_ - m_ >= 2:
+            soglia = ("PAREGGIA: i post pronti sono quasi tutti 'segui'. Questa volta scegli tipo='manuale' se il "
+                      "post lo regge anche solo in parte (un dolore, un errore, una dinamica che un nostro manuale "
+                      "spiega): aggancia il manuale più vicino al tema. 'segui' solo se il post è puro "
+                      "intrattenimento senza nessun aggancio possibile. ")
+        elif m_ >= 2 * max(s_, 1) and m_ - s_ >= 2:
+            soglia = ("PAREGGIA: i post pronti sono quasi tutti al manuale. Questa volta scegli tipo='segui', "
+                      "a meno che il post apra un dolore fortissimo e precisissimo di un nostro manuale. ")
     natura = slides_out.get("natura") or "?"
     return ("\n\nSCELTA DELLA CTA (questo post è stato classificato " + natura.upper() + "): " + quota + soglia +
             "Scegli tipo='manuale' quando il post dà valore vero o apre un dolore specifico che un nostro manuale "

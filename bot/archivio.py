@@ -126,3 +126,45 @@ def deposito(chat_id: int) -> None:
             log.warning("Archivio: deposito non scritto (%s)", e)
 
     threading.Thread(target=lavoro, daemon=True).start()
+
+
+_conteggio: dict[str, tuple[float, dict]] = {}
+_schede_sha: dict[str, dict] = {}
+
+
+def da_pubblicare(slug: str) -> dict | None:
+    """Quanti post pronti e non ancora pubblicati ci sono nell'archivio di una pagina, per tipo di CTA:
+    {"manuale": n, "segui": n}. Serve a bilanciare la CTA del prossimo post (Gabriele 01/12)."""
+    if not attivo():
+        return None
+    import time as _t
+    c = _conteggio.get(slug)
+    if c and _t.time() - c[0] < 120:
+        return c[1]
+    try:
+        with httpx.Client(timeout=15) as http:
+            r = http.get(f"{API}/repos/{config.GITHUB_REPO}/git/trees/{RAMO}", headers=_h(), params={"recursive": "1"})
+            if r.status_code != 200:
+                return None
+            n = {"manuale": 0, "segui": 0}
+            for t in r.json().get("tree", []):
+                p = t["path"]
+                if not (p.startswith(f"archivio/{slug}/") and p.endswith(".json")):
+                    continue
+                if t["sha"] not in _schede_sha:
+                    b = http.get(f"{API}/repos/{config.GITHUB_REPO}/git/blobs/{t['sha']}", headers=_h())
+                    if b.status_code != 200:
+                        continue
+                    _schede_sha[t["sha"]] = json.loads(base64.b64decode(b.json()["content"]))
+                s = _schede_sha[t["sha"]]
+                if s.get("pubblicato") or s.get("genere") == "storie":
+                    continue
+                cat = s.get("categoria")
+                cta = s.get("cta") or {}
+                manuale = cat == "didattici" if cat else ((cta.get("tipo") or "") not in ("", "segui") or bool(cta.get("manuale")))
+                n["manuale" if manuale else "segui"] += 1
+        _conteggio[slug] = (_t.time(), n)
+        return n
+    except Exception as e:
+        log.warning("Archivio: conteggio non riuscito (%s)", e)
+        return None
