@@ -1,0 +1,33 @@
+{
+ "job": "storie_20261201_144323",
+ "pagina": "attraiseduci",
+ "genere": "storie",
+ "data": "2026-12-01 15:44",
+ "titolo": "Ti lascia e dopo due settimane è già con un altro. Non ti tradiva per forza: quell'uomo era già nei suoi dintorni e nella sua testa mentre stavate insieme. Lei non lascia senza un'altra certezza, e la spiegazione che ti ha dato è solo la razionalizzazione.",
+ "descrizione": "STORIE · didattica · Ti lascia e dopo due settimane è già con un altro. Non ti tradiva per forza: quell'uomo era già nei suoi dintorni e nella sua testa mentre stavate insieme. Lei non lascia senza un'altra certezza, e la spiegazione che ti ha dato è solo la razionalizzazione.\nStruttura: SCQA · situazione, complicazione, domanda, risposta\nIl file Canva ha i testi modificabili.",
+ "cta": {
+  "tipo": "didattica",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxUHaw7dN_XIrWXQjdwAAcP-HWFrsH-lAAKuIwACbg94UHAZRlRPwROgPQQ",
+   "anteprima": "AAMCBAADFQdrDt039citZdCN3AABw_4dYWuwf6UAAq4jAAJuD3hQcBlGVE_BE6ABAAdtAAM9BA",
+   "nome": "storia_01.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaw7dN1CNKcXfbj6wQxhSZVyH2OgAAq8jAAJuD3hQqIVSjfN5ivA9BA",
+   "anteprima": "AAMCBAADFQdrDt03UI0pxd9uPrBDGFJlXIfY6AACryMAAm4PeFCohVKN83mK8AEAB20AAz0E",
+   "nome": "storia_02.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaw7dN57mr0mIajtdadwTpU8xx5IAAq0jAAJuD3hQ9uP4Xrz5tRs9BA",
+   "anteprima": "AAMCBAADFQdrDt03nuavSYhqO11p3BOlTzHHkgACrSMAAm4PeFD24_hevPm1GwEAB20AAz0E",
+   "nome": "storia_03.jpg"
+  }
+ ],
+ "canva": "BQACAgQAAxkDAAIQwWsO3Td4JvJWwPCFddv43FkhtVa-AAKwIwACbg94UDe-MkG9wmTnPQQ",
+ "fonte": "",
+ "categoria": "didattica"
+}
