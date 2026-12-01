@@ -113,6 +113,43 @@ def _light(c: str | None) -> str:
     return "#" + c if (0.299 * r + 0.587 * g + 0.114 * b) > 140 else "#FFFFFF"
 
 
+def _cta_monocolore(post: dict, jdir: Path, ref_path: Path) -> tuple[Path, dict] | None:
+    """CTA su sfondo pieno nel colore della pagina, con il font e i colori dei testi del post."""
+    from PIL import Image
+    from . import pagine, storie, textslide
+    text = (post.get("_testo_cta_finale") or "").strip()
+    if not text:
+        return None
+    pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"bg": (12, 12, 12), "accento": "#E5605A"}
+    try:
+        W, H = Image.open(ref_path).size
+    except Exception:
+        W, H = 1080, 1350
+    bg = Image.new("RGB", (W, H), tuple(pal["bg"]))
+    ref = next((b for sl in post.get("slides", []) if not sl.get("e_cta")
+                for b in (sl.get("blocchi") or []) if (b.get("testo") or "").strip()), {})
+    paras = [p for p in text.split("\n\n") if p.strip()]
+    if len(paras) > 1:
+        paras[0] = "[[" + paras[0].replace("\n", " ") + "]]"
+    carattere = ref.get("carattere") or "normale"
+    if carattere == "fumetto":
+        carattere = "normale"           # niente lettering da fumetto nella CTA (bocciato più volte)
+    block = {"testo": "\n\n".join(paras), "x": 90, "y": 250, "w": 820, "h": 500,
+             "colore": "#FFFFFF", "colore_evidenziato": pal["accento"],
+             "allineamento": "center", "carattere": carattere,
+             "peso": ref.get("peso") or "semibold", "maiuscolo": bool(ref.get("maiuscolo"))}
+    placements: list = []
+    img = textslide.render_blocks(bg, bg, [block], placements, boxes=[(textslide.block_box(block, W, H), None)])
+    out = jdir / "cta_monocolore.jpg"
+    img.save(out, "JPEG", quality=95, subsampling=0)
+    bgp = jdir / "sfondo_cta_monocolore.jpg"
+    bg.save(bgp, "JPEG", quality=95)
+    info = {"numero": 0, "testo": text, "testo_originale": "", "watermark_originale": "", "e_cta": True,
+            "da_modificare": False, "_via": "cta-monocolore",
+            "_canva": {"tipo": "testo", "righe": placements, "sfondo": str(bgp)}}
+    return out, info
+
+
 def _cta_on_photo(post: dict, text: str, jdir: Path) -> tuple[Path, dict] | None:
     """Post fatto solo di foto/illustrazioni: la CTA va sullo sfondo ripulito di una slide del post,
     scurito per leggerla bene, con lo stesso font e gli stessi colori dei testi del post."""
@@ -218,7 +255,13 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
         styled = None
         plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
         if not plain_post:
-            styled = illustrated_cta(post, jdir)
+            # Gabriele 01/12: le CTA con il personaggio e le caselle bianche "sono brutte", gli piacciono quelle su
+            # sfondo monocolore. Sui post disegnati/fotografici la CTA va su tinta unita della pagina.
+            try:
+                styled = _cta_monocolore(post, jdir, paths[0])
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception("CTA monocolore non creata")
         try:
             styled = styled or styled_cta_slide(post, jdir)
         except Exception:
