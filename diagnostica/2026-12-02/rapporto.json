@@ -1,0 +1,99 @@
+{
+ "giorno": "2026-12-02",
+ "post_preparati": 8,
+ "slide_totali": 71,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "blocchi-pulizia-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 32,
+   "fallite": 0
+  },
+  "cta-stile-post": {
+   "totali": 5,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 3,
+   "fallite": 0
+  },
+  "creato-testo-su-nero": {
+   "totali": 27,
+   "fallite": 0
+  },
+  "cta-creata": {
+   "totali": 3,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [
+  {
+   "job_id": 214,
+   "testo": "Non voglio mai le scritte così poccole",
+   "quando": "2026-12-01T13:22:21+00:00"
+  },
+  {
+   "job_id": 218,
+   "testo": "metti solo un *",
+   "quando": "2026-12-01T14:31:52+00:00"
+  }
+ ],
+ "post_con_problemi": [
+  {
+   "job_id": 218,
+   "fonte": "https://www.instagram.com/p/DgIM01GJSSK/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Ryan Unhinged @ryan_unhinged\nMany relationships only exist because the man is silently tolerating a whole bunch of bullshit.\n\nTell me I'm wrong.",
+     "testo": "Tante relazioni stanno in piedi solo perché lui ingoia in silenzio un mucchio di stron*a*e.\n\nDimmi che sbaglio.",
+     "blocchi": [
+      {
+       "x": 90,
+       "y": 437,
+       "w": 791,
+       "h": 139,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 90,
+       "y": 635,
+       "w": 374,
+       "h": 51,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "cta-stile-post",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "Dimmi la verità:\nquante cose hai ingoiato questa settimana\nsolo per non rovinare la serata?\n\nsegui @attraiseduci.\n\nOgni giorno parliamo di relazioni,\nseduzione e psicologia femminile.\n\nPer smettere di essere\nquello che sopporta in silenzio.",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Tante coppie restano insieme solo perché lui ingoia in silenzio un mucchio di cose che non dovrebbe accettare. Non lo dice, non si lamenta, e intanto la relazione va avanti. Il tono è provocatorio: è una verità scomoda buttata lì per sfidare chi legge a smentirla.",
+   "descrizione": "Un uomo mi ha scritto: «Sette anni insieme, e ho capito che la pace in casa dipende solo da quanto sto zitto io.»\n\nForse conosci la stessa sequenza. Lei alza il tono per una sciocchezza, tu senti la risposta salire in gola e la rimandi giù. Lascia correre, domani passa. E il giorno dopo passa davvero, ma qualcosa resta: la battuta su di te davanti agli amici, il \"come vuoi tu\" detto per la decima volta in un mese.\n\nTi costa la voce in casa tua, la fiducia nel tuo giudizio e, alla lunga, il suo desiderio. Una donna non legge il tuo silenzio come maturità: lo legge come un confine che non esiste.\n\nAndrew Christensen e Christopher Heavey, nel 1990, hanno descritto lo schema che regge tante coppie: lei incalza, lui si ritira. Più lui si chiude, più lei alza la pressione. John Gottman ha osservato in laboratorio che a fare muro nei conflitti sono soprattutto gli uomini, con il cuore che accelera mentre fuori sembrano calmi. Tu credi di tenere la pace. Il tuo corpo intanto incassa colpi.\n\nNella testa di lei succede altro. Ogni provocazione è anche una prova: vuole vedere se reggi, se hai un limite, se sai guidare. Ogni volta che ingoi, impara che può spingere ancora. E una donna che non trova mai un muro smette di rispettare l'uomo che ha davanti.\n\nLa mossa giusta è dire la tua subito, a voce bassa, una volta sola: \"Questo non mi va bene.\" Senza processi e senza scuse dopo. Dentro di te, essere pronto ad alzarti e andartene con calma se quel limite non conta niente. Un episodio si perdona; uno schema che si ripete ti dice chi hai accanto.\n\nUna relazione che sta in piedi solo sul tuo silenzio è un debito che paghi a rate. E prima o poi ti chiede il conto intero.\n\nSei d'accordo con il post?\n\n#confini #comunicazionedicoppia #dinamichedicoppia #psicologiafemminile #uominidivalore",
+   "segnalazioni": [
+    "metti solo un *"
+   ]
+  }
+ ]
+}
