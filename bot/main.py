@@ -125,6 +125,18 @@ async def _authorized(update: Update) -> bool:
     user = update.effective_user
     if user and user.id in config.ALLOWED_USER_IDS:
         return True
+    msg = update.effective_message
+    log.info("Messaggio ignorato: utente %s non autorizzato (chat %s)", user.id if user else None,
+             update.effective_chat.id if update.effective_chat else None)
+    # admin "anonimo" in un gruppo: Telegram nasconde chi scrive e il bot non sa che sei tu (02/12)
+    if msg and (getattr(msg, "sender_chat", None) is not None or (user and user.id == 1087968824)):
+        try:
+            await msg.reply_text("Stai scrivendo come amministratore anonimo, quindi non so chi sei e non posso "
+                                 "lavorare. Nelle impostazioni del gruppo → Amministratori → te stesso, togli "
+                                 "\"Rimani anonimo\", poi rimanda il link.")
+        except Exception:
+            pass
+        return False
     if update.effective_message and (not update.effective_chat or update.effective_chat.type == "private"):
         await update.effective_message.reply_text(
             f"Questo bot è privato. Il tuo ID Telegram è {user.id if user else '?'}: "
@@ -1439,6 +1451,13 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     urls = list(dict.fromkeys(u for u in (instagram.find_post_url(part) for part in text.split()) if u))
+    if "instagram" in text.lower() and not urls:
+        log.info("Link Instagram non riconosciuto: %s", text[:200])
+        await msg.reply_text("Ho visto un link di Instagram ma non riesco a leggerlo: mandami il link del post "
+                             "copiato da \"Condividi → Copia link\".")
+        return
+    for u in urls:
+        log.info("Link ricevuto: %s", u)
     if urls:
         for u in urls:
             context.application.create_task(process_link(update, context, u))
