@@ -382,11 +382,34 @@ def censor(text: str, brand: dict | None = None) -> str:
         return text
     pat = re.compile(r"\b(" + "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)) + r")\b",
                      re.IGNORECASE)
-    return pat.sub(lambda m: _censura_parola(m.group(0)), text)
+    text = pat.sub(lambda m: _censura_parola(m.group(0)), text)
+    return _un_solo_asterisco(text, words)
+
+
+def _un_solo_asterisco(text: str, words: list) -> str:
+    """Parole già censurate dal modello (stron*a*e, ca**o): se si riconosce la parola dell'elenco, si rifà la
+    censura giusta con UN solo asterisco sulla penultima lettera (stronza*e, caz*o). Regola di Gabriele."""
+    def fix(m):
+        w = m.group(0)
+        if w.count("*") == 1 and len(w) >= 3 and w[-2] == "*":
+            return w                                      # già giusta
+        forma = re.compile("".join(r"[^\W\d_]{0,3}" if c == "*" else re.escape(c) for c in re.sub(r"\*+", "*", w)),
+                           re.IGNORECASE)
+        cand = [p for p in words if len(p) == len(w) and forma.fullmatch(p)] or \
+               [p for p in words if forma.fullmatch(p)]
+        if len(cand) != 1:            # parola non in elenco: almeno un asterisco solo (bul**hit -> bul*hit)
+            return re.sub(r"\*+", "*", w) if len(re.findall(r"\*+", w)) == 1 else w
+        giusta = _censura_parola(cand[0])
+        # stesse maiuscole dell'originale (lettere visibili), il resto minuscolo
+        if w.isupper() or w.replace("*", "").isupper():
+            return giusta.upper()
+        return (giusta[0].upper() + giusta[1:]) if w[0].isupper() else giusta
+    # solo asterischi DENTRO la parola (lettere prima e dopo): il **grassetto** non si tocca
+    return re.sub(r"[^\W\d_]+(?:\*+[^\W\d_]+)+", fix, text)
 
 
 def clean_text(s: str) -> str:
-    # via gli asterischi del grassetto markdown, ma restano quelli DENTRO una parola (censura: ca**o)
+    # via gli asterischi del grassetto markdown, ma restano quelli DENTRO una parola (censura: caz*o)
     def _ast(m):
         a, b = m.start(), m.end()
         inside = a > 0 and b < len(s) and s[a - 1].isalpha() and s[b].isalpha()
@@ -552,7 +575,7 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
 - Niente asterischi (salvo la censura), niente trattini lunghi, niente emoji nel testo delle slide.
 - Niente volgarità gratuite o parole che suonano basse ('cesso', 'sfigato', 'sbruffone' come insulto facile):
   usa parole forti ma pulite ('uno qualunque', 'il primo che passa', 'uno che si vende meglio di te').
-  Una parolaccia si tiene solo se nell'originale c'è e dà forza alla frase: verrà censurata da sola (ca**o).
+  Una parolaccia si tiene solo se nell'originale c'è e dà forza alla frase: verrà censurata da sola, con un solo asterisco (caz*o).
 - In blocchi descrivi ogni blocco di testo separato: testo italiano e riquadro che occupa il testo ORIGINALE
   (in millesimi, stretto attorno alle lettere), colore, allineamento, spessore, maiuscolo. Il testo verrà
   riscritto esattamente lì sopra l'immagine ripulita, quindi le misure devono essere accurate.

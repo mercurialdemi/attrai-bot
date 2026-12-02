@@ -15,7 +15,7 @@ import numpy as np
 import yaml
 from PIL import Image
 
-from bot import config, images
+from bot import config, images, writer
 
 config.SLIDE_CHECK = False
 images._gemini_edit = lambda *a, **k: None          # niente Gemini: deve funzionare tutto col codice
@@ -177,6 +177,12 @@ CASI = {
     "cover_ego_marchio.jpg": ("foto", "SENTENCES THAT WILL BREAK HER EGO", [
         dict(testo="[[FRASI]] CHE LE\nSMONTANO\n[[L'EGO]]", x=50, y=685, w=900, h=290, colore="#FFFFFF", colore_evidenziato="#F5C518", allineamento="center", maiuscolo=True, carattere=S)],
         "al centro: avatar rotondo con due filetti", {"x": 230, "y": 575, "w": 540, "h": 75}),
+    # post 218 (1/12): segnalato "metti solo un *": il modello aveva già censurato "stron*a*e" (due asterischi).
+    # Ora la censura riconosce la parola e mette un solo asterisco sulla penultima lettera (stronza*e)
+    "tweet_ryan_censura.jpg": ("tinta_unita", "Many relationships only exist because the man is silently tolerating a whole bunch of bullshit.\n\nTell me I'm wrong.", [
+        dict(testo=writer.clean_text("Tante relazioni stanno in piedi solo perché lui ingoia in silenzio un mucchio di stron*a*e."), x=90, y=437, w=791, h=139, colore="#FFFFFF", allineamento="left", carattere=S, peso="regular"),
+        dict(testo="Dimmi che sbaglio.", x=90, y=635, w=374, h=51, colore="#FFFFFF", allineamento="left", carattere=S, peso="regular")],
+        "in alto: avatar e nome Ryan Unhinged @ryan_unhinged"),
 }
 
 
