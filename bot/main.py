@@ -123,7 +123,7 @@ HELP = (
 
 async def _authorized(update: Update) -> bool:
     user = update.effective_user
-    if user and user.id in config.ALLOWED_USER_IDS:
+    if user and (user.id in config.ALLOWED_USER_IDS or user.id in _autorizzati()):
         return True
     msg = update.effective_message
     log.info("Messaggio ignorato: utente %s non autorizzato (chat %s)", user.id if user else None,
@@ -143,6 +143,61 @@ async def _authorized(update: Update) -> bool:
             "aggiungilo alla variabile ALLOWED_USER_IDS su Render per avere accesso."
         )
     return False
+
+
+# ---------------------------------------------------------------- /autorizza (Gabriele 02/12)
+# Chi può usare il bot oltre a ALLOWED_USER_IDS di Render: lo decide SOLO Gabriele, dal bot.
+PROPRIETARIO = int(os.getenv("OWNER_ID", "819651958") or 819651958)
+
+
+def _autorizzati_file() -> Path:
+    return pagine._base_data() / "autorizzati.json"
+
+
+def _autorizzati() -> set[int]:
+    try:
+        return {int(x) for x in json.loads(_autorizzati_file().read_text(encoding="utf-8"))}
+    except Exception:
+        return set()
+
+
+def _salva_autorizzati(ids: set[int]) -> None:
+    _autorizzati_file().parent.mkdir(parents=True, exist_ok=True)
+    _autorizzati_file().write_text(json.dumps(sorted(ids)), encoding="utf-8")
+
+
+async def cmd_autorizza(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/autorizza <id> · /togli <id> · /autorizzati — solo il proprietario."""
+    msg = update.effective_message
+    user = update.effective_user
+    if not user or user.id != PROPRIETARIO:
+        if user and user.id in config.ALLOWED_USER_IDS:
+            await msg.reply_text("Solo Gabriele può decidere chi usa il bot.")
+        return
+    cmd = (msg.text or "").split()[0].lstrip("/").split("@")[0].lower()
+    ids = _autorizzati()
+    if cmd == "autorizzati":
+        righe = [f"• {i} (da Render)" for i in sorted(config.ALLOWED_USER_IDS)] + [f"• {i}" for i in sorted(ids)]
+        await msg.reply_text("Possono usare il bot:\n" + "\n".join(righe))
+        return
+    nums = [int(a) for a in context.args if a.lstrip("-").isdigit()]
+    if not nums:
+        await msg.reply_text(f"Scrivi l'ID dopo il comando, es. /{cmd} 5301786668")
+        return
+    if cmd == "autorizza":
+        ids |= set(nums)
+        _salva_autorizzati(ids)
+        await msg.reply_text("Fatto: " + ", ".join(map(str, nums)) + " ora può usare il bot (link, comandi, gruppi).")
+    else:
+        da_render = [n for n in nums if n in config.ALLOWED_USER_IDS]
+        ids -= set(nums)
+        _salva_autorizzati(ids)
+        testo = "Fatto: " + ", ".join(map(str, nums)) + " non può più usare il bot."
+        if da_render:
+            testo += (" Attenzione: " + ", ".join(map(str, da_render)) + " è nella lista di Render, va tolto da lì "
+                      "(Environment → ALLOWED_USER_IDS).")
+        await msg.reply_text(testo)
+    log.info("Autorizzati aggiornati da %s: %s", user.id, sorted(_autorizzati()))
 
 
 async def _set_page(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -1809,6 +1864,7 @@ def main():
     app.add_handler(CommandHandler("riserva", cmd_riserva))
     app.add_handler(CommandHandler(["temistorie", "temi_storie", "temi"], cmd_temi))
     app.add_handler(CommandHandler(["citazione", "citazioni"], cmd_citazione))
+    app.add_handler(CommandHandler(["autorizza", "togli", "autorizzati"], cmd_autorizza))
     app.add_handler(CommandHandler(["analizzareel", "reel"], cmd_analizzareel))
     app.add_handler(CommandHandler(["copione", "script"], cmd_copione))
     app.add_handler(CommandHandler("manuali", cmd_manuali))
