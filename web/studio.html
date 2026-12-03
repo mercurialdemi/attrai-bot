@@ -90,6 +90,7 @@ video.f45{aspect-ratio:4/5}
 .ed .ib.on{background:var(--gold);color:#14110d}
 h3.sub{font:600 13px var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
 h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
+.tsopra{font:inherit;font-size:14px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical;margin-top:4px}
 .fxr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--raised)}
 .fxr>div{min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fxr b{color:var(--gold);margin-right:6px}
@@ -113,13 +114,14 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
     <h2>1 · Clip (in ordine) e voce</h2>
     <div class="seg modo" role="group" aria-label="Tipo di video" id="modo"><button data-v="voce" aria-pressed="true">Voce unica + clip mute</button><button data-v="parlate" aria-pressed="false">Clip già parlate</button></div>
     <p class="note" id="modonota">Carichi un vocale unico e le clip: le taglio sulle pause della voce.</p>
-    <div class="drop" id="drop"><b>Tocca o trascina qui</b> le clip e il vocale<br><small>Ogni file al massimo 20 MB</small>
-      <input type="file" id="fin" accept="video/*,audio/*" multiple hidden></div>
+    <div class="drop" id="drop"><b>Tocca o trascina qui</b> clip, immagini e vocale<br><small>Ogni file al massimo 20 MB</small>
+      <input type="file" id="fin" accept="video/*,audio/*,image/jpeg,image/png,image/webp" multiple hidden></div>
     <div class="list" id="list"></div>
     <div id="fxbox" hidden>
       <h3 class="sub">2 · Audio ed effetti delle clip</h3>
       <p class="note" style="margin:0 0 6px">Muta: si sente solo la voce narrante (più musica ed effetti). Suo audio: si sente anche il suono della clip, sotto la voce, che parte sempre dal primo fotogramma.</p>
       <div class="list" id="fxlist"></div>
+      <div class="vol" id="secbox" hidden><label for="secimg">Secondi per immagine</label><input type="range" id="secimg" min="1" max="8" step="0.5" value="3"><output id="secout">3 s</output></div>
     </div>
     <input class="txt" id="titolo" placeholder="Titolo (facoltativo), es. Il test della distanza" maxlength="80">
     <div class="row">
@@ -164,17 +166,21 @@ function drawPages(){
 }
 $("pages").onclick=e=>{const b=e.target.closest(".pg");if(!b)return;page=b.dataset.id;try{localStorage.setItem("arch_page",page)}catch(_){};drawPages();drawJobs()};
 function drawList(){
-  const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>Clip · ${mb(f.size)}</small></div><div class="acts"><button class="ib star" data-star="${i}" aria-pressed="${!!f.star}" aria-label="Enfasi: scena importante, dura di più" title="Enfasi">★</button><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
+  const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>${/\.(jpe?g|png|webp)$/i.test(f.name)||f.type.startsWith("image/")?"Immagine":"Clip"} · ${mb(f.size)}</small></div><div class="acts"><button class="ib star" data-star="${i}" aria-pressed="${!!f.star}" aria-label="Enfasi: scena importante, dura di più" title="Enfasi">★</button><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
   if(audio) it.push(`<div class="it"><span class="n">♪</span><div style="min-width:0"><b>${esc(audio.name)}</b><small>Voce · ${mb(audio.size)}</small></div><div class="acts"><button class="ib" data-rma="1" aria-label="Togli">×</button></div></div>`);
   $("list").innerHTML=it.join("");
   $("fxbox").hidden=!files.length;
   // un solo video già montato, senza vocale: i sottotitoli si aggiungono solo se li chiedi (di solito li ha già)
   const fin=files.length===1&&!audio&&modo!=="parlate";
   if(fin!==window._fin){window._fin=fin;$("subs").checked=!fin;$("subsl").textContent=fin?"Aggiungi sottotitoli (italiano corretto)":"Sottotitoli"}
-  $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div><span style="display:flex;gap:6px;flex:none">${modo==="parlate"?"":`<button class="btn ${f.suo?"on":""}" data-suo="${i}">${f.suo?"🔊 Suo audio":"🔇 Muta"}</button>`}${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto</button>`}</span></div>`).join("");
+  const isImg=f=>f.type.startsWith("image/")||/\.(jpe?g|png|webp)$/i.test(f.name);
+  $("secbox").hidden=!(files.some(isImg)&&!audio&&modo!=="parlate");
+  $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div><span style="display:flex;gap:6px;flex:none">${modo==="parlate"||isImg(f)?"":`<button class="btn ${f.suo?"on":""}" data-suo="${i}">${f.suo?"🔊 Suo audio":"🔇 Muta"}</button>`}${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto</button>`}</span></div>${isImg(f)?`<textarea class="tsopra" rows="2" data-testo="${i}" placeholder="Testo sopra l'immagine ${i+1} (facoltativo)">${esc(f.testo||"")}</textarea>`:""}`).join("");
 }
 let fxPer=-1;
 $("fclipfx").onchange=()=>{const f=$("fclipfx").files[0];$("fclipfx").value="";if(f&&fxPer>=0&&files[fxPer]&&okAudio(f))files[fxPer].fx=f;fxPer=-1;drawList()};
+$("fxlist").oninput=e=>{const t=e.target.closest("[data-testo]");if(t)files[+t.dataset.testo].testo=t.value};
+$("secimg").oninput=()=>{$("secout").textContent=$("secimg").value.replace(".",",")+" s"};
 $("fxlist").onclick=e=>{const fb=e.target.closest("[data-fx]"),rf=e.target.closest("[data-rmfx]"),su=e.target.closest("[data-suo]");
   if(su){const f=files[+su.dataset.suo];f.suo=!f.suo;drawList();return}
   if(fb){fxPer=+fb.dataset.fx;$("fclipfx").click()}
@@ -217,6 +223,7 @@ $("go").onclick=async()=>{
   files.forEach((f,i)=>fd.append("clip",f,String(i+1).padStart(2,"0")+"_"+f.name)); if(audio&&modo!=="parlate")fd.append("audio",audio,audio.name);
   if(musica){fd.append("musica",musica,musica.name);fd.append("volume_musica",$("vmus").value);fd.append("abbassa_musica",$("gmus").value)} files.forEach((f,i)=>{if(f.fx)fd.append("effetto_clip",f.fx,i+"__"+f.fx.name)});
   if(copertina)fd.append("copertina",copertina,copertina.name);
+  fd.append("testi",JSON.stringify(files.map(f=>f.testo||"")));fd.append("secondi_immagine",$("secimg").value);
   if(modo!=="parlate")fd.append("con_audio",files.map((f,i)=>f.suo?i:-1).filter(i=>i>=0).join(","));
   try{const r=await fetch("/api/studio/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.errore||"errore "+r.status);

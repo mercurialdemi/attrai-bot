@@ -265,6 +265,23 @@ def _re_ap(t: str) -> str:
     return _re.sub(r"(\w['’])\s+(?=\w)", r"\1", t)
 
 
+IMMAGINI = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def _immagine_in_clip(img: Path, dest: Path, formato: str) -> str:
+    """Un'immagine diventa una clip ferma di 12 s: intera (mai tagliata, anche se è una slide 4:5 con il testo)
+    sopra la stessa immagine sfocata a riempire lo schermo."""
+    sys.path.insert(0, str(config.ROOT))
+    from video import monta as _m
+    W, H = (1080, 1350) if formato == "4:5" else (1080, 1920)
+    vf = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:2,eq=brightness=-0.12[bg];"
+          f"[0:v]scale={W}:{H}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p[v]")
+    subprocess.run([_m.ffmpeg(), "-v", "error", "-y", "-loop", "1", "-i", str(img), "-t", "12", "-r", "30",
+                    "-filter_complex", vf, "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                    "-threads", "2", str(dest)], check=True, capture_output=True, timeout=300)
+    return str(dest)
+
+
 def _accento(pagina: str) -> str:
     try:
         from . import storie
@@ -283,7 +300,14 @@ def _lavora(http: httpx.Client, path: str) -> None:
     shutil.rmtree(cart, ignore_errors=True)
     cart.mkdir(parents=True, exist_ok=True)
     try:
-        clip = [str(_scarica(http, c["file"], cart / f"clip{i:02d}.mp4")) for i, c in enumerate(job["clip"])]
+        clip = []
+        for i, c in enumerate(job["clip"]):
+            est = Path(c.get("nome", "")).suffix.lower()
+            if est in IMMAGINI:     # Gabriele 03/12: immagini a rotazione: ogni immagine diventa una clip ferma
+                img = _scarica(http, c["file"], cart / f"img{i:02d}{est}")
+                clip.append(_immagine_in_clip(img, cart / f"clip{i:02d}.mp4", job.get("formato", "9:16")))
+            else:
+                clip.append(str(_scarica(http, c["file"], cart / f"clip{i:02d}.mp4")))
         audio = _scarica(http, job["audio"]["file"], cart / ("voce" + Path(job["audio"].get("nome", "a.mp3")).suffix)) \
             if job.get("audio") else None
         finito = len(clip) == 1 and not audio and job.get("modo") != "parlate"   # video già montato: solo suoni
@@ -339,7 +363,9 @@ def _lavora(http: httpx.Client, path: str) -> None:
                   "abbassa_musica": job.get("abbassa_musica", 30), "effetti": effetti,
                   "taglia": job.get("taglia") or {}, "musica_da_scena": job.get("musica_da_scena"),
                   "clip_con_audio": con_audio, "parole_clip": parole_clip,
-                  "volume_clip": job.get("volume_clip") or {}}
+                  "volume_clip": job.get("volume_clip") or {},
+                  "testi_clip": [c.get("testo", "") for c in job["clip"]],
+                  "secondi_immagine": job.get("secondi_immagine")}
         (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
         def _limite():   # il montaggio non può prendersi la memoria del bot: oltre 1,1 GB si ferma lui, non il bot
             try:

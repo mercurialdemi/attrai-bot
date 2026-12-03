@@ -333,6 +333,53 @@ def disegna_sottotitolo(img: np.ndarray, parole: list[str], accento: tuple, W: i
     return cv2.cvtColor(np.asarray(pil), cv2.COLOR_RGB2BGR)
 
 
+def disegna_testo(img: np.ndarray, testo: str, W: int, H: int) -> np.ndarray:
+    """Gabriele 03/12: immagini a rotazione con il testo sopra. Testo grande, bianco con contorno e ombra,
+    centrato in alto (sopra i sottotitoli), a capo da solo; le righe vuote nel testo restano a capo."""
+    testo = (testo or "").strip()
+    if not testo:
+        return img
+    size = int(W * 0.064)
+    font = ImageFont.truetype(str(FONT), size)
+    tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
+    righe = []
+    for par in testo.splitlines():
+        cur = ""
+        for w in par.split():
+            prova = (cur + " " + w).strip()
+            if cur and tmp.textlength(prova, font=font) > W * 0.84:
+                righe.append(cur)
+                cur = w
+            else:
+                cur = prova
+        righe.append(cur)
+    lh = int(size * 1.22)
+    y0 = max(int(H * 0.08), int(H * 0.34) - (len(righe) * lh) // 2)
+    sw = max(3, size // 13)
+    ombra = Image.new("L", (W, H), 0)
+    do = ImageDraw.Draw(ombra)
+    for i, r in enumerate(righe):
+        x = (W - tmp.textlength(r, font=font)) / 2
+        do.text((x, y0 + i * lh + 4), r, font=font, fill=255, stroke_width=sw * 3, stroke_fill=255)
+    ombra = ombra.filter(ImageFilter.GaussianBlur(size * 0.25))
+    pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    pil.paste((0, 0, 0), (0, 0), ombra.point(lambda v: int(v * 0.7)))
+    d = ImageDraw.Draw(pil)
+    for i, r in enumerate(righe):
+        x = (W - d.textlength(r, font=font)) / 2
+        d.text((x, y0 + i * lh), r, font=font, fill=(255, 255, 255), stroke_width=sw, stroke_fill=(0, 0, 0))
+    return cv2.cvtColor(np.asarray(pil), cv2.COLOR_RGB2BGR)
+
+
+def _testo_di(lavoro: dict, c) -> str:
+    testi = lavoro.get("testi_clip") or []
+    try:
+        i = lavoro["clip"].index(c.path)
+    except ValueError:
+        return ""
+    return testi[i] if i < len(testi) else ""
+
+
 # ------------------------------------------------------------------ montaggio
 
 def monta_parlate(lavoro: dict) -> dict:
@@ -483,6 +530,7 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
             cx, cy = fr[0].shape[1] / 2, fr[0].shape[0] * 0.33
             if forte:
                 cx, cy = _punto_di_luce(fr[0])
+            testo_sc = _testo_di(lavoro, c)
             if k_ in con_audio:     # il suono di questa clip va sotto la voce, dal pezzo di clip che si vede
                 lavoro.setdefault("_audio_clip", []).append(
                     {"path": c.path, "da": round(a, 3), "a": round(b, 3), "src": round(i0 / c.fps, 3), "indice": k_})
@@ -497,6 +545,8 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
                 # Gabriele 03/12: le clip restano come sono (inquadratura e movimenti loro), niente zoom aggiunti:
                 # ingrandire taglia lo scheletro a metà. Solo le scene con la stella si avvicinano piano.
                 img = inquadra(f, W, H, zoom, 0.0, cx, cy)
+                if testo_sc:
+                    img = disegna_testo(img, testo_sc, W, H)
                 s_ = next((s for s in subs if s["start"] <= t < s["end"]), None)
                 if s_:
                     img = disegna_sottotitolo(img, s_["parole"], accento, W, H)
@@ -737,8 +787,9 @@ def monta(lavoro: dict) -> dict:
         shots = tagli(audio, totale)
     else:
         shots, a = [], 0.0
-        for c in clips:                              # senza voce: un pezzo da 2,5 s per clip
-            d = min(2.5, max(1.0, c.resto))
+        sec = float(lavoro.get("secondi_immagine") or 2.5)
+        for c in clips:                              # senza voce: un pezzo da 2,5 s per clip (o i secondi scelti)
+            d = min(sec, max(1.0, c.resto))
             shots.append((a, a + d))
             a += d
         totale = a
@@ -795,11 +846,15 @@ def monta(lavoro: dict) -> dict:
             # la stessa inquadratura); con clip nuove l'inquadratura resta quella della clip
             zoom = 1.4 if riuso else 1.0
             cx, cy = fuoco(fr[0]) if zoom > 1 else (fr[0].shape[1] / 2, fr[0].shape[0] * 0.33)
-            scene.append({"da": round(a, 2), "clip": Path(c.path).name, "da_sec": round(i0 / c.fps, 2), "zoom": zoom})
+            testo_sc = _testo_di(lavoro, c)
+            scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "da_sec": round(i0 / c.fps, 2),
+                          "zoom": zoom, "testo": testo_sc})
             for j in range(quanti):
                 t = a + j / FPS
                 f = fr[min(len(fr) - 1, int(j / FPS * c.fps * vel))]
                 img = inquadra(f, W, H, zoom, j / FPS, cx, cy)
+                if testo_sc:
+                    img = disegna_testo(img, testo_sc, W, H)
                 s = next((s for s in subs if s["start"] <= t < s["end"]), None)
                 if s:
                     img = disegna_sottotitolo(img, s["parole"], accento, W, H)

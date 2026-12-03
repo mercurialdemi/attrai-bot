@@ -212,7 +212,10 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
     job = {"id": jid, "pagina": pagina, "creato": ora.strftime("%Y-%m-%d %H:%M"), "stato": "in coda",
            "titolo": (campi.get("titolo") or "").strip()[:80] or f"Video del {ora.strftime('%d/%m %H:%M')}",
            "sottotitoli": campi.get("sottotitoli", "1") == "1", "formato": "4:5" if campi.get("formato") == "4:5" else "9:16", "modo": "parlate" if campi.get("modo") == "parlate" else "voce", "enfasi": [int(x) for x in (campi.get("enfasi") or "").split(",") if x.strip().isdigit()],
-           "clip": [{"file": c["file"], "nome": c["nome"]} for c in clip], "audio": audio,
+           "clip": [{"file": c["file"], "nome": c["nome"], **({"testo": t} if t else {})}
+                    for c, t in zip(clip, (json.loads(campi.get("testi") or "[]") + [""] * len(clip))[:len(clip)])],
+           "audio": audio,
+           "secondi_immagine": max(1.0, min(15.0, float(campi.get("secondi_immagine") or 3))),
            "musica": musica and {"file": musica["file"], "nome": musica["nome"]},
            "copertina": copertina and {"file": copertina["file"], "nome": copertina["nome"]},
            "clip_con_audio": [int(x) for x in (campi.get("con_audio") or "").split(",") if x.strip().isdigit()],
