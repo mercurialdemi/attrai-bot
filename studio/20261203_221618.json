@@ -2,7 +2,7 @@
  "id": "20261203_221618",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 22:16",
- "stato": "in coda",
+ "stato": "in lavorazione",
  "titolo": "microfono d'epoca",
  "sottotitoli": true,
  "formato": "9:16",
@@ -640,5 +640,6 @@
   31.54,
   33.72,
   36.46
- ]
+ ],
+ "inizio": "2026-12-03 22:09"
 }
