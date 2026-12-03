@@ -673,14 +673,47 @@ def ha_audio(path: str) -> bool:
 
 def video_finito(lavoro: dict) -> dict:
     """Gabriele 03/12: un video già montato (una sola clip, senza vocale a parte) a cui va solo aggiunta la musica
-    o qualche effetto. Il video resta identico, con il suo audio: niente tagli, niente zoom, niente sottotitoli."""
+    o qualche effetto. Il video resta identico, con il suo audio: niente tagli, niente zoom; i sottotitoli solo se
+    chiesti."""
     src = lavoro["clip"][0]
     subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", src, "-map", "0:v:0", "-map", "0:a?", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", lavoro["uscita"]],
                    check=True, capture_output=True)
     cap = cv2.VideoCapture(lavoro["uscita"])
-    dur = (cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0) / (cap.get(cv2.CAP_PROP_FPS) or 25)
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25
+    dur = (cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0) / fps
+    W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     cap.release()
+    parole = lavoro.get("parole") or []
+    if parole and lavoro.get("sottotitoli"):
+        # Gabriele 03/12: "sistema solo i sottotitoli": il video resta identico, si aggiungono i sottotitoli
+        # in italiano corretto (accenti, apostrofi) sopra le immagini, con il suo audio
+        subs = blocchi_sottotitoli(parole)
+        accento = tuple(int(lavoro.get("accento", "#D9B46A").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+        tmp = lavoro["uscita"] + ".sub.mp4"
+        cmd = [ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", f"{fps:.3f}",
+               "-i", "-", "-i", lavoro["uscita"], "-map", "0:v", "-map", "1:a?", "-c:a", "copy",
+               "-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+               "-movflags", "+faststart", tmp]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        cap = cv2.VideoCapture(lavoro["uscita"])
+        try:
+            j = 0
+            while True:
+                ok, f = cap.read()
+                if not ok:
+                    break
+                t = j / fps
+                s_ = next((x for x in subs if x["start"] <= t < x["end"]), None)
+                if s_:
+                    f = disegna_sottotitolo(f, s_["parole"], accento, W, H)
+                p.stdin.write(f.tobytes())
+                j += 1
+        finally:
+            cap.release()
+            p.stdin.close()
+            p.wait()
+        os.replace(tmp, lavoro["uscita"])
     return {"durata": round(dur, 1), "voce": round(dur, 1), "velocita": 1.0, "avvisi": [],
             "scene": [{"da": 0.0, "a": round(dur, 2), "clip": Path(src).name}]}
 

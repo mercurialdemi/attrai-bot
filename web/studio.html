@@ -124,7 +124,7 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
     <input class="txt" id="titolo" placeholder="Titolo (facoltativo), es. Il test della distanza" maxlength="80">
     <div class="row">
       <div class="seg" role="group" aria-label="Formato" id="fmt"><button data-v="9:16" aria-pressed="true">9:16 Reel</button><button data-v="4:5" aria-pressed="false">4:5 Feed</button></div>
-      <label class="chk" for="subs"><input type="checkbox" id="subs" checked> Sottotitoli</label>
+      <label class="chk" for="subs"><input type="checkbox" id="subs" checked> <span id="subsl">Sottotitoli</span></label>
     </div>
     <h3 class="sub">3 · Musica di sottofondo <small>(facoltativa)</small></h3>
     <div class="suoni one">
@@ -168,6 +168,9 @@ function drawList(){
   if(audio) it.push(`<div class="it"><span class="n">♪</span><div style="min-width:0"><b>${esc(audio.name)}</b><small>Voce · ${mb(audio.size)}</small></div><div class="acts"><button class="ib" data-rma="1" aria-label="Togli">×</button></div></div>`);
   $("list").innerHTML=it.join("");
   $("fxbox").hidden=!files.length;
+  // un solo video già montato, senza vocale: i sottotitoli si aggiungono solo se li chiedi (di solito li ha già)
+  const fin=files.length===1&&!audio&&modo!=="parlate";
+  if(fin!==window._fin){window._fin=fin;$("subs").checked=!fin;$("subsl").textContent=fin?"Aggiungi sottotitoli (italiano corretto)":"Sottotitoli"}
   $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div><span style="display:flex;gap:6px;flex:none">${modo==="parlate"?"":`<button class="btn ${f.suo?"on":""}" data-suo="${i}">${f.suo?"🔊 Suo audio":"🔇 Muta"}</button>`}${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto</button>`}</span></div>`).join("");
 }
 let fxPer=-1;

@@ -291,7 +291,16 @@ def _lavora(http: httpx.Client, path: str) -> None:
             sys.path.insert(0, str(config.ROOT))
             from video import monta as _m
             audio = Path(_m.audio_da_clip(clip, str(cart / "voce_clip.wav")))
-        parole = _trascrivi(audio) if audio and not finito else []   # serve anche senza sottotitoli: i tagli vanno a tempo con la voce
+        if finito and job.get("sottotitoli"):    # video già montato: sottotitoli dalla sua voce, se chiesti
+            sys.path.insert(0, str(config.ROOT))
+            from video import monta as _m
+            if _m.ha_audio(clip[0]):
+                audio_f = Path(_m.audio_da_clip([clip[0]], str(cart / "voce_finito.wav")))
+                parole = _trascrivi(audio_f)
+            else:
+                parole = []
+        else:
+            parole = _trascrivi(audio) if audio and not finito else []   # serve anche senza sottotitoli: i tagli vanno a tempo con la voce
         # Gabriele 03/12: clip "con il loro audio" (parlano da sole): la loro voce si trascrive a parte per i sottotitoli
         parole_clip = {}
         con_audio = [int(x) for x in (job.get("clip_con_audio") or []) if 0 <= int(x) < len(clip)]
