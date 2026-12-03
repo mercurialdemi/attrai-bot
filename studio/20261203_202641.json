@@ -2,7 +2,7 @@
  "id": "20261203_202641",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 20:26",
- "stato": "in coda",
+ "stato": "in lavorazione",
  "titolo": "Video del 03/12 20:26",
  "sottotitoli": true,
  "formato": "9:16",
@@ -64,5 +64,6 @@
   "nome": "The World We Knew (Over and Over).mp3"
  },
  "volume_musica": 15,
- "effetti": []
+ "effetti": [],
+ "inizio": "2026-12-03 19:27"
 }
