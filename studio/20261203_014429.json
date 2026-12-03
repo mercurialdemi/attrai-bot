@@ -1,0 +1,45 @@
+{
+ "id": "20261203_014429",
+ "pagina": "attraiseduci",
+ "creato": "2026-12-03 01:44",
+ "stato": "in coda",
+ "titolo": "libri al rogo",
+ "sottotitoli": true,
+ "formato": "9:16",
+ "modo": "voce",
+ "clip": [
+  {
+   "file": "BQACAgQAAxkDAAIRlGsQu2mTEY4J42mH2irh3y_kl2P4AAL4JAACbg-IUEaspzYmbH5cPQQ",
+   "nome": "01_001.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRlWsQu2or-Y-JHvuOngZvBaCt_tq1AAL5JAACbg-IUN27n-l4y4j9PQQ",
+   "nome": "02_002.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRlmsQu2qeWQvdT-3nLro4P_Pn0XF1AAL6JAACbg-IULSZa9I1l-_IPQQ",
+   "nome": "03_003.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRl2sQu2vXInj5e_XgDH8KtcHCCEDeAAL7JAACbg-IUGqjnry_Mg15PQQ",
+   "nome": "04_004.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRmGsQu2yoFWmbtXYb_fLEaMKWyZwaAAL8JAACbg-IUEs0L4gNZtk1PQQ",
+   "nome": "05_005.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRmWsQu2xSVJUGibCTi2hDer3OVGXGAAL9JAACbg-IULx9e2QcVXccPQQ",
+   "nome": "06_006.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRmmsQu21bjneTAhT9A3NNrpirKUIIAAL-JAACbg-IULkmOItWtdjUPQQ",
+   "nome": "07_07.mp4"
+  }
+ ],
+ "audio": {
+  "file": "BQACAgQAAxkDAAIRm2sQu229RNvPhVYhfahlVhfxVRuaAAL_JAACbg-IUBOzXGAAAZ7e1T0E",
+  "anteprima": "BQACAgQAAxkDAAIRm2sQu229RNvPhVYhfahlVhfxVRuaAAL_JAACbg-IUBOzXGAAAZ7e1T0E",
+  "nome": "ElevenLabs_2026-12-02T21_26_42_Nenneri - Dynamic Narrator & Character_pvc_s83_sim96_v4.mp3"
+ }
+}
