@@ -78,7 +78,8 @@ def tagli(path: str, totale: float, minimo: float = 0.8, massimo: float = 2.0) -
     return shots
 
 
-def segmenti_a_tempo(parole: list[dict], totale: float, lunghezze: list[float], audio: str | None = None
+def segmenti_a_tempo(parole: list[dict], totale: float, lunghezze: list[float], audio: str | None = None,
+                     pesi: list[float] | None = None
                      ) -> list[tuple[float, float]]:
     """Gabriele 03/12: le clip vanno A TEMPO con la voce. Con N clip la voce si divide in N pezzi, tagliando nelle
     pause tra le frasi (mai a metà parola), e ogni clip copre il suo pezzo, nell'ordine dei nomi. I pezzi cercano di
@@ -99,7 +100,9 @@ def segmenti_a_tempo(parole: list[dict], totale: float, lunghezze: list[float], 
     if len(cand) < n - 1:                           # troppo poche pause: tagli a intervalli regolari
         return [(totale * i / n, totale * (i + 1) / n) for i in range(n)]
     somma = sum(lunghezze)
-    target = [totale * L / somma for L in lunghezze]
+    pesi = pesi or [1.0] * n
+    somma = sum(L * w for L, w in zip(lunghezze, pesi))
+    target = [totale * L * w / somma for L, w in zip(lunghezze, pesi)]   # le clip con enfasi chiedono più tempo
     T = [0.0] + [c[0] for c in cand] + [totale]
     G = [0.0] + [c[1] for c in cand] + [0.0]
     INF = float("inf")
@@ -110,7 +113,9 @@ def segmenti_a_tempo(parole: list[dict], totale: float, lunghezze: list[float], 
         c = ((d - target[k]) / max(target[k], 0.5)) ** 2
         if d < 1.0:
             c += 4.0
-        if d > lunghezze[k] / 0.7:                  # oltre quello che la clip regge anche rallentata
+        elif d < 1.8:                                # niente lampi da un secondo e mezzo (03/12: "ogni pagina")
+            c += 1.5
+        if d > lunghezze[k] / (0.5 if pesi[k] > 1 else 0.7):                  # oltre quello che la clip regge anche rallentata
             c += 2.0
         return 0.6 * c - 2.5 * G[j]                  # conta di più tagliare a fine frase che la durata esatta
 
@@ -376,13 +381,50 @@ def monta_parlate(lavoro: dict) -> dict:
     return {"durata": round(t_fine, 1), "voce": round(t_fine, 1), "velocita": 1.0, "scene": scene, "avvisi": []}
 
 
+def _con_pause(audio: str, pezzi: list, parole: list, enfasi: set, pausa: float, uscita: str):
+    """Inserisce un silenzio dopo i pezzi con enfasi: rifà la voce, allunga quei pezzi e sposta i sottotitoli."""
+    tagli, nuovi, spost, t = [], [], [], 0.0
+    pezzi_wav = []
+    for k, (a, b) in enumerate(pezzi):
+        extra = pausa if (k in enfasi and k < len(pezzi) - 1) else 0.0
+        out = f"{uscita}.p{k:02d}.wav"
+        subprocess.run([ffmpeg(), "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", audio,
+                        "-ac", "2", "-ar", "48000", "-af", f"apad,atrim=0:{b - a:.3f}"
+                        + (f",apad=pad_dur={extra:.3f}" if extra else ""), out], check=True, capture_output=True)
+        pezzi_wav.append(out)
+        nuovi.append((t, t + (b - a) + extra))
+        spost.append((a, b, t - a))
+        t += (b - a) + extra
+    lista = uscita + ".pause.txt"
+    Path(lista).write_text("".join(f"file '{p}'\n" for p in pezzi_wav), encoding="utf-8")
+    voce = uscita + ".voce_pause.wav"
+    subprocess.run([ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista, "-c", "copy", voce],
+                   check=True, capture_output=True)
+    for p_ in pezzi_wav + [lista]:
+        Path(p_).unlink(missing_ok=True)
+    par = []
+    for w in parole:
+        d = next((dd for a, b, dd in spost if a <= float(w["start"]) < b), spost[-1][2])
+        par.append({**w, "start": float(w["start"]) + d, "end": float(w["end"]) + d})
+    return voce, nuovi, par
+
+
 def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     """Una clip per pezzo di voce, in ordine, intera o quasi: si cambia scena quando cambia la frase."""
     audio = lavoro["audio"]
     totale = durata_audio(audio)
     parole = lavoro.get("parole") or []
     lunghezze = [max(0.5, c.resto) for c in clips]
+    # Gabriele 03/12: le scene importanti (es. la finestra nella notte, la penna nell'inchiostro) devono durare di
+    # più e avere enfasi. Nello Studio si segnano con la stella: chiedono più voce e restano più a lungo.
+    # Come? I tagli restano sulle frasi; dopo la frase di una scena con enfasi si lascia una PAUSA nella voce
+    # (1,3 s): la scena continua in silenzio, la camera si avvicina, e il momento "respira".
+    enfasi = set(int(x) for x in (lavoro.get("enfasi") or []))
     pezzi = segmenti_a_tempo(parole, totale, lunghezze, audio)
+    PAUSA = 1.3
+    if enfasi:
+        audio, pezzi, parole = _con_pause(audio, pezzi, parole, enfasi, PAUSA, lavoro["uscita"])
+        totale = durata_audio(audio)
     accento = tuple(int(lavoro.get("accento", "#D9B46A").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
     subs = blocchi_sottotitoli(parole) if lavoro.get("sottotitoli", True) else []
     cmd = [ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -392,20 +434,24 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     scritti, scene, avvisi = 0, [], []
     try:
-        for c, (a, b) in zip(clips, pezzi):
+        for k_, (c, (a, b)) in enumerate(zip(clips, pezzi)):
             dur = b - a
-            vel = min(1.0, max(0.6, c.resto / dur))        # se il pezzo è più lungo, la clip rallenta (fino a 0,6)
+            forte = k_ in enfasi
+            vel = min(1.0, max(0.5 if forte else 0.6, c.resto / dur))   # pezzo lungo: la clip rallenta
             i0 = c.prendi(min(c.resto, dur * vel))
             quanti = int(round(b * FPS)) - scritti
             fr = c.fotogrammi(i0, quanti, vel)
             if not fr:
                 continue
             cx, cy = fr[0].shape[1] / 2, fr[0].shape[0] * 0.33
-            scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "velocita": round(vel, 2)})
+            scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "velocita": round(vel, 2),
+                          "enfasi": forte})
             for j in range(quanti):
                 t = a + j / FPS
                 f = fr[min(len(fr) - 1, int(j / FPS * c.fps * vel))]   # se finisce, resta sull'ultimo fotogramma
-                img = inquadra(f, W, H, 1.0, j / FPS, cx, cy)
+                # enfasi: avvicinamento lento e continuo verso il centro dell'azione (fino a +12%)
+                zoom = 1.0 + (0.12 * j / max(1, quanti) if forte else 0.0)
+                img = inquadra(f, W, H, zoom, j / FPS, cx, cy if not forte else fr[0].shape[0] * 0.45)
                 s_ = next((s for s in subs if s["start"] <= t < s["end"]), None)
                 if s_:
                     img = disegna_sottotitolo(img, s_["parole"], accento, W, H)

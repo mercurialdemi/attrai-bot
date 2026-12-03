@@ -204,7 +204,7 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
     jid = ora.strftime("%Y%m%d_%H%M%S")
     job = {"id": jid, "pagina": pagina, "creato": ora.strftime("%Y-%m-%d %H:%M"), "stato": "in coda",
            "titolo": (campi.get("titolo") or "").strip()[:80] or f"Video del {ora.strftime('%d/%m %H:%M')}",
-           "sottotitoli": campi.get("sottotitoli", "1") == "1", "formato": "4:5" if campi.get("formato") == "4:5" else "9:16", "modo": "parlate" if campi.get("modo") == "parlate" else "voce",
+           "sottotitoli": campi.get("sottotitoli", "1") == "1", "formato": "4:5" if campi.get("formato") == "4:5" else "9:16", "modo": "parlate" if campi.get("modo") == "parlate" else "voce", "enfasi": [int(x) for x in (campi.get("enfasi") or "").split(",") if x.strip().isdigit()],
            "clip": [{"file": c["file"], "nome": c["nome"]} for c in clip], "audio": audio}
     http.put(f"{API}/repos/{REPO}/contents/studio/{jid}.json", headers=_gh(), json={
         "message": f"Studio: nuovo video {pagina}", "branch": RAMO,

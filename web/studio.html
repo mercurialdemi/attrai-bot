@@ -39,6 +39,8 @@ header a{color:var(--muted);font-size:14px;text-decoration:none;border:1px solid
 .it b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it small{color:var(--muted);font-size:12px;display:block}
 .it .acts{display:flex;gap:4px}
+.ib.star{color:var(--muted)}
+.ib.star[aria-pressed="true"]{background:var(--gold);color:#14110d}
 .ib{border:0;background:var(--surface);color:var(--fg);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .seg{display:flex;gap:3px;background:var(--raised);border-radius:10px;padding:3px}
@@ -91,7 +93,7 @@ video.f45{aspect-ratio:4/5}
     </div>
     <button class="go" id="go">Monta il video</button>
     <div class="err" id="err"></div>
-    <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
+    <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Con ★ segni le scene importanti: durano di più e la camera si avvicina piano. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
   </section>
 
   <section class="card">
@@ -111,11 +113,12 @@ function drawPages(){
 }
 $("pages").onclick=e=>{const b=e.target.closest(".pg");if(!b)return;page=b.dataset.id;try{localStorage.setItem("arch_page",page)}catch(_){};drawPages();drawJobs()};
 function drawList(){
-  const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>Clip · ${mb(f.size)}</small></div><div class="acts"><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
+  const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>Clip · ${mb(f.size)}</small></div><div class="acts"><button class="ib star" data-star="${i}" aria-pressed="${!!f.star}" aria-label="Enfasi: scena importante, dura di più" title="Enfasi">★</button><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
   if(audio) it.push(`<div class="it"><span class="n">♪</span><div style="min-width:0"><b>${esc(audio.name)}</b><small>Voce · ${mb(audio.size)}</small></div><div class="acts"><button class="ib" data-rma="1" aria-label="Togli">×</button></div></div>`);
   $("list").innerHTML=it.join("");
 }
-$("list").onclick=e=>{const u=e.target.closest("[data-up]"),r=e.target.closest("[data-rm]"),a=e.target.closest("[data-rma]");
+$("list").onclick=e=>{const u=e.target.closest("[data-up]"),r=e.target.closest("[data-rm]"),a=e.target.closest("[data-rma]"),st=e.target.closest("[data-star]");
+  if(st){const f=files[+st.dataset.star];f.star=!f.star}
   if(u){const i=+u.dataset.up;if(i>0)[files[i-1],files[i]]=[files[i],files[i-1]]}
   if(r)files.splice(+r.dataset.rm,1); if(a)audio=null; drawList()};
 function add(list){
@@ -135,7 +138,7 @@ $("go").onclick=async()=>{
   $("err").textContent="";
   if(!files.length){$("err").textContent="Aggiungi almeno una clip.";return}
   const b=$("go");b.disabled=true;b.textContent=`Carico ${files.length+(audio?1:0)} file…`;
-  const fd=new FormData();fd.append("pagina",page);fd.append("formato",fmt);fd.append("sottotitoli",$("subs").checked?"1":"0");fd.append("titolo",$("titolo").value);fd.append("modo",modo);
+  const fd=new FormData();fd.append("pagina",page);fd.append("formato",fmt);fd.append("sottotitoli",$("subs").checked?"1":"0");fd.append("titolo",$("titolo").value);fd.append("modo",modo);fd.append("enfasi",files.map((f,i)=>f.star?i:-1).filter(i=>i>=0).join(","));
   files.forEach((f,i)=>fd.append("clip",f,String(i+1).padStart(2,"0")+"_"+f.name)); if(audio&&modo!=="parlate")fd.append("audio",audio,audio.name);
   try{const r=await fetch("/api/studio/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.errore||"errore "+r.status);

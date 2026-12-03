@@ -980,6 +980,11 @@ QUALITÀ PRIMA DI TUTTO (Gabriele 13/11: le descrizioni uscivano tutte con lo st
   costruzione "Non è X. È Y." più di una volta. Usurate anche (Gabriele 03/12, uscivano in ogni post):
   "Forse conosci la stessa sequenza", "guardala dal suo lato", "Ho scritto un manuale che ti spiega perché"
   (presenta il manuale ogni volta con parole diverse), "Un uomo mi ha scritto".
+- MAI RIPRENDERE IL POST (Gabriele 03/12): la descrizione non riassume e non ripete le slide. Se il post è un
+  elenco (es. 5 errori, 10 segnali) NON elencare i punti e non citarne nessuno: prendi il SENSO che li unisce e
+  insegna qualcosa che nel post non c'è. Se il post è un discorso unico, fai un approfondimento mirato che vada
+  oltre, senza riprendere frasi, esempi o immagini delle slide. Vietato anche nominare il post: niente "le slide",
+  "la slide della…", "gli errori del post", "come dice il post".
 - MAI TESTIMONIANZE INVENTATE: niente "un uomo mi ha scritto", "un ragazzo mi ha detto", messaggi tra «» di
   follower o clienti, storie di persone che non esistono. La scena d'apertura si scrive AL TU, come qualcosa che
   il lettore ha vissuto, mai come il racconto di qualcun altro.
