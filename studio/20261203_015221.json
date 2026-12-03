@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -44,8 +44,8 @@
  },
  "inizio": "2026-12-03 12:01",
  "video": {
-  "file": "BQACAgQAAxkDAAIR72sRVteKHiugwYnTOFlh-Do_CVzjAALgHgACNSuJUEo7h882qpzkPQQ",
-  "anteprima": "AAMCBAADGQMAAhHvaxFW14oeK6DBidM4WWH4Oj8JXOMAAuAeAAI1K4lQSjuHzzaqnOQBAAdtAAM9BA",
+  "file": "BQACAgQAAxkDAAIR8GsRWqMlW62R65M4Xq-FadZbbpxXAALkHgACNSuJUHyQdTYf_biRPQQ",
+  "anteprima": "AAMCBAADGQMAAhHwaxFaoyVbrZHrkzher4Vp1ltunFcAAuQeAAI1K4lQfJB1Nh_9uJEBAAdtAAM9BA",
   "mb": 5.7
  },
  "parole": [
@@ -320,7 +320,7 @@
    "p": "."
   }
  ],
- "fine": "2026-12-03 11:47",
+ "fine": "2026-12-03 12:03",
  "info": {
   "durata": 26.9,
   "voce": 26.9,
@@ -335,44 +335,44 @@
    },
    {
     "da": 3.72,
-    "a": 8.5,
+    "a": 5.12,
     "clip": "clip01.mp4",
+    "velocita": 1.0,
+    "enfasi": false
+   },
+   {
+    "da": 5.12,
+    "a": 8.5,
+    "clip": "clip02.mp4",
     "velocita": 1.0,
     "enfasi": false
    },
    {
     "da": 8.5,
     "a": 13.38,
-    "clip": "clip02.mp4",
+    "clip": "clip03.mp4",
     "velocita": 0.98,
     "enfasi": false
    },
    {
     "da": 13.38,
     "a": 17.73,
-    "clip": "clip03.mp4",
+    "clip": "clip04.mp4",
     "velocita": 1.0,
     "enfasi": true
    },
    {
     "da": 17.73,
     "a": 21.43,
-    "clip": "clip04.mp4",
-    "velocita": 1.0,
-    "enfasi": false
-   },
-   {
-    "da": 21.43,
-    "a": 23.45,
     "clip": "clip05.mp4",
     "velocita": 1.0,
     "enfasi": false
    },
    {
-    "da": 23.45,
+    "da": 21.43,
     "a": 26.89,
     "clip": "clip06.mp4",
-    "velocita": 1.0,
+    "velocita": 0.88,
     "enfasi": false
    }
   ],
