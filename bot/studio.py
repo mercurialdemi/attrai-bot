@@ -118,6 +118,80 @@ def _punteggiatura(parole: list[dict], testo: str) -> list[dict]:
     return parole
 
 
+def _fotogramma(path: str) -> str | None:
+    """Un fotogramma a metà clip, piccolo, per far capire a Claude cosa si vede in quella scena."""
+    try:
+        import cv2
+        v = cv2.VideoCapture(path)
+        v.set(cv2.CAP_PROP_POS_FRAMES, max(0, int(v.get(cv2.CAP_PROP_FRAME_COUNT) / 2)))
+        ok, f = v.read()
+        if not ok:
+            return None
+        h, w = f.shape[:2]
+        f = cv2.resize(f, (256, int(h * 256 / w)))
+        return base64.b64encode(cv2.imencode(".jpg", f, [cv2.IMWRITE_JPEG_QUALITY, 70])[1].tobytes()).decode()
+    except Exception:
+        return None
+
+
+EFFETTI_TOOL = {
+    "name": "posiziona_effetti",
+    "description": "Decide dove mettere ogni effetto sonoro nel video.",
+    "input_schema": {"type": "object", "properties": {"posizioni": {"type": "array", "items": {
+        "type": "object", "properties": {
+            "effetto": {"type": "string", "description": "nome del file dell'effetto, identico"},
+            "parola": {"type": "integer", "description": "indice della parola su cui parte l'effetto, -1 se si usa la scena"},
+            "scena": {"type": "integer", "description": "indice della scena (0 = prima clip) se parte all'inizio di una scena, altrimenti -1"},
+            "volume": {"type": "number", "description": "0.3 sottile, 0.6 normale, 0.9 forte"}},
+        "required": ["effetto", "parola", "scena", "volume"], "additionalProperties": False}}},
+        "required": ["posizioni"], "additionalProperties": False}}
+
+
+def _posiziona_effetti(effetti: list[dict], parole: list[dict], clip: list[str]) -> list[dict]:
+    """Gabriele 03/12: "se senti il dong di un martello e c'è la scena di un martello, lo metti lì". Claude guarda un
+    fotogramma per scena, legge la voce con i tempi e il nome di ogni effetto, e decide dove farlo partire
+    (meno di 2 centesimi a video). Se non risponde: effetto sulla parola che somiglia al nome del file, o in ordine
+    sulle scene."""
+    import re as _re
+    nomi = [e["nome"] for e in effetti]
+    try:
+        from . import writer
+        voce = " ".join(f"[{i}]{p['word'].strip()}{p.get('punt', '')}" for i, p in enumerate(parole))[:6000]
+        content = [{"type": "text", "text": "Video verticale per Instagram (narrazione cupa e cinematografica). "
+                    f"Ecco le {len(clip)} scene in ordine, un fotogramma ciascuna:"}]
+        for i, c in enumerate(clip):
+            b64 = _fotogramma(c)
+            content.append({"type": "text", "text": f"Scena {i}:"})
+            if b64:
+                content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}})
+        content.append({"type": "text", "text":
+            "Voce (indice tra parentesi quadre prima di ogni parola):\n" + (voce or "(nessuna voce)") +
+            "\n\nEffetti sonori caricati (nomi dei file): " + ", ".join(nomi) +
+            "\n\nMetti ogni effetto dove ha senso: sulla parola che lo evoca (es. 'bruciarono' -> fuoco) o all'inizio "
+            "della scena che lo mostra (es. un martello -> colpo). Un effetto si può usare più volte se serve davvero, "
+            "ma con misura: mai più di 10 in tutto. Se un effetto non c'entra con niente, non metterlo."})
+        r = writer._tool_call("", content, EFFETTI_TOOL, max_tokens=1500)
+        per_nome = {e["nome"]: e for e in effetti}
+        out = []
+        for p in (r.get("posizioni") or [])[:10]:
+            e = per_nome.get(p.get("effetto"))
+            if not e:
+                continue
+            out.append({**e, "parola": int(p.get("parola", -1)), "scena": int(p.get("scena", -1)),
+                        "volume": max(0.2, min(1.0, float(p.get("volume", 0.7))))})
+        if out:
+            return out
+    except Exception as ex:
+        log.warning("Studio: posizionamento effetti con Claude non riuscito (%s), uso i nomi dei file", ex)
+    norm = lambda x: _re.sub(r"[^a-zà-ÿ]", "", x.lower())
+    out = []
+    for i, e in enumerate(effetti):
+        radice = norm(Path(e["nome"]).stem.split("_")[-1])[:5]
+        idx = next((j for j, p in enumerate(parole) if radice and norm(p["word"]).startswith(radice)), -1)
+        out.append({**e, "parola": idx, "scena": -1 if idx >= 0 else min(i, len(clip) - 1), "volume": 0.7})
+    return out
+
+
 def _accento(pagina: str) -> str:
     try:
         from . import storie
@@ -144,11 +218,21 @@ def _lavora(http: httpx.Client, path: str) -> None:
             from video import monta as _m
             audio = Path(_m.audio_da_clip(clip, str(cart / "voce_clip.wav")))
         parole = _trascrivi(audio) if audio else []   # serve anche senza sottotitoli: i tagli vanno a tempo con la voce
+        musica = str(_scarica(http, job["musica"]["file"], cart / ("musica" + Path(job["musica"].get("nome", "m.mp3")).suffix))) \
+            if job.get("musica") else None
+        effetti = []
+        for i, e in enumerate(job.get("effetti") or []):
+            effetti.append({"nome": e.get("nome", f"effetto{i}"),
+                            "path": str(_scarica(http, e["file"], cart / f"fx{i:02d}{Path(e.get('nome', 'a.mp3')).suffix}"))})
+        if effetti:
+            effetti = _posiziona_effetti(effetti, parole, clip)
+            job["effetti_posizioni"] = [{k: v for k, v in e.items() if k != "path"} for e in effetti]
         uscita = cart / f"{job.get('pagina', 'video')}_{job['id']}.mp4"
         lavoro = {"clip": clip, "audio": str(audio) if audio else None, "uscita": str(uscita),
                   "accento": _accento(job.get("pagina", "")), "parole": parole,
                   "sottotitoli": job.get("sottotitoli", True), "formato": job.get("formato", "9:16"),
-                  "modo": job.get("modo", "voce"), "enfasi": job.get("enfasi") or [], "tagli": job.get("tagli") or []}
+                  "modo": job.get("modo", "voce"), "enfasi": job.get("enfasi") or [], "tagli": job.get("tagli") or [],
+                  "musica": musica, "volume_musica": job.get("volume_musica", 15), "effetti": effetti}
         (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
         def _limite():   # il montaggio non può prendersi la memoria del bot: oltre 1,1 GB si ferma lui, non il bot
             try:

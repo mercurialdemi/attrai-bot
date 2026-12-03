@@ -491,7 +491,72 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     if lenti:
         avvisi.append(f"{len(lenti)} clip rallentate molto perché la frase è lunga: con una clip in più per quelle "
                       "frasi verrebbe più fluido.")
-    return {"durata": round(totale, 1), "voce": round(totale, 1), "velocita": 1.0, "scene": scene, "avvisi": avvisi}
+    return {"durata": round(totale, 1), "voce": round(totale, 1), "velocita": 1.0, "scene": scene, "avvisi": avvisi,
+            "_inizi_parole": [round(float(w["start"]), 2) for w in parole]}
+
+
+def mixa_suoni(lavoro: dict, info: dict) -> None:
+    """Gabriele 03/12: musica di sottofondo (bassa, si abbassa ancora da sola quando parla la voce) ed effetti sonori
+    messi sul momento giusto (una parola della voce o l'inizio di una scena). Si rifà solo l'audio: il video resta."""
+    musica = lavoro.get("musica")
+    effetti = [e for e in (lavoro.get("effetti") or []) if e.get("path")]
+    if not musica and not effetti:
+        return
+    video = lavoro["uscita"]
+    durata = float(info.get("durata") or 0) or durata_audio(video)
+    inizi = info.get("_inizi_parole") or [float(w["start"]) for w in (lavoro.get("parole") or [])]
+    scene = info.get("scene") or []
+    con_voce = bool(lavoro.get("audio")) or lavoro.get("modo") == "parlate"
+    ins, filtri, mix = ["-i", video], [], []
+    if con_voce:
+        filtri.append("[0:a]asplit=2[voce][chiave]")
+        mix.append("[voce]")
+    k = 1
+    if musica:
+        vol = max(0.0, min(1.0, float(lavoro.get("volume_musica", 15)) / 100))
+        ins += ["-stream_loop", "-1", "-i", musica]
+        fade = max(0.0, durata - 1.5)
+        filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,atrim=0:{durata:.2f},volume={vol:.3f},"
+                      f"afade=t=in:d=0.6,afade=t=out:st={fade:.2f}:d=1.5[mus]")
+        if con_voce:   # quando parla la voce la musica scende ancora un po' (ducking)
+            filtri.append("[mus][chiave]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=500[musd]")
+            mix.append("[musd]")
+        else:
+            mix.append("[mus]")
+        k += 1
+    elif con_voce:
+        filtri.append("[chiave]anullsink")
+    messi = []
+    for e in effetti[:16]:
+        t = None
+        if isinstance(e.get("parola"), int) and 0 <= e["parola"] < len(inizi):
+            t = inizi[e["parola"]]
+        elif isinstance(e.get("scena"), int) and 0 <= e["scena"] < len(scene):
+            t = float(scene[e["scena"]]["da"])
+        if t is None:
+            continue
+        t = max(0.0, t + float(e.get("anticipo", 0.0)))
+        if t >= durata - 0.2:
+            continue
+        ins += ["-i", e["path"]]
+        ms = int(t * 1000)
+        filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,volume={float(e.get('volume', 0.8)):.2f},"
+                      f"adelay={ms}|{ms}[fx{k}]")
+        mix.append(f"[fx{k}]")
+        messi.append({"effetto": Path(e["path"]).name, "da": round(t, 2)})
+        k += 1
+    if not mix:
+        return
+    filtri.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,"
+                  f"atrim=0:{durata:.2f},alimiter=limit=0.95[aout]")
+    tmp = video + ".suoni.mp4"
+    subprocess.run([ffmpeg(), "-v", "error", "-y", *ins, "-filter_complex", ";".join(filtri), "-map", "0:v",
+                    "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", tmp],
+                   check=True, capture_output=True)
+    os.replace(tmp, video)
+    info["effetti"] = messi
+    if musica:
+        info["musica"] = True
 
 
 def monta(lavoro: dict) -> dict:
@@ -594,4 +659,10 @@ if __name__ == "__main__":
     except Exception:
         pass
     lavoro = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    print(json.dumps(monta(lavoro), ensure_ascii=False))
+    info = monta(lavoro)
+    try:
+        mixa_suoni(lavoro, info)
+    except subprocess.CalledProcessError as e:
+        info.setdefault("avvisi", []).append("Musica/effetti non aggiunti: " + (e.stderr or b"").decode(errors="ignore")[-200:])
+    info.pop("_inizi_parole", None)
+    print(json.dumps(info, ensure_ascii=False))
