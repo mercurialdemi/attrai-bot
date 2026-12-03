@@ -452,6 +452,59 @@ def _texts_sopra(img: Image.Image, text: str, font_path: Path = COMIC) -> Image.
     return img.convert("RGB")
 
 
+POCO_TESTO = 20   # parole: oltre, la CTA va su sfondo pieno senza immagine (Gabriele 03/12)
+
+
+def poco_testo(text: str) -> bool:
+    return len((text or "").replace("[[", "").replace("]]", "").split()) <= POCO_TESTO
+
+
+def _texts_separati(img: Image.Image, text: str, font_path: Path, bg: tuple, accento: str) -> Image.Image:
+    """Gabriele 03/12: "o scrivi tanto e non ci metti l'immagine, o scrivi poco e ci metti l'immagine; se c'è
+    l'immagine non deve essere coperta dalla scritta". Testo breve in alto sul colore pieno della pagina,
+    sotto l'immagine intera (ridotta quanto serve, mai tagliata né coperta)."""
+    W, H = img.size
+    paras = [" ".join(p.split()) for p in text.split("\n\n") if p.strip()]
+    head = (paras[0] if paras else "").upper()
+    if head and "[[" not in head:
+        words = head.split()
+        if len(words) > 2:
+            head = " ".join(words[:-2] + ["[[" + " ".join(words[-2:]) + "]]"])
+    rest = " ".join(paras[1:])
+    acc = tuple(int(accento.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    margin = int(W * 0.08)
+    inner = W - 2 * margin
+    canvas = Image.new("RGB", (W, H), tuple(bg))
+    d = ImageDraw.Draw(canvas)
+    from . import textslide
+    minimo = int(W * textslide.MIN_CORPO)
+    sh, sb = int(W * 0.064), int(W * 0.046)
+    while True:
+        fh = ImageFont.truetype(str(font_path), sh)
+        fb = ImageFont.truetype(str(font_path), sb)
+        lh_, lb_ = _wrap(d, head, fh, inner), (_wrap(d, rest, fb, inner) if rest else [])
+        tot = int(sh * 1.12) * len(lh_) + int(sb * 1.28) * len(lb_) + (int(W * 0.03) if lb_ else 0)
+        if tot <= int(H * 0.34) or sb <= minimo:
+            break
+        sh, sb = max(minimo + 6, sh - 2), max(minimo, sb - 1)
+    y = int(H * 0.05)
+    for lines, f, col, step in ((lh_, fh, (255, 255, 255), 1.12), (lb_, fb, (235, 235, 235), 1.28)):
+        for ln in lines:
+            w = d.textlength(ln.replace("[[", "").replace("]]", ""), font=f)
+            _draw_rich(d, (W - w) / 2, y, ln, f, col, acc)
+            y += int(f.size * step)
+        y += int(W * 0.03)
+    # l'immagine intera nello spazio che resta, con angoli arrotondati: nessuna scritta sopra
+    top = y + int(H * 0.01)
+    box_w, box_h = W - 2 * int(W * 0.05), H - top - int(H * 0.04)
+    k = min(box_w / img.width, box_h / img.height)
+    im = img.resize((max(1, int(img.width * k)), max(1, int(img.height * k))), Image.LANCZOS)
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=int(W * 0.035), fill=255)
+    canvas.paste(im, ((W - im.width) // 2, top + (box_h - im.height) // 2), mask)
+    return canvas
+
+
 def _post_font(post: dict) -> Path:
     from . import textslide
     blocks = [b for sl in post.get("slides", []) for b in (sl.get("blocchi") or [])]
@@ -480,8 +533,8 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         if not books or not all(b.exists() for b in books):
             return None
     text = (post.get("_testo_cta_finale") or "").strip()
-    if not text or not (config.GEMINI_API_KEY or config.OPENAI_API_KEY):
-        return None
+    if not text or not (config.GEMINI_API_KEY or config.OPENAI_API_KEY) or not poco_testo(text):
+        return None                       # tanto testo -> niente immagine: CTA su sfondo pieno
     from . import images
     ref = Image.open(io.BytesIO(originals[0])).convert("RGB")
     n = "one book" if len(books) == 1 else f"{len(books)} books, one in each hand"
@@ -492,7 +545,8 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         prompt = (prompt.replace("Keep the top 30% of the image and the bottom 16% of the image calm and simple (sky, "
                                  "wall or floor), because text will be added there later.", "")
                   .replace("Keep the top 30% and the bottom 20% of the image calm and simple, because text will be "
-                           "added there later.", "") + SOTTO)
+                           "added there later.", "") + " The character and everything he/she holds must be fully visible, never "
+                  "cut by the frame. No text in the image.")
     for attempt in range(2):
         try:
             gen = _genera(post, ref, prompt)
@@ -512,7 +566,9 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         else:
             img = gen
         bg = img.copy()
-        img = (_texts_sopra if con_pers else _texts)(img, text, _post_font(post))
+        from . import pagine, storie
+        pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"bg": (12, 12, 12), "accento": "#E5605A"}
+        img = _texts_separati(img, text, _post_font(post), pal["bg"], pal["accento"])
         out = jdir / "cta_illustrata.jpg"
         img.save(out, "JPEG", quality=95, subsampling=0)
         bgp = jdir / "sfondo_cta_illustrata.jpg"
