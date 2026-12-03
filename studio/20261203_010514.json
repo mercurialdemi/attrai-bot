@@ -1,0 +1,45 @@
+{
+ "id": "20261203_010514",
+ "pagina": "attraiseduci",
+ "creato": "2026-12-03 01:05",
+ "stato": "in coda",
+ "titolo": "Libri Al Rogo",
+ "sottotitoli": true,
+ "formato": "9:16",
+ "modo": "voce",
+ "clip": [
+  {
+   "file": "BQACAgQAAxkDAAIRimsQsjXVZt4iMANjc_fRMer1cbVzAALuJAACbg-IUOpakB-mZwowPQQ",
+   "nome": "01_001.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRi2sQsjb0UxlHhLr8a72WMxLFMn3zAALvJAACbg-IUCWVNKOg0HwvPQQ",
+   "nome": "02_002.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRjGsQsjbFLyoFrQijqP25AsWNeFM2AALwJAACbg-IUG5eBQHv64HMPQQ",
+   "nome": "03_003.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRjWsQsjc3E6ZlKpgAAXswvXcWM0tx0QAC8SQAAm4PiFBF88NYSg-fFz0E",
+   "nome": "04_004.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRjmsQsjibW4WsQAbXXNU74BhhhzMLAALyJAACbg-IUCl8_VA6pmabPQQ",
+   "nome": "05_005.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRj2sQsjjy1wc5bGqUIkTUHJ93s9CyAALzJAACbg-IUGuvAeojibTkPQQ",
+   "nome": "06_006.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRkGsQsjmIJqE6h7Ee6mIGb-Rt6CozAAL0JAACbg-IUPSO1UUAAZf4vz0E",
+   "nome": "07_07.mp4"
+  }
+ ],
+ "audio": {
+  "file": "BQACAgQAAxkDAAIRkWsQsjo45ff2IxpwUcqUc-IMmCnXAAL1JAACbg-IUF-3c98tAgOaPQQ",
+  "anteprima": "BQACAgQAAxkDAAIRkWsQsjo45ff2IxpwUcqUc-IMmCnXAAL1JAACbg-IUF-3c98tAgOaPQQ",
+  "nome": "ElevenLabs_2026-12-02T21_26_42_Nenneri - Dynamic Narrator & Character_pvc_s83_sim96_v4.mp3"
+ }
+}
