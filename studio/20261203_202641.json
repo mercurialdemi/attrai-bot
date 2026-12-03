@@ -2,7 +2,7 @@
  "id": "20261203_202641",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 20:26",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "Video del 03/12 20:26",
  "sottotitoli": true,
  "formato": "9:16",
@@ -65,5 +65,95 @@
  },
  "volume_musica": 15,
  "effetti": [],
- "inizio": "2026-12-03 19:27"
+ "inizio": "2026-12-03 19:27",
+ "video": {
+  "file": "BQACAgQAAxkDAAISEWsRwvHepJd7O_9evlFfzUaBcrjPAALNIAACNSuRUAosVzYP89cZPQQ",
+  "anteprima": "AAMCBAADGQMAAhIRaxHC8d6kl3s7_16-UV_NRoFyuM8AAs0gAAI1K5FQCixXNg_z1xkBAAdtAAM9BA",
+  "mb": 6.4
+ },
+ "parole": [],
+ "fine": "2026-12-03 19:28",
+ "info": {
+  "durata": 30.0,
+  "voce": 30.0,
+  "velocita": 1.0,
+  "scene": [
+   {
+    "da": 0.0,
+    "clip": "clip00.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 2.5,
+    "clip": "clip01.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 5.0,
+    "clip": "clip02.mp4",
+    "da_sec": 0.71,
+    "zoom": 1.0
+   },
+   {
+    "da": 7.5,
+    "clip": "clip03.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 10.0,
+    "clip": "clip04.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 12.5,
+    "clip": "clip05.mp4",
+    "da_sec": 0.25,
+    "zoom": 1.0
+   },
+   {
+    "da": 15.0,
+    "clip": "clip06.mp4",
+    "da_sec": 0.71,
+    "zoom": 1.0
+   },
+   {
+    "da": 17.5,
+    "clip": "clip07.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 20.0,
+    "clip": "clip08.mp4",
+    "da_sec": 0.42,
+    "zoom": 1.0
+   },
+   {
+    "da": 22.5,
+    "clip": "clip09.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 25.0,
+    "clip": "clip10.mp4",
+    "da_sec": 0.25,
+    "zoom": 1.0
+   },
+   {
+    "da": 27.5,
+    "clip": "clip11.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   }
+  ],
+  "avvisi": [],
+  "effetti": [],
+  "musica": true
+ },
+ "sottotitoli_testo": ""
 }
