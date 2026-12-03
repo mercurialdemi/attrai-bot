@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "pronto",
+ "stato": "in coda",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -373,5 +373,9 @@
    "1 clip rallentate molto perché la frase è lunga: con una clip in più per quelle frasi verrebbe più fluido."
   ]
  },
- "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro"
+ "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
+ "enfasi": [
+  3
+ ],
+ "tentativi": 0
 }
