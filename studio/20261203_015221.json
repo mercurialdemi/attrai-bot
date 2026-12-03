@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -44,9 +44,9 @@
  },
  "inizio": "2026-12-03 11:45",
  "video": {
-  "file": "BQACAgQAAxkDAAIRpmsQvcCzXNZ4r4f7iAotopRAxKwBAAILJQACbg-IUBdJ1UOXB3uRPQQ",
-  "anteprima": "AAMCBAADGQMAAhGmaxC9wLNc1nivh_uICi2ilEDErAEAAgslAAJuD4hQF0nVQ5cHe5EBAAdtAAM9BA",
-  "mb": 5.4
+  "file": "BQACAgQAAxkDAAIR72sRVteKHiugwYnTOFlh-Do_CVzjAALgHgACNSuJUEo7h882qpzkPQQ",
+  "anteprima": "AAMCBAADGQMAAhHvaxFW14oeK6DBidM4WWH4Oj8JXOMAAuAeAAI1K4lQSjuHzzaqnOQBAAdtAAM9BA",
+  "mb": 5.7
  },
  "parole": [
   {
@@ -320,58 +320,63 @@
    "p": "."
   }
  ],
- "fine": "2026-12-03 00:54",
+ "fine": "2026-12-03 11:47",
  "info": {
-  "durata": 25.5,
-  "voce": 25.5,
+  "durata": 26.9,
+  "voce": 26.9,
   "velocita": 1.0,
   "scene": [
    {
     "da": 0.0,
     "a": 3.72,
     "clip": "clip00.mp4",
-    "velocita": 1.0
+    "velocita": 1.0,
+    "enfasi": false
    },
    {
     "da": 3.72,
-    "a": 5.12,
-    "clip": "clip01.mp4",
-    "velocita": 1.0
-   },
-   {
-    "da": 5.12,
     "a": 8.5,
-    "clip": "clip02.mp4",
-    "velocita": 1.0
+    "clip": "clip01.mp4",
+    "velocita": 1.0,
+    "enfasi": false
    },
    {
     "da": 8.5,
     "a": 13.38,
-    "clip": "clip03.mp4",
-    "velocita": 0.98
+    "clip": "clip02.mp4",
+    "velocita": 0.98,
+    "enfasi": false
    },
    {
     "da": 13.38,
-    "a": 20.08,
+    "a": 17.73,
+    "clip": "clip03.mp4",
+    "velocita": 1.0,
+    "enfasi": true
+   },
+   {
+    "da": 17.73,
+    "a": 21.43,
     "clip": "clip04.mp4",
-    "velocita": 0.71
+    "velocita": 1.0,
+    "enfasi": false
    },
    {
-    "da": 20.08,
-    "a": 22.1,
+    "da": 21.43,
+    "a": 23.45,
     "clip": "clip05.mp4",
-    "velocita": 1.0
+    "velocita": 1.0,
+    "enfasi": false
    },
    {
-    "da": 22.1,
-    "a": 25.54,
+    "da": 23.45,
+    "a": 26.89,
     "clip": "clip06.mp4",
-    "velocita": 1.0
+    "velocita": 1.0,
+    "enfasi": false
    }
   ],
-  "avvisi": [
-   "1 clip rallentate molto perché la frase è lunga: con una clip in più per quelle frasi verrebbe più fluido."
-  ]
+  "avvisi": []
  },
  "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
  "enfasi": [
