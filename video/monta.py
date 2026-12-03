@@ -424,7 +424,10 @@ def _con_pause(audio: str, pezzi: list, parole: list, enfasi: set, pausa: float,
         Path(p_).unlink(missing_ok=True)
     par = []
     for w in parole:
-        a, b, t0, lento = next((x for x in spost if x[0] <= float(w["start"]) < x[1]), spost[-1])
+        seg = next((x for x in spost if x[0] <= float(w["start"]) < x[1]), None)
+        if seg is None:          # parola caduta in un pezzo tagliato a mano: niente sottotitolo
+            continue
+        a, b, t0, lento = seg
         par.append({**w, "start": t0 + (float(w["start"]) - a) / lento, "end": t0 + (float(w["end"]) - a) / lento})
     return voce, nuovi, par
 
@@ -448,7 +451,15 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
         punti = [0.0] + tagli + [totale]
         pezzi = list(zip(punti, punti[1:]))
     PAUSA = 0.0   # 03/12: la pausa lasciava un buco tra finestra e penna; basta la voce più lenta
-    if enfasi:
+    tagli_voce = [round(b, 3) for _a, b in pezzi[:-1]]
+    testi = [" ".join((w["word"].strip() + (w.get("punt") or "")) for w in parole if a <= float(w["start"]) < b)
+             for a, b in pezzi]
+    # Gabriele 03/12: "a volte tieni un frame troppo lungo di mezzo secondo": dal pannello Modifica si accorcia la
+    # fine di una scena (si toglie quel pezzo di video e di voce, di solito il silenzio prima della frase dopo)
+    taglia = {int(k): float(v) for k, v in (lavoro.get("taglia") or {}).items() if str(k).isdigit()}
+    if taglia:
+        pezzi = [(a, max(a + 0.4, b - max(0.0, taglia.get(k, 0.0)))) for k, (a, b) in enumerate(pezzi)]
+    if enfasi or taglia:
         audio, pezzi, parole = _con_pause(audio, pezzi, parole, enfasi, PAUSA, lavoro["uscita"])
         totale = durata_audio(audio)
     accento = tuple(int(lavoro.get("accento", "#D9B46A").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
@@ -473,6 +484,7 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
             if forte:
                 cx, cy = _punto_di_luce(fr[0])
             scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "velocita": round(vel, 2),
+                          "testo": testi[k_] if k_ < len(testi) else "",
                           "enfasi": forte})
             for j in range(quanti):
                 t = a + j / FPS
@@ -495,7 +507,7 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
         avvisi.append(f"{len(lenti)} clip rallentate molto perché la frase è lunga: con una clip in più per quelle "
                       "frasi verrebbe più fluido.")
     return {"durata": round(totale, 1), "voce": round(totale, 1), "velocita": 1.0, "scene": scene, "avvisi": avvisi,
-            "_inizi_parole": [round(float(w["start"]), 2) for w in parole]}
+            "_inizi_parole": [round(float(w["start"]), 2) for w in parole], "tagli_voce": tagli_voce}
 
 
 def mixa_suoni(lavoro: dict, info: dict) -> None:
@@ -520,8 +532,13 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         vol = max(0.0, min(1.0, float(lavoro.get("volume_musica", 15)) / 100 * 2.4))
         ins += ["-stream_loop", "-1", "-i", musica]
         fade = max(0.0, durata - 1.5)
-        filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,atrim=0:{durata:.2f},volume={vol:.3f},"
-                      f"afade=t=in:d=0.6,afade=t=out:st={fade:.2f}:d=1.5[mus]")
+        ms_da = 0                        # la musica può partire da una scena scelta nel pannello Modifica
+        mds = lavoro.get("musica_da_scena")
+        if isinstance(mds, int) and 0 < mds < len(scene):
+            ms_da = int(float(scene[mds]["da"]) * 1000)
+        filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,atrim=0:{max(0.5, durata - ms_da / 1000):.2f},"
+                      f"volume={vol:.3f},afade=t=in:d=0.6,adelay={ms_da}|{ms_da},"
+                      f"afade=t=out:st={fade:.2f}:d=1.5[mus]")
         if con_voce:   # quando parla la voce la musica scende ancora un po' (ducking)
             filtri.append("[mus][chiave]sidechaincompress=threshold=0.06:ratio=2.5:attack=40:release=600[musd]")
             mix.append("[musd]")
@@ -536,7 +553,7 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         if isinstance(e.get("parola"), int) and 0 <= e["parola"] < len(inizi):
             t = inizi[e["parola"]]
         elif isinstance(e.get("scena"), int) and 0 <= e["scena"] < len(scene):
-            t = float(scene[e["scena"]]["da"])
+            t = float(scene[e["scena"]]["da"]) + max(0.0, float(e.get("offset") or 0))   # punto preciso nella scena
         if t is None:
             continue
         # effetto della clip: suona una volta da inizio scena e si spegne quando la scena finisce (niente "dong" in loop)

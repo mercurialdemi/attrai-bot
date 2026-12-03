@@ -289,7 +289,10 @@ def _lavora(http: httpx.Client, path: str) -> None:
             effetti.append({"nome": e.get("nome", f"effetto{i}"),
                             "path": str(_scarica(http, e["file"], cart / f"fx{i:02d}{Path(e.get('nome', 'a.mp3')).suffix}"))})
             if isinstance(e.get("scena"), int):     # effetto attaccato a una clip: si sa già dove va
-                effetti[-1].update(scena=e["scena"], parola=-1, della_clip=True, volume=0.8)
+                effetti[-1].update(scena=e["scena"], parola=-1, della_clip=True,
+                                   volume=float(e.get("volume") or 0.8), offset=float(e.get("offset") or 0),
+                                   continuo=bool(e.get("continuo")),
+                                   **({"fino_scena": e["fino_scena"]} if isinstance(e.get("fino_scena"), int) else {}))
         if effetti and not all(e.get("della_clip") for e in effetti):
             effetti = _posiziona_effetti(effetti, parole, clip)
             job["effetti_posizioni"] = [{k: v for k, v in e.items() if k != "path"} for e in effetti]
@@ -298,7 +301,8 @@ def _lavora(http: httpx.Client, path: str) -> None:
                   "accento": _accento(job.get("pagina", "")), "parole": parole,
                   "sottotitoli": job.get("sottotitoli", True), "formato": job.get("formato", "9:16"),
                   "modo": job.get("modo", "voce"), "enfasi": job.get("enfasi") or [], "tagli": job.get("tagli") or [],
-                  "musica": musica, "volume_musica": job.get("volume_musica", 15), "effetti": effetti}
+                  "musica": musica, "volume_musica": job.get("volume_musica", 15), "effetti": effetti,
+                  "taglia": job.get("taglia") or {}, "musica_da_scena": job.get("musica_da_scena")}
         (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
         def _limite():   # il montaggio non può prendersi la memoria del bot: oltre 1,1 GB si ferma lui, non il bot
             try:

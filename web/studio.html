@@ -74,6 +74,17 @@ video.f45{aspect-ratio:4/5}
 .suoni .drop{padding:12px 8px;font-size:13px}
 .suoni.one{grid-template-columns:1fr}
 [hidden]{display:none!important}
+.ed{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.ed .sc{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--raised)}
+.ed .sch{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+.ed .sch b{font-size:14px}
+.ed .tx{font-size:13px;color:var(--muted);line-height:1.4}
+.ed .rw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.ed select,.ed input[type=number]{font:inherit;font-size:13px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);max-width:100%}
+.ed input[type=number]{width:4.5em}
+.ed .fx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;padding:6px 8px;border-radius:8px;background:var(--bg)}
+.ed .fx span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:12em;color:var(--gold)}
+.ed .ib.on{background:var(--gold);color:#14110d}
 h3.sub{font:600 13px var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
 h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
 .fxr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--raised)}
@@ -117,6 +128,7 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
         <input type="file" id="fmus" accept="audio/*" hidden></div>
     </div>
     <input type="file" id="fclipfx" accept="audio/*" hidden>
+    <input type="file" id="fmodfx" accept="audio/*" hidden><input type="file" id="fmodmus" accept="audio/*" hidden>
     <div class="list" id="slist"></div>
     <div class="vol" id="volbox" hidden><label for="vmus">Volume musica</label><input type="range" id="vmus" min="3" max="40" value="15"><output id="vout">15%</output></div>
     <button class="go" id="go">Monta il video</button>
@@ -194,15 +206,76 @@ $("go").onclick=async()=>{
 };
 let JOBS=[];
 const STATO={"in coda":["coda","In coda"],"in lavorazione":["lav","Lo sto montando"],"pronto":["ok","Pronto"],"errore":["err","Non riuscito"]};
+let EDIT=null;
+const sec=x=>(Math.round(x*10)/10).toString().replace(".",",");
+function apriEdit(j){
+  const info=j.info||{},n=(info.scene||[]).length||1,eff=[];
+  const pos=j.effetti_posizioni||[];
+  (j.effetti||[]).forEach(e=>{
+    if(Number.isInteger(e.scena))eff.push({file:e.file,nome:e.nome,scena:e.scena,offset:e.offset||0,continuo:!!e.continuo,volume:e.volume||0.8});
+    else pos.filter(p=>p.nome===e.nome&&p.scena>=0).forEach(p=>eff.push({file:e.file,nome:e.nome,scena:p.scena,offset:0,continuo:!!p.continuo,volume:p.volume||0.8}));
+  });
+  const tg={};Object.entries(j.taglia||{}).forEach(([k,v])=>tg[k]=v);
+  EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,vol:j.volume_musica||15,musDa:j.musica_da_scena||0,nuovi:[]};
+}
+function editor(j){
+  const sc=(j.info||{}).scene||[],E=EDIT,voce=j.modo!=="parlate"&&!!j.audio;
+  const opt=(vals,cur,lab)=>vals.map(v=>`<option value="${v}"${+v===+cur?" selected":""}>${lab(v)}</option>`).join("");
+  const righe=sc.map((x,i)=>{const fx=E.effetti.map((e,k)=>[e,k]).filter(([e])=>e.scena===i);
+    return `<div class="sc"><div class="sch"><b>Scena ${i+1}</b><span>${sec(x.da)}–${sec(x.a||0)} s</span>
+      <span style="display:flex;gap:6px"><button class="ib" data-vai="${x.da}" aria-label="Guarda">▶</button>${voce?`<button class="ib ${E.enfasi.has(i)?"on":""}" data-enf="${i}" aria-label="Enfasi">★</button>`:""}</span></div>
+      ${x.testo?`<div class="tx">“${esc(x.testo)}”</div>`:""}
+      ${voce?`<div class="rw">Accorcia la fine <select data-tg="${i}">${opt([0,0.25,0.5,0.75,1,1.5,2],E.taglia[i]||0,v=>v?"−"+sec(v)+" s":"no")}</select></div>`:""}
+      ${fx.map(([e,k])=>`<div class="fx"><span>♪ ${esc(e.nome)}</span> parte a <input type="number" min="0" step="0.1" value="${e.offset}" data-off="${k}"> s
+        <select data-cont="${k}"><option value="0"${e.continuo?"":" selected"}>una volta</option><option value="1"${e.continuo?" selected":""}>tutta la scena</option></select>
+        <button class="ib" data-rmfxe="${k}" aria-label="Togli">×</button></div>`).join("")}
+      <div class="rw"><button class="btn" data-addfx="${i}">＋ Effetto in questa scena</button></div></div>`}).join("");
+  const mus=E.musica==="togli"?"nessuna":(E.musFile?E.musFile.name:(j.musica?j.musica.nome:"nessuna"));
+  return `<div class="ed"><div class="tx">Tocca ▶ per vedere una scena. "Parte a" sono i secondi dall'inizio della scena.</div>${righe}
+    <div class="sc"><div class="sch"><b>Musica</b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mus)}</span></div>
+      <div class="rw"><button class="btn" data-mus="1">${mus==="nessuna"?"＋ Aggiungi":"Cambia"}</button>${mus!=="nessuna"?`<button class="btn" data-musoff="1">Togli</button>`:""}</div>
+      ${mus!=="nessuna"?`<div class="rw">Parte dalla scena <select data-musda="1">${opt(sc.map((_,i)=>i),E.musDa,v=>v+1)}</select></div>
+      <div class="vol"><label>Volume</label><input type="range" min="3" max="40" value="${E.vol}" data-volm="1"><output>${E.vol}%</output></div>`:""}</div>
+    <button class="go" data-salvaed="${esc(j.id)}">Rimonta con le modifiche</button></div>`;
+}
 function drawJobs(){
   const mine=JOBS.filter(j=>j.pagina===page);
   $("jobs").innerHTML=mine.length?mine.map(j=>{const [c,t]=STATO[j.stato]||["coda",j.stato];const v=j.video;const info=j.info||{};
     return `<div class="job"><div class="jh"><div><b>${esc(j.titolo)}</b><small>${esc(j.creato)} · ${j.clip.length} clip${j.modo==="parlate"?" parlate":j.audio?" + voce":""}${j.musica?" + musica":""}${(j.effetti||[]).length?` + ${j.effetti.length} effetti`:""}${info.durata?` · ${info.durata} s`:""}</small></div><span class="pill ${c}">${t}</span></div>
     ${v?`<video class="${j.formato==="4:5"?"f45":""}" controls playsinline preload="metadata" src="/f/${encodeURIComponent(v.file)}?tipo=mp4"></video>
-      <div class="btns"><button class="btn p" data-save="${esc(v.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}.mp4">Salva nel telefono</button><button class="btn" data-rimonta="${esc(j.id)}">Rimonta</button></div>`:(j.stato==="errore"?`<div class="btns"><button class="btn" data-rimonta="${esc(j.id)}">Riprova</button></div>`:"")}
+      <div class="btns"><button class="btn p" data-save="${esc(v.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}.mp4">Salva nel telefono</button><button class="btn" data-mod="${esc(j.id)}">${EDIT&&EDIT.id===j.id?"Chiudi modifica":"Modifica"}</button><button class="btn" data-rimonta="${esc(j.id)}">Rimonta</button></div>${EDIT&&EDIT.id===j.id?editor(j):""}`:(j.stato==="errore"?`<div class="btns"><button class="btn" data-rimonta="${esc(j.id)}">Riprova</button></div>`:"")}
     ${(info.avvisi||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join("")}
     ${j.errore?`<div class="err">${esc(j.errore)}</div>`:""}</div>`}).join(""):`<div class="empty">Nessun video per questa pagina. Carica le clip qui sopra.</div>`;
 }
+let addPer=-1;
+$("fmodfx").onchange=()=>{const f=$("fmodfx").files[0];$("fmodfx").value="";if(!f||!EDIT||addPer<0)return;if(f.size>19.5e6){toast("Supera i 20 MB");return}
+  EDIT.nuovi.push(f);EDIT.effetti.push({nuovo:EDIT.nuovi.length-1,nome:f.name,scena:addPer,offset:0,continuo:false,volume:0.8});drawJobs()};
+$("fmodmus").onchange=()=>{const f=$("fmodmus").files[0];$("fmodmus").value="";if(!f||!EDIT)return;if(f.size>19.5e6){toast("Supera i 20 MB");return}EDIT.musFile=f;EDIT.musica="nuova";drawJobs()};
+$("jobs").onchange=e=>{if(!EDIT)return;const t=e.target;
+  if(t.dataset.tg!==undefined)EDIT.taglia[t.dataset.tg]=+t.value;
+  if(t.dataset.off!==undefined)EDIT.effetti[+t.dataset.off].offset=Math.max(0,+t.value||0);
+  if(t.dataset.cont!==undefined)EDIT.effetti[+t.dataset.cont].continuo=t.value==="1";
+  if(t.dataset.musda!==undefined)EDIT.musDa=+t.value;};
+$("jobs").oninput=e=>{const t=e.target;if(EDIT&&t.dataset.volm!==undefined){EDIT.vol=+t.value;t.nextElementSibling.textContent=t.value+"%"}};
+$("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.mod!==undefined){if(EDIT&&EDIT.id===d.mod)EDIT=null;else apriEdit(JOBS.find(x=>x.id===d.mod));drawJobs();return}
+  if(!EDIT)return;
+  if(d.vai!==undefined){const v=t.closest(".job").querySelector("video");if(v){v.currentTime=+d.vai;v.play().catch(()=>{})}return}
+  if(d.enf!==undefined){const i=+d.enf;EDIT.enfasi.has(i)?EDIT.enfasi.delete(i):EDIT.enfasi.add(i);drawJobs();return}
+  if(d.addfx!==undefined){addPer=+d.addfx;$("fmodfx").click();return}
+  if(d.rmfxe!==undefined){EDIT.effetti.splice(+d.rmfxe,1);drawJobs();return}
+  if(d.mus!==undefined){$("fmodmus").click();return}
+  if(d.musoff!==undefined){EDIT.musica="togli";EDIT.musFile=null;drawJobs();return}
+  if(d.salvaed!==undefined){t.disabled=true;t.textContent="Carico…";
+    const fd=new FormData();fd.append("id",EDIT.id);
+    fd.append("modifiche",JSON.stringify({taglia:EDIT.taglia,enfasi:[...EDIT.enfasi],musica:EDIT.musica,volume_musica:EDIT.vol,musica_da_scena:EDIT.musDa,
+      effetti:EDIT.effetti.map(x=>({file:x.file,nome:x.nome,nuovo:x.nuovo,scena:x.scena,offset:x.offset,continuo:x.continuo,volume:x.volume}))}));
+    EDIT.nuovi.forEach((f,i)=>{if(EDIT.effetti.some(x=>x.nuovo===i))fd.append("nuovo_effetto",f,i+"__"+f.name)});
+    if(EDIT.musica==="nuova"&&EDIT.musFile)fd.append("musica",EDIT.musFile,EDIT.musFile.name);
+    try{const r=await fetch("/api/studio/modifica",{method:"POST",body:fd});const j=await r.json();if(!r.ok)throw new Error(j.errore||"");
+      EDIT=null;toast("Lo rimonto con le tue modifiche");await load()}
+    catch(err){toast("Non riuscito: "+(err.message||"riprova"));t.disabled=false;t.textContent="Rimonta con le modifiche"}}
+});
 $("jobs").onclick=async e=>{const rm=e.target.closest("[data-rimonta]");
   if(rm){rm.disabled=true;rm.textContent="In coda…";try{const r=await fetch("/api/studio/rimonta",{method:"POST",body:JSON.stringify({id:rm.dataset.rimonta})});if(!r.ok)throw 0;toast("Lo rimonto con le regole nuove");await load()}catch(_){toast("Non riuscito, riprova");rm.disabled=false;rm.textContent="Rimonta"}return}
   const b=e.target.closest("[data-save]");if(!b)return;

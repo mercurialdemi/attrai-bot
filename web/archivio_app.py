@@ -222,6 +222,61 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
     return jid
 
 
+def modifica_lavoro(campi: dict, files: list) -> str:
+    """Gabriele 03/12: dal video montato si accorcia una scena, si mette un effetto in un punto preciso, si
+    aggiunge o toglie la musica, e si rimonta senza ricaricare le clip."""
+    jid = re.sub(r"[^0-9_]", "", campi.get("id", ""))
+    m = json.loads(campi.get("modifiche") or "{}")
+    path = f"studio/{jid}.json"
+    r = http.get(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), params={"ref": RAMO})
+    r.raise_for_status()
+    job = json.loads(base64.b64decode(r.json()["content"]))
+    for _, nome, dati in files:
+        if len(dati) > 19_500_000:
+            raise ValueError(f"{nome} supera i 20 MB")
+    chat = _deposito() if files else None
+    nuovi = {}
+    for k, nome, dati in files:
+        if k == "nuovo_effetto" and "__" in nome:
+            n, vero = nome.split("__", 1)
+            nuovi[n] = {**su_telegram(chat, vero, dati), "nome": vero}
+    n_scene = len((job.get("info") or {}).get("scene") or job.get("clip") or [])
+    eff = []
+    for e in (m.get("effetti") or [])[:30]:
+        src = nuovi.get(str(e.get("nuovo"))) if e.get("nuovo") is not None else {"file": e.get("file"), "nome": e.get("nome")}
+        sc = int(e.get("scena", -1))
+        if not src or not src.get("file") or not (0 <= sc < max(1, n_scene)):
+            continue
+        eff.append({"file": src["file"], "nome": src["nome"], "scena": sc,
+                    "offset": max(0.0, min(60.0, float(e.get("offset") or 0))), "continuo": bool(e.get("continuo")),
+                    "volume": max(0.2, min(1.0, float(e.get("volume") or 0.8)))})
+    job["effetti"] = eff
+    job.pop("effetti_posizioni", None)
+    mus = m.get("musica", "tieni")
+    nuova = next(({**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "musica"), None)
+    if mus == "togli":
+        job["musica"] = None
+    elif nuova:
+        job["musica"] = {"file": nuova["file"], "nome": nuova["nome"]}
+    job["volume_musica"] = max(0, min(60, int(m.get("volume_musica") or job.get("volume_musica") or 15)))
+    mds = m.get("musica_da_scena")
+    job["musica_da_scena"] = int(mds) if str(mds).isdigit() else None
+    job["taglia"] = {str(int(k)): round(max(0.0, min(3.0, float(v))), 2) for k, v in (m.get("taglia") or {}).items()
+                     if str(k).isdigit() and float(v) > 0}
+    if isinstance(m.get("enfasi"), list):
+        job["enfasi"] = [int(x) for x in m["enfasi"] if str(x).isdigit()]
+    tv = (job.get("info") or {}).get("tagli_voce")
+    if tv and len(tv) == len(job.get("clip") or []) - 1:
+        job["tagli"] = tv                       # stessi stacchi di prima: cambia solo ciò che si è toccato
+    for k in ("video", "info", "errore", "fine", "inizio"):
+        job.pop(k, None)
+    job.update(stato="in coda", tentativi=0)
+    http.put(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), json={
+        "message": f"Studio: modifica {jid}", "branch": RAMO, "sha": r.json()["sha"],
+        "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    return jid
+
+
 def leggi_form(tipo: str, corpo: bytes) -> tuple[dict, list]:
     import email
     from email import policy
@@ -375,6 +430,12 @@ class H(BaseHTTPRequestHandler):
                     "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()
                 }).raise_for_status()
                 return self._json({"ok": True})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 400)
+        if u.path == "/api/studio/modifica":      # pannello Modifica: tagli di fine scena, effetti, musica, enfasi
+            try:
+                campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)
+                return self._json({"ok": True, "id": modifica_lavoro(campi, files)})
             except Exception as e:
                 return self._json({"errore": str(e)[:200]}, 400)
         if u.path == "/api/studio/carica":
