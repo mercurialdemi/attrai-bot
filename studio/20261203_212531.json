@@ -2,7 +2,7 @@
  "id": "20261203_212531",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 21:25",
- "stato": "in coda",
+ "stato": "in lavorazione",
  "titolo": "Video del 03/12 21:25",
  "sottotitoli": true,
  "formato": "9:16",
@@ -69,5 +69,6 @@
  },
  "copertina": null,
  "volume_musica": 7,
- "effetti": []
+ "effetti": [],
+ "inizio": "2026-12-03 20:25"
 }
