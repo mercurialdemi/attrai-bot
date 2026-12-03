@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -44,8 +44,8 @@
  },
  "inizio": "2026-12-03 12:58",
  "video": {
-  "file": "BQACAgQAAxkDAAIR8msRZDZZCIVV5YhY4uAgaqgVisKwAALsHgACNSuJUDsAAXkU-29aGT0E",
-  "anteprima": "AAMCBAADGQMAAhHyaxFkNlkIhVXliFji4CBqqBWKwrAAAuweAAI1K4lQOwABeRT7b1oZAQAHbQADPQQ",
+  "file": "BQACAgQAAxkDAAIR-GsRZ-D4aMe2Kjll3AVYnbeko9jOAAL0HgACNSuJUNU5sGGbSe8xPQQ",
+  "anteprima": "AAMCBAADGQMAAhH4axFn4Phox7YqOWXcBVidt6Sj2M4AAvQeAAI1K4lQ1TmwYZtJ7zEBAAdtAAM9BA",
   "mb": 5.5
  },
  "parole": [
@@ -320,7 +320,7 @@
    "p": "."
   }
  ],
- "fine": "2026-12-03 12:44",
+ "fine": "2026-12-03 13:00",
  "info": {
   "durata": 26.1,
   "voce": 26.1,
