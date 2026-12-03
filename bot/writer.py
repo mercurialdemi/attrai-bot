@@ -488,8 +488,12 @@ def descrizione_instagram(desc: str, brand: dict | None = None) -> str:
     testo = (desc or "").strip()
     righe = testo.split("\n")
     tags: list[str] = []
-    while righe and (not righe[-1].strip() or _re.fullmatch(r"(\s*#[\wÀ-ÿ]+[\s,]*)+", righe[-1])):
-        tags = _re.findall(r"#[\wÀ-ÿ]+", righe[-1]) + tags
+    def _solo_tag(r: str) -> bool:
+        tok = r.replace(",", " ").split()
+        return bool(tok) and all(t.startswith("#") for t in tok)
+    while righe and (not righe[-1].strip() or _solo_tag(righe[-1])):
+        tags = ["#" + _re.sub(r"[^\wÀ-ÿ]", "", t[1:]) for t in righe[-1].replace(",", " ").split()
+                if _re.sub(r"[^\wÀ-ÿ]", "", t[1:])] + tags
         righe.pop()
     corpo = "\n".join(righe).strip()
     tags = list(dict.fromkeys(t.lower() for t in tags))
@@ -919,7 +923,14 @@ def _caption_system(brand: dict, rules: list[dict], recent: dict) -> str:
     tag_pagina = (f"\nHashtag di nicchia di QUESTA pagina ({brand.get('nome', '')}), da cui prendere i 2-3 di nicchia "
                   f"(gli altri sono sul tema del post, sempre coerenti con questa pagina, mai quelli di un'altra nostra "
                   f"pagina): {brand['hashtag']}" if brand.get("hashtag") else "")
-    return _caption_system_base(brand, rules, recent) + HASHTAG_REGOLA + tag_pagina + (
+    parole = [str(x).upper() for x in (brand.get("parole_cta") or [])]
+    regola_parole = ("\nPAROLE DA COMMENTARE: solo queste, che sono attive in automatico sul negozio: "
+                     + ", ".join(parole) + ". Mai inventarne altre." if parole else
+                     "\nPAROLE DA COMMENTARE: questa pagina NON ha parole attive in automatico: nella CTA niente "
+                     "\"commenta X\", solo \"link in bio\".")
+    regola_parole += ("\nNella CTA al manuale il TITOLO del manuale va sempre scritto, tra virgolette: mai \"te lo mando\" "
+                      "senza aver detto quale manuale.")
+    return _caption_system_base(brand, rules, recent) + regola_parole + HASHTAG_REGOLA + tag_pagina + (
         "\n\nGUIDA EDITORIALE DELLA PAGINA (scritta da Gabriele: ha la precedenza su tono, pubblico e CTA generici; "
         "le regole di formato della descrizione restano quelle sopra). IMPORTANTE: proponi SOLO i manuali dell'elenco MANUALI della pagina; quelli citati nella guida ma non in elenco non sono ancora in vendita, non nominarli. \n" + guida_p if guida_p else "")
 
@@ -966,7 +977,12 @@ QUALITÀ PRIMA DI TUTTO (Gabriele 13/11: le descrizioni uscivano tutte con lo st
 - Il lettore è sempre TU. Mai chiamarlo "lui" o "molti uomini" quando stai parlando a lui.
 - FORMULE VIETATE perché le abbiamo già usurate: "ed è qui che", "commettono l'errore", "il guaio è",
   "ha un nome", "se ti sei rivisto", "sai già quanto", "ecco perché", "il punto è", "la verità è", e la
-  costruzione "Non è X. È Y." più di una volta.
+  costruzione "Non è X. È Y." più di una volta. Usurate anche (Gabriele 03/12, uscivano in ogni post):
+  "Forse conosci la stessa sequenza", "guardala dal suo lato", "Ho scritto un manuale che ti spiega perché"
+  (presenta il manuale ogni volta con parole diverse), "Un uomo mi ha scritto".
+- MAI TESTIMONIANZE INVENTATE: niente "un uomo mi ha scritto", "un ragazzo mi ha detto", messaggi tra «» di
+  follower o clienti, storie di persone che non esistono. La scena d'apertura si scrive AL TU, come qualcosa che
+  il lettore ha vissuto, mai come il racconto di qualcun altro.
 
 SOSTANZA (la descrizione deve far sentire, poi insegnare: il lettore deve uscirne capendo qualcosa di sé)
 Ingredienti (usali nell'ordine e nella misura che il post chiede):
