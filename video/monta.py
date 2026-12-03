@@ -334,7 +334,7 @@ def monta_parlate(lavoro: dict) -> dict:
     subs = blocchi_sottotitoli(lavoro.get("parole") or []) if lavoro.get("sottotitoli", True) else []
     cmd = [ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k", "-shortest",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k", "-bufsize", "3000k",
+           "-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k", "-bufsize", "3000k",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", lavoro["uscita"]]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     scritti, t_fine, scene = 0, 0.0, []
@@ -384,7 +384,7 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     subs = blocchi_sottotitoli(parole) if lavoro.get("sottotitoli", True) else []
     cmd = [ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k", "-shortest",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k", "-bufsize", "3000k",
+           "-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k", "-bufsize", "3000k",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", lavoro["uscita"]]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     scritti, scene, avvisi = 0, [], []
@@ -451,7 +451,7 @@ def monta(lavoro: dict) -> dict:
     if audio:
         cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k", "-shortest"]
     # sotto i 20 MB (limite di Telegram per riprenderlo dal sito) anche per 1,5 minuti
-    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k", "-bufsize", "3000k",
+    cmd += ["-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k", "-bufsize", "3000k",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", uscita]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     prec, fine_video, scene = None, 0.0, []

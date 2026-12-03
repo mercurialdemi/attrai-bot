@@ -133,12 +133,13 @@ def _lavora(http: httpx.Client, path: str) -> None:
         def _limite():   # il montaggio non può prendersi la memoria del bot: oltre 1,1 GB si ferma lui, non il bot
             try:
                 import resource
-                resource.setrlimit(resource.RLIMIT_DATA, (1100 * 2**20, 1100 * 2**20))
+                resource.setrlimit(resource.RLIMIT_DATA, (1400 * 2**20, 1400 * 2**20))
             except Exception:
                 pass
         p = subprocess.run(["nice", "-n", "15", sys.executable, "-m", "video.monta", str(cart / "lavoro.json")],
                            preexec_fn=_limite, cwd=str(config.ROOT), capture_output=True, text=True, timeout=1800)
         if p.returncode != 0 or not uscita.exists():
+            log.warning("Studio: montaggio fallito, dettagli:\n%s", (p.stderr or "")[-2500:])
             raise RuntimeError((p.stderr or "montaggio non riuscito").strip().splitlines()[-1][:300])
         info = json.loads(p.stdout.strip().splitlines()[-1])
         chat = json.loads(base64.b64decode(http.get(
