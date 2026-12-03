@@ -215,6 +215,7 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
            "clip": [{"file": c["file"], "nome": c["nome"]} for c in clip], "audio": audio,
            "musica": musica and {"file": musica["file"], "nome": musica["nome"]},
            "copertina": copertina and {"file": copertina["file"], "nome": copertina["nome"]},
+           "clip_con_audio": [int(x) for x in (campi.get("con_audio") or "").split(",") if x.strip().isdigit()],
            "volume_musica": max(0, min(60, int(campi.get("volume_musica") or 15))) if str(campi.get("volume_musica") or "15").isdigit() else 15,
            "abbassa_musica": max(0, min(100, int(campi.get("abbassa_musica")))) if str(campi.get("abbassa_musica") or "").isdigit() else 30,
            "effetti": [{"file": e["file"], "nome": e["nome"], **({"scena": e["scena"]} if "scena" in e else {})}
@@ -278,8 +279,13 @@ def modifica_lavoro(campi: dict, files: list) -> str:
                      if str(k).isdigit() and float(v) > 0}
     if isinstance(m.get("enfasi"), list):
         job["enfasi"] = [int(x) for x in m["enfasi"] if str(x).isdigit()]
+    if isinstance(m.get("con_audio"), list):
+        nuovo = sorted(int(x) for x in m["con_audio"] if str(x).isdigit())
+        if nuovo != sorted(job.get("clip_con_audio") or []):
+            job["clip_con_audio"] = nuovo
+            (job.get("info") or {}).pop("tagli_voce", None)   # cambiano le clip che portano la voce: tagli nuovi
     tv = (job.get("info") or {}).get("tagli_voce")
-    if tv and len(tv) == len(job.get("clip") or []) - 1:
+    if tv:
         job["tagli"] = tv                       # stessi stacchi di prima: cambia solo ciò che si è toccato
     for k in ("video", "info", "errore", "fine", "inizio"):
         job.pop(k, None)

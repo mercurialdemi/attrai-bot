@@ -117,7 +117,8 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
       <input type="file" id="fin" accept="video/*,audio/*" multiple hidden></div>
     <div class="list" id="list"></div>
     <div id="fxbox" hidden>
-      <h3 class="sub">2 · Effetti sonori per clip <small>(facoltativi)</small></h3>
+      <h3 class="sub">2 · Audio ed effetti delle clip</h3>
+      <p class="note" style="margin:0 0 6px">Muta: sotto c'è la voce narrante. Suo audio: la clip resta intera con il suo audio (es. lei che parla) e la voce narrante aspetta.</p>
       <div class="list" id="fxlist"></div>
     </div>
     <input class="txt" id="titolo" placeholder="Titolo (facoltativo), es. Il test della distanza" maxlength="80">
@@ -167,11 +168,12 @@ function drawList(){
   if(audio) it.push(`<div class="it"><span class="n">♪</span><div style="min-width:0"><b>${esc(audio.name)}</b><small>Voce · ${mb(audio.size)}</small></div><div class="acts"><button class="ib" data-rma="1" aria-label="Togli">×</button></div></div>`);
   $("list").innerHTML=it.join("");
   $("fxbox").hidden=!files.length;
-  $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div>${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto sonoro</button>`}</div>`).join("");
+  $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div><span style="display:flex;gap:6px;flex:none">${modo==="parlate"?"":`<button class="btn ${f.suo?"on":""}" data-suo="${i}">${f.suo?"🔊 Suo audio":"🔇 Muta"}</button>`}${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto</button>`}</span></div>`).join("");
 }
 let fxPer=-1;
 $("fclipfx").onchange=()=>{const f=$("fclipfx").files[0];$("fclipfx").value="";if(f&&fxPer>=0&&files[fxPer]&&okAudio(f))files[fxPer].fx=f;fxPer=-1;drawList()};
-$("fxlist").onclick=e=>{const fb=e.target.closest("[data-fx]"),rf=e.target.closest("[data-rmfx]");
+$("fxlist").onclick=e=>{const fb=e.target.closest("[data-fx]"),rf=e.target.closest("[data-rmfx]"),su=e.target.closest("[data-suo]");
+  if(su){const f=files[+su.dataset.suo];f.suo=!f.suo;drawList();return}
   if(fb){fxPer=+fb.dataset.fx;$("fclipfx").click()}
   if(rf){delete files[+rf.dataset.rmfx].fx;drawList()}};
 $("list").onclick=e=>{const u=e.target.closest("[data-up]"),r=e.target.closest("[data-rm]"),a=e.target.closest("[data-rma]"),st=e.target.closest("[data-star]");
@@ -202,7 +204,7 @@ const d=$("drop"); d.onclick=()=>$("fin").click(); $("fin").onchange=()=>{add($(
 d.ondragover=e=>{e.preventDefault();d.classList.add("over")}; d.ondragleave=()=>d.classList.remove("over");
 d.ondrop=e=>{e.preventDefault();d.classList.remove("over");add(e.dataTransfer.files)};
 $("modo").onclick=e=>{const b=e.target.closest("button");if(!b)return;modo=b.dataset.v;$("modo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("modonota").textContent=modo==="parlate"?"Clip con il labiale già fatto su Dzine: le tengo intere, con la loro voce, nell'ordine dei nomi (01, 02…). Il vocale a parte non serve.":"Carichi un vocale unico e le clip: le taglio sulle pause della voce."};
+  $("modonota").textContent=modo==="parlate"?"Clip con il labiale già fatto su Dzine: le tengo intere, con la loro voce, nell'ordine dei nomi (01, 02…). Il vocale a parte non serve.":"Carichi un vocale unico e le clip: le taglio sulle pause della voce. Le clip che devono tenere il loro audio le segni sotto con 🔊.";drawList()};
 $("fmt").onclick=e=>{const b=e.target.closest("button");if(!b)return;fmt=b.dataset.v;$("fmt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 $("go").onclick=async()=>{
   $("err").textContent="";
@@ -212,6 +214,7 @@ $("go").onclick=async()=>{
   files.forEach((f,i)=>fd.append("clip",f,String(i+1).padStart(2,"0")+"_"+f.name)); if(audio&&modo!=="parlate")fd.append("audio",audio,audio.name);
   if(musica){fd.append("musica",musica,musica.name);fd.append("volume_musica",$("vmus").value);fd.append("abbassa_musica",$("gmus").value)} files.forEach((f,i)=>{if(f.fx)fd.append("effetto_clip",f.fx,i+"__"+f.fx.name)});
   if(copertina)fd.append("copertina",copertina,copertina.name);
+  if(modo!=="parlate")fd.append("con_audio",files.map((f,i)=>f.suo?i:-1).filter(i=>i>=0).join(","));
   try{const r=await fetch("/api/studio/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.errore||"errore "+r.status);
     files=[];audio=null;musica=null;fx=[];copertina=null;$("titolo").value="";drawList();drawSuoni();toast("In coda: lo monto io");await load()}
@@ -230,14 +233,14 @@ function apriEdit(j){
     else pos.filter(p=>p.nome===e.nome&&p.scena>=0).forEach(p=>eff.push({file:e.file,nome:e.nome,scena:p.scena,offset:0,continuo:!!p.continuo,volume:p.volume||0.8}));
   });
   const tg={};Object.entries(j.taglia||{}).forEach(([k,v])=>tg[k]=v);
-  EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,clip:{},vol:j.volume_musica||15,giu:(j.abbassa_musica??30),musDa:j.musica_da_scena||0,nuovi:[]};
+  EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,clip:{},suo:new Set(j.clip_con_audio||[]),vol:j.volume_musica||15,giu:(j.abbassa_musica??30),musDa:j.musica_da_scena||0,nuovi:[]};
 }
 function editor(j){
   const sc=(j.info||{}).scene||[],E=EDIT,voce=j.modo!=="parlate"&&!!j.audio;
   const opt=(vals,cur,lab)=>vals.map(v=>`<option value="${v}"${+v===+cur?" selected":""}>${lab(v)}</option>`).join("");
   const righe=sc.map((x,i)=>{const fx=E.effetti.map((e,k)=>[e,k]).filter(([e])=>e.scena===i);
     return `<div class="sc"><div class="sch"><b>Scena ${i+1}</b><span>${sec(x.da)}–${sec(x.a||0)} s</span>
-      <span style="display:flex;gap:6px"><button class="ib" data-vai="${x.da}" aria-label="Guarda">▶</button>${voce?`<button class="ib ${E.enfasi.has(i)?"on":""}" data-enf="${i}" aria-label="Enfasi">★</button>`:""}</span></div>
+      <span style="display:flex;gap:6px"><button class="ib" data-vai="${x.da}" aria-label="Guarda">▶</button>${voce?`<button class="ib ${E.suo.has(i)?"on":""}" data-suoe="${i}" aria-label="Audio della clip" title="${E.suo.has(i)?"Suo audio":"Muta"}">${E.suo.has(i)?"🔊":"🔇"}</button><button class="ib ${E.enfasi.has(i)?"on":""}" data-enf="${i}" aria-label="Enfasi">★</button>`:""}</span></div>
       ${x.testo?`<div class="tx">“${esc(x.testo)}”</div>`:""}
       ${voce?`<div class="rw">Accorcia la fine <select data-tg="${i}">${opt([0,0.25,0.5,0.75,1,1.5,2],E.taglia[i]||0,v=>v?"−"+sec(v)+" s":"no")}</select></div>`:""}
       ${fx.map(([e,k])=>`<div class="fx"><span>♪ ${esc(e.nome)}</span> parte a <input type="number" min="0" step="0.1" value="${e.offset}" data-off="${k}"> s
@@ -246,7 +249,7 @@ function editor(j){
       ${E.clip[i]?`<div class="fx"><span>🎬 ${esc(E.clip[i].name)}</span> nuova clip <button class="ib" data-rmclip="${i}" aria-label="Annulla">×</button></div>`:""}
       <div class="rw"><button class="btn" data-addfx="${i}">＋ Effetto in questa scena</button>${j.clip.length===sc.length?`<button class="btn" data-clip="${i}">Sostituisci clip</button>`:""}</div></div>`}).join("");
   const mus=E.musica==="togli"?"nessuna":(E.musFile?E.musFile.name:(j.musica?j.musica.nome:"nessuna"));
-  return `<div class="ed"><div class="tx">Tocca ▶ per vedere una scena. "Parte a" sono i secondi dall'inizio della scena.</div>${righe}
+  return `<div class="ed"><div class="tx">Tocca ▶ per vedere una scena. 🔇/🔊: clip muta con la voce narrante, o clip col suo audio. "Parte a" sono i secondi dall'inizio della scena.</div>${righe}
     <div class="sc"><div class="sch"><b>Musica</b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mus)}</span></div>
       <div class="rw"><button class="btn" data-mus="1">${mus==="nessuna"?"＋ Aggiungi":"Cambia"}</button>${mus!=="nessuna"?`<button class="btn" data-musoff="1">Togli</button>`:""}</div>
       ${mus!=="nessuna"?`<div class="rw">Parte dalla scena <select data-musda="1">${opt(sc.map((_,i)=>i),E.musDa,v=>v+1)}</select></div>
@@ -265,6 +268,7 @@ function drawJobs(){
     ${(info.avvisi||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join("")}
     ${j.errore?`<div class="err">${esc(j.errore)}</div>`:""}</div>`}).join(""):`<div class="empty">Nessun video per questa pagina. Carica le clip qui sopra.</div>`;
 }
+const E_toggle=(set,i)=>set.has(i)?set.delete(i):set.add(i);
 let addPer=-1;
 let copPer=null;
 $("fcop").onchange=async()=>{const f=$("fcop").files[0];$("fcop").value="";if(!f||!copPer)return;
@@ -291,6 +295,7 @@ $("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");
   if(d.mod!==undefined){if(EDIT&&EDIT.id===d.mod)EDIT=null;else apriEdit(JOBS.find(x=>x.id===d.mod));drawJobs();return}
   if(!EDIT)return;
   if(d.vai!==undefined){const v=t.closest(".job").querySelector("video");if(v){v.currentTime=+d.vai;v.play().catch(()=>{})}return}
+  if(d.suoe!==undefined){const i=+d.suoe;E_toggle(EDIT.suo,i);drawJobs();return}
   if(d.enf!==undefined){const i=+d.enf;EDIT.enfasi.has(i)?EDIT.enfasi.delete(i):EDIT.enfasi.add(i);drawJobs();return}
   if(d.addfx!==undefined){addPer=+d.addfx;$("fmodfx").click();return}
   if(d.clip!==undefined){clipPer=+d.clip;$("fmodclip").click();return}
@@ -300,7 +305,7 @@ $("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");
   if(d.musoff!==undefined){EDIT.musica="togli";EDIT.musFile=null;drawJobs();return}
   if(d.salvaed!==undefined){t.disabled=true;t.textContent="Carico…";
     const fd=new FormData();fd.append("id",EDIT.id);
-    fd.append("modifiche",JSON.stringify({taglia:EDIT.taglia,enfasi:[...EDIT.enfasi],musica:EDIT.musica,volume_musica:EDIT.vol,abbassa_musica:EDIT.giu,musica_da_scena:EDIT.musDa,
+    fd.append("modifiche",JSON.stringify({taglia:EDIT.taglia,enfasi:[...EDIT.enfasi],musica:EDIT.musica,volume_musica:EDIT.vol,abbassa_musica:EDIT.giu,con_audio:[...EDIT.suo],musica_da_scena:EDIT.musDa,
       effetti:EDIT.effetti.map(x=>({file:x.file,nome:x.nome,nuovo:x.nuovo,scena:x.scena,offset:x.offset,continuo:x.continuo,volume:x.volume}))}));
     EDIT.nuovi.forEach((f,i)=>{if(EDIT.effetti.some(x=>x.nuovo===i))fd.append("nuovo_effetto",f,i+"__"+f.name)});
     Object.entries(EDIT.clip).forEach(([i,f])=>fd.append("nuova_clip",f,i+"__"+f.name));

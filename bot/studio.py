@@ -282,6 +282,21 @@ def _lavora(http: httpx.Client, path: str) -> None:
             from video import monta as _m
             audio = Path(_m.audio_da_clip(clip, str(cart / "voce_clip.wav")))
         parole = _trascrivi(audio) if audio and not finito else []   # serve anche senza sottotitoli: i tagli vanno a tempo con la voce
+        # Gabriele 03/12: clip "con il loro audio" (parlano da sole): la loro voce si trascrive a parte per i sottotitoli
+        parole_clip = {}
+        con_audio = [int(x) for x in (job.get("clip_con_audio") or []) if 0 <= int(x) < len(clip)]
+        if con_audio and job.get("modo") != "parlate" and audio:
+            sys.path.insert(0, str(config.ROOT))
+            from video import monta as _m
+            for i in con_audio:
+                try:
+                    if _m.ha_audio(clip[i]):
+                        wav = _m.audio_da_clip([clip[i]], str(cart / f"clip{i:02d}.wav"))
+                        parole_clip[str(i)] = [{"word": w["word"], "start": round(float(w["start"]), 3),
+                                                "end": round(float(w["end"]), 3), "punt": w.get("punt", "")}
+                                               for w in _trascrivi(Path(wav))]
+                except Exception as e:
+                    log.warning("Studio: trascrizione clip %s non riuscita (%s)", i, e)
         musica = str(_scarica(http, job["musica"]["file"], cart / ("musica" + Path(job["musica"].get("nome", "m.mp3")).suffix))) \
             if job.get("musica") else None
         effetti = []
@@ -303,7 +318,8 @@ def _lavora(http: httpx.Client, path: str) -> None:
                   "modo": job.get("modo", "voce"), "enfasi": job.get("enfasi") or [], "tagli": job.get("tagli") or [],
                   "musica": musica, "volume_musica": job.get("volume_musica", 15),
                   "abbassa_musica": job.get("abbassa_musica", 30), "effetti": effetti,
-                  "taglia": job.get("taglia") or {}, "musica_da_scena": job.get("musica_da_scena")}
+                  "taglia": job.get("taglia") or {}, "musica_da_scena": job.get("musica_da_scena"),
+                  "clip_con_audio": con_audio, "parole_clip": parole_clip}
         (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
         def _limite():   # il montaggio non può prendersi la memoria del bot: oltre 1,1 GB si ferma lui, non il bot
             try:
