@@ -396,6 +396,10 @@ def _con_pause(audio: str, pezzi: list, parole: list, enfasi: set, pausa: float,
     pezzi_wav = []
     for k, (a, b) in enumerate(pezzi):
         forte = k in enfasi
+        if forte:   # Gabriele 03/12: "rimane una sbavatura nel voiceover" -> niente silenzio in coda alla scena lenta
+            fine = [float(w["end"]) for w in parole if a <= float(w["start"]) < b]
+            if fine:
+                b = min(b, max(fine) + 0.12)
         extra = pausa if (forte and k < len(pezzi) - 1) else 0.0
         lento = 0.78 if forte else 1.0
         lungo = (b - a) / lento
@@ -440,7 +444,7 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     if len(tagli) == len(clips) - 1 and all(0 < t < totale for t in tagli):
         punti = [0.0] + tagli + [totale]
         pezzi = list(zip(punti, punti[1:]))
-    PAUSA = 0.5
+    PAUSA = 0.0   # 03/12: la pausa lasciava un buco tra finestra e penna; basta la voce più lenta
     if enfasi:
         audio, pezzi, parole = _con_pause(audio, pezzi, parole, enfasi, PAUSA, lavoro["uscita"])
         totale = durata_audio(audio)
@@ -465,9 +469,6 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
             cx, cy = fr[0].shape[1] / 2, fr[0].shape[0] * 0.33
             if forte:
                 cx, cy = _punto_di_luce(fr[0])
-            ultima = k_ == len(pezzi) - 1 and len(pezzi) > 2
-            if ultima:
-                cx, cy = fuoco(fr[0])
             scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "velocita": round(vel, 2),
                           "enfasi": forte})
             for j in range(quanti):
@@ -475,9 +476,9 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
                 f = fr[min(len(fr) - 1, int(j / FPS * c.fps * vel))]   # se finisce, resta sull'ultimo fotogramma
                 # enfasi: avvicinamento lento e continuo verso il centro dell'azione (fino a +12%)
                 zoom = 1.0 + (0.22 * (j / max(1, quanti)) ** 1.3 if forte else 0.0)
-                if ultima:                               # "boom": colpo di zoom sul volto nei primi 0,25 s
-                    zoom = 1.0 + 0.28 * min(1.0, j / (0.25 * FPS))
-                img = inquadra(f, W, H, zoom, j / FPS, cx, cy)
+                # Gabriele 03/12: le clip restano come sono (inquadratura e movimenti loro), niente zoom aggiunti:
+                # ingrandire taglia lo scheletro a metà. Solo le scene con la stella si avvicinano piano.
+                img = inquadra(f, W, H, zoom, 0.0, cx, cy)
                 s_ = next((s for s in subs if s["start"] <= t < s["end"]), None)
                 if s_:
                     img = disegna_sottotitolo(img, s_["parole"], accento, W, H)
