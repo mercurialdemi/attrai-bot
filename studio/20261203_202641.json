@@ -1,0 +1,68 @@
+{
+ "id": "20261203_202641",
+ "pagina": "attraiseduci",
+ "creato": "2026-12-03 20:26",
+ "stato": "in coda",
+ "titolo": "Video del 03/12 20:26",
+ "sottotitoli": true,
+ "formato": "9:16",
+ "modo": "voce",
+ "enfasi": [],
+ "clip": [
+  {
+   "file": "BQACAgQAAxkDAAISBGsRwmrCp6bG0ppT-hCtCdD6ZeURAAK_IAACNSuRUDcE-wRK2mAhPQQ",
+   "nome": "01_Untitled-20261203-195346-3680.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISBWsRwmpcECJpM8qdO469nx7tRzdHAALAIAACNSuRUOUjnK0vaydgPQQ",
+   "nome": "02_videodue01.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISBmsRwmuWea5vZKQfb4Ynub34yHr7AALBIAACNSuRULpB3qxjkuMNPQQ",
+   "nome": "03_videodue02.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISB2sRwmvZLfVuQNH5Z8gJie-GUEiEAALCIAACNSuRUBTB7Wah7jnGPQQ",
+   "nome": "04_videodue03.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISCGsRwmz-wVHLyUgzG3vDUxV_fd9qAALDIAACNSuRUNHLAAE-Hu9OtT0E",
+   "nome": "05_videodue04.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISCWsRwmzYtn_5pvlLcwVUnKQuhdkaAALEIAACNSuRUKesVqUfnJgoPQQ",
+   "nome": "06_videodue05.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISCmsRwm0QinXdpWuwbM-0b60rioSkAALFIAACNSuRUGS4wzgllNrrPQQ",
+   "nome": "07_videodue06.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISC2sRwm28cFbDap_D4lxDevmgNaSTAALGIAACNSuRULt_pWkJirBxPQQ",
+   "nome": "08_videodue07.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISDGsRwm6XFocE3OCd9BzLzEFtSaLVAALHIAACNSuRUHi0O4sb97oEPQQ",
+   "nome": "09_videodue08.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISDWsRwm_BNidKD8M6BEH0CiLznqarAALIIAACNSuRUG0hqwunHfnkPQQ",
+   "nome": "10_videodue09.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISDmsRwm9WzS2Nqwex7PY237yC_muqAALJIAACNSuRUO1PXYrj3bK-PQQ",
+   "nome": "11_videodue010.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISD2sRwnBVTuHsUcHZEqjxTNClfA-oAALKIAACNSuRUI3HnD0H4j1SPQQ",
+   "nome": "12_videodue011.mp4"
+  }
+ ],
+ "audio": null,
+ "musica": {
+  "file": "BQACAgQAAxkDAAISEGsRwnCgTYWEgHupnUg1cuPlxf7GAALLIAACNSuRUK12TkA1EubwPQQ",
+  "nome": "The World We Knew (Over and Over).mp3"
+ },
+ "volume_musica": 15,
+ "effetti": []
+}
