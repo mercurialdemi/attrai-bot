@@ -2,7 +2,7 @@
  "id": "20261203_010514",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:05",
- "stato": "pronto",
+ "stato": "in coda",
  "titolo": "Libri Al Rogo",
  "sottotitoli": true,
  "formato": "9:16",
@@ -44,8 +44,7 @@
  },
  "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
  "enfasi": [
-  3,
-  4
+  3
  ],
  "inizio": "2026-12-03 11:22",
  "video": {
@@ -382,5 +381,6 @@
    }
   ],
   "avvisi": []
- }
+ },
+ "tentativi": 0
 }
