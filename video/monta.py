@@ -381,20 +381,33 @@ def monta_parlate(lavoro: dict) -> dict:
     return {"durata": round(t_fine, 1), "voce": round(t_fine, 1), "velocita": 1.0, "scene": scene, "avvisi": []}
 
 
+def _punto_di_luce(f: np.ndarray) -> tuple[float, float]:
+    """Dove avvicinarsi nelle scene con enfasi: la zona più luminosa (la finestra accesa nella notte, la candela)."""
+    g = cv2.GaussianBlur(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY), (0, 0), f.shape[1] / 25)
+    _, _, _, (x, y) = cv2.minMaxLoc(g)
+    h, w = f.shape[:2]
+    return 0.6 * x + 0.4 * w / 2, 0.6 * y + 0.4 * h * 0.4      # non tutto sul punto: resta una scena leggibile
+
+
 def _con_pause(audio: str, pezzi: list, parole: list, enfasi: set, pausa: float, uscita: str):
-    """Inserisce un silenzio dopo i pezzi con enfasi: rifà la voce, allunga quei pezzi e sposta i sottotitoli."""
+    """Pezzi con enfasi: la voce dice la frase PIÙ PIANO (Gabriele 03/12: "me lo dici piano", al 78% senza cambiare
+    il tono) e lascia una breve pausa; rifà la voce, allunga quei pezzi e sposta i sottotitoli."""
     tagli, nuovi, spost, t = [], [], [], 0.0
     pezzi_wav = []
     for k, (a, b) in enumerate(pezzi):
-        extra = pausa if (k in enfasi and k < len(pezzi) - 1) else 0.0
+        forte = k in enfasi
+        extra = pausa if (forte and k < len(pezzi) - 1) else 0.0
+        lento = 0.78 if forte else 1.0
+        lungo = (b - a) / lento
         out = f"{uscita}.p{k:02d}.wav"
+        filtro = f"apad,atrim=0:{b - a:.3f}" + (f",atempo={lento}" if lento != 1.0 else "") \
+            + (f",apad=pad_dur={extra:.3f}" if extra else "")
         subprocess.run([ffmpeg(), "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", audio,
-                        "-ac", "2", "-ar", "48000", "-af", f"apad,atrim=0:{b - a:.3f}"
-                        + (f",apad=pad_dur={extra:.3f}" if extra else ""), out], check=True, capture_output=True)
+                        "-ac", "2", "-ar", "48000", "-af", filtro, out], check=True, capture_output=True)
         pezzi_wav.append(out)
-        nuovi.append((t, t + (b - a) + extra))
-        spost.append((a, b, t - a))
-        t += (b - a) + extra
+        nuovi.append((t, t + lungo + extra))
+        spost.append((a, b, t, lento))
+        t += lungo + extra
     lista = uscita + ".pause.txt"
     Path(lista).write_text("".join(f"file '{p}'\n" for p in pezzi_wav), encoding="utf-8")
     voce = uscita + ".voce_pause.wav"
@@ -404,8 +417,8 @@ def _con_pause(audio: str, pezzi: list, parole: list, enfasi: set, pausa: float,
         Path(p_).unlink(missing_ok=True)
     par = []
     for w in parole:
-        d = next((dd for a, b, dd in spost if a <= float(w["start"]) < b), spost[-1][2])
-        par.append({**w, "start": float(w["start"]) + d, "end": float(w["end"]) + d})
+        a, b, t0, lento = next((x for x in spost if x[0] <= float(w["start"]) < x[1]), spost[-1])
+        par.append({**w, "start": t0 + (float(w["start"]) - a) / lento, "end": t0 + (float(w["end"]) - a) / lento})
     return voce, nuovi, par
 
 
@@ -421,7 +434,7 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     # (1,3 s): la scena continua in silenzio, la camera si avvicina, e il momento "respira".
     enfasi = set(int(x) for x in (lavoro.get("enfasi") or []))
     pezzi = segmenti_a_tempo(parole, totale, lunghezze, audio)
-    PAUSA = 1.3
+    PAUSA = 0.5
     if enfasi:
         audio, pezzi, parole = _con_pause(audio, pezzi, parole, enfasi, PAUSA, lavoro["uscita"])
         totale = durata_audio(audio)
@@ -444,14 +457,21 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
             if not fr:
                 continue
             cx, cy = fr[0].shape[1] / 2, fr[0].shape[0] * 0.33
+            if forte:
+                cx, cy = _punto_di_luce(fr[0])
+            ultima = k_ == len(pezzi) - 1 and len(pezzi) > 2
+            if ultima:
+                cx, cy = fuoco(fr[0])
             scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "velocita": round(vel, 2),
                           "enfasi": forte})
             for j in range(quanti):
                 t = a + j / FPS
                 f = fr[min(len(fr) - 1, int(j / FPS * c.fps * vel))]   # se finisce, resta sull'ultimo fotogramma
                 # enfasi: avvicinamento lento e continuo verso il centro dell'azione (fino a +12%)
-                zoom = 1.0 + (0.12 * j / max(1, quanti) if forte else 0.0)
-                img = inquadra(f, W, H, zoom, j / FPS, cx, cy if not forte else fr[0].shape[0] * 0.45)
+                zoom = 1.0 + (0.22 * (j / max(1, quanti)) ** 1.3 if forte else 0.0)
+                if ultima:                               # "boom": colpo di zoom sul volto nei primi 0,25 s
+                    zoom = 1.0 + 0.28 * min(1.0, j / (0.25 * FPS))
+                img = inquadra(f, W, H, zoom, j / FPS, cx, cy)
                 s_ = next((s for s in subs if s["start"] <= t < s["end"]), None)
                 if s_:
                     img = disegna_sottotitolo(img, s_["parole"], accento, W, H)
