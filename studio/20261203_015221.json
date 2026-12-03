@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "pronto",
+ "stato": "in coda",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -407,14 +407,6 @@
   {
    "file": "BQACAgQAAxkDAAIR9WsRZK4dCTUIBCg6A3rJmOgK9NGoAALvHgACNSuJUMr3-ls5kOTfPQQ",
    "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav"
-  }
- ],
- "effetti_posizioni": [
-  {
-   "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav",
-   "parola": 2,
-   "scena": -1,
-   "volume": 0.8
   }
  ]
 }
