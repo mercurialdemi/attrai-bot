@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -44,8 +44,8 @@
  },
  "inizio": "2026-12-03 12:42",
  "video": {
-  "file": "BQACAgQAAxkDAAIR8WsRXmBLvaNj9F2C2E0JT3q9Wcp4AALpHgACNSuJUPjbcNrweX1kPQQ",
-  "anteprima": "AAMCBAADGQMAAhHxaxFeYEu9o2P0XYLYTQlPer1ZyngAAukeAAI1K4lQ-Ntw2vB5fWQBAAdtAAM9BA",
+  "file": "BQACAgQAAxkDAAIR8msRZDZZCIVV5YhY4uAgaqgVisKwAALsHgACNSuJUDsAAXkU-29aGT0E",
+  "anteprima": "AAMCBAADGQMAAhHyaxFkNlkIhVXliFji4CBqqBWKwrAAAuweAAI1K4lQOwABeRT7b1oZAQAHbQADPQQ",
   "mb": 5.5
  },
  "parole": [
@@ -140,7 +140,7 @@
    "p": "."
   },
   {
-   "w": "All",
+   "w": "All'",
    "s": 8.58,
    "e": 8.64,
    "p": ""
@@ -206,7 +206,7 @@
    "p": ","
   },
   {
-   "w": "dall",
+   "w": "dall'",
    "s": 14.56,
    "e": 14.7,
    "p": ""
@@ -266,7 +266,7 @@
    "p": ""
   },
   {
-   "w": "nell",
+   "w": "nell'",
    "s": 18.44,
    "e": 18.74,
    "p": ""
@@ -320,7 +320,7 @@
    "p": "."
   }
  ],
- "fine": "2026-12-03 12:19",
+ "fine": "2026-12-03 12:44",
  "info": {
   "durata": 26.1,
   "voce": 26.1,
@@ -378,7 +378,7 @@
   ],
   "avvisi": []
  },
- "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
+ "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All'alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall'altra parte della città lui intingeva nuovamente la penna nell'inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
  "enfasi": [
   4
  ],
