@@ -211,7 +211,7 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
     jid = ora.strftime("%Y%m%d_%H%M%S")
     job = {"id": jid, "pagina": pagina, "creato": ora.strftime("%Y-%m-%d %H:%M"), "stato": "in coda",
            "titolo": (campi.get("titolo") or "").strip()[:80] or f"Video del {ora.strftime('%d/%m %H:%M')}",
-           "sottotitoli": campi.get("sottotitoli", "1") == "1", "formato": "4:5" if campi.get("formato") == "4:5" else "9:16", "modo": "parlate" if campi.get("modo") == "parlate" else "voce", "enfasi": [int(x) for x in (campi.get("enfasi") or "").split(",") if x.strip().isdigit()],
+           "sottotitoli": campi.get("sottotitoli", "1") == "1", "formato": "4:5" if campi.get("formato") == "4:5" else "9:16", "modo": campi.get("modo") if campi.get("modo") in ("parlate", "mix") else "voce", "enfasi": [int(x) for x in (campi.get("enfasi") or "").split(",") if x.strip().isdigit()],
            "clip": [{"file": c["file"], "nome": c["nome"], **({"testo": t} if t else {})}
                     for c, t in zip(clip, (json.loads(campi.get("testi") or "[]") + [""] * len(clip))[:len(clip)])],
            "audio": audio,

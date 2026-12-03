@@ -768,7 +768,87 @@ def video_finito(lavoro: dict) -> dict:
             "scene": [{"da": 0.0, "a": round(dur, 2), "clip": Path(src).name}]}
 
 
+def _componi(path: str, W: int, H: int) -> np.ndarray:
+    """Immagine intera (mai tagliata) al centro, sopra la stessa immagine sfocata che riempie lo schermo."""
+    im = Image.open(path)
+    try:
+        from PIL import ImageOps
+        im = ImageOps.exif_transpose(im)
+    except Exception:
+        pass
+    im = im.convert("RGB")
+    k = max(W / im.width, H / im.height)
+    bg = im.resize((int(im.width * k) + 1, int(im.height * k) + 1), Image.LANCZOS)
+    bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
+    bg = bg.filter(ImageFilter.GaussianBlur(40)).point(lambda v: int(v * 0.8))
+    k = min(W / im.width, H / im.height)
+    fg = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+    bg.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
+    return cv2.cvtColor(np.asarray(bg), cv2.COLOR_RGB2BGR)
+
+
+def monta_mix(lavoro: dict) -> dict:
+    """Gabriele 03/12: "un voice over e dietro tante immagini (anche 50) che si intervallano a tempo".
+    Ogni immagine una volta, in ordine; gli stacchi cadono sull'inizio di una parola, distribuiti su tutta la voce."""
+    W, H = (1080, 1350) if lavoro.get("formato") == "4:5" else (1080, 1920)
+    imgs = lavoro["clip"]
+    audio = lavoro.get("audio")
+    parole = lavoro.get("parole") or []
+    if audio:
+        totale = durata_audio(audio)
+    else:
+        totale = len(imgs) * float(lavoro.get("secondi_immagine") or 2.0)
+    n = max(1, len(imgs))
+    inizi = sorted({round(float(w["start"]), 3) for w in parole if 0.25 < float(w["start"]) < totale - 0.25})
+    punti, usati = [0.0], set()
+    for k in range(1, n):
+        ideale = totale * k / n
+        cand = [t for t in inizi if t not in usati and t > punti[-1] + 0.3]
+        t = min(cand, key=lambda x: abs(x - ideale)) if cand and min(abs(x - ideale) for x in cand) < totale / n * 0.6 \
+            else max(ideale, punti[-1] + 0.3)
+        usati.add(t)
+        punti.append(min(t, totale - 0.3))
+    punti.append(totale)
+    accento = tuple(int(lavoro.get("accento", "#D9B46A").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    subs = blocchi_sottotitoli(parole) if lavoro.get("sottotitoli", True) else []
+    testi = lavoro.get("testi_clip") or []
+    cmd = [ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
+           "-i", "-"]
+    if audio:
+        cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k", "-shortest"]
+    cmd += ["-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k",
+            "-bufsize", "3000k", "-pix_fmt", "yuv420p", "-movflags", "+faststart", lavoro["uscita"]]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    scene, scritti = [], 0
+    try:
+        for k, path in enumerate(imgs):
+            a, b = punti[k], punti[k + 1]
+            base = _componi(path, W, H)
+            testo = testi[k] if k < len(testi) else ""
+            if testo:
+                base = disegna_testo(base, testo, W, H)
+            quanti = int(round(b * FPS)) - scritti
+            ultimo, img = None, base
+            for j in range(quanti):
+                t = a + j / FPS
+                s_ = next((x for x in subs if x["start"] <= t < x["end"]), None)
+                chiave = id(s_) if s_ else None
+                if chiave != ultimo:
+                    img = disegna_sottotitolo(base.copy(), s_["parole"], accento, W, H) if s_ else base
+                    ultimo = chiave
+                p.stdin.write(img.tobytes())
+            scritti += quanti
+            scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(path).name, "testo": testo})
+    finally:
+        p.stdin.close()
+        p.wait()
+    return {"durata": round(totale, 1), "voce": round(totale, 1), "velocita": 1.0, "scene": scene, "avvisi": [],
+            "_inizi_parole": [round(float(w["start"]), 2) for w in parole]}
+
+
 def monta(lavoro: dict) -> dict:
+    if lavoro.get("modo") == "mix":
+        return monta_mix(lavoro)
     if lavoro.get("modo") == "parlate":
         return monta_parlate(lavoro)
     if len(lavoro["clip"]) == 1 and not lavoro.get("audio"):

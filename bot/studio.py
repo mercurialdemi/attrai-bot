@@ -303,14 +303,16 @@ def _lavora(http: httpx.Client, path: str) -> None:
         clip = []
         for i, c in enumerate(job["clip"]):
             est = Path(c.get("nome", "")).suffix.lower()
-            if est in IMMAGINI:     # Gabriele 03/12: immagini a rotazione: ogni immagine diventa una clip ferma
+            if est in IMMAGINI and job.get("modo") == "mix":   # mix: le immagini restano immagini
+                clip.append(str(_scarica(http, c["file"], cart / f"img{i:03d}{est}")))
+            elif est in IMMAGINI:     # Gabriele 03/12: immagini a rotazione: ogni immagine diventa una clip ferma
                 img = _scarica(http, c["file"], cart / f"img{i:02d}{est}")
                 clip.append(_immagine_in_clip(img, cart / f"clip{i:02d}.mp4", job.get("formato", "9:16")))
             else:
                 clip.append(str(_scarica(http, c["file"], cart / f"clip{i:02d}.mp4")))
         audio = _scarica(http, job["audio"]["file"], cart / ("voce" + Path(job["audio"].get("nome", "a.mp3")).suffix)) \
             if job.get("audio") else None
-        finito = len(clip) == 1 and not audio and job.get("modo") != "parlate"   # video già montato: solo suoni
+        finito = len(clip) == 1 and not audio and job.get("modo") not in ("parlate", "mix")   # video già montato: solo suoni
         if job.get("modo") == "parlate":           # la voce è dentro le clip: si mette in fila e si trascrive quella
             sys.path.insert(0, str(config.ROOT))
             from video import monta as _m

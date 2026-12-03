@@ -67,7 +67,7 @@ video.f45{aspect-ratio:4/5}
 .btn{border:1px solid var(--line);background:var(--raised);color:var(--fg);border-radius:10px;padding:10px 14px;font:600 13px var(--text);cursor:pointer}
 .btn.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .warn{font-size:13px;color:var(--todo)}
-.seg.modo{display:grid;grid-template-columns:1fr 1fr;margin-bottom:6px}
+.seg.modo{display:grid;grid-template-columns:1fr 1fr 1fr;margin-bottom:6px}
 .seg.modo button{padding:9px 6px}
 .empty{color:var(--muted);font-size:14px;padding:8px 0}
 .suoni{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -112,7 +112,7 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
 
   <section class="card">
     <h2>1 · Clip (in ordine) e voce</h2>
-    <div class="seg modo" role="group" aria-label="Tipo di video" id="modo"><button data-v="voce" aria-pressed="true">Voce unica + clip mute</button><button data-v="parlate" aria-pressed="false">Clip già parlate</button></div>
+    <div class="seg modo" role="group" aria-label="Tipo di video" id="modo"><button data-v="voce" aria-pressed="true">Voce unica + clip mute</button><button data-v="parlate" aria-pressed="false">Clip già parlate</button><button data-v="mix" aria-pressed="false">Voce + tante immagini</button></div>
     <p class="note" id="modonota">Carichi un vocale unico e le clip: le taglio sulle pause della voce.</p>
     <div class="drop" id="drop"><b>Tocca o trascina qui</b> clip, immagini e vocale<br><small>Ogni file al massimo 20 MB</small>
       <input type="file" id="fin" accept="video/*,audio/*,image/jpeg,image/png,image/webp" multiple hidden></div>
@@ -169,12 +169,13 @@ function drawList(){
   const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>${/\.(jpe?g|png|webp)$/i.test(f.name)||f.type.startsWith("image/")?"Immagine":"Clip"} · ${mb(f.size)}</small></div><div class="acts"><button class="ib star" data-star="${i}" aria-pressed="${!!f.star}" aria-label="Enfasi: scena importante, dura di più" title="Enfasi">★</button><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
   if(audio) it.push(`<div class="it"><span class="n">♪</span><div style="min-width:0"><b>${esc(audio.name)}</b><small>Voce · ${mb(audio.size)}</small></div><div class="acts"><button class="ib" data-rma="1" aria-label="Togli">×</button></div></div>`);
   $("list").innerHTML=it.join("");
-  $("fxbox").hidden=!files.length;
+  $("fxbox").hidden=!files.length||modo==="mix";
   // un solo video già montato, senza vocale: i sottotitoli si aggiungono solo se li chiedi (di solito li ha già)
   const fin=files.length===1&&!audio&&modo!=="parlate";
   if(fin!==window._fin){window._fin=fin;$("subs").checked=!fin;$("subsl").textContent=fin?"Aggiungi sottotitoli (italiano corretto)":"Sottotitoli"}
   const isImg=f=>f.type.startsWith("image/")||/\.(jpe?g|png|webp)$/i.test(f.name);
   $("secbox").hidden=!(files.some(isImg)&&!audio&&modo!=="parlate");
+  if(modo==="mix"){$("secbox").hidden=!!audio||!files.length}
   $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div><span style="display:flex;gap:6px;flex:none">${modo==="parlate"||isImg(f)?"":`<button class="btn ${f.suo?"on":""}" data-suo="${i}">${f.suo?"🔊 Suo audio":"🔇 Muta"}</button>`}${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto</button>`}</span></div>${isImg(f)?`<textarea class="tsopra" rows="2" data-testo="${i}" placeholder="Testo sopra l'immagine ${i+1} (facoltativo)">${esc(f.testo||"")}</textarea>`:""}`).join("");
 }
 let fxPer=-1;
@@ -202,7 +203,14 @@ $("dmus").onclick=()=>$("fmus").click(); $("fmus").onchange=()=>{const f=$("fmus
 ["dmus"].forEach(id=>$(id).onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$(id).click()}});
 $("vmus").oninput=()=>{$("vout").textContent=$("vmus").value+"%"};
 $("gmus").oninput=()=>{$("gout").textContent=$("gmus").value==="0"?"no":$("gmus").value+"%"};
-function add(list){
+async function riduci(f){   // foto del telefono -> JPEG 1080 px: 50 immagini restano leggere da caricare
+  try{const bmp=await createImageBitmap(f);const k=Math.min(1,1440/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
+    return b?new File([b],f.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"}):f}catch(_){return f}}
+async function add(list){
+  list=await Promise.all([...list].map(f=>(f.type.startsWith("image/")&&f.size>400e3)?riduci(f):f));
   for(const f of list){
     if(f.size>19.5e6){$("err").textContent=`${f.name} supera i 20 MB: esportala più leggera.`;continue}
     if(f.type.startsWith("audio/")||/\.(mp3|m4a|wav|aac|ogg|opus)$/i.test(f.name)) audio=f; else files.push(f);
@@ -213,7 +221,7 @@ const d=$("drop"); d.onclick=()=>$("fin").click(); $("fin").onchange=()=>{add($(
 d.ondragover=e=>{e.preventDefault();d.classList.add("over")}; d.ondragleave=()=>d.classList.remove("over");
 d.ondrop=e=>{e.preventDefault();d.classList.remove("over");add(e.dataTransfer.files)};
 $("modo").onclick=e=>{const b=e.target.closest("button");if(!b)return;modo=b.dataset.v;$("modo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("modonota").textContent=modo==="parlate"?"Clip con il labiale già fatto su Dzine: le tengo intere, con la loro voce, nell'ordine dei nomi (01, 02…). Il vocale a parte non serve.":"Carichi un vocale unico e le clip: le taglio sulle pause della voce. Le clip di cui vuoi sentire anche il suono le segni sotto con 🔊.";drawList()};
+  $("modonota").textContent=modo==="mix"?"Carichi il vocale e tutte le immagini che vuoi (anche 50), nominate in ordine: si alternano a tempo con la voce, ogni stacco su una parola. Le immagini restano intere.":modo==="parlate"?"Clip con il labiale già fatto su Dzine: le tengo intere, con la loro voce, nell'ordine dei nomi (01, 02…). Il vocale a parte non serve.":"Carichi un vocale unico e le clip: le taglio sulle pause della voce. Le clip di cui vuoi sentire anche il suono le segni sotto con 🔊.";drawList()};
 $("fmt").onclick=e=>{const b=e.target.closest("button");if(!b)return;fmt=b.dataset.v;$("fmt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 $("go").onclick=async()=>{
   $("err").textContent="";
@@ -246,7 +254,7 @@ function apriEdit(j){
   EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,clip:{},suo:new Set(j.clip_con_audio||[]),volClip:Object.fromEntries(Object.entries(j.volume_clip||{}).map(([k,v])=>[k,+v])),vol:j.volume_musica||15,giu:(j.abbassa_musica??30),musDa:j.musica_da_scena||0,nuovi:[]};
 }
 function editor(j){
-  const sc=(j.info||{}).scene||[],E=EDIT,voce=j.modo!=="parlate"&&!!j.audio;
+  const sc=(j.info||{}).scene||[],E=EDIT,voce=(j.modo||"voce")==="voce"&&!!j.audio;
   const opt=(vals,cur,lab)=>vals.map(v=>`<option value="${v}"${+v===+cur?" selected":""}>${lab(v)}</option>`).join("");
   const righe=sc.map((x,i)=>{const fx=E.effetti.map((e,k)=>[e,k]).filter(([e])=>e.scena===i);
     return `<div class="sc"><div class="sch"><b>Scena ${i+1}</b><span>${sec(x.da)}–${sec(x.a||0)} s</span>
@@ -259,7 +267,7 @@ function editor(j){
         <div class="vol" style="width:100%;margin:0"><label>Volume</label><input type="range" min="5" max="100" step="5" value="${Math.round((e.volume||0.8)*100)}" data-volfx="${k}"><output>${Math.round((e.volume||0.8)*100)}%</output></div></div>`).join("")}
       ${voce&&E.suo.has(i)?`<div class="vol" style="margin:0"><label>Volume audio della clip</label><input type="range" min="0" max="200" step="10" value="${E.volClip[i]??100}" data-volclip="${i}"><output>${E.volClip[i]??100}%</output></div>`:""}
       ${E.clip[i]?`<div class="fx"><span>🎬 ${esc(E.clip[i].name)}</span> nuova clip <button class="ib" data-rmclip="${i}" aria-label="Annulla">×</button></div>`:""}
-      <div class="rw"><button class="btn" data-addfx="${i}">＋ Effetto in questa scena</button>${j.clip.length===sc.length?`<button class="btn" data-clip="${i}">Sostituisci clip</button>`:""}</div></div>`}).join("");
+      <div class="rw"><button class="btn" data-addfx="${i}">＋ Effetto in questa scena</button>${j.clip.length===sc.length&&j.modo!=="mix"?`<button class="btn" data-clip="${i}">Sostituisci clip</button>`:""}</div></div>`}).join("");
   const mus=E.musica==="togli"?"nessuna":(E.musFile?E.musFile.name:(j.musica?j.musica.nome:"nessuna"));
   return `<div class="ed"><div class="tx">Tocca ▶ per vedere una scena. 🔇/🔊: clip muta, o col suo suono sotto la voce. "Parte a" sono i secondi dall'inizio della scena.</div>${righe}
     <div class="sc"><div class="sch"><b>Musica</b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mus)}</span></div>
