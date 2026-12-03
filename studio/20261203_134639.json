@@ -2,7 +2,7 @@
  "id": "20261203_134639",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 13:46",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -36,12 +36,32 @@
   }
  ],
  "video": {
-  "file": "BQACAgQAAxkDAAIR9msRZMsiBsSKsdoq5emZCg4jjm1fAALwHgACNSuJUO9ZgNLODES3PQQ",
-  "anteprima": "AAMCBAADGQMAAhH2axFkyyIGxIqx2irl6ZkKDiOObV8AAvAeAAI1K4lQ71mA0s4MRLcBAAdtAAM9BA",
-  "mb": 0.6
+  "file": "BQACAgQAAxkDAAIR92sRZsfYaSNisWufgJ7sjrh8Kw-dAALyHgACNSuJUNiG1hLQHzfGPQQ",
+  "anteprima": "AAMCBAADGQMAAhH3axFmx9hpI2Kxa5-AnuyOuHwrD50AAvIeAAI1K4lQ2IbWEtAfN8YBAAdtAAM9BA",
+  "mb": 5.6
  },
  "parole": [],
- "fine": "2026-12-03 12:47",
+ "fine": "2026-12-03 12:55",
  "sottotitoli_testo": "",
- "tentativi": 0
+ "tentativi": 0,
+ "info": {
+  "durata": 26.1,
+  "voce": 26.1,
+  "velocita": 1.0,
+  "avvisi": [],
+  "scene": [
+   {
+    "da": 0.0,
+    "a": 26.13,
+    "clip": "clip00.mp4"
+   }
+  ],
+  "effetti": [
+   {
+    "effetto": "fx00.wav",
+    "da": 0.0
+   }
+  ],
+  "musica": true
+ }
 }
