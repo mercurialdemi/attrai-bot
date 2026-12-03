@@ -200,6 +200,10 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
     audio = next(({**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "audio"), None)
     musica = next(({**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "musica"), None)
     effetti = [{**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "effetto"][:12]
+    for k, nome, dati in files:                 # effetto attaccato a una clip: il nome arriva come "3__fuoco.mp3"
+        if k == "effetto_clip" and "__" in nome and nome.split("__", 1)[0].isdigit() and len(effetti) < 24:
+            n, vero = nome.split("__", 1)
+            effetti.append({**su_telegram(chat, vero, dati), "nome": vero, "scena": int(n)})
     from datetime import datetime
     from zoneinfo import ZoneInfo
     ora = datetime.now(ZoneInfo("Europe/Rome"))
@@ -210,7 +214,8 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
            "clip": [{"file": c["file"], "nome": c["nome"]} for c in clip], "audio": audio,
            "musica": musica and {"file": musica["file"], "nome": musica["nome"]},
            "volume_musica": max(0, min(60, int(campi.get("volume_musica") or 15))) if str(campi.get("volume_musica") or "15").isdigit() else 15,
-           "effetti": [{"file": e["file"], "nome": e["nome"]} for e in effetti]}
+           "effetti": [{"file": e["file"], "nome": e["nome"], **({"scena": e["scena"]} if "scena" in e else {})}
+                       for e in effetti]}
     http.put(f"{API}/repos/{REPO}/contents/studio/{jid}.json", headers=_gh(), json={
         "message": f"Studio: nuovo video {pagina}", "branch": RAMO,
         "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()

@@ -223,18 +223,21 @@ def _lavora(http: httpx.Client, path: str) -> None:
         clip = [str(_scarica(http, c["file"], cart / f"clip{i:02d}.mp4")) for i, c in enumerate(job["clip"])]
         audio = _scarica(http, job["audio"]["file"], cart / ("voce" + Path(job["audio"].get("nome", "a.mp3")).suffix)) \
             if job.get("audio") else None
+        finito = len(clip) == 1 and not audio and job.get("modo") != "parlate"   # video già montato: solo suoni
         if job.get("modo") == "parlate":           # la voce è dentro le clip: si mette in fila e si trascrive quella
             sys.path.insert(0, str(config.ROOT))
             from video import monta as _m
             audio = Path(_m.audio_da_clip(clip, str(cart / "voce_clip.wav")))
-        parole = _trascrivi(audio) if audio else []   # serve anche senza sottotitoli: i tagli vanno a tempo con la voce
+        parole = _trascrivi(audio) if audio and not finito else []   # serve anche senza sottotitoli: i tagli vanno a tempo con la voce
         musica = str(_scarica(http, job["musica"]["file"], cart / ("musica" + Path(job["musica"].get("nome", "m.mp3")).suffix))) \
             if job.get("musica") else None
         effetti = []
         for i, e in enumerate(job.get("effetti") or []):
             effetti.append({"nome": e.get("nome", f"effetto{i}"),
                             "path": str(_scarica(http, e["file"], cart / f"fx{i:02d}{Path(e.get('nome', 'a.mp3')).suffix}"))})
-        if effetti:
+            if isinstance(e.get("scena"), int):     # effetto attaccato a una clip: si sa già dove va
+                effetti[-1].update(scena=e["scena"], parola=-1, della_clip=True, volume=0.8)
+        if effetti and not all(e.get("della_clip") for e in effetti):
             effetti = _posiziona_effetti(effetti, parole, clip)
             job["effetti_posizioni"] = [{k: v for k, v in e.items() if k != "path"} for e in effetti]
         uscita = cart / f"{job.get('pagina', 'video')}_{job['id']}.mp4"

@@ -364,7 +364,7 @@ def monta_parlate(lavoro: dict) -> dict:
             largo_prima = k % 2 == 0
             cambio = quanti // 2 if dur >= 4.5 else quanti + 1   # zoom solo se serve: battute molto lunghe
             cx, cy = fuoco(fr[0])
-            scene.append({"da": round(t0, 2), "clip": Path(path).name, "durata": round(dur, 2)})
+            scene.append({"da": round(t0, 2), "a": round(t_fine, 2), "clip": Path(path).name, "durata": round(dur, 2)})
             for j in range(quanti):
                 f = fr[min(len(fr) - 1, int(j / FPS * fps))]
                 stretto = (j >= cambio) == largo_prima
@@ -507,7 +507,7 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
     durata = float(info.get("durata") or 0) or durata_audio(video)
     inizi = info.get("_inizi_parole") or [float(w["start"]) for w in (lavoro.get("parole") or [])]
     scene = info.get("scene") or []
-    con_voce = bool(lavoro.get("audio")) or lavoro.get("modo") == "parlate"
+    con_voce = ha_audio(video)
     ins, filtri, mix = ["-i", video], [], []
     if con_voce:
         filtri.append("[0:a]asplit=2[voce][chiave]")
@@ -536,12 +536,18 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
             t = float(scene[e["scena"]]["da"])
         if t is None:
             continue
+        # effetto della clip: suona una volta da inizio scena e si spegne quando la scena finisce (niente "dong" in loop)
+        fino = None
+        if e.get("della_clip") and isinstance(e.get("scena"), int) and 0 <= e["scena"] < len(scene):
+            sc = scene[e["scena"]]
+            fino = float(sc.get("a") or (float(sc["da"]) + float(sc.get("durata") or 0))) - t
         t = max(0.0, t + float(e.get("anticipo", 0.0)))
         if t >= durata - 0.2:
             continue
         ins += ["-i", e["path"]]
         ms = int(t * 1000)
-        filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,volume={float(e.get('volume', 0.8)):.2f},"
+        taglio = f"atrim=0:{fino:.2f},afade=t=out:st={max(0.0, fino - 0.3):.2f}:d=0.3," if fino and fino > 0.3 else ""
+        filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,{taglio}volume={float(e.get('volume', 0.8)):.2f},"
                       f"adelay={ms}|{ms}[fx{k}]")
         mix.append(f"[fx{k}]")
         messi.append({"effetto": Path(e["path"]).name, "da": round(t, 2)})
@@ -560,9 +566,30 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         info["musica"] = True
 
 
+def ha_audio(path: str) -> bool:
+    r = subprocess.run([ffmpeg(), "-hide_banner", "-i", path], capture_output=True, text=True)
+    return "Audio:" in (r.stderr or "")
+
+
+def video_finito(lavoro: dict) -> dict:
+    """Gabriele 03/12: un video già montato (una sola clip, senza vocale a parte) a cui va solo aggiunta la musica
+    o qualche effetto. Il video resta identico, con il suo audio: niente tagli, niente zoom, niente sottotitoli."""
+    src = lavoro["clip"][0]
+    subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", src, "-map", "0:v:0", "-map", "0:a?", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", lavoro["uscita"]],
+                   check=True, capture_output=True)
+    cap = cv2.VideoCapture(lavoro["uscita"])
+    dur = (cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0) / (cap.get(cv2.CAP_PROP_FPS) or 25)
+    cap.release()
+    return {"durata": round(dur, 1), "voce": round(dur, 1), "velocita": 1.0, "avvisi": [],
+            "scene": [{"da": 0.0, "a": round(dur, 2), "clip": Path(src).name}]}
+
+
 def monta(lavoro: dict) -> dict:
     if lavoro.get("modo") == "parlate":
         return monta_parlate(lavoro)
+    if len(lavoro["clip"]) == 1 and not lavoro.get("audio"):
+        return video_finito(lavoro)
     W, H = (1080, 1350) if lavoro.get("formato") == "4:5" else (1080, 1920)
     clips = [Clip(p) for p in lavoro["clip"]]
     clips = [c for c in clips if c.n > 5]
