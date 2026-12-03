@@ -539,10 +539,13 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         if t is None:
             continue
         # effetto della clip: suona una volta da inizio scena e si spegne quando la scena finisce (niente "dong" in loop)
+        # 03/12: "il fuoco continuava oltre la clip": ogni effetto si spegne quando finisce la scena in cui parte
         fino = None
-        if e.get("della_clip") and isinstance(e.get("scena"), int) and 0 <= e["scena"] < len(scene):
-            sc = scene[e["scena"]]
-            fino = float(sc.get("a") or (float(sc["da"]) + float(sc.get("durata") or 0))) - t
+        for sc in scene:
+            fine_sc = float(sc.get("a") or (float(sc["da"]) + float(sc.get("durata") or 0)))
+            if float(sc["da"]) - 0.01 <= t < fine_sc:
+                fino = fine_sc - t
+                break
         t = max(0.0, t + float(e.get("anticipo", 0.0)))
         if t >= durata - 0.2:
             continue
