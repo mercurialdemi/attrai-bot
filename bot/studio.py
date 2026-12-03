@@ -113,6 +113,11 @@ def _punteggiatura(parole: list[dict], testo: str) -> list[dict]:
                 coda = _re.search(r"[.,;:!?…]+$", token[j])
                 if coda:
                     p["punt"] = coda.group(0)
+                # Gabriele 03/12: "mi servono gli apostrofi". Whisper dà "All" e "alba": la parola si riprende dal
+                # testo completo, che ha "All'" (e "nell'", "dall'", "un'").
+                pulita = _re.sub(r"[.,;:!?…\"»«]+$", "", token[j])
+                if norm(pulita) == w and pulita.endswith(("'", "’")):
+                    p["word"] = pulita
                 k = j + 1
                 break
     return parole
@@ -192,6 +197,11 @@ def _posiziona_effetti(effetti: list[dict], parole: list[dict], clip: list[str])
     return out
 
 
+def _re_ap(t: str) -> str:
+    import re as _re
+    return _re.sub(r"(\w['’])\s+(?=\w)", r"\1", t)
+
+
 def _accento(pagina: str) -> str:
     try:
         from . import storie
@@ -253,7 +263,7 @@ def _lavora(http: httpx.Client, path: str) -> None:
         job["parole"] = [{"w": p_["word"], "s": round(p_["start"], 2), "e": round(p_["end"], 2), "p": p_.get("punt", "")}
                          for p_ in parole][:400]          # per controllare i tagli rispetto alla voce
         job.update(stato="pronto", fine=time.strftime("%Y-%m-%d %H:%M"), info=info,
-                   sottotitoli_testo=" ".join(w["word"] for w in parole)[:4000])
+                   sottotitoli_testo=_re_ap(" ".join(w["word"] for w in parole))[:4000])
         log.info("Studio: video %s pronto (%s s)", job["id"], info.get("durata"))
     except Exception as e:
         log.exception("Studio: lavoro %s non riuscito", job.get("id"))

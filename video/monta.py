@@ -277,10 +277,10 @@ def blocchi_sottotitoli(parole: list[dict], max_parole: int = 5, max_dur: float 
         w = (p.get("word") or "").strip()
         if not w:
             continue
-        if cur and (len(cur) >= max_parole or p["end"] - cur[0]["start"] > max_dur or cur[-1]["word"][-1:] in ".?!,;:"):
+        if cur and not cur[-1]["word"].endswith(("'", "’")) and (len(cur) >= max_parole or p["end"] - cur[0]["start"] > max_dur or cur[-1]["word"][-1:] in ".?!,;:" or cur[-1].get("punt")):
             out.append({"start": cur[0]["start"], "end": cur[-1]["end"], "parole": [c["word"] for c in cur]})
             cur = []
-        cur.append({"word": w, "start": float(p["start"]), "end": float(p["end"])})
+        cur.append({"word": w, "start": float(p["start"]), "end": float(p["end"]), "punt": p.get("punt", "")})
     if cur:
         out.append({"start": cur[0]["start"], "end": cur[-1]["end"], "parole": [c["word"] for c in cur]})
     for i in range(len(out) - 1):                     # niente buchi brevi tra un sottotitolo e l'altro
@@ -297,6 +297,7 @@ def disegna_sottotitolo(img: np.ndarray, parole: list[str], accento: tuple, W: i
     sottile e ombra morbida, scritti normali come Semidio, al centro un po' sotto la metà, massimo 2 righe."""
     testo = " ".join(parole).strip()
     testo = re.sub(r"\s+([,.!?;:])", r"\1", testo)
+    testo = re.sub(r"(\w['’])\s+(?=\w)", r"\1", testo)   # Gabriele 03/12: apostrofi, "all'alba" e non "all alba"
     testo = testo.rstrip(".,;:")
     if not testo:
         return img
