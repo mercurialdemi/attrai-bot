@@ -82,14 +82,24 @@ def _carica(http: httpx.Client, chat: int, path: Path) -> dict:
     return {"file": doc["file_id"], "anteprima": th.get("file_id"), "mb": round(path.stat().st_size / 1e6, 1)}
 
 
-def _trascrivi(audio: Path) -> list[dict]:
+def _trascrivi(audio: Path, solo_se_parla: bool = False) -> list[dict]:
     if not config.OPENAI_API_KEY:
         return []
     from openai import OpenAI
     with audio.open("rb") as f:
         r = OpenAI(api_key=config.OPENAI_API_KEY).audio.transcriptions.create(
-            model="whisper-1", file=f, response_format="verbose_json", timestamp_granularities=["word"],
-            language="it")
+            model="whisper-1", file=f, response_format="verbose_json",
+            timestamp_granularities=["word", "segment"] if solo_se_parla else ["word"], language="it")
+    if solo_se_parla:
+        # Gabriele 03/12: nelle clip "più che parole sono suoni" (fuoco, passi, respiri): niente sottotitoli
+        # inventati, si tengono solo i pezzi in cui la trascrizione è sicura che qualcuno stia parlando
+        seg = getattr(r, "segments", None) or []
+        buoni = [(x.start, x.end) for x in seg
+                 if getattr(x, "no_speech_prob", 1) < 0.4 and getattr(x, "avg_logprob", -9) > -0.8]
+        if not buoni:
+            return []
+        r.words = [w for w in (getattr(r, "words", None) or []) if any(a - 0.1 <= w.start <= b for a, b in buoni)]
+        r.text = " ".join(w.word for w in r.words)
     try:
         from . import costi
         costi._aggiungi("trascrizione video", float(getattr(r, "duration", 0) or 0) / 60 * 0.006 * costi.EURO_PER_DOLLARO)
@@ -294,7 +304,7 @@ def _lavora(http: httpx.Client, path: str) -> None:
                         wav = _m.audio_da_clip([clip[i]], str(cart / f"clip{i:02d}.wav"))
                         parole_clip[str(i)] = [{"word": w["word"], "start": round(float(w["start"]), 3),
                                                 "end": round(float(w["end"]), 3), "punt": w.get("punt", "")}
-                                               for w in _trascrivi(Path(wav))]
+                                               for w in _trascrivi(Path(wav), solo_se_parla=True)]
                 except Exception as e:
                     log.warning("Studio: trascrizione clip %s non riuscita (%s)", i, e)
         musica = str(_scarica(http, job["musica"]["file"], cart / ("musica" + Path(job["musica"].get("nome", "m.mp3")).suffix))) \
