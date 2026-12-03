@@ -2,7 +2,7 @@
  "id": "20261203_010514",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:05",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "Libri Al Rogo",
  "sottotitoli": true,
  "formato": "9:16",
@@ -43,5 +43,61 @@
   "nome": "ElevenLabs_2026-12-02T21_26_42_Nenneri - Dynamic Narrator & Character_pvc_s83_sim96_v4.mp3"
  },
  "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
- "inizio": "2026-12-03 00:36"
+ "inizio": "2026-12-03 00:36",
+ "video": {
+  "file": "BQACAgQAAxkDAAIRk2sQuhSkVegifr84CF3mPRSdsuciAAL3JAACbg-IUDTm3zUmu83IPQQ",
+  "anteprima": "AAMCBAADGQMAAhGTaxC6FKRV6CJ-vzgIXeY9FJ2y5yIAAvckAAJuD4hQNObfNSa7zcgBAAdtAAM9BA",
+  "mb": 5.4
+ },
+ "fine": "2026-12-03 00:38",
+ "info": {
+  "durata": 25.5,
+  "voce": 25.5,
+  "velocita": 1.0,
+  "scene": [
+   {
+    "da": 0.0,
+    "a": 4.82,
+    "clip": "clip00.mp4",
+    "velocita": 1.0
+   },
+   {
+    "da": 4.82,
+    "a": 8.38,
+    "clip": "clip01.mp4",
+    "velocita": 1.0
+   },
+   {
+    "da": 8.38,
+    "a": 12.8,
+    "clip": "clip02.mp4",
+    "velocita": 1.0
+   },
+   {
+    "da": 12.8,
+    "a": 16.27,
+    "clip": "clip03.mp4",
+    "velocita": 1.0
+   },
+   {
+    "da": 16.27,
+    "a": 19.78,
+    "clip": "clip04.mp4",
+    "velocita": 1.0
+   },
+   {
+    "da": 19.78,
+    "a": 21.77,
+    "clip": "clip05.mp4",
+    "velocita": 1.0
+   },
+   {
+    "da": 21.77,
+    "a": 25.54,
+    "clip": "clip06.mp4",
+    "velocita": 1.0
+   }
+  ],
+  "avvisi": []
+ }
 }
