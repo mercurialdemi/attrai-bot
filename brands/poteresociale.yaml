@@ -180,3 +180,6 @@ personaggio_descrizione: "a tall faceless man whose head is a smooth white manne
 
 # post disegnati: l uomo diventa il personaggio della pagina (Gabriele 30/11)
 personaggio_al_posto: uomo
+
+# parole da commentare attive su Stan (AutoDM): "commenta POTERE e te lo mando in privato"
+parole_cta: [potere]
