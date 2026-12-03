@@ -2,7 +2,7 @@
  "id": "20261203_221618",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 22:16",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "microfono d'epoca",
  "sottotitoli": true,
  "formato": "9:16",
@@ -642,5 +642,130 @@
   33.72,
   36.46
  ],
- "inizio": "2026-12-03 22:16"
+ "inizio": "2026-12-03 22:16",
+ "video": {
+  "file": "BQACAgQAAxkDAAISUGsR6vzqa82T9Mr1soLFLBcvavN1AAI9IQACNSuRUAkzCS-nxSSFPQQ",
+  "anteprima": "AAMCBAADGQMAAhJQaxHq_OprzZP0yvWygsUsFy9q83UAAj0hAAI1K5FQCTMJL6fFJIUBAAdtAAM9BA",
+  "mb": 8.2
+ },
+ "fine": "2026-12-03 22:19",
+ "info": {
+  "durata": 38.8,
+  "voce": 38.8,
+  "velocita": 1.0,
+  "scene": [
+   {
+    "da": 0.0,
+    "a": 5.84,
+    "clip": "clip00.mp4",
+    "velocita": 0.82,
+    "testo": "Avevano privato l' uomo delle qualità che un tempo ne definivano la mascolinità.",
+    "enfasi": false
+   },
+   {
+    "da": 5.84,
+    "a": 8.38,
+    "clip": "clip01.mp4",
+    "velocita": 1.0,
+    "testo": "Uomini incapaci di accettare un rifiuto,",
+    "enfasi": false
+   },
+   {
+    "da": 8.38,
+    "a": 12.16,
+    "clip": "clip02.mp4",
+    "velocita": 1.0,
+    "testo": "disposti a sacrificare la propria dignità pur di essere desiderati,",
+    "enfasi": false
+   },
+   {
+    "da": 12.16,
+    "a": 16.48,
+    "clip": "clip03.mp4",
+    "velocita": 1.0,
+    "testo": "a scambiare la dipendenza per amore e la sottomissione per rispetto.",
+    "enfasi": false
+   },
+   {
+    "da": 16.48,
+    "a": 21.34,
+    "clip": "clip04.mp4",
+    "velocita": 0.99,
+    "testo": "Fu in quell' epoca che il suo pensiero iniziò a diffondersi clandestinamente,",
+    "enfasi": false
+   },
+   {
+    "da": 21.34,
+    "a": 22.64,
+    "clip": "clip05.mp4",
+    "velocita": 1.0,
+    "testo": "di bocca in bocca,",
+    "enfasi": false
+   },
+   {
+    "da": 22.64,
+    "a": 26.62,
+    "clip": "clip06.mp4",
+    "velocita": 1.0,
+    "testo": "tra uomini che iniziavano a mettere in discussione ciò che avevano sempre subito.",
+    "enfasi": false
+   },
+   {
+    "da": 26.62,
+    "a": 28.78,
+    "clip": "clip07.mp4",
+    "velocita": 1.0,
+    "testo": "Il desiderio femminile,",
+    "enfasi": false
+   },
+   {
+    "da": 28.78,
+    "a": 31.54,
+    "clip": "clip08.mp4",
+    "velocita": 1.0,
+    "testo": "l' attrazione, la seduzione.",
+    "enfasi": false
+   },
+   {
+    "da": 31.54,
+    "a": 33.72,
+    "clip": "clip09.mp4",
+    "velocita": 1.0,
+    "testo": "Le sue idee erano pericolose,",
+    "enfasi": false
+   },
+   {
+    "da": 33.72,
+    "a": 36.46,
+    "clip": "clip10.mp4",
+    "velocita": 1.0,
+    "testo": "le donne volevano impedirgli di parlare.",
+    "enfasi": false
+   },
+   {
+    "da": 36.46,
+    "a": 38.76,
+    "clip": "clip11.mp4",
+    "velocita": 1.0,
+    "testo": "Lui aveva appena iniziato.",
+    "enfasi": false
+   }
+  ],
+  "avvisi": [],
+  "tagli_voce": [
+   5.84,
+   8.38,
+   12.16,
+   16.48,
+   21.34,
+   22.64,
+   26.62,
+   28.78,
+   31.54,
+   33.72,
+   36.46
+  ],
+  "effetti": [],
+  "musica": true
+ }
 }
