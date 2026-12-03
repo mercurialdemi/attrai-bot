@@ -1,0 +1,45 @@
+{
+ "id": "20261203_015221",
+ "pagina": "attraiseduci",
+ "creato": "2026-12-03 01:52",
+ "stato": "in coda",
+ "titolo": "libri al fuoco",
+ "sottotitoli": true,
+ "formato": "9:16",
+ "modo": "voce",
+ "clip": [
+  {
+   "file": "BQACAgQAAxkDAAIRnmsQvT-H5bgFbog91a2sXYtS4GX4AAIDJQACbg-IUMPwEKydxMXCPQQ",
+   "nome": "01_001.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRn2sQvUGXh8Xpd8fv9ORE2sIB-cu0AAIEJQACbg-IUOdo3HxVkwABTj0E",
+   "nome": "02_002.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRoGsQvUFqodIz0rUGVfhZp1iNuTIEAAIFJQACbg-IUG2SB-arY2RHPQQ",
+   "nome": "03_003.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRoWsQvULUff67diVsGdsu2ML1cRDPAAIGJQACbg-IUKDUF4hgHMALPQQ",
+   "nome": "04_004.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRomsQvUPoHtZSN3Vvl7aL2ZFNFfAhAAIHJQACbg-IUFi5tSWZ46DEPQQ",
+   "nome": "05_005.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRo2sQvUT_7I-e6rP8hVAEW0tLT0c2AAIIJQACbg-IUEB93u9dISC8PQQ",
+   "nome": "06_006.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIRpGsQvUSF39G3p0TDA-yDKwmkS7j2AAIJJQACbg-IUJhZ4rQ9UH82PQQ",
+   "nome": "07_07.mp4"
+  }
+ ],
+ "audio": {
+  "file": "BQACAgQAAxkDAAIRpWsQvUWZ9MszAfsTOMh2hMzyR2cjAAIKJQACbg-IUAbGWg5inJF6PQQ",
+  "anteprima": "BQACAgQAAxkDAAIRpWsQvUWZ9MszAfsTOMh2hMzyR2cjAAIKJQACbg-IUAbGWg5inJF6PQQ",
+  "nome": "ElevenLabs_2026-12-02T21_26_42_Nenneri - Dynamic Narrator & Character_pvc_s83_sim96_v4.mp3"
+ }
+}
