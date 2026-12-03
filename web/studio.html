@@ -73,6 +73,14 @@ video.f45{aspect-ratio:4/5}
 .suoni{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .suoni .drop{padding:12px 8px;font-size:13px}
 .suoni.one{grid-template-columns:1fr}
+[hidden]{display:none!important}
+h3.sub{font:600 13px var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
+.fxr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--raised)}
+.fxr>div{min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fxr b{color:var(--gold);margin-right:6px}
+.fxr .btn{padding:7px 10px;font-size:12px;flex:none}
+.fxr .btn.on{border-color:var(--gold);color:var(--gold)}
 .ib.fx[aria-pressed="true"]{background:var(--gold);color:#14110d}
 .it small.fxn{color:var(--gold)}
 .vol{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin-top:8px}
@@ -94,11 +102,16 @@ video.f45{aspect-ratio:4/5}
     <div class="drop" id="drop"><b>Tocca o trascina qui</b> le clip e il vocale<br><small>Ogni file al massimo 20 MB</small>
       <input type="file" id="fin" accept="video/*,audio/*" multiple hidden></div>
     <div class="list" id="list"></div>
+    <div id="fxbox" hidden>
+      <h3 class="sub">2 · Effetti sonori per clip <small>(facoltativi)</small></h3>
+      <div class="list" id="fxlist"></div>
+    </div>
     <input class="txt" id="titolo" placeholder="Titolo (facoltativo), es. Il test della distanza" maxlength="80">
     <div class="row">
       <div class="seg" role="group" aria-label="Formato" id="fmt"><button data-v="9:16" aria-pressed="true">9:16 Reel</button><button data-v="4:5" aria-pressed="false">4:5 Feed</button></div>
       <label class="chk" for="subs"><input type="checkbox" id="subs" checked> Sottotitoli</label>
     </div>
+    <h3 class="sub">3 · Musica di sottofondo <small>(facoltativa)</small></h3>
     <div class="suoni one">
       <div class="drop" id="dmus" role="button" tabindex="0"><b>＋ Musica di sottofondo</b><br><small>dura tutto il video, resta sotto la voce</small>
         <input type="file" id="fmus" accept="audio/*" hidden></div>
@@ -108,7 +121,7 @@ video.f45{aspect-ratio:4/5}
     <div class="vol" id="volbox" hidden><label for="vmus">Volume musica</label><input type="range" id="vmus" min="3" max="40" value="15"><output id="vout">15%</output></div>
     <button class="go" id="go">Monta il video</button>
     <div class="err" id="err"></div>
-    <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Con ★ segni le scene importanti: durano di più e la camera si avvicina piano. Con ♪ su una clip le attacchi il suo effetto sonoro: parte con la scena, suona una volta e si spegne quando la scena finisce. La musica resta bassa sotto la voce per tutto il video. Hai già il video montato? Caricalo da solo, senza vocale e senza sottotitoli: aggiungo solo musica ed effetti e lo lascio identico. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
+    <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Con ★ segni le scene importanti: durano di più e la camera si avvicina piano. L'effetto sonoro di una clip parte con quella scena, suona una volta e si spegne quando la scena finisce. La musica resta bassa sotto la voce per tutto il video. Hai già il video montato? Caricalo da solo, senza vocale e senza sottotitoli: aggiungo solo musica ed effetti e lo lascio identico. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
   </section>
 
   <section class="card">
@@ -128,16 +141,18 @@ function drawPages(){
 }
 $("pages").onclick=e=>{const b=e.target.closest(".pg");if(!b)return;page=b.dataset.id;try{localStorage.setItem("arch_page",page)}catch(_){};drawPages();drawJobs()};
 function drawList(){
-  const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>Clip · ${mb(f.size)}</small>${f.fx?`<small class="fxn">♪ ${esc(f.fx.name)} <a href="#" data-rmfx="${i}" style="color:inherit">togli</a></small>`:""}</div><div class="acts"><button class="ib fx" data-fx="${i}" aria-pressed="${!!f.fx}" aria-label="Effetto sonoro per questa clip" title="Effetto sonoro">♪</button><button class="ib star" data-star="${i}" aria-pressed="${!!f.star}" aria-label="Enfasi: scena importante, dura di più" title="Enfasi">★</button><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
+  const it=files.map((f,i)=>`<div class="it"><span class="n">${i+1}</span><div style="min-width:0"><b>${esc(f.name)}</b><small>Clip · ${mb(f.size)}</small></div><div class="acts"><button class="ib star" data-star="${i}" aria-pressed="${!!f.star}" aria-label="Enfasi: scena importante, dura di più" title="Enfasi">★</button><button class="ib" data-up="${i}" aria-label="Sposta su">↑</button><button class="ib" data-rm="${i}" aria-label="Togli">×</button></div></div>`);
   if(audio) it.push(`<div class="it"><span class="n">♪</span><div style="min-width:0"><b>${esc(audio.name)}</b><small>Voce · ${mb(audio.size)}</small></div><div class="acts"><button class="ib" data-rma="1" aria-label="Togli">×</button></div></div>`);
   $("list").innerHTML=it.join("");
+  $("fxbox").hidden=!files.length;
+  $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div>${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto sonoro</button>`}</div>`).join("");
 }
 let fxPer=-1;
 $("fclipfx").onchange=()=>{const f=$("fclipfx").files[0];$("fclipfx").value="";if(f&&fxPer>=0&&files[fxPer]&&okAudio(f))files[fxPer].fx=f;fxPer=-1;drawList()};
-$("list").onclick=e=>{const fb=e.target.closest("[data-fx]"),rf=e.target.closest("[data-rmfx]");
-  if(fb){fxPer=+fb.dataset.fx;$("fclipfx").click();return}
-  if(rf){e.preventDefault();delete files[+rf.dataset.rmfx].fx;drawList();return}
-  const u=e.target.closest("[data-up]"),r=e.target.closest("[data-rm]"),a=e.target.closest("[data-rma]"),st=e.target.closest("[data-star]");
+$("fxlist").onclick=e=>{const fb=e.target.closest("[data-fx]"),rf=e.target.closest("[data-rmfx]");
+  if(fb){fxPer=+fb.dataset.fx;$("fclipfx").click()}
+  if(rf){delete files[+rf.dataset.rmfx].fx;drawList()}};
+$("list").onclick=e=>{const u=e.target.closest("[data-up]"),r=e.target.closest("[data-rm]"),a=e.target.closest("[data-rma]"),st=e.target.closest("[data-star]");
   if(st){const f=files[+st.dataset.star];f.star=!f.star}
   if(u){const i=+u.dataset.up;if(i>0)[files[i-1],files[i]]=[files[i],files[i-1]]}
   if(r)files.splice(+r.dataset.rm,1); if(a)audio=null; drawList()};
