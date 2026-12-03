@@ -434,25 +434,18 @@ def _con_pause(audio: str, pezzi: list, parole: list, enfasi: set, pausa: float,
 
 def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     """Una clip per pezzo di voce, in ordine, intera o quasi: si cambia scena quando cambia la frase.
-    Gabriele 03/12: alcune clip possono essere "con audio" (parlano da sole o hanno il loro suono): restano intere
-    col loro audio e la voce narrante si ferma; le altre sono mute e portano la voce."""
-    tutte = clips
-    con_audio = {int(x) for x in (lavoro.get("clip_con_audio") or []) if 0 <= int(x) < len(tutte)}
-    idx_voce = [i for i in range(len(tutte)) if i not in con_audio]
-    if not idx_voce:
-        raise ValueError("tutte le clip hanno il loro audio: scegli 'Clip già parlate'")
-    a_voce = {i: k for k, i in enumerate(idx_voce)}
-    clips = [tutte[i] for i in idx_voce]
+    Gabriele 03/12: le clip segnate "con il loro audio" (fuoco, microfono, passi…) fanno sentire il loro suono
+    sotto la voce narrante, che parte comunque dal primo fotogramma: la voce non aspetta mai."""
+    con_audio = {int(x) for x in (lavoro.get("clip_con_audio") or []) if 0 <= int(x) < len(clips)}
     audio = lavoro["audio"]
     totale = durata_audio(audio)
     parole = lavoro.get("parole") or []
     lunghezze = [max(0.5, c.resto) for c in clips]
-    # Gabriele 03/12: le scene importanti si segnano con la stella (indici delle clip, qui portati sulle clip mute)
-    enfasi_clip = set(int(x) for x in (lavoro.get("enfasi") or []))
-    enfasi = {a_voce[i] for i in enfasi_clip if i in a_voce}
+    # Gabriele 03/12: le scene importanti (es. la finestra nella notte) si segnano con la stella
+    enfasi = set(int(x) for x in (lavoro.get("enfasi") or []))
     pezzi = segmenti_a_tempo(parole, totale, lunghezze, audio)
     # Gabriele 03/12: "ogni scena ha il suo voice over". Se i tagli sono stati decisi a mano (secondi della voce
-    # originale, uno in meno delle clip mute), valgono quelli: la scena cambia esattamente dove cambia il discorso.
+    # originale, uno in meno delle clip), valgono quelli: la scena cambia esattamente dove cambia il discorso.
     tagli = sorted(float(t) for t in (lavoro.get("tagli") or []))
     if len(tagli) == len(clips) - 1 and all(0 < t < totale for t in tagli):
         punti = [0.0] + tagli + [totale]
@@ -463,17 +456,12 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
              for a, b in pezzi]
     # Gabriele 03/12: "a volte tieni un frame troppo lungo di mezzo secondo": dal pannello Modifica si accorcia la
     # fine di una scena (si toglie quel pezzo di video e di voce, di solito il silenzio prima della frase dopo)
-    taglia = {a_voce[int(k)]: float(v) for k, v in (lavoro.get("taglia") or {}).items()
-              if str(k).isdigit() and int(k) in a_voce}
+    taglia = {int(k): float(v) for k, v in (lavoro.get("taglia") or {}).items() if str(k).isdigit()}
     if taglia:
         pezzi = [(a, max(a + 0.4, b - max(0.0, taglia.get(k, 0.0)))) for k, (a, b) in enumerate(pezzi)]
     if enfasi or taglia:
         audio, pezzi, parole = _con_pause(audio, pezzi, parole, enfasi, PAUSA, lavoro["uscita"])
         totale = durata_audio(audio)
-    if con_audio:
-        audio, pezzi, parole, testi, totale = _intercala(lavoro, tutte, con_audio, idx_voce, audio, pezzi, parole, testi)
-        clips = tutte
-        enfasi = enfasi_clip - con_audio
     accento = tuple(int(lavoro.get("accento", "#D9B46A").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
     subs = blocchi_sottotitoli(parole) if lavoro.get("sottotitoli", True) else []
     cmd = [ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -487,8 +475,6 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
             dur = b - a
             forte = k_ in enfasi
             vel = min(1.0, max(0.5 if forte else 0.6, c.resto / dur))   # pezzo lungo: la clip rallenta
-            if getattr(c, "col_suo_audio", False):
-                vel = 1.0                                   # clip con il suo audio: velocità vera, labbra a tempo
             i0 = c.prendi(min(c.resto, dur * vel))
             quanti = int(round(b * FPS)) - scritti
             fr = c.fotogrammi(i0, quanti, vel)
@@ -497,6 +483,9 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
             cx, cy = fr[0].shape[1] / 2, fr[0].shape[0] * 0.33
             if forte:
                 cx, cy = _punto_di_luce(fr[0])
+            if k_ in con_audio:     # il suono di questa clip va sotto la voce, dal pezzo di clip che si vede
+                lavoro.setdefault("_audio_clip", []).append(
+                    {"path": c.path, "da": round(a, 3), "a": round(b, 3), "src": round(i0 / c.fps, 3), "indice": k_})
             scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "velocita": round(vel, 2),
                           "testo": testi[k_] if k_ < len(testi) else "",
                           "enfasi": forte})
@@ -574,7 +563,8 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
     messi sul momento giusto (una parola della voce o l'inizio di una scena). Si rifà solo l'audio: il video resta."""
     musica = lavoro.get("musica")
     effetti = [e for e in (lavoro.get("effetti") or []) if e.get("path")]
-    if not musica and not effetti:
+    suoni_clip = [x for x in (lavoro.get("_audio_clip") or []) if ha_audio(x["path"])]
+    if not musica and not effetti and not suoni_clip:
         return
     video = lavoro["uscita"]
     durata = float(info.get("durata") or 0) or durata_audio(video)
@@ -603,7 +593,7 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         if con_voce and giu > 0:
             ratio = round(1 + (giu / 100) ** 1.5 * 19, 2)          # 30 -> ~4, 50 -> ~7.7, 100 -> 20
             # 03/12: la musica scende solo per la voce narrante, non per i suoni delle clip con il loro audio
-            sv = lavoro.get("_senza_voce") or []
+            sv = []
             if sv:
                 quando = "+".join(f"between(t,{a},{b})" for a, b in sv)
                 filtri.append(f"[chiave]volume=0:enable='{quando}'[chiave2]")
@@ -620,6 +610,16 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         k += 1
     elif con_voce:
         filtri.append("[chiave]anullsink")
+    for x in suoni_clip:        # suono proprio delle clip segnate 🔊, sotto la voce per la durata della scena
+        g = max(0.0, min(2.0, float((lavoro.get("volume_clip") or {}).get(str(x["indice"]), 100)) / 100))
+        d = max(0.2, x["a"] - x["da"])
+        ms = int(x["da"] * 1000)
+        ins += ["-i", x["path"]]
+        filtri.append(f"[{k}:a]atrim={x['src']:.3f}:{x['src'] + d:.3f},asetpts=PTS-STARTPTS,"
+                      f"aformat=channel_layouts=stereo,volume={g:.2f},afade=t=out:st={max(0.0, d - 0.2):.3f}:d=0.2,"
+                      f"adelay={ms}|{ms}[cl{k}]")
+        mix.append(f"[cl{k}]")
+        k += 1
     messi = []
     for e in effetti[:16]:
         t = None

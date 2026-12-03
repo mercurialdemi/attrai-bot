@@ -118,7 +118,7 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
     <div class="list" id="list"></div>
     <div id="fxbox" hidden>
       <h3 class="sub">2 · Audio ed effetti delle clip</h3>
-      <p class="note" style="margin:0 0 6px">Muta: sotto c'è la voce narrante. Suo audio: la clip resta intera con il suo audio (es. lei che parla) e la voce narrante aspetta.</p>
+      <p class="note" style="margin:0 0 6px">Muta: si sente solo la voce narrante (più musica ed effetti). Suo audio: si sente anche il suono della clip, sotto la voce, che parte sempre dal primo fotogramma.</p>
       <div class="list" id="fxlist"></div>
     </div>
     <input class="txt" id="titolo" placeholder="Titolo (facoltativo), es. Il test della distanza" maxlength="80">
@@ -204,7 +204,7 @@ const d=$("drop"); d.onclick=()=>$("fin").click(); $("fin").onchange=()=>{add($(
 d.ondragover=e=>{e.preventDefault();d.classList.add("over")}; d.ondragleave=()=>d.classList.remove("over");
 d.ondrop=e=>{e.preventDefault();d.classList.remove("over");add(e.dataTransfer.files)};
 $("modo").onclick=e=>{const b=e.target.closest("button");if(!b)return;modo=b.dataset.v;$("modo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("modonota").textContent=modo==="parlate"?"Clip con il labiale già fatto su Dzine: le tengo intere, con la loro voce, nell'ordine dei nomi (01, 02…). Il vocale a parte non serve.":"Carichi un vocale unico e le clip: le taglio sulle pause della voce. Le clip che devono tenere il loro audio le segni sotto con 🔊.";drawList()};
+  $("modonota").textContent=modo==="parlate"?"Clip con il labiale già fatto su Dzine: le tengo intere, con la loro voce, nell'ordine dei nomi (01, 02…). Il vocale a parte non serve.":"Carichi un vocale unico e le clip: le taglio sulle pause della voce. Le clip di cui vuoi sentire anche il suono le segni sotto con 🔊.";drawList()};
 $("fmt").onclick=e=>{const b=e.target.closest("button");if(!b)return;fmt=b.dataset.v;$("fmt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 $("go").onclick=async()=>{
   $("err").textContent="";
@@ -251,7 +251,7 @@ function editor(j){
       ${E.clip[i]?`<div class="fx"><span>🎬 ${esc(E.clip[i].name)}</span> nuova clip <button class="ib" data-rmclip="${i}" aria-label="Annulla">×</button></div>`:""}
       <div class="rw"><button class="btn" data-addfx="${i}">＋ Effetto in questa scena</button>${j.clip.length===sc.length?`<button class="btn" data-clip="${i}">Sostituisci clip</button>`:""}</div></div>`}).join("");
   const mus=E.musica==="togli"?"nessuna":(E.musFile?E.musFile.name:(j.musica?j.musica.nome:"nessuna"));
-  return `<div class="ed"><div class="tx">Tocca ▶ per vedere una scena. 🔇/🔊: clip muta con la voce narrante, o clip col suo audio. "Parte a" sono i secondi dall'inizio della scena.</div>${righe}
+  return `<div class="ed"><div class="tx">Tocca ▶ per vedere una scena. 🔇/🔊: clip muta, o col suo suono sotto la voce. "Parte a" sono i secondi dall'inizio della scena.</div>${righe}
     <div class="sc"><div class="sch"><b>Musica</b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mus)}</span></div>
       <div class="rw"><button class="btn" data-mus="1">${mus==="nessuna"?"＋ Aggiungi":"Cambia"}</button>${mus!=="nessuna"?`<button class="btn" data-musoff="1">Togli</button>`:""}</div>
       ${mus!=="nessuna"?`<div class="rw">Parte dalla scena <select data-musda="1">${opt(sc.map((_,i)=>i),E.musDa,v=>v+1)}</select></div>

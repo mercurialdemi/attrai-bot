@@ -295,7 +295,7 @@ def _lavora(http: httpx.Client, path: str) -> None:
         # Gabriele 03/12: clip "con il loro audio" (parlano da sole): la loro voce si trascrive a parte per i sottotitoli
         parole_clip = {}
         con_audio = [int(x) for x in (job.get("clip_con_audio") or []) if 0 <= int(x) < len(clip)]
-        if con_audio and job.get("modo") != "parlate" and audio:
+        if False:   # 03/12: nelle clip ci sono suoni, non battute: niente trascrizione (la voce narrante non aspetta)
             sys.path.insert(0, str(config.ROOT))
             from video import monta as _m
             for i in con_audio:
