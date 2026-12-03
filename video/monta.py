@@ -434,6 +434,12 @@ def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
     # (1,3 s): la scena continua in silenzio, la camera si avvicina, e il momento "respira".
     enfasi = set(int(x) for x in (lavoro.get("enfasi") or []))
     pezzi = segmenti_a_tempo(parole, totale, lunghezze, audio)
+    # Gabriele 03/12: "ogni scena ha il suo voice over". Se i tagli sono stati decisi a mano (secondi della voce
+    # originale, uno in meno delle clip), valgono quelli: la scena cambia esattamente dove cambia il discorso.
+    tagli = sorted(float(t) for t in (lavoro.get("tagli") or []))
+    if len(tagli) == len(clips) - 1 and all(0 < t < totale for t in tagli):
+        punti = [0.0] + tagli + [totale]
+        pezzi = list(zip(punti, punti[1:]))
     PAUSA = 0.5
     if enfasi:
         audio, pezzi, parole = _con_pause(audio, pezzi, parole, enfasi, PAUSA, lavoro["uscita"])
