@@ -2,7 +2,7 @@
  "id": "20261203_134639",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 13:46",
- "stato": "pronto",
+ "stato": "in coda",
  "titolo": "libri fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -42,26 +42,6 @@
  },
  "parole": [],
  "fine": "2026-12-03 12:47",
- "info": {
-  "durata": 2.5,
-  "voce": 2.5,
-  "velocita": 1.0,
-  "scene": [
-   {
-    "da": 0.0,
-    "clip": "clip00.mp4",
-    "da_sec": 0.73,
-    "zoom": 1.0
-   }
-  ],
-  "avvisi": [],
-  "effetti": [
-   {
-    "effetto": "fx00.wav",
-    "da": 0.0
-   }
-  ],
-  "musica": true
- },
- "sottotitoli_testo": ""
+ "sottotitoli_testo": "",
+ "tentativi": 0
 }
