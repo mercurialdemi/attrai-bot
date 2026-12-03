@@ -2,7 +2,7 @@
  "id": "20261203_134639",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 13:46",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -26,5 +26,42 @@
    "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav"
   }
  ],
- "inizio": "2026-12-03 12:46"
+ "inizio": "2026-12-03 12:46",
+ "effetti_posizioni": [
+  {
+   "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav",
+   "parola": -1,
+   "scena": 0,
+   "volume": 0.6
+  }
+ ],
+ "video": {
+  "file": "BQACAgQAAxkDAAIR9msRZMsiBsSKsdoq5emZCg4jjm1fAALwHgACNSuJUO9ZgNLODES3PQQ",
+  "anteprima": "AAMCBAADGQMAAhH2axFkyyIGxIqx2irl6ZkKDiOObV8AAvAeAAI1K4lQ71mA0s4MRLcBAAdtAAM9BA",
+  "mb": 0.6
+ },
+ "parole": [],
+ "fine": "2026-12-03 12:47",
+ "info": {
+  "durata": 2.5,
+  "voce": 2.5,
+  "velocita": 1.0,
+  "scene": [
+   {
+    "da": 0.0,
+    "clip": "clip00.mp4",
+    "da_sec": 0.73,
+    "zoom": 1.0
+   }
+  ],
+  "avvisi": [],
+  "effetti": [
+   {
+    "effetto": "fx00.wav",
+    "da": 0.0
+   }
+  ],
+  "musica": true
+ },
+ "sottotitoli_testo": ""
 }
