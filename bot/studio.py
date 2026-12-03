@@ -130,8 +130,14 @@ def _lavora(http: httpx.Client, path: str) -> None:
                   "sottotitoli": job.get("sottotitoli", True), "formato": job.get("formato", "9:16"),
                   "modo": job.get("modo", "voce")}
         (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
+        def _limite():   # il montaggio non può prendersi la memoria del bot: oltre 1,1 GB si ferma lui, non il bot
+            try:
+                import resource
+                resource.setrlimit(resource.RLIMIT_DATA, (1100 * 2**20, 1100 * 2**20))
+            except Exception:
+                pass
         p = subprocess.run(["nice", "-n", "15", sys.executable, "-m", "video.monta", str(cart / "lavoro.json")],
-                           cwd=str(config.ROOT), capture_output=True, text=True, timeout=1800)
+                           preexec_fn=_limite, cwd=str(config.ROOT), capture_output=True, text=True, timeout=1800)
         if p.returncode != 0 or not uscita.exists():
             raise RuntimeError((p.stderr or "montaggio non riuscito").strip().splitlines()[-1][:300])
         info = json.loads(p.stdout.strip().splitlines()[-1])
@@ -157,7 +163,13 @@ def _giro() -> None:
             for path, _sha in _lavori(http):
                 job, sha = _leggi(http, path)
                 if job.get("stato") == "in lavorazione":
-                    job["stato"] = "in coda"
+                    # interrotto da un riavvio: si riprova una volta sola, poi errore (niente giri infiniti)
+                    job["tentativi"] = int(job.get("tentativi") or 0) + 1
+                    if job["tentativi"] >= 2:
+                        job.update(stato="errore", errore="Il montaggio si è interrotto due volte (memoria del "
+                                   "server). Riprova con meno clip o clip più corte.")
+                    else:
+                        job["stato"] = "in coda"
                     _scrivi(http, path, job, sha)
     except Exception as e:
         log.warning("Studio: ripristino coda non riuscito (%s)", e)

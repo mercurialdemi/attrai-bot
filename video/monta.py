@@ -26,6 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+cv2.setNumThreads(1)
 FONT = ROOT / "assets" / "montserrat_bold.ttf"
 FPS = 30
 VEL_MIN = 0.8
@@ -198,18 +199,39 @@ class Clip:
         self.usato = min(self.n, i0 + k)
         return i0
 
-    def fotogrammi(self, i0: int, quanti: int, vel: float) -> list[np.ndarray]:
-        cap = cv2.VideoCapture(self.path)
-        cap.set(cv2.CAP_PROP_POS_FRAMES, i0)
+    def fotogrammi(self, i0: int, quanti: int, vel: float) -> "Lettore":
         serve = int(np.ceil(quanti / FPS * self.fps * vel)) + 2
-        fr = []
-        for _ in range(serve):
-            ok, f = cap.read()
+        return Lettore(self.path, i0, min(serve, max(0, self.n - i0)))
+
+
+class Lettore:
+    """Fotogrammi letti uno alla volta, quando servono (Gabriele 03/12: tenerli tutti in memoria ha fatto superare
+    il limite del server). Gli indici vanno solo in avanti, come durante il montaggio."""
+
+    def __init__(self, path: str, i0: int, n: int):
+        self.cap = cv2.VideoCapture(path)
+        if i0:
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, i0)
+        self.n, self.pos, self.f = n, -1, None
+
+    def __len__(self) -> int:
+        return self.n
+
+    def __getitem__(self, i: int) -> np.ndarray:
+        i = min(max(i, 0), self.n - 1)
+        while self.pos < i:
+            ok, f = self.cap.read()
             if not ok:
+                self.n = max(1, self.pos + 1)
                 break
-            fr.append(f)
-        cap.release()
-        return fr
+            self.f, self.pos = f, self.pos + 1
+        return self.f
+
+    def __del__(self):
+        try:
+            self.cap.release()
+        except Exception:
+            pass
 
 
 def fuoco(f: np.ndarray) -> tuple[float, float]:
@@ -320,15 +342,13 @@ def monta_parlate(lavoro: dict) -> dict:
         for k, path in enumerate(lavoro["clip"]):
             cap = cv2.VideoCapture(path)
             fps = cap.get(cv2.CAP_PROP_FPS) or 25
-            fr = []
-            while True:
-                ok, f = cap.read()
-                if not ok:
-                    break
-                fr.append(f)
+            nfr = 0
+            while cap.grab():
+                nfr += 1
             cap.release()
-            if not fr:
+            if not nfr:
                 continue
+            fr = Lettore(path, 0, nfr)
             dur = len(fr) / fps
             t0, t_fine = t_fine, t_fine + dur
             quanti = int(round(t_fine * FPS)) - scritti          # niente deriva tra voce e video
