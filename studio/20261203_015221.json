@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -44,9 +44,9 @@
  },
  "inizio": "2026-12-03 19:29",
  "video": {
-  "file": "BQACAgQAAxkDAAISA2sRvhYAAaRwW-1wbwABRmZlgd48qGoAAqkgAAI1K5FQ1NGFmdTlyAk9BA",
-  "anteprima": "AAMCBAADGQMAAhIDaxG-FgABpHBb7XBvAAFGZmWB3jyoagACqSAAAjUrkVDU0YWZ1OXICQEAB20AAz0E",
-  "mb": 5.5
+  "file": "BQACAgQAAxkDAAISFGsRw5zKOQAB4eH-UhmN5Zq2SHJGcQAC0SAAAjUrkVBMdQ0jGT_4xz0E",
+  "anteprima": "AAMCBAADGQMAAhIUaxHDnMo5AAHh4f5SGY3lmrZIckZxAALRIAACNSuRUEx1DSMZP_jHAQAHbQADPQQ",
+  "mb": 5.6
  },
  "parole": [
   {
@@ -320,7 +320,7 @@
    "p": "."
   }
  ],
- "fine": "2026-12-03 19:08",
+ "fine": "2026-12-03 19:31",
  "info": {
   "durata": 26.1,
   "voce": 26.1,
@@ -380,7 +380,7 @@
   "effetti": [
    {
     "effetto": "fx00.wav",
-    "da": 0.98
+    "da": 5.12
    }
   ],
   "musica": true
@@ -407,6 +407,17 @@
   {
    "file": "BQACAgQAAxkDAAIR9WsRZK4dCTUIBCg6A3rJmOgK9NGoAALvHgACNSuJUMr3-ls5kOTfPQQ",
    "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav"
+  }
+ ],
+ "effetti_posizioni": [
+  {
+   "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav",
+   "parola": -1,
+   "scena": 2,
+   "fino_scena": 2,
+   "della_clip": true,
+   "continuo": true,
+   "volume": 0.6
   }
  ]
 }
