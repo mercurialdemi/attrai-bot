@@ -2,7 +2,7 @@
  "id": "20261203_010514",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:05",
- "stato": "in lavorazione",
+ "stato": "in coda",
  "titolo": "Libri Al Rogo",
  "sottotitoli": true,
  "formato": "9:16",
@@ -43,5 +43,6 @@
   "nome": "ElevenLabs_2026-12-02T21_26_42_Nenneri - Dynamic Narrator & Character_pvc_s83_sim96_v4.mp3"
  },
  "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
- "inizio": "2026-12-03 00:26"
+ "inizio": "2026-12-03 00:26",
+ "tentativi": 1
 }
