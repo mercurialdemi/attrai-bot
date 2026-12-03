@@ -1,0 +1,72 @@
+{
+ "id": "20261203_204031",
+ "pagina": "attraiseduci",
+ "creato": "2026-12-03 20:40",
+ "stato": "in coda",
+ "titolo": "Video del 03/12 20:40",
+ "sottotitoli": true,
+ "formato": "9:16",
+ "modo": "voce",
+ "enfasi": [],
+ "clip": [
+  {
+   "file": "BQACAgQAAxkDAAISFWsRxacK5hNmVWPvuy-OhrCeHnAjAALTIAACNSuRUMSQjExB0pnzPQQ",
+   "nome": "01_videodue01.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISFmsRxaiAgk7xEgmEuRTPzkJr1sQUAALUIAACNSuRUHDgt2HQ5HWTPQQ",
+   "nome": "02_videodue02.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISF2sRxamnaCnybFtb0uPMgMDpx2ZNAALVIAACNSuRUPZXh1GSPnBZPQQ",
+   "nome": "03_videodue03.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISGGsRxamsDzWJuwXsUIbTZJA_MFduAALWIAACNSuRUBIxz8UcZgKaPQQ",
+   "nome": "04_videodue04.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISGWsRxaofweuXwoxGrf7TxjtOY1bvAALXIAACNSuRUDltPOj_YLj8PQQ",
+   "nome": "05_videodue05.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISGmsRxaqjuFAGDtJsA0gj8BBiZtizAALYIAACNSuRUGO__9N_iTkmPQQ",
+   "nome": "06_videodue06.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISG2sRxauKI0tI0XNt-swR2AthJjvjAALZIAACNSuRUEsvO2Zt9btmPQQ",
+   "nome": "07_videodue07.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISHGsRxau4WJsClkctCPufYG54zAsSAALaIAACNSuRUOzYMWRCzvwKPQQ",
+   "nome": "08_videodue08.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISHWsRxaztBGA_GWZ6Df67PdGBoloiAALbIAACNSuRUCuw39H6uw5iPQQ",
+   "nome": "09_videodue09.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISHmsRxazf7RvqjCAh76AHmwRNIDqTAALcIAACNSuRUPmrMuyhMF7wPQQ",
+   "nome": "10_videodue010.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISH2sRxayz3IPnqI8qVmtGVzQw_hymAALdIAACNSuRUDeyUnulx7CvPQQ",
+   "nome": "11_videodue011.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISIGsRxa26lbNKK6Us4njlYuZLrBSDAALeIAACNSuRUGx8dHnzJ5m9PQQ",
+   "nome": "12_videodue012.mp4"
+  }
+ ],
+ "audio": {
+  "file": "BQACAgQAAxkDAAISIWsRxa0wqmXxzIU2TlQ3zPlpLFrdAALfIAACNSuRUKO1GD13eFX8PQQ",
+  "anteprima": "BQACAgQAAxkDAAISIWsRxa0wqmXxzIU2TlQ3zPlpLFrdAALfIAACNSuRUKO1GD13eFX8PQQ",
+  "nome": "voiceovervideodue.mp3"
+ },
+ "musica": {
+  "file": "BQACAgQAAxkDAAISImsRxa6HbkVmiw-YZV0xnAr0KUiSAALgIAACNSuRUMrwpSEN38S9PQQ",
+  "nome": "The World We Knew (Over and Over).mp3"
+ },
+ "volume_musica": 15,
+ "effetti": []
+}
