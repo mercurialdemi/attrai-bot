@@ -2,7 +2,7 @@
  "id": "20261203_015221",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:52",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "libri al fuoco",
  "sottotitoli": true,
  "formato": "9:16",
@@ -44,8 +44,8 @@
  },
  "inizio": "2026-12-03 19:05",
  "video": {
-  "file": "BQACAgQAAxkDAAIR-GsRZ-D4aMe2Kjll3AVYnbeko9jOAAL0HgACNSuJUNU5sGGbSe8xPQQ",
-  "anteprima": "AAMCBAADGQMAAhH4axFn4Phox7YqOWXcBVidt6Sj2M4AAvQeAAI1K4lQ1TmwYZtJ7zEBAAdtAAM9BA",
+  "file": "BQACAgQAAxkDAAISA2sRvhYAAaRwW-1wbwABRmZlgd48qGoAAqkgAAI1K5FQ1NGFmdTlyAk9BA",
+  "anteprima": "AAMCBAADGQMAAhIDaxG-FgABpHBb7XBvAAFGZmWB3jyoagACqSAAAjUrkVDU0YWZ1OXICQEAB20AAz0E",
   "mb": 5.5
  },
  "parole": [
@@ -320,7 +320,7 @@
    "p": "."
   }
  ],
- "fine": "2026-12-03 13:00",
+ "fine": "2026-12-03 19:08",
  "info": {
   "durata": 26.1,
   "voce": 26.1,
@@ -376,7 +376,14 @@
     "enfasi": false
    }
   ],
-  "avvisi": []
+  "avvisi": [],
+  "effetti": [
+   {
+    "effetto": "fx00.wav",
+    "da": 0.98
+   }
+  ],
+  "musica": true
  },
  "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All'alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall'altra parte della città lui intingeva nuovamente la penna nell'inchiostro Che seccatura Avrebbe dovuto scriverne un altro",
  "enfasi": [
@@ -400,6 +407,14 @@
   {
    "file": "BQACAgQAAxkDAAIR9WsRZK4dCTUIBCg6A3rJmOgK9NGoAALvHgACNSuJUMr3-ls5kOTfPQQ",
    "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav"
+  }
+ ],
+ "effetti_posizioni": [
+  {
+   "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav",
+   "parola": 2,
+   "scena": -1,
+   "volume": 0.8
   }
  ]
 }
