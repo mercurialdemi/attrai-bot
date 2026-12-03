@@ -261,7 +261,7 @@ def modifica_lavoro(campi: dict, files: list) -> str:
             continue
         eff.append({"file": src["file"], "nome": src["nome"], "scena": sc,
                     "offset": max(0.0, min(60.0, float(e.get("offset") or 0))), "continuo": bool(e.get("continuo")),
-                    "volume": max(0.2, min(1.0, float(e.get("volume") or 0.8)))})
+                    "volume": max(0.05, min(1.0, float(e.get("volume") or 0.8)))})
     job["effetti"] = eff
     job.pop("effetti_posizioni", None)
     mus = m.get("musica", "tieni")
@@ -279,6 +279,9 @@ def modifica_lavoro(campi: dict, files: list) -> str:
                      if str(k).isdigit() and float(v) > 0}
     if isinstance(m.get("enfasi"), list):
         job["enfasi"] = [int(x) for x in m["enfasi"] if str(x).isdigit()]
+    if isinstance(m.get("volume_clip"), dict):
+        job["volume_clip"] = {str(int(k)): max(0, min(200, int(v))) for k, v in m["volume_clip"].items()
+                              if str(k).isdigit() and str(v).lstrip("-").isdigit()}
     if isinstance(m.get("con_audio"), list):
         nuovo = sorted(int(x) for x in m["con_audio"] if str(x).isdigit())
         if nuovo != sorted(job.get("clip_con_audio") or []):

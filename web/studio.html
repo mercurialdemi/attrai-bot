@@ -233,7 +233,7 @@ function apriEdit(j){
     else pos.filter(p=>p.nome===e.nome&&p.scena>=0).forEach(p=>eff.push({file:e.file,nome:e.nome,scena:p.scena,offset:0,continuo:!!p.continuo,volume:p.volume||0.8}));
   });
   const tg={};Object.entries(j.taglia||{}).forEach(([k,v])=>tg[k]=v);
-  EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,clip:{},suo:new Set(j.clip_con_audio||[]),vol:j.volume_musica||15,giu:(j.abbassa_musica??30),musDa:j.musica_da_scena||0,nuovi:[]};
+  EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,clip:{},suo:new Set(j.clip_con_audio||[]),volClip:Object.fromEntries(Object.entries(j.volume_clip||{}).map(([k,v])=>[k,+v])),vol:j.volume_musica||15,giu:(j.abbassa_musica??30),musDa:j.musica_da_scena||0,nuovi:[]};
 }
 function editor(j){
   const sc=(j.info||{}).scene||[],E=EDIT,voce=j.modo!=="parlate"&&!!j.audio;
@@ -245,7 +245,9 @@ function editor(j){
       ${voce?`<div class="rw">Accorcia la fine <select data-tg="${i}">${opt([0,0.25,0.5,0.75,1,1.5,2],E.taglia[i]||0,v=>v?"−"+sec(v)+" s":"no")}</select></div>`:""}
       ${fx.map(([e,k])=>`<div class="fx"><span>♪ ${esc(e.nome)}</span> parte a <input type="number" min="0" step="0.1" value="${e.offset}" data-off="${k}"> s
         <select data-cont="${k}"><option value="0"${e.continuo?"":" selected"}>una volta</option><option value="1"${e.continuo?" selected":""}>tutta la scena</option></select>
-        <button class="ib" data-rmfxe="${k}" aria-label="Togli">×</button></div>`).join("")}
+        <button class="ib" data-rmfxe="${k}" aria-label="Togli">×</button>
+        <div class="vol" style="width:100%;margin:0"><label>Volume</label><input type="range" min="5" max="100" step="5" value="${Math.round((e.volume||0.8)*100)}" data-volfx="${k}"><output>${Math.round((e.volume||0.8)*100)}%</output></div></div>`).join("")}
+      ${voce&&E.suo.has(i)?`<div class="vol" style="margin:0"><label>Volume audio della clip</label><input type="range" min="0" max="200" step="10" value="${E.volClip[i]??100}" data-volclip="${i}"><output>${E.volClip[i]??100}%</output></div>`:""}
       ${E.clip[i]?`<div class="fx"><span>🎬 ${esc(E.clip[i].name)}</span> nuova clip <button class="ib" data-rmclip="${i}" aria-label="Annulla">×</button></div>`:""}
       <div class="rw"><button class="btn" data-addfx="${i}">＋ Effetto in questa scena</button>${j.clip.length===sc.length?`<button class="btn" data-clip="${i}">Sostituisci clip</button>`:""}</div></div>`}).join("");
   const mus=E.musica==="togli"?"nessuna":(E.musFile?E.musFile.name:(j.musica?j.musica.nome:"nessuna"));
@@ -285,6 +287,8 @@ $("jobs").onchange=e=>{if(!EDIT)return;const t=e.target;
   if(t.dataset.cont!==undefined)EDIT.effetti[+t.dataset.cont].continuo=t.value==="1";
   if(t.dataset.musda!==undefined)EDIT.musDa=+t.value;};
 $("jobs").oninput=e=>{const t=e.target;if(!EDIT)return;if(t.dataset.volm!==undefined){EDIT.vol=+t.value;t.nextElementSibling.textContent=t.value+"%"}
+  if(t.dataset.volfx!==undefined){EDIT.effetti[+t.dataset.volfx].volume=+t.value/100;t.nextElementSibling.textContent=t.value+"%"}
+  if(t.dataset.volclip!==undefined){EDIT.volClip[t.dataset.volclip]=+t.value;t.nextElementSibling.textContent=t.value+"%"}
   if(t.dataset.giu!==undefined){EDIT.giu=+t.value;t.nextElementSibling.textContent=t.value==="0"?"no":t.value+"%"}};
 $("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.cop!==undefined){copPer=d.cop;$("fcop").click();return}
@@ -305,7 +309,7 @@ $("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");
   if(d.musoff!==undefined){EDIT.musica="togli";EDIT.musFile=null;drawJobs();return}
   if(d.salvaed!==undefined){t.disabled=true;t.textContent="Carico…";
     const fd=new FormData();fd.append("id",EDIT.id);
-    fd.append("modifiche",JSON.stringify({taglia:EDIT.taglia,enfasi:[...EDIT.enfasi],musica:EDIT.musica,volume_musica:EDIT.vol,abbassa_musica:EDIT.giu,con_audio:[...EDIT.suo],musica_da_scena:EDIT.musDa,
+    fd.append("modifiche",JSON.stringify({taglia:EDIT.taglia,enfasi:[...EDIT.enfasi],musica:EDIT.musica,volume_musica:EDIT.vol,abbassa_musica:EDIT.giu,con_audio:[...EDIT.suo],volume_clip:EDIT.volClip,musica_da_scena:EDIT.musDa,
       effetti:EDIT.effetti.map(x=>({file:x.file,nome:x.nome,nuovo:x.nuovo,scena:x.scena,offset:x.offset,continuo:x.continuo,volume:x.volume}))}));
     EDIT.nuovi.forEach((f,i)=>{if(EDIT.effetti.some(x=>x.nuovo===i))fd.append("nuovo_effetto",f,i+"__"+f.name)});
     Object.entries(EDIT.clip).forEach(([i,f])=>fd.append("nuova_clip",f,i+"__"+f.name));

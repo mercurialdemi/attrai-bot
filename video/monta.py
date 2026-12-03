@@ -540,11 +540,13 @@ def _intercala(lavoro: dict, tutte: list, con_audio: set, idx_voce: list, voce: 
             d = max(0.5, c.n / c.fps)
             k = len(ins) // 2
             ins += ["-i", c.path]
+            g = max(0.0, min(2.0, float((lavoro.get("volume_clip") or {}).get(str(i), 100)) / 100))
             if ha_audio(c.path):
                 filtri.append(f"[{k}:a]atrim=0:{d:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=stereo,"
-                              f"apad=whole_dur={d:.3f}[s{n}]")
+                              f"volume={g:.2f},apad=whole_dur={d:.3f}[s{n}]")
             else:
                 filtri.append(f"anullsrc=r=44100:cl=stereo,atrim=0:{d:.3f}[s{n}]")
+            lavoro.setdefault("_senza_voce", []).append((round(t, 3), round(t + d, 3)))
             ws = par_clip.get(str(i)) or []
             for w in ws:
                 parole_fin.append({**w, "start": t + float(w["start"]), "end": t + float(w["end"])})
@@ -600,7 +602,15 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         giu = max(0, min(100, int(lavoro.get("abbassa_musica", 30) if lavoro.get("abbassa_musica") is not None else 30)))
         if con_voce and giu > 0:
             ratio = round(1 + (giu / 100) ** 1.5 * 19, 2)          # 30 -> ~4, 50 -> ~7.7, 100 -> 20
-            filtri.append(f"[mus][chiave]sidechaincompress=threshold=0.03:ratio={ratio}:attack=40:release=600[musd]")
+            # 03/12: la musica scende solo per la voce narrante, non per i suoni delle clip con il loro audio
+            sv = lavoro.get("_senza_voce") or []
+            if sv:
+                quando = "+".join(f"between(t,{a},{b})" for a, b in sv)
+                filtri.append(f"[chiave]volume=0:enable='{quando}'[chiave2]")
+                chiave = "[chiave2]"
+            else:
+                chiave = "[chiave]"
+            filtri.append(f"[mus]{chiave}sidechaincompress=threshold=0.03:ratio={ratio}:attack=40:release=600[musd]")
             mix.append("[musd]")
         elif con_voce:
             filtri.append("[chiave]anullsink")
