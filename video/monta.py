@@ -539,9 +539,15 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,atrim=0:{max(0.5, durata - ms_da / 1000):.2f},"
                       f"volume={vol:.3f},afade=t=in:d=0.6,adelay={ms_da}|{ms_da},"
                       f"afade=t=out:st={fade:.2f}:d=1.5[mus]")
-        if con_voce:   # quando parla la voce la musica scende ancora un po' (ducking)
-            filtri.append("[mus][chiave]sidechaincompress=threshold=0.06:ratio=2.5:attack=40:release=600[musd]")
+        # Gabriele 03/12: quanto scende la musica quando parla la voce lo sceglie lui (0 = non scende, 100 = molto)
+        giu = max(0, min(100, int(lavoro.get("abbassa_musica", 30) if lavoro.get("abbassa_musica") is not None else 30)))
+        if con_voce and giu > 0:
+            ratio = round(1 + (giu / 100) ** 1.5 * 19, 2)          # 30 -> ~4, 50 -> ~7.7, 100 -> 20
+            filtri.append(f"[mus][chiave]sidechaincompress=threshold=0.03:ratio={ratio}:attack=40:release=600[musd]")
             mix.append("[musd]")
+        elif con_voce:
+            filtri.append("[chiave]anullsink")
+            mix.append("[mus]")
         else:
             mix.append("[mus]")
         k += 1

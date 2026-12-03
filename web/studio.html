@@ -140,6 +140,7 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
     </div>
     <div class="list" id="slist"></div>
     <div class="vol" id="volbox" hidden><label for="vmus">Volume musica</label><input type="range" id="vmus" min="3" max="40" value="15"><output id="vout">15%</output></div>
+    <div class="vol" id="giubox" hidden><label for="gmus">Quando parla, la musica scende</label><input type="range" id="gmus" min="0" max="100" step="5" value="30"><output id="gout">30%</output></div>
     <button class="go" id="go">Monta il video</button>
     <div class="err" id="err"></div>
     <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Con ★ segni le scene importanti: durano di più e la camera si avvicina piano. L'effetto sonoro di una clip parte con quella scena, suona una volta e si spegne quando la scena finisce. La musica resta bassa sotto la voce per tutto il video. Hai già il video montato? Caricalo da solo, senza vocale e senza sottotitoli: aggiungo solo musica ed effetti e lo lascio identico. La copertina la salvi a parte e su Instagram la scegli con "Aggiungi dal rullino". Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
@@ -181,7 +182,7 @@ function drawSuoni(){
   const it=[];
   if(copertina) it.push(`<div class="it"><span class="n">▣</span><div style="min-width:0"><b>${esc(copertina.name)}</b><small>Copertina · ${mb(copertina.size)}</small></div><div class="acts"><button class="ib" data-rmc="1" aria-label="Togli">×</button></div></div>`);
   if(musica) it.push(`<div class="it"><span class="n">♫</span><div style="min-width:0"><b>${esc(musica.name)}</b><small>Musica · ${mb(musica.size)}</small></div><div class="acts"><button class="ib" data-rmm="1" aria-label="Togli">×</button></div></div>`);
-  $("slist").innerHTML=it.join(""); $("volbox").hidden=!musica;
+  $("slist").innerHTML=it.join(""); $("volbox").hidden=!musica; $("giubox").hidden=!musica;
 }
 $("dcop").onclick=()=>$("fcopn").click(); $("fcopn").onchange=()=>{const f=$("fcopn").files[0];$("fcopn").value="";if(f&&f.size<19.5e6)copertina=f;drawSuoni()};
 $("slist").onclick=e=>{if(e.target.closest("[data-rmc]"))copertina=null;if(e.target.closest("[data-rmm]"))musica=null;const x=e.target.closest("[data-rmx]");if(x)fx.splice(+x.dataset.rmx,1);drawSuoni()};
@@ -189,6 +190,7 @@ const okAudio=f=>{if(f.size>19.5e6){$("err").textContent=`${f.name} supera i 20 
 $("dmus").onclick=()=>$("fmus").click(); $("fmus").onchange=()=>{const f=$("fmus").files[0];if(f&&okAudio(f))musica=f;$("fmus").value="";drawSuoni()};
 ["dmus"].forEach(id=>$(id).onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$(id).click()}});
 $("vmus").oninput=()=>{$("vout").textContent=$("vmus").value+"%"};
+$("gmus").oninput=()=>{$("gout").textContent=$("gmus").value==="0"?"no":$("gmus").value+"%"};
 function add(list){
   for(const f of list){
     if(f.size>19.5e6){$("err").textContent=`${f.name} supera i 20 MB: esportala più leggera.`;continue}
@@ -208,7 +210,7 @@ $("go").onclick=async()=>{
   const b=$("go");b.disabled=true;b.textContent=`Carico ${files.length+(audio?1:0)+(musica?1:0)+files.filter(f=>f.fx).length} file…`;
   const fd=new FormData();fd.append("pagina",page);fd.append("formato",fmt);fd.append("sottotitoli",$("subs").checked?"1":"0");fd.append("titolo",$("titolo").value);fd.append("modo",modo);fd.append("enfasi",files.map((f,i)=>f.star?i:-1).filter(i=>i>=0).join(","));
   files.forEach((f,i)=>fd.append("clip",f,String(i+1).padStart(2,"0")+"_"+f.name)); if(audio&&modo!=="parlate")fd.append("audio",audio,audio.name);
-  if(musica){fd.append("musica",musica,musica.name);fd.append("volume_musica",$("vmus").value)} files.forEach((f,i)=>{if(f.fx)fd.append("effetto_clip",f.fx,i+"__"+f.fx.name)});
+  if(musica){fd.append("musica",musica,musica.name);fd.append("volume_musica",$("vmus").value);fd.append("abbassa_musica",$("gmus").value)} files.forEach((f,i)=>{if(f.fx)fd.append("effetto_clip",f.fx,i+"__"+f.fx.name)});
   if(copertina)fd.append("copertina",copertina,copertina.name);
   try{const r=await fetch("/api/studio/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.errore||"errore "+r.status);
@@ -228,7 +230,7 @@ function apriEdit(j){
     else pos.filter(p=>p.nome===e.nome&&p.scena>=0).forEach(p=>eff.push({file:e.file,nome:e.nome,scena:p.scena,offset:0,continuo:!!p.continuo,volume:p.volume||0.8}));
   });
   const tg={};Object.entries(j.taglia||{}).forEach(([k,v])=>tg[k]=v);
-  EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,clip:{},vol:j.volume_musica||15,musDa:j.musica_da_scena||0,nuovi:[]};
+  EDIT={id:j.id,n,taglia:tg,enfasi:new Set(j.enfasi||[]),effetti:eff,musica:"tieni",musFile:null,clip:{},vol:j.volume_musica||15,giu:(j.abbassa_musica??30),musDa:j.musica_da_scena||0,nuovi:[]};
 }
 function editor(j){
   const sc=(j.info||{}).scene||[],E=EDIT,voce=j.modo!=="parlate"&&!!j.audio;
@@ -248,7 +250,8 @@ function editor(j){
     <div class="sc"><div class="sch"><b>Musica</b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mus)}</span></div>
       <div class="rw"><button class="btn" data-mus="1">${mus==="nessuna"?"＋ Aggiungi":"Cambia"}</button>${mus!=="nessuna"?`<button class="btn" data-musoff="1">Togli</button>`:""}</div>
       ${mus!=="nessuna"?`<div class="rw">Parte dalla scena <select data-musda="1">${opt(sc.map((_,i)=>i),E.musDa,v=>v+1)}</select></div>
-      <div class="vol"><label>Volume</label><input type="range" min="3" max="40" value="${E.vol}" data-volm="1"><output>${E.vol}%</output></div>`:""}</div>
+      <div class="vol"><label>Volume</label><input type="range" min="3" max="40" value="${E.vol}" data-volm="1"><output>${E.vol}%</output></div>
+      <div class="vol"><label>Quando parla scende</label><input type="range" min="0" max="100" step="5" value="${E.giu}" data-giu="1"><output>${E.giu?E.giu+"%":"no"}</output></div>`:""}</div>
     <button class="go" data-salvaed="${esc(j.id)}">Rimonta con le modifiche</button></div>`;
 }
 function drawJobs(){
@@ -277,7 +280,8 @@ $("jobs").onchange=e=>{if(!EDIT)return;const t=e.target;
   if(t.dataset.off!==undefined)EDIT.effetti[+t.dataset.off].offset=Math.max(0,+t.value||0);
   if(t.dataset.cont!==undefined)EDIT.effetti[+t.dataset.cont].continuo=t.value==="1";
   if(t.dataset.musda!==undefined)EDIT.musDa=+t.value;};
-$("jobs").oninput=e=>{const t=e.target;if(EDIT&&t.dataset.volm!==undefined){EDIT.vol=+t.value;t.nextElementSibling.textContent=t.value+"%"}};
+$("jobs").oninput=e=>{const t=e.target;if(!EDIT)return;if(t.dataset.volm!==undefined){EDIT.vol=+t.value;t.nextElementSibling.textContent=t.value+"%"}
+  if(t.dataset.giu!==undefined){EDIT.giu=+t.value;t.nextElementSibling.textContent=t.value==="0"?"no":t.value+"%"}};
 $("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.cop!==undefined){copPer=d.cop;$("fcop").click();return}
   if(d.savecop!==undefined){t.disabled=true;try{const blob=await (await fetch("/f/"+encodeURIComponent(d.savecop))).blob();const f=new File([blob],d.nome,{type:blob.type||"image/jpeg"});
@@ -296,7 +300,7 @@ $("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");
   if(d.musoff!==undefined){EDIT.musica="togli";EDIT.musFile=null;drawJobs();return}
   if(d.salvaed!==undefined){t.disabled=true;t.textContent="Carico…";
     const fd=new FormData();fd.append("id",EDIT.id);
-    fd.append("modifiche",JSON.stringify({taglia:EDIT.taglia,enfasi:[...EDIT.enfasi],musica:EDIT.musica,volume_musica:EDIT.vol,musica_da_scena:EDIT.musDa,
+    fd.append("modifiche",JSON.stringify({taglia:EDIT.taglia,enfasi:[...EDIT.enfasi],musica:EDIT.musica,volume_musica:EDIT.vol,abbassa_musica:EDIT.giu,musica_da_scena:EDIT.musDa,
       effetti:EDIT.effetti.map(x=>({file:x.file,nome:x.nome,nuovo:x.nuovo,scena:x.scena,offset:x.offset,continuo:x.continuo,volume:x.volume}))}));
     EDIT.nuovi.forEach((f,i)=>{if(EDIT.effetti.some(x=>x.nuovo===i))fd.append("nuovo_effetto",f,i+"__"+f.name)});
     Object.entries(EDIT.clip).forEach(([i,f])=>fd.append("nuova_clip",f,i+"__"+f.name));

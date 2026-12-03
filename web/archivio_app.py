@@ -216,6 +216,7 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
            "musica": musica and {"file": musica["file"], "nome": musica["nome"]},
            "copertina": copertina and {"file": copertina["file"], "nome": copertina["nome"]},
            "volume_musica": max(0, min(60, int(campi.get("volume_musica") or 15))) if str(campi.get("volume_musica") or "15").isdigit() else 15,
+           "abbassa_musica": max(0, min(100, int(campi.get("abbassa_musica")))) if str(campi.get("abbassa_musica") or "").isdigit() else 30,
            "effetti": [{"file": e["file"], "nome": e["nome"], **({"scena": e["scena"]} if "scena" in e else {})}
                        for e in effetti]}
     http.put(f"{API}/repos/{REPO}/contents/studio/{jid}.json", headers=_gh(), json={
@@ -269,6 +270,8 @@ def modifica_lavoro(campi: dict, files: list) -> str:
     elif nuova:
         job["musica"] = {"file": nuova["file"], "nome": nuova["nome"]}
     job["volume_musica"] = max(0, min(60, int(m.get("volume_musica") or job.get("volume_musica") or 15)))
+    if str(m.get("abbassa_musica", "")).isdigit():
+        job["abbassa_musica"] = max(0, min(100, int(m["abbassa_musica"])))
     mds = m.get("musica_da_scena")
     job["musica_da_scena"] = int(mds) if str(mds).isdigit() else None
     job["taglia"] = {str(int(k)): round(max(0.0, min(3.0, float(v))), 2) for k, v in (m.get("taglia") or {}).items()

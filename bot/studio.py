@@ -301,7 +301,8 @@ def _lavora(http: httpx.Client, path: str) -> None:
                   "accento": _accento(job.get("pagina", "")), "parole": parole,
                   "sottotitoli": job.get("sottotitoli", True), "formato": job.get("formato", "9:16"),
                   "modo": job.get("modo", "voce"), "enfasi": job.get("enfasi") or [], "tagli": job.get("tagli") or [],
-                  "musica": musica, "volume_musica": job.get("volume_musica", 15), "effetti": effetti,
+                  "musica": musica, "volume_musica": job.get("volume_musica", 15),
+                  "abbassa_musica": job.get("abbassa_musica", 30), "effetti": effetti,
                   "taglia": job.get("taglia") or {}, "musica_da_scena": job.get("musica_da_scena")}
         (cart / "lavoro.json").write_text(json.dumps(lavoro, ensure_ascii=False), encoding="utf-8")
         def _limite():   # il montaggio non può prendersi la memoria del bot: oltre 1,1 GB si ferma lui, non il bot
