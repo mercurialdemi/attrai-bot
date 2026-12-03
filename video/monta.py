@@ -516,13 +516,14 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         mix.append("[voce]")
     k = 1
     if musica:
-        vol = max(0.0, min(1.0, float(lavoro.get("volume_musica", 15)) / 100))
+        # 03/12 "la musica non si sente": 15% sulla barra = musica udibile ma sotto la voce (prima era quasi muta)
+        vol = max(0.0, min(1.0, float(lavoro.get("volume_musica", 15)) / 100 * 2.4))
         ins += ["-stream_loop", "-1", "-i", musica]
         fade = max(0.0, durata - 1.5)
         filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,atrim=0:{durata:.2f},volume={vol:.3f},"
                       f"afade=t=in:d=0.6,afade=t=out:st={fade:.2f}:d=1.5[mus]")
         if con_voce:   # quando parla la voce la musica scende ancora un po' (ducking)
-            filtri.append("[mus][chiave]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=500[musd]")
+            filtri.append("[mus][chiave]sidechaincompress=threshold=0.06:ratio=2.5:attack=40:release=600[musd]")
             mix.append("[musd]")
         else:
             mix.append("[mus]")
@@ -541,7 +542,11 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         # effetto della clip: suona una volta da inizio scena e si spegne quando la scena finisce (niente "dong" in loop)
         # 03/12: "il fuoco continuava oltre la clip": ogni effetto si spegne quando finisce la scena in cui parte
         fino = None
-        for sc in scene:
+        fs = e.get("fino_scena")
+        if isinstance(fs, int) and 0 <= fs < len(scene):
+            sc = scene[fs]
+            fino = float(sc.get("a") or (float(sc["da"]) + float(sc.get("durata") or 0))) - t
+        for sc in ([] if fino is not None else scene):
             fine_sc = float(sc.get("a") or (float(sc["da"]) + float(sc.get("durata") or 0)))
             if float(sc["da"]) - 0.01 <= t < fine_sc:
                 fino = fine_sc - t
@@ -549,7 +554,7 @@ def mixa_suoni(lavoro: dict, info: dict) -> None:
         t = max(0.0, t + float(e.get("anticipo", 0.0)))
         if t >= durata - 0.2:
             continue
-        ins += ["-i", e["path"]]
+        ins += (["-stream_loop", "-1"] if e.get("continuo") and fino else []) + ["-i", e["path"]]
         ms = int(t * 1000)
         taglio = f"atrim=0:{fino:.2f},afade=t=out:st={max(0.0, fino - 0.3):.2f}:d=0.3," if fino and fino > 0.3 else ""
         filtri.append(f"[{k}:a]aformat=channel_layouts=stereo,{taglio}volume={float(e.get('volume', 0.8)):.2f},"

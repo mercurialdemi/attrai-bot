@@ -186,14 +186,17 @@ def _fotogramma(path: str) -> str | None:
 
 EFFETTI_TOOL = {
     "name": "posiziona_effetti",
-    "description": "Decide dove mettere ogni effetto sonoro nel video.",
+    "description": "Decide su quali scene va ogni effetto sonoro.",
     "input_schema": {"type": "object", "properties": {"posizioni": {"type": "array", "items": {
         "type": "object", "properties": {
             "effetto": {"type": "string", "description": "nome del file dell'effetto, identico"},
-            "parola": {"type": "integer", "description": "indice della parola su cui parte l'effetto, -1 se si usa la scena"},
-            "scena": {"type": "integer", "description": "indice della scena (0 = prima clip) se parte all'inizio di una scena, altrimenti -1"},
+            "scene": {"type": "array", "items": {"type": "integer"},
+                      "description": "indici delle scene (0 = prima clip) in cui si VEDE la cosa che fa quel suono"},
+            "tipo": {"type": "string", "enum": ["ambiente", "colpo"],
+                     "description": "ambiente = suono continuo (fuoco, pioggia, folla): dura tutta la scena; "
+                                    "colpo = suono secco (martello, porta, sparo): una volta a inizio scena"},
             "volume": {"type": "number", "description": "0.3 sottile, 0.6 normale, 0.9 forte"}},
-        "required": ["effetto", "parola", "scena", "volume"], "additionalProperties": False}}},
+        "required": ["effetto", "scene", "tipo", "volume"], "additionalProperties": False}}},
         "required": ["posizioni"], "additionalProperties": False}}
 
 
@@ -217,9 +220,10 @@ def _posiziona_effetti(effetti: list[dict], parole: list[dict], clip: list[str])
         content.append({"type": "text", "text":
             "Voce (indice tra parentesi quadre prima di ogni parola):\n" + (voce or "(nessuna voce)") +
             "\n\nEffetti sonori caricati (nomi dei file): " + ", ".join(nomi) +
-            "\n\nMetti ogni effetto dove ha senso: sulla parola che lo evoca (es. 'bruciarono' -> fuoco) o all'inizio "
-            "della scena che lo mostra (es. un martello -> colpo). Un effetto si può usare più volte se serve davvero, "
-            "ma con misura: mai più di 10 in tutto. Se un effetto non c'entra con niente, non metterlo."})
+            "\n\nMetti ogni effetto SOLO sulle scene in cui si VEDE la cosa che fa quel suono (Gabriele 03/12: il "
+            "fuoco solo dove si vede il rogo, non prima e non dopo). Un suono d'ambiente copre tutta la scena, dal primo "
+            "all'ultimo fotogramma; un colpo suona una volta a inizio scena. Se un effetto non c'entra con nessuna "
+            "scena, non metterlo."})
         r = writer._tool_call("", content, EFFETTI_TOOL, max_tokens=1500)
         per_nome = {e["nome"]: e for e in effetti}
         out = []
@@ -227,8 +231,15 @@ def _posiziona_effetti(effetti: list[dict], parole: list[dict], clip: list[str])
             e = per_nome.get(p.get("effetto"))
             if not e:
                 continue
-            out.append({**e, "parola": int(p.get("parola", -1)), "scena": int(p.get("scena", -1)),
-                        "volume": max(0.2, min(1.0, float(p.get("volume", 0.7))))})
+            sc = sorted({int(x) for x in (p.get("scene") or []) if 0 <= int(x) < len(clip)})
+            vol = max(0.2, min(1.0, float(p.get("volume", 0.7))))
+            while sc:                       # scene di fila = un solo suono continuo, non ripartito a ogni stacco
+                k = 0
+                while k + 1 < len(sc) and sc[k + 1] == sc[k] + 1:
+                    k += 1
+                out.append({**e, "parola": -1, "scena": sc[0], "fino_scena": sc[k], "della_clip": True,
+                            "continuo": p.get("tipo") == "ambiente", "volume": vol})
+                sc = sc[k + 1:]
         if out:
             return out
     except Exception as ex:
