@@ -2,7 +2,7 @@
  "id": "20261203_010514",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:05",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "Libri Al Rogo",
  "sottotitoli": true,
  "formato": "9:16",
@@ -42,5 +42,116 @@
   "anteprima": "BQACAgQAAxkDAAIRkWsQsjo45ff2IxpwUcqUc-IMmCnXAAL1JAACbg-IUF-3c98tAgOaPQQ",
   "nome": "ElevenLabs_2026-12-02T21_26_42_Nenneri - Dynamic Narrator & Character_pvc_s83_sim96_v4.mp3"
  },
- "inizio": "2026-12-03 00:05"
+ "inizio": "2026-12-03 00:05",
+ "video": {
+  "file": "BQACAgQAAxkDAAIRkmsQsuEl9q44v5ygQNAcg8Br1IfqAAL2JAACbg-IUIV9tROckv4sPQQ",
+  "anteprima": "AAMCBAADGQMAAhGSaxCy4SX2rji_nKBA0ByDwGvUh-oAAvYkAAJuD4hQhX21E5yS_iwBAAdtAAM9BA",
+  "mb": 4.7
+ },
+ "fine": "2026-12-03 00:08",
+ "info": {
+  "durata": 25.5,
+  "voce": 25.5,
+  "velocita": 1.0,
+  "scene": [
+   {
+    "da": 0.0,
+    "clip": "clip00.mp4",
+    "da_sec": 0.62,
+    "zoom": 1.0
+   },
+   {
+    "da": 1.7,
+    "clip": "clip01.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 3.4,
+    "clip": "clip02.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 5.03,
+    "clip": "clip03.mp4",
+    "da_sec": 0.42,
+    "zoom": 1.0
+   },
+   {
+    "da": 6.66,
+    "clip": "clip04.mp4",
+    "da_sec": 0.73,
+    "zoom": 1.0
+   },
+   {
+    "da": 8.29,
+    "clip": "clip05.mp4",
+    "da_sec": 0.25,
+    "zoom": 1.0
+   },
+   {
+    "da": 9.24,
+    "clip": "clip06.mp4",
+    "da_sec": 0.75,
+    "zoom": 1.0
+   },
+   {
+    "da": 10.95,
+    "clip": "clip05.mp4",
+    "da_sec": 1.58,
+    "zoom": 1.4
+   },
+   {
+    "da": 12.66,
+    "clip": "clip00.mp4",
+    "da_sec": 2.62,
+    "zoom": 1.4
+   },
+   {
+    "da": 14.49,
+    "clip": "clip03.mp4",
+    "da_sec": 2.21,
+    "zoom": 1.4
+   },
+   {
+    "da": 16.33,
+    "clip": "clip02.mp4",
+    "da_sec": 2.38,
+    "zoom": 1.4
+   },
+   {
+    "da": 18.1,
+    "clip": "clip04.mp4",
+    "da_sec": 2.87,
+    "zoom": 1.4
+   },
+   {
+    "da": 19.86,
+    "clip": "clip01.mp4",
+    "da_sec": 2.96,
+    "zoom": 1.4
+   },
+   {
+    "da": 21.84,
+    "clip": "clip06.mp4",
+    "da_sec": 2.46,
+    "zoom": 1.4
+   },
+   {
+    "da": 23.07,
+    "clip": "clip05.mp4",
+    "da_sec": 3.29,
+    "zoom": 1.4
+   },
+   {
+    "da": 24.3,
+    "clip": "clip06.mp4",
+    "da_sec": 3.71,
+    "zoom": 1.4
+   }
+  ],
+  "avvisi": []
+ },
+ "sottotitoli_testo": "Quella notte bruciarono ogni suo libro ogni pagina ogni singola parola che aveva osato divulgare All alba il sovrano dichiarò finalmente conclusa la vicenda Nel frattempo dall altra parte della città lui intingeva nuovamente la penna nell inchiostro Che seccatura Avrebbe dovuto scriverne un altro"
 }
