@@ -89,7 +89,10 @@ def segmenti_a_tempo(parole: list[dict], totale: float, lunghezze: list[float], 
     cand = []                                       # (tempo del taglio, quanto è "naturale" tagliare lì)
     for a_, b_ in zip(parole, parole[1:]):
         gap = float(b_["start"]) - float(a_["end"])
-        cand.append(((float(a_["end"]) + float(b_["start"])) / 2, min(gap, 0.8)))
+        punt = a_.get("punt") or ""
+        peso = min(gap, 0.8) + (3.0 if any(c in punt for c in ".!?…") else 1.2 if any(c in punt for c in ",;:") else 0)
+        # il taglio cade appena prima che inizi la frase nuova (non a metà della pausa): la scena cambia sulla voce
+        cand.append((max(float(a_["end"]), float(b_["start"]) - 0.08), peso))
     if not cand and audio:
         cand = [(t, 0.5) for t in pause(audio)]
     cand = [c for c in cand if 0.6 < c[0] < totale - 0.6]
@@ -109,7 +112,7 @@ def segmenti_a_tempo(parole: list[dict], totale: float, lunghezze: list[float], 
             c += 4.0
         if d > lunghezze[k] / 0.7:                  # oltre quello che la clip regge anche rallentata
             c += 2.0
-        return c - 2.5 * G[j]                        # premio per tagliare in una pausa vera
+        return 0.6 * c - 2.5 * G[j]                  # conta di più tagliare a fine frase che la durata esatta
 
     dp = [[INF] * C for _ in range(n + 1)]
     da = [[-1] * C for _ in range(n + 1)]

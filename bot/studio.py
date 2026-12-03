@@ -95,7 +95,27 @@ def _trascrivi(audio: Path) -> list[dict]:
         costi._aggiungi("trascrizione video", float(getattr(r, "duration", 0) or 0) / 60 * 0.006 * costi.EURO_PER_DOLLARO)
     except Exception:
         pass
-    return [{"word": w.word, "start": w.start, "end": w.end} for w in (getattr(r, "words", None) or [])]
+    parole = [{"word": w.word, "start": w.start, "end": w.end} for w in (getattr(r, "words", None) or [])]
+    return _punteggiatura(parole, getattr(r, "text", "") or "")
+
+
+def _punteggiatura(parole: list[dict], testo: str) -> list[dict]:
+    """Le parole di Whisper arrivano senza punteggiatura: la si riprende dal testo completo, così i tagli possono
+    cadere a fine frase (punto) o almeno su una virgola (Gabriele 03/12: "non è ben a tempo con il voiceover")."""
+    import re as _re
+    token = _re.findall(r"[\wÀ-ÿ]+[^\s\wÀ-ÿ]*", testo)   # "nell'inchiostro." -> "nell'", "inchiostro."
+    k = 0
+    norm = lambda x: _re.sub(r"[^\wÀ-ÿ]", "", x.lower())
+    for p in parole:
+        w = norm(p["word"])
+        for j in range(k, min(k + 4, len(token))):
+            if norm(token[j]).startswith(w[:4]) or w.startswith(norm(token[j])[:4]):
+                coda = _re.search(r"[.,;:!?…]+$", token[j])
+                if coda:
+                    p["punt"] = coda.group(0)
+                k = j + 1
+                break
+    return parole
 
 
 def _accento(pagina: str) -> str:
@@ -146,6 +166,8 @@ def _lavora(http: httpx.Client, path: str) -> None:
             f"{API}/repos/{config.GITHUB_REPO}/contents/_config/deposito.json", headers=_h(),
             params={"ref": archivio.RAMO}).json()["content"]))["chat"]
         job["video"] = _carica(http, int(chat), uscita)
+        job["parole"] = [{"w": p_["word"], "s": round(p_["start"], 2), "e": round(p_["end"], 2), "p": p_.get("punt", "")}
+                         for p_ in parole][:400]          # per controllare i tagli rispetto alla voce
         job.update(stato="pronto", fine=time.strftime("%Y-%m-%d %H:%M"), info=info,
                    sottotitoli_testo=" ".join(w["word"] for w in parole)[:4000])
         log.info("Studio: video %s pronto (%s s)", job["id"], info.get("durata"))
