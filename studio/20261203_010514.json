@@ -2,7 +2,7 @@
  "id": "20261203_010514",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 01:05",
- "stato": "in coda",
+ "stato": "in lavorazione",
  "titolo": "Libri Al Rogo",
  "sottotitoli": true,
  "formato": "9:16",
@@ -46,5 +46,6 @@
  "enfasi": [
   3,
   4
- ]
+ ],
+ "inizio": "2026-12-03 11:22"
 }
