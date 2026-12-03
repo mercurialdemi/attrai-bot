@@ -1,0 +1,73 @@
+{
+ "id": "20261203_212531",
+ "pagina": "attraiseduci",
+ "creato": "2026-12-03 21:25",
+ "stato": "in coda",
+ "titolo": "Video del 03/12 21:25",
+ "sottotitoli": true,
+ "formato": "9:16",
+ "modo": "voce",
+ "enfasi": [],
+ "clip": [
+  {
+   "file": "BQACAgQAAxkDAAISJmsR0DOc-CHC39URD_E7lYzSvFXGAALzIAACNSuRUMcrxo_AisLtPQQ",
+   "nome": "01_videodue01.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISJ2sR0DQmSf_uF3vpvvm_uL70ExIyAAL0IAACNSuRUFiA1jGOwdrmPQQ",
+   "nome": "02_videodue02.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISKGsR0DQxJ6ZWQNt2R9lJHxAKjNAJAAL1IAACNSuRUAABpD1_l6c8KD0E",
+   "nome": "03_videodue03.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISKWsR0DUmNBwJ8TYZLm3-2PejCokfAAL2IAACNSuRUPzOY0Yr672tPQQ",
+   "nome": "04_videodue04.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISKmsR0DWXITAxVl2b9MJyp3Ty7WGdAAL3IAACNSuRUPJU_4aNtTbePQQ",
+   "nome": "05_videodue05.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISK2sR0DaoLHFDy25fcXbOus906FC4AAL4IAACNSuRUMtZ1kFIxlqxPQQ",
+   "nome": "06_videodue06.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISLGsR0Db8d-ysnRJ1jBlPxP_RvOFVAAL5IAACNSuRUBZWNcAeb-pRPQQ",
+   "nome": "07_videodue07.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISLWsR0DeOViR_dGecW-WdgnYFKqJcAAL6IAACNSuRUB_3HXdyKru7PQQ",
+   "nome": "08_videodue08.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISLmsR0DcSc9ux2b6TDZ9SiY4d0oWwAAL7IAACNSuRUDtTjd-8gIGCPQQ",
+   "nome": "09_videodue09.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISL2sR0DiSpi4z-NUTWyR-OZ18rxd9AAL8IAACNSuRUAt-5NIIYwpRPQQ",
+   "nome": "10_videodue010.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISMGsR0DhAInAgauqnp0Uswi0Z0bf8AAL9IAACNSuRUNplB-bnbiriPQQ",
+   "nome": "11_videodue011.mp4"
+  },
+  {
+   "file": "BQACAgQAAxkDAAISMWsR0DmnyIERw2EltUizVK03zBPYAAL-IAACNSuRUML4F7S2YlXHPQQ",
+   "nome": "12_videodue012.mp4"
+  }
+ ],
+ "audio": {
+  "file": "BQACAgQAAxkDAAISMmsR0DmucKlPNvvx9VJHOlU2v_k_AAL_IAACNSuRUKwwD_VrLDpXPQQ",
+  "anteprima": "BQACAgQAAxkDAAISMmsR0DmucKlPNvvx9VJHOlU2v_k_AAL_IAACNSuRUKwwD_VrLDpXPQQ",
+  "nome": "voiceovervideodue.mp3"
+ },
+ "musica": {
+  "file": "BQACAgQAAxkDAAISM2sR0DpeIjRHwqnPbri__kIP_M9lAAMhAAI1K5FQMERVwh3gMF09BA",
+  "nome": "Locrian Dominant.mp3"
+ },
+ "copertina": null,
+ "volume_musica": 7,
+ "effetti": []
+}
