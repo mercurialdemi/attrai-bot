@@ -2,7 +2,7 @@
  "id": "20261203_221618",
  "pagina": "attraiseduci",
  "creato": "2026-12-03 22:16",
- "stato": "in lavorazione",
+ "stato": "pronto",
  "titolo": "microfono d'epoca",
  "sottotitoli": true,
  "formato": "9:16",
@@ -70,5 +70,679 @@
  "copertina": null,
  "volume_musica": 3,
  "effetti": [],
- "inizio": "2026-12-03 21:16"
+ "inizio": "2026-12-03 21:16",
+ "video": {
+  "file": "BQACAgQAAxkDAAISQ2sR3OrqCulPdpvgafGhB-ob1jz_AAIaIQACNSuRUHsZjCPaS6oRPQQ",
+  "anteprima": "AAMCBAADGQMAAhJDaxHc6uoK6U92m-Bp8aEH6hvWPP8AAhohAAI1K5FQexmMI9pLqhEBAAdtAAM9BA",
+  "mb": 8.2
+ },
+ "parole": [
+  {
+   "w": "Avevano",
+   "s": 0.0,
+   "e": 0.56,
+   "p": ""
+  },
+  {
+   "w": "privato",
+   "s": 0.56,
+   "e": 0.94,
+   "p": ""
+  },
+  {
+   "w": "l'",
+   "s": 0.94,
+   "e": 1.38,
+   "p": ""
+  },
+  {
+   "w": "uomo",
+   "s": 1.38,
+   "e": 1.38,
+   "p": ""
+  },
+  {
+   "w": "delle",
+   "s": 1.38,
+   "e": 1.64,
+   "p": ""
+  },
+  {
+   "w": "qualità",
+   "s": 1.64,
+   "e": 2.1,
+   "p": ""
+  },
+  {
+   "w": "che",
+   "s": 2.1,
+   "e": 2.28,
+   "p": ""
+  },
+  {
+   "w": "un",
+   "s": 2.28,
+   "e": 2.58,
+   "p": ""
+  },
+  {
+   "w": "tempo",
+   "s": 2.58,
+   "e": 2.98,
+   "p": ""
+  },
+  {
+   "w": "ne",
+   "s": 2.98,
+   "e": 3.42,
+   "p": ""
+  },
+  {
+   "w": "definivano",
+   "s": 3.42,
+   "e": 3.86,
+   "p": ""
+  },
+  {
+   "w": "la",
+   "s": 3.86,
+   "e": 4.16,
+   "p": ""
+  },
+  {
+   "w": "mascolinità",
+   "s": 4.16,
+   "e": 4.92,
+   "p": "."
+  },
+  {
+   "w": "Uomini",
+   "s": 5.92,
+   "e": 5.92,
+   "p": ""
+  },
+  {
+   "w": "incapaci",
+   "s": 5.92,
+   "e": 6.58,
+   "p": ""
+  },
+  {
+   "w": "di",
+   "s": 6.58,
+   "e": 6.8,
+   "p": ""
+  },
+  {
+   "w": "accettare",
+   "s": 6.8,
+   "e": 7.14,
+   "p": ""
+  },
+  {
+   "w": "un",
+   "s": 7.14,
+   "e": 7.46,
+   "p": ""
+  },
+  {
+   "w": "rifiuto",
+   "s": 7.46,
+   "e": 7.84,
+   "p": ","
+  },
+  {
+   "w": "disposti",
+   "s": 8.46,
+   "e": 8.74,
+   "p": ""
+  },
+  {
+   "w": "a",
+   "s": 8.74,
+   "e": 8.9,
+   "p": ""
+  },
+  {
+   "w": "sacrificare",
+   "s": 8.9,
+   "e": 9.4,
+   "p": ""
+  },
+  {
+   "w": "la",
+   "s": 9.4,
+   "e": 9.68,
+   "p": ""
+  },
+  {
+   "w": "propria",
+   "s": 9.68,
+   "e": 9.86,
+   "p": ""
+  },
+  {
+   "w": "dignità",
+   "s": 9.86,
+   "e": 10.34,
+   "p": ""
+  },
+  {
+   "w": "pur",
+   "s": 10.34,
+   "e": 10.66,
+   "p": ""
+  },
+  {
+   "w": "di",
+   "s": 10.66,
+   "e": 10.96,
+   "p": ""
+  },
+  {
+   "w": "essere",
+   "s": 10.96,
+   "e": 11.08,
+   "p": ""
+  },
+  {
+   "w": "desiderati",
+   "s": 11.08,
+   "e": 11.8,
+   "p": ","
+  },
+  {
+   "w": "a",
+   "s": 12.24,
+   "e": 12.38,
+   "p": ""
+  },
+  {
+   "w": "scambiare",
+   "s": 12.38,
+   "e": 12.68,
+   "p": ""
+  },
+  {
+   "w": "la",
+   "s": 12.68,
+   "e": 12.94,
+   "p": ""
+  },
+  {
+   "w": "dipendenza",
+   "s": 12.94,
+   "e": 13.42,
+   "p": ""
+  },
+  {
+   "w": "per",
+   "s": 13.42,
+   "e": 13.62,
+   "p": ""
+  },
+  {
+   "w": "amore",
+   "s": 13.62,
+   "e": 13.94,
+   "p": ""
+  },
+  {
+   "w": "e",
+   "s": 13.94,
+   "e": 14.24,
+   "p": ""
+  },
+  {
+   "w": "la",
+   "s": 14.24,
+   "e": 14.52,
+   "p": ""
+  },
+  {
+   "w": "sottomissione",
+   "s": 14.52,
+   "e": 15.08,
+   "p": ""
+  },
+  {
+   "w": "per",
+   "s": 15.08,
+   "e": 15.28,
+   "p": ""
+  },
+  {
+   "w": "rispetto",
+   "s": 15.28,
+   "e": 15.82,
+   "p": "."
+  },
+  {
+   "w": "Fu",
+   "s": 16.56,
+   "e": 16.58,
+   "p": ""
+  },
+  {
+   "w": "in",
+   "s": 16.58,
+   "e": 16.78,
+   "p": ""
+  },
+  {
+   "w": "quell'",
+   "s": 16.78,
+   "e": 17.04,
+   "p": ""
+  },
+  {
+   "w": "epoca",
+   "s": 17.04,
+   "e": 17.38,
+   "p": ""
+  },
+  {
+   "w": "che",
+   "s": 17.38,
+   "e": 17.64,
+   "p": ""
+  },
+  {
+   "w": "il",
+   "s": 17.64,
+   "e": 17.9,
+   "p": ""
+  },
+  {
+   "w": "suo",
+   "s": 17.9,
+   "e": 17.96,
+   "p": ""
+  },
+  {
+   "w": "pensiero",
+   "s": 17.96,
+   "e": 18.46,
+   "p": ""
+  },
+  {
+   "w": "iniziò",
+   "s": 18.46,
+   "e": 18.92,
+   "p": ""
+  },
+  {
+   "w": "a",
+   "s": 18.92,
+   "e": 19.24,
+   "p": ""
+  },
+  {
+   "w": "diffondersi",
+   "s": 19.24,
+   "e": 19.78,
+   "p": ""
+  },
+  {
+   "w": "clandestinamente",
+   "s": 19.78,
+   "e": 20.82,
+   "p": ","
+  },
+  {
+   "w": "di",
+   "s": 21.42,
+   "e": 21.78,
+   "p": ""
+  },
+  {
+   "w": "bocca",
+   "s": 21.78,
+   "e": 21.78,
+   "p": ""
+  },
+  {
+   "w": "in",
+   "s": 21.78,
+   "e": 22.08,
+   "p": ""
+  },
+  {
+   "w": "bocca",
+   "s": 22.08,
+   "e": 22.36,
+   "p": ","
+  },
+  {
+   "w": "tra",
+   "s": 22.72,
+   "e": 22.86,
+   "p": ""
+  },
+  {
+   "w": "uomini",
+   "s": 22.86,
+   "e": 23.2,
+   "p": ""
+  },
+  {
+   "w": "che",
+   "s": 23.2,
+   "e": 23.48,
+   "p": ""
+  },
+  {
+   "w": "iniziavano",
+   "s": 23.48,
+   "e": 23.84,
+   "p": ""
+  },
+  {
+   "w": "a",
+   "s": 23.84,
+   "e": 24.24,
+   "p": ""
+  },
+  {
+   "w": "mettere",
+   "s": 24.24,
+   "e": 24.24,
+   "p": ""
+  },
+  {
+   "w": "in",
+   "s": 24.24,
+   "e": 24.52,
+   "p": ""
+  },
+  {
+   "w": "discussione",
+   "s": 24.52,
+   "e": 25.06,
+   "p": ""
+  },
+  {
+   "w": "ciò",
+   "s": 25.06,
+   "e": 25.24,
+   "p": ""
+  },
+  {
+   "w": "che",
+   "s": 25.24,
+   "e": 25.4,
+   "p": ""
+  },
+  {
+   "w": "avevano",
+   "s": 25.4,
+   "e": 25.7,
+   "p": ""
+  },
+  {
+   "w": "sempre",
+   "s": 25.7,
+   "e": 26.16,
+   "p": ""
+  },
+  {
+   "w": "subito",
+   "s": 26.16,
+   "e": 26.62,
+   "p": "."
+  },
+  {
+   "w": "Il",
+   "s": 26.62,
+   "e": 27.22,
+   "p": ""
+  },
+  {
+   "w": "desiderio",
+   "s": 27.22,
+   "e": 27.78,
+   "p": ""
+  },
+  {
+   "w": "femminile",
+   "s": 27.78,
+   "e": 28.52,
+   "p": ","
+  },
+  {
+   "w": "l'",
+   "s": 28.86,
+   "e": 28.98,
+   "p": ""
+  },
+  {
+   "w": "attrazione",
+   "s": 28.98,
+   "e": 29.64,
+   "p": ","
+  },
+  {
+   "w": "la",
+   "s": 30.16,
+   "e": 30.32,
+   "p": ""
+  },
+  {
+   "w": "seduzione",
+   "s": 30.32,
+   "e": 31.04,
+   "p": "."
+  },
+  {
+   "w": "Le",
+   "s": 31.62,
+   "e": 31.68,
+   "p": ""
+  },
+  {
+   "w": "sue",
+   "s": 31.68,
+   "e": 31.98,
+   "p": ""
+  },
+  {
+   "w": "idee",
+   "s": 31.98,
+   "e": 32.24,
+   "p": ""
+  },
+  {
+   "w": "erano",
+   "s": 32.24,
+   "e": 32.6,
+   "p": ""
+  },
+  {
+   "w": "pericolose",
+   "s": 32.6,
+   "e": 33.38,
+   "p": ","
+  },
+  {
+   "w": "le",
+   "s": 33.8,
+   "e": 33.86,
+   "p": ""
+  },
+  {
+   "w": "donne",
+   "s": 33.86,
+   "e": 34.1,
+   "p": ""
+  },
+  {
+   "w": "volevano",
+   "s": 34.1,
+   "e": 34.5,
+   "p": ""
+  },
+  {
+   "w": "impedirgli",
+   "s": 34.5,
+   "e": 35.14,
+   "p": ""
+  },
+  {
+   "w": "di",
+   "s": 35.14,
+   "e": 35.4,
+   "p": ""
+  },
+  {
+   "w": "parlare",
+   "s": 35.4,
+   "e": 35.86,
+   "p": "."
+  },
+  {
+   "w": "Lui",
+   "s": 36.54,
+   "e": 36.64,
+   "p": ""
+  },
+  {
+   "w": "aveva",
+   "s": 36.64,
+   "e": 37.3,
+   "p": ""
+  },
+  {
+   "w": "appena",
+   "s": 37.3,
+   "e": 37.78,
+   "p": ""
+  },
+  {
+   "w": "iniziato",
+   "s": 37.78,
+   "e": 38.52,
+   "p": "."
+  }
+ ],
+ "fine": "2026-12-03 21:19",
+ "info": {
+  "durata": 38.8,
+  "voce": 38.8,
+  "velocita": 1.0,
+  "scene": [
+   {
+    "da": 0.0,
+    "a": 5.84,
+    "clip": "clip00.mp4",
+    "velocita": 0.82,
+    "testo": "Avevano privato l' uomo delle qualità che un tempo ne definivano la mascolinità.",
+    "enfasi": false
+   },
+   {
+    "da": 5.84,
+    "a": 8.38,
+    "clip": "clip01.mp4",
+    "velocita": 1.0,
+    "testo": "Uomini incapaci di accettare un rifiuto,",
+    "enfasi": false
+   },
+   {
+    "da": 8.38,
+    "a": 12.16,
+    "clip": "clip02.mp4",
+    "velocita": 1.0,
+    "testo": "disposti a sacrificare la propria dignità pur di essere desiderati,",
+    "enfasi": false
+   },
+   {
+    "da": 12.16,
+    "a": 16.48,
+    "clip": "clip03.mp4",
+    "velocita": 1.0,
+    "testo": "a scambiare la dipendenza per amore e la sottomissione per rispetto.",
+    "enfasi": false
+   },
+   {
+    "da": 16.48,
+    "a": 21.34,
+    "clip": "clip04.mp4",
+    "velocita": 0.99,
+    "testo": "Fu in quell' epoca che il suo pensiero iniziò a diffondersi clandestinamente,",
+    "enfasi": false
+   },
+   {
+    "da": 21.34,
+    "a": 22.64,
+    "clip": "clip05.mp4",
+    "velocita": 1.0,
+    "testo": "di bocca in bocca,",
+    "enfasi": false
+   },
+   {
+    "da": 22.64,
+    "a": 26.62,
+    "clip": "clip06.mp4",
+    "velocita": 1.0,
+    "testo": "tra uomini che iniziavano a mettere in discussione ciò che avevano sempre subito.",
+    "enfasi": false
+   },
+   {
+    "da": 26.62,
+    "a": 28.78,
+    "clip": "clip07.mp4",
+    "velocita": 1.0,
+    "testo": "Il desiderio femminile,",
+    "enfasi": false
+   },
+   {
+    "da": 28.78,
+    "a": 31.54,
+    "clip": "clip08.mp4",
+    "velocita": 1.0,
+    "testo": "l' attrazione, la seduzione.",
+    "enfasi": false
+   },
+   {
+    "da": 31.54,
+    "a": 33.72,
+    "clip": "clip09.mp4",
+    "velocita": 1.0,
+    "testo": "Le sue idee erano pericolose,",
+    "enfasi": false
+   },
+   {
+    "da": 33.72,
+    "a": 36.46,
+    "clip": "clip10.mp4",
+    "velocita": 1.0,
+    "testo": "le donne volevano impedirgli di parlare.",
+    "enfasi": false
+   },
+   {
+    "da": 36.46,
+    "a": 38.76,
+    "clip": "clip11.mp4",
+    "velocita": 1.0,
+    "testo": "Lui aveva appena iniziato.",
+    "enfasi": false
+   }
+  ],
+  "avvisi": [],
+  "tagli_voce": [
+   5.84,
+   8.38,
+   12.16,
+   16.48,
+   21.34,
+   22.64,
+   26.62,
+   28.78,
+   31.54,
+   33.72,
+   36.46
+  ],
+  "effetti": [],
+  "musica": true
+ },
+ "sottotitoli_testo": "Avevano privato l'uomo delle qualità che un tempo ne definivano la mascolinità Uomini incapaci di accettare un rifiuto disposti a sacrificare la propria dignità pur di essere desiderati a scambiare la dipendenza per amore e la sottomissione per rispetto Fu in quell'epoca che il suo pensiero iniziò a diffondersi clandestinamente di bocca in bocca tra uomini che iniziavano a mettere in discussione ciò che avevano sempre subito Il desiderio femminile l'attrazione la seduzione Le sue idee erano pericolose le donne volevano impedirgli di parlare Lui aveva appena iniziato"
 }
