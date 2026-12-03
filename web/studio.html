@@ -91,7 +91,7 @@ video.f45{aspect-ratio:4/5}
     </div>
     <button class="go" id="go">Monta il video</button>
     <div class="err" id="err"></div>
-    <p class="note">Clip usate in ordine (01, 02…), una inquadratura ogni 1–2 secondi, zoom solo se le clip non bastano. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
+    <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
   </section>
 
   <section class="card">
@@ -150,11 +150,13 @@ function drawJobs(){
   $("jobs").innerHTML=mine.length?mine.map(j=>{const [c,t]=STATO[j.stato]||["coda",j.stato];const v=j.video;const info=j.info||{};
     return `<div class="job"><div class="jh"><div><b>${esc(j.titolo)}</b><small>${esc(j.creato)} · ${j.clip.length} clip${j.modo==="parlate"?" parlate":j.audio?" + voce":""}${info.durata?` · ${info.durata} s`:""}</small></div><span class="pill ${c}">${t}</span></div>
     ${v?`<video class="${j.formato==="4:5"?"f45":""}" controls playsinline preload="metadata" src="/f/${encodeURIComponent(v.file)}?tipo=mp4"></video>
-      <div class="btns"><button class="btn p" data-save="${esc(v.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}.mp4">Salva nel telefono</button></div>`:""}
+      <div class="btns"><button class="btn p" data-save="${esc(v.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}.mp4">Salva nel telefono</button><button class="btn" data-rimonta="${esc(j.id)}">Rimonta</button></div>`:(j.stato==="errore"?`<div class="btns"><button class="btn" data-rimonta="${esc(j.id)}">Riprova</button></div>`:"")}
     ${(info.avvisi||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join("")}
     ${j.errore?`<div class="err">${esc(j.errore)}</div>`:""}</div>`}).join(""):`<div class="empty">Nessun video per questa pagina. Carica le clip qui sopra.</div>`;
 }
-$("jobs").onclick=async e=>{const b=e.target.closest("[data-save]");if(!b)return;
+$("jobs").onclick=async e=>{const rm=e.target.closest("[data-rimonta]");
+  if(rm){rm.disabled=true;rm.textContent="In coda…";try{const r=await fetch("/api/studio/rimonta",{method:"POST",body:JSON.stringify({id:rm.dataset.rimonta})});if(!r.ok)throw 0;toast("Lo rimonto con le regole nuove");await load()}catch(_){toast("Non riuscito, riprova");rm.disabled=false;rm.textContent="Rimonta"}return}
+  const b=e.target.closest("[data-save]");if(!b)return;
   b.disabled=true;b.textContent="Preparo…";
   try{const blob=await (await fetch("/f/"+encodeURIComponent(b.dataset.save)+"?tipo=mp4")).blob();const f=new File([blob],b.dataset.nome,{type:"video/mp4"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}

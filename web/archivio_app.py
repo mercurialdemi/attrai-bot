@@ -14,6 +14,7 @@ import hmac
 import io
 import json
 import os
+import re
 import threading
 import time
 import zipfile
@@ -349,6 +350,23 @@ class H(BaseHTTPRequestHandler):
                               "text/html; charset=utf-8")
         if not self._ok():
             return self._json({"errore": "accesso"}, 401)
+        if u.path == "/api/studio/rimonta":       # rifà un video con lo Studio aggiornato, senza ricaricare le clip
+            try:
+                jid = re.sub(r"[^0-9_]", "", json.loads(corpo or b"{}").get("id", ""))
+                path = f"studio/{jid}.json"
+                r = http.get(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), params={"ref": RAMO})
+                r.raise_for_status()
+                job = json.loads(base64.b64decode(r.json()["content"]))
+                for k in ("video", "info", "errore", "fine", "inizio"):
+                    job.pop(k, None)
+                job["stato"] = "in coda"
+                http.put(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), json={
+                    "message": f"Studio: rimonta {jid}", "branch": RAMO, "sha": r.json()["sha"],
+                    "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()
+                }).raise_for_status()
+                return self._json({"ok": True})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 400)
         if u.path == "/api/studio/carica":
             try:
                 campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)

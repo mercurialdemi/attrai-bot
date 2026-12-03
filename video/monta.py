@@ -77,6 +77,60 @@ def tagli(path: str, totale: float, minimo: float = 0.8, massimo: float = 2.0) -
     return shots
 
 
+def segmenti_a_tempo(parole: list[dict], totale: float, lunghezze: list[float], audio: str | None = None
+                     ) -> list[tuple[float, float]]:
+    """Gabriele 03/12: le clip vanno A TEMPO con la voce. Con N clip la voce si divide in N pezzi, tagliando nelle
+    pause tra le frasi (mai a metà parola), e ogni clip copre il suo pezzo, nell'ordine dei nomi. I pezzi cercano di
+    durare quanto le clip, ma il taglio giusto (la pausa) conta di più."""
+    n = len(lunghezze)
+    if n <= 1:
+        return [(0.0, totale)]
+    cand = []                                       # (tempo del taglio, quanto è "naturale" tagliare lì)
+    for a_, b_ in zip(parole, parole[1:]):
+        gap = float(b_["start"]) - float(a_["end"])
+        cand.append(((float(a_["end"]) + float(b_["start"])) / 2, min(gap, 0.8)))
+    if not cand and audio:
+        cand = [(t, 0.5) for t in pause(audio)]
+    cand = [c for c in cand if 0.6 < c[0] < totale - 0.6]
+    if len(cand) < n - 1:                           # troppo poche pause: tagli a intervalli regolari
+        return [(totale * i / n, totale * (i + 1) / n) for i in range(n)]
+    somma = sum(lunghezze)
+    target = [totale * L / somma for L in lunghezze]
+    T = [0.0] + [c[0] for c in cand] + [totale]
+    G = [0.0] + [c[1] for c in cand] + [0.0]
+    INF = float("inf")
+    C = len(T)
+
+    def costo(i, j, k):                              # pezzo dal punto i al punto j per la clip k
+        d = T[j] - T[i]
+        c = ((d - target[k]) / max(target[k], 0.5)) ** 2
+        if d < 1.0:
+            c += 4.0
+        if d > lunghezze[k] / 0.7:                  # oltre quello che la clip regge anche rallentata
+            c += 2.0
+        return c - 2.5 * G[j]                        # premio per tagliare in una pausa vera
+
+    dp = [[INF] * C for _ in range(n + 1)]
+    da = [[-1] * C for _ in range(n + 1)]
+    dp[0][0] = 0.0
+    for k in range(n):
+        for j in range(1, C):
+            if k == n - 1 and j != C - 1:
+                continue
+            for i in range(j):
+                if dp[k][i] == INF:
+                    continue
+                v = dp[k][i] + costo(i, j, k)
+                if v < dp[k + 1][j]:
+                    dp[k + 1][j], da[k + 1][j] = v, i
+    j, out = C - 1, []
+    for k in range(n, 0, -1):
+        i = da[k][j]
+        out.append((T[i], T[j]))
+        j = i
+    return out[::-1]
+
+
 def audio_da_clip(clip: list[str], uscita: str) -> str:
     """Modalità "clip già parlate": la voce è quella dentro ogni clip, una dopo l'altra (silenzio se una clip è muta).
     Ogni pezzo dura esattamente quanto il video della sua clip, così labiale e voce restano allineati."""
@@ -185,7 +239,7 @@ def inquadra(f: np.ndarray, W: int, H: int, zoom: float, t: float, cx: float, cy
 
 # ------------------------------------------------------------------ sottotitoli
 
-def blocchi_sottotitoli(parole: list[dict], max_parole: int = 7, max_dur: float = 2.2) -> list[dict]:
+def blocchi_sottotitoli(parole: list[dict], max_parole: int = 5, max_dur: float = 1.8) -> list[dict]:
     """Sottotitoli a frase (stile Semidio, Gabriele 01/12): una frase breve alla volta, si va a capo sulla
     punteggiatura o dopo circa 7 parole."""
     out, cur = [], []
@@ -209,38 +263,40 @@ FONT_SUB = ROOT / "assets" / "montserrat_semibold.ttf"
 
 
 def disegna_sottotitolo(img: np.ndarray, parole: list[str], accento: tuple, W: int, H: int) -> np.ndarray:
-    """Stile Semidio: piccolo, bianco, minuscolo normale, ombra morbida, centrato a metà schermo, max 2 righe."""
+    """Leggibili su qualsiasi sfondo (Gabriele 03/12: "non si leggono bene"): grassetto bianco, contorno nero
+    sottile e ombra morbida, scritti normali come Semidio, al centro un po' sotto la metà, massimo 2 righe."""
     testo = " ".join(parole).strip()
     testo = re.sub(r"\s+([,.!?;:])", r"\1", testo)
-    testo = testo.rstrip(".,;:")                     # il punto finale non si scrive, come nei loro video
+    testo = testo.rstrip(".,;:")
     if not testo:
         return img
-    size = int(W * 0.046)
-    font = ImageFont.truetype(str(FONT_SUB if FONT_SUB.exists() else FONT), size)
+    size = int(W * 0.058)
+    font = ImageFont.truetype(str(FONT), size)
     tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
     righe, cur = [], ""
     for w in testo.split():
         prova = (cur + " " + w).strip()
-        if cur and tmp.textlength(prova, font=font) > W * 0.72:
+        if cur and tmp.textlength(prova, font=font) > W * 0.80:
             righe.append(cur)
             cur = w
         else:
             cur = prova
     righe.append(cur)
-    lh = int(size * 1.22)
-    y0 = int(H * 0.47) - (len(righe) * lh) // 2
+    lh = int(size * 1.2)
+    y0 = int(H * 0.58) - (len(righe) * lh) // 2
+    sw = max(3, size // 14)
     ombra = Image.new("L", (W, H), 0)
     do = ImageDraw.Draw(ombra)
     for i, r in enumerate(righe):
         x = (W - tmp.textlength(r, font=font)) / 2
-        do.text((x, y0 + i * lh + 2), r, font=font, fill=230, stroke_width=3, stroke_fill=230)
-    ombra = ombra.filter(ImageFilter.GaussianBlur(size * 0.18))
+        do.text((x, y0 + i * lh + 4), r, font=font, fill=255, stroke_width=sw * 3, stroke_fill=255)
+    ombra = ombra.filter(ImageFilter.GaussianBlur(size * 0.25))
     pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-    pil.paste((0, 0, 0), (0, 0), ombra.point(lambda v: int(v * 0.85)))
+    pil.paste((0, 0, 0), (0, 0), ombra.point(lambda v: int(v * 0.7)))
     d = ImageDraw.Draw(pil)
     for i, r in enumerate(righe):
         x = (W - d.textlength(r, font=font)) / 2
-        d.text((x, y0 + i * lh), r, font=font, fill=(255, 255, 255))
+        d.text((x, y0 + i * lh), r, font=font, fill=(255, 255, 255), stroke_width=sw, stroke_fill=(0, 0, 0))
     return cv2.cvtColor(np.asarray(pil), cv2.COLOR_RGB2BGR)
 
 
@@ -297,6 +353,51 @@ def monta_parlate(lavoro: dict) -> dict:
     return {"durata": round(t_fine, 1), "voce": round(t_fine, 1), "velocita": 1.0, "scene": scene, "avvisi": []}
 
 
+def monta_a_tempo(lavoro: dict, clips: list, W: int, H: int) -> dict:
+    """Una clip per pezzo di voce, in ordine, intera o quasi: si cambia scena quando cambia la frase."""
+    audio = lavoro["audio"]
+    totale = durata_audio(audio)
+    parole = lavoro.get("parole") or []
+    lunghezze = [max(0.5, c.resto) for c in clips]
+    pezzi = segmenti_a_tempo(parole, totale, lunghezze, audio)
+    accento = tuple(int(lavoro.get("accento", "#D9B46A").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    subs = blocchi_sottotitoli(parole) if lavoro.get("sottotitoli", True) else []
+    cmd = [ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
+           "-i", "-", "-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k", "-shortest",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "1500k", "-bufsize", "3000k",
+           "-pix_fmt", "yuv420p", "-movflags", "+faststart", lavoro["uscita"]]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    scritti, scene, avvisi = 0, [], []
+    try:
+        for c, (a, b) in zip(clips, pezzi):
+            dur = b - a
+            vel = min(1.0, max(0.6, c.resto / dur))        # se il pezzo è più lungo, la clip rallenta (fino a 0,6)
+            i0 = c.prendi(min(c.resto, dur * vel))
+            quanti = int(round(b * FPS)) - scritti
+            fr = c.fotogrammi(i0, quanti, vel)
+            if not fr:
+                continue
+            cx, cy = fr[0].shape[1] / 2, fr[0].shape[0] * 0.33
+            scene.append({"da": round(a, 2), "a": round(b, 2), "clip": Path(c.path).name, "velocita": round(vel, 2)})
+            for j in range(quanti):
+                t = a + j / FPS
+                f = fr[min(len(fr) - 1, int(j / FPS * c.fps * vel))]   # se finisce, resta sull'ultimo fotogramma
+                img = inquadra(f, W, H, 1.0, j / FPS, cx, cy)
+                s_ = next((s for s in subs if s["start"] <= t < s["end"]), None)
+                if s_:
+                    img = disegna_sottotitolo(img, s_["parole"], accento, W, H)
+                p.stdin.write(img.tobytes())
+            scritti += quanti
+    finally:
+        p.stdin.close()
+        p.wait()
+    lenti = [s_ for s_ in scene if s_["velocita"] < 0.8]
+    if lenti:
+        avvisi.append(f"{len(lenti)} clip rallentate molto perché la frase è lunga: con una clip in più per quelle "
+                      "frasi verrebbe più fluido.")
+    return {"durata": round(totale, 1), "voce": round(totale, 1), "velocita": 1.0, "scene": scene, "avvisi": avvisi}
+
+
 def monta(lavoro: dict) -> dict:
     if lavoro.get("modo") == "parlate":
         return monta_parlate(lavoro)
@@ -307,6 +408,8 @@ def monta(lavoro: dict) -> dict:
         raise ValueError("nessuna clip leggibile")
     audio = lavoro.get("audio")
     avvisi = []
+    if audio and len(clips) >= 2 and lavoro.get("a_tempo", True):
+        return monta_a_tempo(lavoro, clips, W, H)
     if audio:
         totale = durata_audio(audio)
         shots = tagli(audio, totale)

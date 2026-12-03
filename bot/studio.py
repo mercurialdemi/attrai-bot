@@ -123,7 +123,7 @@ def _lavora(http: httpx.Client, path: str) -> None:
             sys.path.insert(0, str(config.ROOT))
             from video import monta as _m
             audio = Path(_m.audio_da_clip(clip, str(cart / "voce_clip.wav")))
-        parole = _trascrivi(audio) if audio and job.get("sottotitoli", True) else []
+        parole = _trascrivi(audio) if audio else []   # serve anche senza sottotitoli: i tagli vanno a tempo con la voce
         uscita = cart / f"{job.get('pagina', 'video')}_{job['id']}.mp4"
         lavoro = {"clip": clip, "audio": str(audio) if audio else None, "uscita": str(uscita),
                   "accento": _accento(job.get("pagina", "")), "parole": parole,
