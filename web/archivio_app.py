@@ -200,6 +200,7 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
     audio = next(({**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "audio"), None)
     musica = next(({**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "musica"), None)
     effetti = [{**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "effetto"][:12]
+    copertina = next(({**su_telegram(chat, nome, dati), "nome": nome} for k, nome, dati in files if k == "copertina"), None)
     for k, nome, dati in files:                 # effetto attaccato a una clip: il nome arriva come "3__fuoco.mp3"
         if k == "effetto_clip" and "__" in nome and nome.split("__", 1)[0].isdigit() and len(effetti) < 24:
             n, vero = nome.split("__", 1)
@@ -213,6 +214,7 @@ def nuovo_lavoro(campi: dict, files: list) -> str:
            "sottotitoli": campi.get("sottotitoli", "1") == "1", "formato": "4:5" if campi.get("formato") == "4:5" else "9:16", "modo": "parlate" if campi.get("modo") == "parlate" else "voce", "enfasi": [int(x) for x in (campi.get("enfasi") or "").split(",") if x.strip().isdigit()],
            "clip": [{"file": c["file"], "nome": c["nome"]} for c in clip], "audio": audio,
            "musica": musica and {"file": musica["file"], "nome": musica["nome"]},
+           "copertina": copertina and {"file": copertina["file"], "nome": copertina["nome"]},
            "volume_musica": max(0, min(60, int(campi.get("volume_musica") or 15))) if str(campi.get("volume_musica") or "15").isdigit() else 15,
            "effetti": [{"file": e["file"], "nome": e["nome"], **({"scena": e["scena"]} if "scena" in e else {})}
                        for e in effetti]}
@@ -275,6 +277,30 @@ def modifica_lavoro(campi: dict, files: list) -> str:
         "message": f"Studio: modifica {jid}", "branch": RAMO, "sha": r.json()["sha"],
         "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
     return jid
+
+
+def copertina_lavoro(campi: dict, files: list) -> dict | None:
+    """Gabriele 03/12: copertina del video (per le serie, copertine coerenti). Si salva sulla scheda, senza
+    rimontare: su Instagram si sceglie con 'Aggiungi dal rullino'."""
+    jid = re.sub(r"[^0-9_]", "", campi.get("id", ""))
+    path = f"studio/{jid}.json"
+    r = http.get(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), params={"ref": RAMO})
+    r.raise_for_status()
+    job = json.loads(base64.b64decode(r.json()["content"]))
+    img = next(((nome, dati) for k, nome, dati in files if k == "copertina"), None)
+    if campi.get("togli") == "1":
+        job["copertina"] = None
+    elif img:
+        if len(img[1]) > 19_500_000:
+            raise ValueError("immagine oltre i 20 MB")
+        c = su_telegram(_deposito(), img[0], img[1])
+        job["copertina"] = {"file": c["file"], "nome": img[0]}
+    else:
+        raise ValueError("nessuna immagine")
+    http.put(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), json={
+        "message": f"Studio: copertina {jid}", "branch": RAMO, "sha": r.json()["sha"],
+        "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    return job["copertina"]
 
 
 def leggi_form(tipo: str, corpo: bytes) -> tuple[dict, list]:
@@ -430,6 +456,12 @@ class H(BaseHTTPRequestHandler):
                     "content": base64.b64encode(json.dumps(job, ensure_ascii=False, indent=1).encode()).decode()
                 }).raise_for_status()
                 return self._json({"ok": True})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 400)
+        if u.path == "/api/studio/copertina":
+            try:
+                campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)
+                return self._json({"ok": True, "copertina": copertina_lavoro(campi, files)})
             except Exception as e:
                 return self._json({"errore": str(e)[:200]}, 400)
         if u.path == "/api/studio/modifica":      # pannello Modifica: tagli di fine scena, effetti, musica, enfasi

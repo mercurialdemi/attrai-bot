@@ -74,6 +74,9 @@ video.f45{aspect-ratio:4/5}
 .suoni .drop{padding:12px 8px;font-size:13px}
 .suoni.one{grid-template-columns:1fr}
 [hidden]{display:none!important}
+.cop{display:flex;gap:10px;align-items:center;margin-top:8px}
+.cop img{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
+.cop .btns{margin:0}
 .ed{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .ed .sc{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--raised)}
 .ed .sch{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
@@ -128,12 +131,18 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
         <input type="file" id="fmus" accept="audio/*" hidden></div>
     </div>
     <input type="file" id="fclipfx" accept="audio/*" hidden>
+    <input type="file" id="fcop" accept="image/*" hidden>
     <input type="file" id="fmodfx" accept="audio/*" hidden><input type="file" id="fmodmus" accept="audio/*" hidden>
+    <h3 class="sub">4 · Copertina <small>(facoltativa)</small></h3>
+    <div class="suoni one">
+      <div class="drop" id="dcop" role="button" tabindex="0"><b>＋ Immagine di copertina</b><br><small>per le serie: copertine tutte nello stesso stile</small>
+        <input type="file" id="fcopn" accept="image/*" hidden></div>
+    </div>
     <div class="list" id="slist"></div>
     <div class="vol" id="volbox" hidden><label for="vmus">Volume musica</label><input type="range" id="vmus" min="3" max="40" value="15"><output id="vout">15%</output></div>
     <button class="go" id="go">Monta il video</button>
     <div class="err" id="err"></div>
-    <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Con ★ segni le scene importanti: durano di più e la camera si avvicina piano. L'effetto sonoro di una clip parte con quella scena, suona una volta e si spegne quando la scena finisce. La musica resta bassa sotto la voce per tutto il video. Hai già il video montato? Caricalo da solo, senza vocale e senza sottotitoli: aggiungo solo musica ed effetti e lo lascio identico. Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
+    <p class="note">Una clip per ogni pezzo di voce, in ordine (01, 02…): si cambia scena quando cambia la frase. Con ★ segni le scene importanti: durano di più e la camera si avvicina piano. L'effetto sonoro di una clip parte con quella scena, suona una volta e si spegne quando la scena finisce. La musica resta bassa sotto la voce per tutto il video. Hai già il video montato? Caricalo da solo, senza vocale e senza sottotitoli: aggiungo solo musica ed effetti e lo lascio identico. La copertina la salvi a parte e su Instagram la scegli con "Aggiungi dal rullino". Puoi chiudere la pagina: il video ti aspetta qui sotto.</p>
   </section>
 
   <section class="card">
@@ -144,7 +153,7 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let PAGES=[],page=null,files=[],audio=null,musica=null,fx=[],fmt="9:16",modo="voce",timer=null;
+let PAGES=[],page=null,files=[],audio=null,musica=null,fx=[],copertina=null,fmt="9:16",modo="voce",timer=null;
 try{page=localStorage.getItem("arch_page")}catch(e){}
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function mb(n){return (n/1e6).toFixed(1)+" MB"}
@@ -170,10 +179,12 @@ $("list").onclick=e=>{const u=e.target.closest("[data-up]"),r=e.target.closest("
   if(r)files.splice(+r.dataset.rm,1); if(a)audio=null; drawList()};
 function drawSuoni(){
   const it=[];
+  if(copertina) it.push(`<div class="it"><span class="n">▣</span><div style="min-width:0"><b>${esc(copertina.name)}</b><small>Copertina · ${mb(copertina.size)}</small></div><div class="acts"><button class="ib" data-rmc="1" aria-label="Togli">×</button></div></div>`);
   if(musica) it.push(`<div class="it"><span class="n">♫</span><div style="min-width:0"><b>${esc(musica.name)}</b><small>Musica · ${mb(musica.size)}</small></div><div class="acts"><button class="ib" data-rmm="1" aria-label="Togli">×</button></div></div>`);
   $("slist").innerHTML=it.join(""); $("volbox").hidden=!musica;
 }
-$("slist").onclick=e=>{if(e.target.closest("[data-rmm]"))musica=null;const x=e.target.closest("[data-rmx]");if(x)fx.splice(+x.dataset.rmx,1);drawSuoni()};
+$("dcop").onclick=()=>$("fcopn").click(); $("fcopn").onchange=()=>{const f=$("fcopn").files[0];$("fcopn").value="";if(f&&f.size<19.5e6)copertina=f;drawSuoni()};
+$("slist").onclick=e=>{if(e.target.closest("[data-rmc]"))copertina=null;if(e.target.closest("[data-rmm]"))musica=null;const x=e.target.closest("[data-rmx]");if(x)fx.splice(+x.dataset.rmx,1);drawSuoni()};
 const okAudio=f=>{if(f.size>19.5e6){$("err").textContent=`${f.name} supera i 20 MB.`;return false}return true};
 $("dmus").onclick=()=>$("fmus").click(); $("fmus").onchange=()=>{const f=$("fmus").files[0];if(f&&okAudio(f))musica=f;$("fmus").value="";drawSuoni()};
 ["dmus"].forEach(id=>$(id).onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$(id).click()}});
@@ -198,9 +209,10 @@ $("go").onclick=async()=>{
   const fd=new FormData();fd.append("pagina",page);fd.append("formato",fmt);fd.append("sottotitoli",$("subs").checked?"1":"0");fd.append("titolo",$("titolo").value);fd.append("modo",modo);fd.append("enfasi",files.map((f,i)=>f.star?i:-1).filter(i=>i>=0).join(","));
   files.forEach((f,i)=>fd.append("clip",f,String(i+1).padStart(2,"0")+"_"+f.name)); if(audio&&modo!=="parlate")fd.append("audio",audio,audio.name);
   if(musica){fd.append("musica",musica,musica.name);fd.append("volume_musica",$("vmus").value)} files.forEach((f,i)=>{if(f.fx)fd.append("effetto_clip",f.fx,i+"__"+f.fx.name)});
+  if(copertina)fd.append("copertina",copertina,copertina.name);
   try{const r=await fetch("/api/studio/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.errore||"errore "+r.status);
-    files=[];audio=null;musica=null;fx=[];$("titolo").value="";drawList();drawSuoni();toast("In coda: lo monto io");await load()}
+    files=[];audio=null;musica=null;fx=[];copertina=null;$("titolo").value="";drawList();drawSuoni();toast("In coda: lo monto io");await load()}
   catch(e){$("err").textContent="Non caricato: "+e.message}
   b.disabled=false;b.textContent="Monta il video";
 };
@@ -243,11 +255,17 @@ function drawJobs(){
   $("jobs").innerHTML=mine.length?mine.map(j=>{const [c,t]=STATO[j.stato]||["coda",j.stato];const v=j.video;const info=j.info||{};
     return `<div class="job"><div class="jh"><div><b>${esc(j.titolo)}</b><small>${esc(j.creato)} · ${j.clip.length} clip${j.modo==="parlate"?" parlate":j.audio?" + voce":""}${j.musica?" + musica":""}${(j.effetti||[]).length?` + ${j.effetti.length} effetti`:""}${info.durata?` · ${info.durata} s`:""}</small></div><span class="pill ${c}">${t}</span></div>
     ${v?`<video class="${j.formato==="4:5"?"f45":""}" controls playsinline preload="metadata" src="/f/${encodeURIComponent(v.file)}?tipo=mp4"></video>
-      <div class="btns"><button class="btn p" data-save="${esc(v.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}.mp4">Salva nel telefono</button><button class="btn" data-mod="${esc(j.id)}">${EDIT&&EDIT.id===j.id?"Chiudi modifica":"Modifica"}</button><button class="btn" data-rimonta="${esc(j.id)}">Rimonta</button></div>${EDIT&&EDIT.id===j.id?editor(j):""}`:(j.stato==="errore"?`<div class="btns"><button class="btn" data-rimonta="${esc(j.id)}">Riprova</button></div>`:"")}
+      <div class="btns"><button class="btn p" data-save="${esc(v.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}.mp4">Salva nel telefono</button><button class="btn" data-mod="${esc(j.id)}">${EDIT&&EDIT.id===j.id?"Chiudi modifica":"Modifica"}</button><button class="btn" data-rimonta="${esc(j.id)}">Rimonta</button></div>
+      <div class="cop">${j.copertina?`<img src="/f/${encodeURIComponent(j.copertina.file)}" alt="Copertina">`:""}<div class="btns">${j.copertina?`<button class="btn" data-savecop="${esc(j.copertina.file)}" data-nome="${esc(j.pagina)}_${esc(j.id)}_copertina.jpg">Salva copertina</button>`:""}<button class="btn" data-cop="${esc(j.id)}">${j.copertina?"Cambia copertina":"＋ Copertina"}</button></div></div>
+      ${EDIT&&EDIT.id===j.id?editor(j):""}`:(j.stato==="errore"?`<div class="btns"><button class="btn" data-rimonta="${esc(j.id)}">Riprova</button></div>`:"")}
     ${(info.avvisi||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join("")}
     ${j.errore?`<div class="err">${esc(j.errore)}</div>`:""}</div>`}).join(""):`<div class="empty">Nessun video per questa pagina. Carica le clip qui sopra.</div>`;
 }
 let addPer=-1;
+let copPer=null;
+$("fcop").onchange=async()=>{const f=$("fcop").files[0];$("fcop").value="";if(!f||!copPer)return;
+  const fd=new FormData();fd.append("id",copPer);fd.append("copertina",f,f.name);toast("Carico la copertina…");
+  try{const r=await fetch("/api/studio/copertina",{method:"POST",body:fd});if(!r.ok)throw 0;toast("Copertina salvata");await load()}catch(_){toast("Non riuscito, riprova")}};
 $("fmodfx").onchange=()=>{const f=$("fmodfx").files[0];$("fmodfx").value="";if(!f||!EDIT||addPer<0)return;if(f.size>19.5e6){toast("Supera i 20 MB");return}
   EDIT.nuovi.push(f);EDIT.effetti.push({nuovo:EDIT.nuovi.length-1,nome:f.name,scena:addPer,offset:0,continuo:false,volume:0.8});drawJobs()};
 $("fmodmus").onchange=()=>{const f=$("fmodmus").files[0];$("fmodmus").value="";if(!f||!EDIT)return;if(f.size>19.5e6){toast("Supera i 20 MB");return}EDIT.musFile=f;EDIT.musica="nuova";drawJobs()};
@@ -258,6 +276,11 @@ $("jobs").onchange=e=>{if(!EDIT)return;const t=e.target;
   if(t.dataset.musda!==undefined)EDIT.musDa=+t.value;};
 $("jobs").oninput=e=>{const t=e.target;if(EDIT&&t.dataset.volm!==undefined){EDIT.vol=+t.value;t.nextElementSibling.textContent=t.value+"%"}};
 $("jobs").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.cop!==undefined){copPer=d.cop;$("fcop").click();return}
+  if(d.savecop!==undefined){t.disabled=true;try{const blob=await (await fetch("/f/"+encodeURIComponent(d.savecop))).blob();const f=new File([blob],d.nome,{type:blob.type||"image/jpeg"});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+      else{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
+    catch(err){if(!err||err.name!=="AbortError")toast("Non riuscito, riprova")}t.disabled=false;return}
   if(d.mod!==undefined){if(EDIT&&EDIT.id===d.mod)EDIT=null;else apriEdit(JOBS.find(x=>x.id===d.mod));drawJobs();return}
   if(!EDIT)return;
   if(d.vai!==undefined){const v=t.closest(".job").querySelector("video");if(v){v.currentTime=+d.vai;v.play().catch(()=>{})}return}
