@@ -1,0 +1,29 @@
+{
+ "id": "20261203_134639",
+ "pagina": "attraiseduci",
+ "creato": "2026-12-03 13:46",
+ "stato": "in coda",
+ "titolo": "libri fuoco",
+ "sottotitoli": true,
+ "formato": "9:16",
+ "modo": "voce",
+ "enfasi": [],
+ "clip": [
+  {
+   "file": "BQACAgQAAxkDAAIR82sRZK31al_IsG9FgH1O5crpgwlsAALtHgACNSuJUGFal9Wm1NiRPQQ",
+   "nome": "01_BQACAgQAAxkDAAIR8WsRXmBLvaNj9F2C2E0JT3q9Wcp4AALpHgACNSuJUPjbcNrweX1kPQQ.m4v"
+  }
+ ],
+ "audio": null,
+ "musica": {
+  "file": "BQACAgQAAxkDAAIR9GsRZK7gos3onQgdc21lZBeci3hhAALuHgACNSuJUIlQODm3bOEYPQQ",
+  "nome": "Cathedral_of_Resolve_2026-12-03T004336.mp3"
+ },
+ "volume_musica": 15,
+ "effetti": [
+  {
+   "file": "BQACAgQAAxkDAAIR9WsRZK4dCTUIBCg6A3rJmOgK9NGoAALvHgACNSuJUMr3-ls5kOTfPQQ",
+   "nome": "FIREBurn-Intense_fire_burning-Elevenlabs.wav"
+  }
+ ]
+}
