@@ -242,6 +242,14 @@ def modifica_lavoro(campi: dict, files: list) -> str:
         if k == "nuovo_effetto" and "__" in nome:
             n, vero = nome.split("__", 1)
             nuovi[n] = {**su_telegram(chat, vero, dati), "nome": vero}
+    # Gabriele 03/12: "cambiare semplicemente la clip di una scena": la nuova prende il posto della vecchia,
+    # stessi tagli sulla voce, si rimonta il resto uguale
+    for k, nome, dati in files:
+        if k == "nuova_clip" and "__" in nome and nome.split("__", 1)[0].isdigit():
+            n, vero = nome.split("__", 1)
+            if 0 <= int(n) < len(job.get("clip") or []):
+                c = su_telegram(chat, vero, dati)
+                job["clip"][int(n)] = {"file": c["file"], "nome": vero}
     n_scene = len((job.get("info") or {}).get("scene") or job.get("clip") or [])
     eff = []
     for e in (m.get("effetti") or [])[:30]:
