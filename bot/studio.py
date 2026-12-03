@@ -96,7 +96,52 @@ def _trascrivi(audio: Path) -> list[dict]:
     except Exception:
         pass
     parole = [{"word": w.word, "start": w.start, "end": w.end} for w in (getattr(r, "words", None) or [])]
-    return _punteggiatura(parole, getattr(r, "text", "") or "")
+    parole = _punteggiatura(parole, getattr(r, "text", "") or "")
+    return _correggi(parole)
+
+
+CORREGGI_TOOL = {
+    "name": "parole_corrette",
+    "description": "Le stesse parole, nello stesso numero e ordine, scritte in italiano corretto.",
+    "input_schema": {"type": "object", "properties": {"parole": {"type": "array", "items": {"type": "string"}}},
+                     "required": ["parole"], "additionalProperties": False}}
+
+
+def _correggi(parole: list[dict]) -> list[dict]:
+    """Gabriele 03/12: "nei sottotitoli italiano corretto": accenti (è, perché, più, città), apostrofi (all', un'),
+    maiuscole e punteggiatura. Claude riscrive ogni parola senza cambiarla né spostarla (meno di 1 centesimo)."""
+    if not parole:
+        return parole
+    import re as _re
+    try:
+        from . import writer
+        voce = [p["word"].strip() + (p.get("punt") or "") for p in parole]
+        r = writer._tool_call(
+            "Correggi l'ortografia di una trascrizione automatica in italiano, parola per parola.",
+            [{"type": "text", "text":
+              "Ecco le parole di una voce narrante, una per elemento, in ordine:\n" + json.dumps(voce, ensure_ascii=False) +
+              "\n\nRestituisci ESATTAMENTE lo stesso numero di elementi, nello stesso ordine. Per ogni elemento correggi solo "
+              "la scrittura: accenti (e→è quando è verbo, perche→perché, piu→più, citta→città, po→po'), apostrofi "
+              "(All→All' davanti a vocale se la parola dopo è 'alba': l'apostrofo resta attaccato a questo elemento), "
+              "maiuscole a inizio frase, punteggiatura in fondo all'elemento (virgola, punto, punto di domanda). "
+              "Non cambiare, aggiungere, unire o dividere parole."}],
+            CORREGGI_TOOL, model=config.REVISE_MODEL, max_tokens=4000)
+        nuove = r.get("parole") or []
+        if len(nuove) != len(parole):
+            log.warning("Studio: correzione sottotitoli scartata (%s parole invece di %s)", len(nuove), len(parole))
+            return parole
+        norm = lambda x: _re.sub(r"[^a-zà-ÿ]", "", x.lower().replace("è", "e").replace("é", "e").replace("à", "a")
+                                 .replace("ò", "o").replace("ù", "u").replace("ì", "i"))
+        for p, n in zip(parole, nuove):
+            n = (n or "").strip()
+            if not n or norm(n)[:3] != norm(p["word"])[:3]:      # parola cambiata davvero: si tiene l'originale
+                continue
+            coda = _re.search(r"[.,;:!?…]+$", n)
+            p["word"] = n[:coda.start()] if coda else n
+            p["punt"] = coda.group(0) if coda else ""
+    except Exception as e:
+        log.warning("Studio: correzione sottotitoli non riuscita (%s)", e)
+    return parole
 
 
 def _punteggiatura(parole: list[dict], testo: str) -> list[dict]:

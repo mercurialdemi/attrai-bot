@@ -280,7 +280,9 @@ def blocchi_sottotitoli(parole: list[dict], max_parole: int = 5, max_dur: float 
         if cur and not cur[-1]["word"].endswith(("'", "’")) and (len(cur) >= max_parole or p["end"] - cur[0]["start"] > max_dur or cur[-1]["word"][-1:] in ".?!,;:" or cur[-1].get("punt")):
             out.append({"start": cur[0]["start"], "end": cur[-1]["end"], "parole": [c["word"] for c in cur]})
             cur = []
-        cur.append({"word": w, "start": float(p["start"]), "end": float(p["end"]), "punt": p.get("punt", "")})
+        # 03/12 italiano corretto: dentro il sottotitolo restano virgole, ? e ! (il punto finale si toglie al disegno)
+        cur.append({"word": w + (p.get("punt") or ""), "start": float(p["start"]), "end": float(p["end"]),
+                    "punt": p.get("punt", "")})
     if cur:
         out.append({"start": cur[0]["start"], "end": cur[-1]["end"], "parole": [c["word"] for c in cur]})
     for i in range(len(out) - 1):                     # niente buchi brevi tra un sottotitolo e l'altro
