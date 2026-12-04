@@ -1,31 +1,27 @@
 {
  "giorno": "2026-12-04",
  "post_preparati": 5,
- "slide_totali": 55,
+ "slide_totali": 41,
  "slide_fallite": 0,
  "lavorazione": {
-  "blocchi-ricostruzione-codice": {
-   "totali": 4,
-   "fallite": 0
-  },
-  "testo-su-sfondo-uniforme": {
-   "totali": 19,
-   "fallite": 0
-  },
-  "cta-stile-post": {
-   "totali": 2,
-   "fallite": 0
-  },
-  "blocchi-sfondo-pieno": {
-   "totali": 19,
+  "openai-testo": {
+   "totali": 32,
    "fallite": 0
   },
   "cta-illustrata": {
+   "totali": 4,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
    "totali": 2,
    "fallite": 0
   },
-  "openai-testo": {
-   "totali": 8,
+  "blocchi-ricostruzione-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "foto-sfocata": {
+   "totali": 1,
    "fallite": 0
   },
   "cta-monocolore": {
@@ -33,6 +29,683 @@
    "fallite": 0
   }
  },
- "segnalazioni": [],
- "post_con_problemi": []
+ "segnalazioni": [
+  {
+   "job_id": 61,
+   "testo": "il personaggio viene tagliato dalla scritta",
+   "quando": "2026-12-01T14:31:15+00:00"
+  },
+  {
+   "job_id": 64,
+   "testo": "non tagliarea testa dell'avatar nostro, smettila di farlo. Il box non deve tagliare mai il volto o il nostro omino",
+   "quando": "2026-12-01T16:57:46+00:00"
+  },
+  {
+   "job_id": 65,
+   "testo": "il box Dove vai a mettere il testo non deve coprire il personaggio ok E il Copy deve essere distribuito meglio ok deve essere piacevole all'opera la lettura",
+   "quando": "2026-12-02T16:21:40+00:00"
+  },
+  {
+   "job_id": 68,
+   "testo": "rigenerami solo questa prima immagine che è venuta sbavata ed evita questi errori, rappresenta la scena uguale, cambia solo le frasi traducendo",
+   "quando": "2026-12-04T11:50:20+00:00"
+  }
+ ],
+ "post_con_problemi": [
+  {
+   "job_id": 64,
+   "fonte": "https://www.instagram.com/p/DgYfWr5kreB/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "So I cheated on you. / I already knew.",
+     "testo": "Ti ho\ntradito.\n\nLo sapevo\ngià.",
+     "blocchi": [
+      {
+       "x": 92,
+       "y": 112,
+       "w": 427,
+       "h": 103,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 607,
+       "y": 103,
+       "w": 333,
+       "h": 127,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "openai-testo",
+     "tentativi": 2,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "It only happened once. / I asked you about that night three times. All three times, you looked me in the eye and told me I was imagining things. Count those, too.",
+     "testo": "È successo\nuna volta\nsola.\n\nDi quella sera te l'ho chiesto\ntre volte. E tutte e tre le volte\nmi hai guardato negli occhi\ne mi hai detto che me l'ero immaginato.\nAllora conta anche quelle.",
+     "blocchi": [
+      {
+       "x": 98,
+       "y": 117,
+       "w": 280,
+       "h": 147,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 446,
+       "y": 103,
+       "w": 500,
+       "h": 195,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "You know how lonely I've been. / Yeah. I was lonely in the same marriage. And every night I came home, you knew exactly where I'd been.",
+     "testo": "Lo sai quanto\nmi sono\nsentita sola.\n\nSì. Ero solo anch'io,\nnello stesso matrimonio.\nMa ogni sera, quando tornavo a casa,\nsapevi benissimo\ndov'ero stato.",
+     "blocchi": [
+      {
+       "x": 85,
+       "y": 132,
+       "w": 293,
+       "h": 141,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 452,
+       "y": 83,
+       "w": 482,
+       "h": 190,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Aren't you going to call him? / What would I ask him? I remember who stood beside me and made a promise. She's sitting right here.",
+     "testo": "Non vuoi\nchiamarlo?\n\nPer chiedergli cosa?\nLa promessa non me l'ha fatta lui.\nMe l'ha fatta chi stava al mio fianco.\nEd è seduta qui.",
+     "blocchi": [
+      {
+       "x": 92,
+       "y": 117,
+       "w": 262,
+       "h": 156,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 433,
+       "y": 93,
+       "w": 507,
+       "h": 185,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "I'll give you my password. You can check my phone whenever you want. / I can already picture myself awake at two in the morning, scrolling through your messages while you sleep. I don't want that life.",
+     "testo": "Ti do la\npassword. Puoi\ncontrollarmi il telefono\nquando vuoi.\n\nMi vedo già\nalle due di notte, sveglio,\na scorrere i tuoi messaggi\nmentre dormi. Non è la vita\nche voglio.",
+     "blocchi": [
+      {
+       "x": 85,
+       "y": 112,
+       "w": 336,
+       "h": 181,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 500,
+       "y": 83,
+       "w": 440,
+       "h": 215,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Men, before you ask for every detail, ask yourself one question. \"What answer would actually change my decision?\" If you need a fact to decide what to do, ask for it. If you already know you're leaving, you can put the phone down. You have enough to make your own call.",
+     "testo": "Prima di pretendere ogni dettaglio,\nfatti una domanda sola.\n\n\"Quale risposta cambierebbe\ndavvero la mia decisione?\"\n\nSe ti serve un fatto per decidere cosa fare, chiedilo.\nSe sai già che te ne vai, posa il telefono.\nQuello che sai ti basta per decidere da solo.",
+     "blocchi": [
+      {
+       "x": 128,
+       "y": 39,
+       "w": 745,
+       "h": 83,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 98,
+       "y": 137,
+       "w": 806,
+       "h": 132,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 92,
+       "y": 273,
+       "w": 836,
+       "h": 132,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Wait. Those are my bags. You packed them before you picked me up? / Yeah. I knew on the drive over. I wanted you to hear it from me. We're done. I want you out of my house.",
+     "testo": "Aspetta. Quelle sono le mie\nborse. Le hai preparate\nprima di venirmi\na prendere?\n\nSì. Lo sapevo già mentre\nvenivo da te. Volevo che lo\nsentissi da me. È finita.\nTi voglio fuori da casa mia.",
+     "blocchi": [
+      {
+       "x": 79,
+       "y": 73,
+       "w": 391,
+       "h": 132,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 494,
+       "y": 54,
+       "w": 440,
+       "h": 151,
+       "carattere": "normale",
+       "colore": "#111111",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "cta-illustrata",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "Il problema non è sapere\ncon chi, dove e quante volte.\nÈ quanto di te lasci lì\nper saperlo.\n\nUn uomo che sa il suo valore,\nnon litiga con qualcuno\nche gli ha appena mostrato\nchi è veramente...\n\nSeguici: se credi che il rispetto\ndi se stessi vuol dire\nandarsene in silenzio",
+     "blocchi": []
+    }
+   ],
+   "concetto": "In macchina lei gli confessa di averlo tradito, e lui risponde che lo sapeva già. Ogni scusa che lei tira fuori (è successo una volta sola, mi sentivo sola, chiamalo, ti do la password) si scontra con la calma di un uomo che ha già deciso. Non pretende dettagli: si chiede solo quale risposta cambierebbe davvero la sua decisione. Quando arrivano a casa, le borse di lei sono già pronte sulla porta. Il tono è asciutto e tagliente, quello di un uomo che ha il controllo della situazione e del proprio rispetto.",
+   "descrizione": "Lo sapeva già. Per questo non alza la voce, non chiede con chi, non le strappa il telefono di mano.\n\nForse tu hai fatto il contrario. Hai voluto sapere l'ora, il posto, il nome, i messaggi. Ti sei detto che ti serviva per capire, e intanto ogni dettaglio diventava un film da rivedere alle tre di notte, con lei che dorme nella stanza accanto e tu sveglio a ricostruire una serata in cui non c'eri.\n\nShirley Glass, psicologa che ha passato decenni a lavorare con coppie dopo un tradimento, sosteneva che le domande di chi è stato tradito hanno senso dentro un progetto di ricostruzione: servono a ridisegnare insieme una mappa della fiducia. Fuori da quel progetto diventano solo benzina. Susan Nolen-Hoeksema, psicologa di Yale, ha mostrato per anni che rimuginare non produce soluzioni: allunga e appesantisce il malessere, perché la mente gira sempre sullo stesso punto senza uscirne. Tradotto: se hai già deciso di andartene, i dettagli non ti aiutano a decidere. Ti tengono legato a lei per altri mesi, con la scusa della verità.\n\nGuarda le frasi di lei nel fumetto. \"Mi sentivo sola.\" \"Non vuoi chiamarlo?\" \"Ti do la password.\" Sono tre modi di spostare il centro: sulla tua colpa, su un altro uomo, sul controllo. Lui le rifiuta tutte e tre, senza rabbia. La promessa l'ha fatta lei, e lei è seduta lì davanti.\n\nNon è colpa tua se sei stato tradito. Ma è una tua responsabilità non trasformare la tua vita in un'indagine sulla sua. Puoi passare un anno a fare il guardiano del suo telefono. Oppure farti una domanda sola: quale risposta cambierebbe la mia decisione? Una strada costa una conversazione dura. L'altra, il rispetto che hai di te.\n\nLe borse pronte prima di andarla a prendere non sono freddezza. Sono un uomo che ha smesso di aspettare il permesso per difendersi.\n\nSei d'accordo con il post?\n\n#resetrelazionale #tradimento #separazione #finediunamore #crescitapersonaleuomo",
+   "segnalazioni": [
+    "non tagliarea testa dell'avatar nostro, smettila di farlo. Il box non deve tagliare mai il volto o il nostro omino"
+   ]
+  },
+  {
+   "job_id": 65,
+   "fonte": "https://www.instagram.com/p/DfsHhMcm0-7/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"I'm happy with you\"\nBut you left.",
+     "testo": "Ma te ne sei andata.\n\n\"Con te sono felice\"",
+     "blocchi": [
+      {
+       "x": 663,
+       "y": 559,
+       "w": 231,
+       "h": 29,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 159,
+       "y": 615,
+       "w": 382,
+       "h": 32,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"I've never been treated so well\"\nBut you left.",
+     "testo": "Ma te ne sei andata.\n\n\"Nessuno mi ha mai trattata così bene\"",
+     "blocchi": [
+      {
+       "x": 663,
+       "y": 559,
+       "w": 231,
+       "h": 29,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 89,
+       "y": 615,
+       "w": 591,
+       "h": 32,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"You're mine forever\"\nBut you left.",
+     "testo": "Ma te ne sei andata.\n\n\"Sei mio per sempre\"",
+     "blocchi": [
+      {
+       "x": 663,
+       "y": 559,
+       "w": 231,
+       "h": 29,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 165,
+       "y": 615,
+       "w": 393,
+       "h": 32,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"You're my everything\"\nBut you left.",
+     "testo": "Ma te ne sei andata.\n\n\"Sei tutto per me\"",
+     "blocchi": [
+      {
+       "x": 663,
+       "y": 559,
+       "w": 231,
+       "h": 29,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 146,
+       "y": 615,
+       "w": 428,
+       "h": 32,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"I feel safe with you\"\nBut you left.",
+     "testo": "Ma te ne sei andata.\n\n\"Con te mi sento al sicuro\"",
+     "blocchi": [
+      {
+       "x": 663,
+       "y": 559,
+       "w": 231,
+       "h": 29,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 171,
+       "y": 615,
+       "w": 378,
+       "h": 32,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "I planned my future with you but you left...",
+     "testo": "Ti avevo messa al centro del mio futuro.\nE te ne sei andata...",
+     "blocchi": [
+      {
+       "x": 256,
+       "y": 550,
+       "w": 611,
+       "h": 70,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "cta-illustrata",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "C'è un motivo preciso\nse rileggi ogni frase che ti ha detto:\ncerchi lì dentro una risposta\nche sta da un'altra parte.\n\nNon hai trovato questa pagina per caso.\n\nSeguici prima di dimenticarti di noi.",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Una persona ripete le frasi d'amore che l'altra gli diceva: 'con te sono felice', 'nessuno mi ha mai trattata così bene', 'sei mio per sempre', 'sei tutto per me', 'con te mi sento al sicuro'. Dopo ogni frase arriva la stessa risposta secca: ma te ne sei andata. Alla fine: avevo costruito il mio futuro con te, e tu te ne sei andata. Il registro è malinconico e amaro, mette a confronto le promesse con l'abbandono.",
+   "descrizione": "Ogni frase che ti ha detto era vera. Ed è proprio questo che ti tiene sveglio, non una bugia.\n\nCon una bugia sapresti cosa fare: rabbia, porta chiusa, avanti. Invece ripensi a \"con te mi sento al sicuro\", detto sul divano una domenica sera, e sai che in quel momento lo pensava davvero. Così cerchi il giorno preciso in cui quella frase ha smesso di valere, e ogni notte ne trovi uno diverso.\n\nQuelle parole non erano promesse. Erano fotografie di come si sentiva con te in quel momento. Tu le hai lette come un contratto, lei le diceva come si racconta il tempo che fa fuori. Ted Huston, all'Università del Texas, ha seguito per anni delle coppie a partire dal matrimonio: le unioni che finivano non erano quelle che litigavano di più, ma quelle in cui l'affetto e il trasporto dei primi tempi calavano piano, senza scenate. Nessuno dei due se ne accorgeva finché non era tardi.\n\nIl trasporto cala quando cambia l'uomo che lo accendeva. Lei si sentiva al sicuro con uno che aveva una direzione sua. Poi, giorno dopo giorno, quell'uomo ha messo lei al centro del suo futuro: i suoi umori, i suoi programmi, i suoi silenzi da decifrare. E una donna che diventa il centro di tutto smette di sentirsi protetta e comincia a sentirsi responsabile di te. Probabilmente ti amava ancora. Non era più attratta. Sono due cose diverse, e si resta per la seconda.\n\nNon è colpa tua se le hai creduto. Ma è una tua responsabilità smettere di rileggere quelle frasi come se dentro ci fosse la risposta. La risposta sta nell'uomo che eri diventato mentre lei te le diceva sempre meno spesso.\n\nPuoi continuare a fare l'inventario delle sue parole. Oppure rimettere al centro del tuo futuro l'unica persona che non può andarsene: tu.\n\nSei d'accordo con il post?\n\n#resetrelazionale #finediunamore #superareunarottura #amoreeattrazione #crescitapersonaleuomo",
+   "segnalazioni": [
+    "il box Dove vai a mettere il testo non deve coprire il personaggio ok E il Copy deve essere distribuito meglio ok deve essere piacevole all'opera la lettura"
+   ]
+  },
+  {
+   "job_id": 68,
+   "fonte": "https://www.instagram.com/p/DgfqQtlk48c/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "foto-sfocata",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "WTF?\nOh shit.",
+     "testo": "Ma che caz*o…?\n\nOh, mer*a.",
+     "blocchi": [
+      {
+       "x": 660,
+       "y": 291,
+       "w": 150,
+       "h": 30,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 262,
+       "y": 493,
+       "w": 150,
+       "h": 32,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "I'm so sorry.\nLet me explain.\nThere's nothing left to explain.",
+     "testo": "Scusami, ti prego.\nFammi spiegare.\n\nNon c'è niente\nda spiegare.",
+     "blocchi": [
+      {
+       "x": 144,
+       "y": 388,
+       "w": 286,
+       "h": 68,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 552,
+       "y": 293,
+       "w": 285,
+       "h": 70,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Please, just give me one chance.\nYou had my trust. Wasn't that enough?",
+     "testo": "Ti prego, dammi solo\nun'altra possibilità.\n\nAvevi la mia fiducia.\nNon ti bastava?",
+     "blocchi": [
+      {
+       "x": 94,
+       "y": 391,
+       "w": 364,
+       "h": 64,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 521,
+       "y": 298,
+       "w": 382,
+       "h": 72,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Please don't do this.\nYou made your choice. Now live with it.",
+     "testo": "Ti prego,\nnon farlo.\n\nHai fatto la tua scelta.\nAdesso tienitela.",
+     "blocchi": [
+      {
+       "x": 101,
+       "y": 403,
+       "w": 281,
+       "h": 64,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 446,
+       "y": 330,
+       "w": 424,
+       "h": 66,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "He didn't argue.\nHe didn't ask questions.\nHe just handed her the bag and pointed towards the door.\n\nBecause once trust is broken, some things can't be fixed with apologies.",
+     "testo": "Non ha discusso.\nNon ha fatto domande.\nLe ha messo in mano la borsa\ne le ha indicato la porta.\n\nPerché quando la fiducia si spezza,\ncerte cose\nle scuse non le aggiustano.",
+     "blocchi": [
+      {
+       "x": 162,
+       "y": 145,
+       "w": 583,
+       "h": 148,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 162,
+       "y": 307,
+       "w": 583,
+       "h": 70,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "She walked out crying.\nHe closed the gate without a word.\n\n\"Because betrayal deserves silence, not another chance.\"",
+     "testo": "È uscita in lacrime.\nLui ha chiuso il cancello senza una parola.\n\n\"Perché al tradimento si risponde col silenzio,\nnon con un'altra possibilità.\"",
+     "blocchi": [
+      {
+       "x": 171,
+       "y": 168,
+       "w": 660,
+       "h": 72,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 195,
+       "y": 257,
+       "w": 592,
+       "h": 75,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "cta-monocolore",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "C'è un motivo preciso\nper cui lui non ha chiesto spiegazioni:\nogni scusa ascoltata a caldo\nti convince a restare\ndove il rispetto non c'è più.\n\nNon sei arrivato qui per caso.\n\nSe questi contenuti ti parlano,\nseguici prima di dimenticarti di noi.",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Un uomo rientra e trova la sua donna a letto con un altro. Lei piange, chiede scusa e vuole spiegare, ma lui non urla e non fa domande: le dà la borsa e le indica la porta. Il messaggio è che quando la fiducia si rompe le scuse non bastano, e a un tradimento si risponde col silenzio, non con un'altra possibilità. Il tono è drammatico, freddo e orgoglioso, da rivalsa maschile.",
+   "descrizione": "Un tradimento si decide due volte. La prima volta lo decide lei. La seconda volta tocca a te.\n\nSei in piedi in mezzo alla stanza, il suo telefono ancora acceso sul tavolo, e dentro di te si alzano due voci. Una vuole urlare. L'altra è più subdola: vuole capire, sistemare in fretta, perché l'idea della casa vuota stasera fa più paura di quello che hai appena visto. In quei minuti non rischi di perdere lei. Rischi di perdere la stima che hai di te.\n\nOgni spiegazione che ascolti a caldo arriva dopo la scelta. Prima si agisce, poi si costruisce il racconto: un periodo difficile, ti sentivi trascurata, non contava niente. Quel racconto serve a lei, per non dover portare da sola il peso di ciò che ha fatto. A te non serve a niente.\n\nNel 2010 Laura Luchies ed Eli Finkel hanno studiato cosa succede a chi perdona, anche in coppie sposate seguite per anni. Quando il partner aveva riparato davvero, con i fatti e nel tempo, il perdono rafforzava chi lo concedeva. Quando la riparazione mancava, chi perdonava ne usciva con meno rispetto per se stesso e un'idea più confusa di chi fosse. L'hanno chiamato effetto zerbino. Tradotto: le lacrime e le promesse di una sera non sono riparazione, e se rientri per quelle ti svegli ogni mattina sapendo di aver comprato la pace con la tua dignità.\n\nRestare in silenzio, allora, non serve a punirla. Ti evita di firmare un accordo nel momento in cui sei più debole. La paura della casa vuota, delle domeniche, di ricominciare a quarant'anni è vera e pesa. Ma non può diventare il criterio con cui decidi chi resta nella tua vita.\n\nNon è colpa tua se lei ha scelto qualcun altro. Ma è una tua responsabilità quello che accetti dopo. Puoi passare i prossimi mesi a fare l'investigatore in casa tua, controllando orari e telefoni. Oppure chiudere quella porta una volta sola. La prima strada costa anni. La seconda, una notte che non dimenticherai.\n\nChi perdona tutto non è buono. Ha solo insegnato a qualcuno quanto poco gli costa tradirlo.\n\nSei d'accordo con il post?\n\n#tradimento #rispettodise #fiducia #finediunamore #crescitapersonaleuomo",
+   "segnalazioni": [
+    "rigenerami solo questa prima immagine che è venuta sbavata ed evita questi errori, rappresenta la scena uguale, cambia solo le frasi traducendo"
+   ]
+  }
+ ]
 }
