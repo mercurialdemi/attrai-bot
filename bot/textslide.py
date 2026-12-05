@@ -804,7 +804,8 @@ def background(img: Image.Image, lay: Layout) -> Image.Image:
     return _clean(img, lay)
 
 
-def render(img: Image.Image, lay: Layout, text: str, placements: list | None = None) -> Image.Image:
+def render(img: Image.Image, lay: Layout, text: str, placements: list | None = None,
+           max_frac: float = 0.84) -> Image.Image:
     """Scrive il testo. Se `placements` è una lista, ci aggiunge (riga, x, y, corpo, peso, colore) per il file Canva."""
     out = background(img, lay)
     text = graffe_doppie(text).replace("{{", "").replace("}}", "")     # niente graffe stampate sulla slide
@@ -816,7 +817,7 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
     draw = _DrawEmoji(draw_img, mappa) if mappa else draw_img
     minimo = int(W * MIN_CORPO)
     size = max(lay.size, minimo)
-    max_h = H * 0.84
+    max_h = H * max_frac
     largo = lay.width
     while True:
         font = _font(lay.weight, size)

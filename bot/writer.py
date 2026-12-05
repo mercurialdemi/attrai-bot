@@ -142,7 +142,9 @@ CAPTION_TOOL = {
                                "indicato nel messaggio (cambia da un post all'altro: Gabriele 20/11), legato a QUESTO post "
                                "e alla cosa concreta di cui parla (mai 'scena' se non c'è una scena). Chi legge deve sentire che la "
                                "CTA è la naturale conclusione del post, non un testo incollato. Mai partire dalle CTA delle "
-                               "descrizioni. Righe corte con a capo. Niente emoji. Titolo del manuale sempre tra virgolette \"...\".",
+                               "descrizioni. Righe corte con a capo. Niente emoji. Titolo del manuale sempre tra virgolette \"...\". "
+                               "LUNGHEZZA (Gabriele 05/12: la CTA non deve mai occupare troppo spazio): al massimo 40 parole "
+                               "in tutto, in 2-3 paragrafi brevi; meglio corta e forte che lunga.",
             },
             "slide_cta": {
                 "type": "array",

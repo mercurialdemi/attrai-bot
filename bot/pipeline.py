@@ -94,7 +94,7 @@ def styled_cta_slide(post: dict, jdir: Path) -> tuple[Path, dict] | None:
     if post.get("_cta_piu_piccola"):
         lay.size = int(lay.size * 0.8)
     placements: list = []
-    img = textslide.render(original, lay, text, placements)
+    img = textslide.render(original, lay, text, placements, max_frac=0.62)   # la CTA mai oltre ~2/3 della slide
     out = jdir / "cta_stile_post.jpg"
     img.save(out, "JPEG", quality=95, subsampling=0)
     bg = jdir / "sfondo_cta_stile_post.jpg"
@@ -251,7 +251,7 @@ def apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path
     return paths, failed
 
 
-CTA_MAX_PAROLE = 60
+CTA_MAX_PAROLE = 45
 
 
 def _accorcia_cta(post: dict) -> None:
