@@ -137,8 +137,9 @@ CAPTION_TOOL = {
                 "description": "Testo della NOSTRA slide finale di CTA (c'è in OGNI post, anche 'segui la pagina'), scritto "
                                "poi con lo stesso stile grafico delle altre slide. Base: per un manuale, il MODELLO CTA SCRITTO DA "
                                "GABRIELE per quel manuale più coerente con questo post (se mancano, i TESTI DELLE NOSTRE SLIDE "
-                               "CTA di quel manuale); per 'segui la pagina', i nostri testi 'segui'. Tieni la sua leva, la sua chiusura e la "
-                               "parola da commentare IDENTICHE. RISCRIVI invece l'aggancio iniziale con lo STILE DI AGGANCIO "
+                               "CTA di quel manuale); per 'segui la pagina', i nostri testi 'segui'. Tieni IDENTICI il titolo del manuale e la "
+                               "parola da commentare; tutto il resto riscrivilo seguendo COME SCRIVERE LA SLIDE CTA FINALE "
+                               "(dolore forte, falsa credenza distrutta, cosa cambia per lui, chiusura secca). Aggancio con lo STILE DI AGGANCIO "
                                "indicato nel messaggio (cambia da un post all'altro: Gabriele 20/11), legato a QUESTO post "
                                "e alla cosa concreta di cui parla (mai 'scena' se non c'è una scena). Chi legge deve sentire che la "
                                "CTA è la naturale conclusione del post, non un testo incollato. Mai partire dalle CTA delle "
@@ -622,6 +623,32 @@ AGGANCI_CTA = {   # Gabriele 20/11: "non possiamo usare sempre gli stessi stili 
 }
 
 
+CTA_CHE_VENDE = (   # Gabriele 06/12: "le ultime CTA fanno schifo: non arrivano come dolore forte e non sono persuasive"
+    "COME SCRIVERE LA SLIDE CTA FINALE (testo_slide_finale), regola fissa:\n"
+    "1. DOLORE, prima riga: colpisci il lettore in seconda persona con il dolore preciso che il post ha appena "
+    "toccato, concreto e scomodo (una situazione che ha vissuto, un costo che paga, una cosa che si racconta per non "
+    "vederla). Mai frasi generiche tipo 'Il problema non è il suo no' senza un dolore vero dietro.\n"
+    "2. FALSA CREDENZA DISTRUTTA: una frase che rovescia quello che crede (non gli manca X, gli manca Y; non è "
+    "colpa di lei, è…).\n"
+    "3. SPERANZA = il manuale: titolo tra virgolette e in una riga COSA CAMBIA per lui (cosa capirà, cosa smetterà "
+    "di fare), mai la descrizione del libro né 'capisci cosa accende l'attrazione'.\n"
+    "4. CHIUSURA secca con la parola da commentare (o 'segui la pagina' se la CTA è quella), senza giri tipo "
+    "'Dai un'occhiata al link in bio o…'.\n"
+    "Massimo 40 parole, 3 paragrafi brevi, ogni parola deve pesare. Tono maschile, crudo, diretto, mai romantico, "
+    "mai motivazionale da poster. Niente emoji, niente numeri o testimonianze inventati.\n"
+    "ESEMPI DEL LIVELLO GIUSTO (per un post sul coraggio di avvicinarla; non copiarli, prendi il tono):\n"
+    "- 'Il suo no dura cinque secondi. / Il rimpianto di non averci provato ti segue per anni. // Nel manuale "
+    "\"Diventa l'uomo a cui nessuna donna sa resistere\" ti mostro perché la paura del rifiuto non è timidezza: è il "
+    "segnale che stai dando troppo valore a lei. // Commenta ATTRAZIONE.'\n"
+    "- 'Ogni volta che rimandi, quella donna la conquista un altro. / Uno che non è migliore di te: ha solo smesso "
+    "di avere paura. // In \"Diventa l'uomo a cui nessuna donna sa resistere\" impari a farlo senza sentirti fuori "
+    "posto. // Commenta ATTRAZIONE.'\n"
+    "ESEMPIO DA NON FARE: 'Il problema non è il suo no. È non averci provato. Nel mio manuale … capisci cosa accende "
+    "l'attrazione. Dai un'occhiata al link in bio o commenta …' (piatto, nessun dolore, descrive il libro, chiusura "
+    "molle)."
+)
+
+
 def scegli_aggancio_cta() -> tuple[str, str]:
     """Ruota gli stili di aggancio della CTA: mai uno usato negli ultimi 4 post della pagina."""
     import random
@@ -648,7 +675,8 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
     content.append({"type": "text", "text": (
         f"Pagina di origine: @{owner}. Numero di slide: {len(images)}.\n"
         f"Descrizione originale, solo per capire il contesto:\n<<<\n{(caption or '(vuota)')[:2000]}\n>>>\n\n"
-        f"STILE DI AGGANCIO della slide CTA finale per QUESTO post: {scegli_aggancio_cta()[1]}."
+        f"STILE DI AGGANCIO della slide CTA finale per QUESTO post: {scegli_aggancio_cta()[1]}.\n\n"
+        + CTA_CHE_VENDE
     )})
     out = _tool_call(_slides_system(brand, rules), content, SLIDES_TOOL, model=config.SLIDES_MODEL, max_tokens=16000)
     try:
@@ -1182,6 +1210,7 @@ def write_caption(slides_out: dict, caption: str, brand: dict, rules: list[dict]
         + "\n\n" + _caption_variabile(recent)
         + f"\n\nSTILE DI AGGANCIO della CTA nella descrizione (diverso dalla formula 'Se ti sei…'): "
           f"{scegli_aggancio_cta()[1]}."
+        + "\n\n" + CTA_CHE_VENDE
     )}]
     system = _caption_system(brand, rules, recent)
     # Descrizione: Opus sulle pagine che vendono manuali (la CTA deve vendere), Sonnet (metà prezzo) su quelle che
@@ -1316,6 +1345,12 @@ def pick_cta_slide_text(proposed: str, cta: dict) -> str:
         keys = _re.findall(r'["“”«»]([^"“”«»]{2,30})["“”«»]', t["testo"])
         if keys and all(k.lower() in p for k in keys):
             return proposed
+    # 06/12: la CTA riscritta per vendere (dolore, falsa credenza, chiusura secca) si tiene se chiede la stessa cosa
+    # delle nostre: stessa parola da commentare in maiuscolo o stesso titolo del manuale
+    parole_maiusc = {w for t in pool for w in _re.findall(r"\b[A-ZÀ-Ý]{4,}\b", t["testo"])}
+    titolo = (cta.get("manuale") or "").strip().lower()
+    if p and (any(w.lower() in p for w in parole_maiusc) or (titolo and titolo in p)):
+        return proposed
     return scored[0][1] if p else pool[0]["testo"]
 
 
