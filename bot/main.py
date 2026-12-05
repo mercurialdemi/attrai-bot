@@ -1217,9 +1217,19 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
         if wants_cta:
             changed.discard(cta_i + 1)
             nuova_cta = (rev_full[cta_i].get("testo") or "").strip() if cta_i < len(rev_full) else ""
+            # Gabriele 05/12 ("mi ha fatto una CTA che non ha senso"): se la richiesta è solo grafica (caratteri
+            # più piccoli, foto, colore, font) il testo della CTA resta esattamente quello di prima; si cambia il
+            # testo solo quando la richiesta parla del testo
+            sul_testo = any(k in low for k in ("testo", "scriv", "frase", "parol", "corta", "corto", "lung",
+                                               "riscriv", "togli", "aggiung", "cambia la cta", "invito", "commenta",
+                                               "link", "manuale", "titolo", "dì ", "di' ", "metti"))
+            solo_grafica = any(k in low for k in ("caratter", "font", "piccol", "grand", "foto", "immagin", "colore",
+                                                  "sfondo", "grafic", "impagin", "spazio", "margin"))
             if nuova_cta and nuova_cta != (old["slides"][cta_i].get("testo") or "").strip() \
-                    and "(slide CTA" not in nuova_cta:
+                    and "(slide CTA" not in nuova_cta and (sul_testo or not solo_grafica):
                 new["_testo_cta_finale"] = nuova_cta
+            else:
+                new["_testo_cta_finale"] = old.get("_testo_cta_finale") or new.get("_testo_cta_finale")
             if not new.get("_testo_cta_finale"):
                 new["_testo_cta_finale"] = old.get("_testo_cta_finale")
             await status.edit_text("Rifaccio la slide CTA…")
