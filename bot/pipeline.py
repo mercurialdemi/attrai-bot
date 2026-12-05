@@ -251,6 +251,28 @@ def apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path
     return paths, failed
 
 
+def _testo_cta_di_riserva(post: dict) -> None:
+    """Gabriele 06/12: "su AmoreInfedele non metti mai le CTA". Se il testo della slide CTA esce vuoto (succedeva
+    sui post 'segui', dove la descrizione chiude con 'Sei d'accordo con il post?'), la slide si fa lo stesso:
+    con la CTA della descrizione se vende il manuale, altrimenti con un invito a seguire la pagina."""
+    if (post.get("_testo_cta_finale") or "").strip():
+        return
+    brand = writer.load_brand()
+    cta = post.get("cta") or {}
+    frase = (cta.get("frase") or "").strip()
+    if cta.get("tipo") == "manuale" and len(frase.split()) >= 8:
+        post["_testo_cta_finale"] = frase
+        return
+    handle = brand.get("handle") or ""
+    donna = "donn" in str(brand.get("pubblico") or "").lower()
+    if donna:
+        post["_testo_cta_finale"] = (f"Se ti sei ritrovata in queste parole, non sei sola.\n\n"
+                                     f"Segui @{handle}: qui trovi quello che nessuno ti ha mai spiegato.")
+    else:
+        post["_testo_cta_finale"] = (f"Se questo post ti ha aperto gli occhi, è solo l'inizio.\n\n"
+                                     f"Segui @{handle}: qui trovi quello che nessuno ti dice.")
+
+
 CTA_MAX_PAROLE = 45
 
 
@@ -309,6 +331,7 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""
     if paths:
         styled = None
+        _testo_cta_di_riserva(post)
         _accorcia_cta(post)
         plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
         if not plain_post:
