@@ -1183,11 +1183,12 @@ def _cta_da_natura(slides_out: dict) -> str:
         ult = []
     n_man = ult.count("manuale")
     quota = (f"Negli ultimi {len(ult)} post di questa pagina: {n_man} CTA al manuale e {len(ult) - n_man} 'segui'. "
-             "L'obiettivo è circa metà e metà. ") if ult else ""
-    soglia = ("Ultimamente ci sono troppe CTA al manuale: questa volta scegli il manuale SOLO se il dolore è forte e "
-              "preciso, altrimenti 'segui'. " if ult and n_man > len(ult) - n_man + 1 else
-              "Ultimamente ci sono poche CTA al manuale: se il post ha valore o tocca un dolore, scegli il manuale. "
-              if ult and len(ult) - n_man > n_man + 1 else "")
+             "L'obiettivo (Gabriele 06/12: 'metti poco spesso la CTA al manuale') è circa DUE post su TRE al "
+             "manuale. ") if ult else ""
+    soglia = ("Ultimamente le CTA al manuale sono già tante: questa volta scegli il manuale se il post tocca un "
+              "dolore vero, altrimenti 'segui'. " if ult and n_man > 2 * (len(ult) - n_man) + 2 else
+              "Ultimamente ci sono poche CTA al manuale: questa volta scegli il manuale se il post lo regge anche "
+              "solo in parte. " if ult and n_man < 2 * (len(ult) - n_man) else "")
     # Gabriele 01/12: si guarda anche l'archivio, cioè i post già pronti e non ancora pubblicati. Se un tipo è
     # almeno il doppio dell'altro, la CTA di questo post spinge a pareggiare (se il post lo regge).
     try:
@@ -1199,20 +1200,20 @@ def _cta_da_natura(slides_out: dict) -> str:
         m_, s_ = pronti["manuale"], pronti["segui"]
         quota += (f"Nell'archivio, pronti da pubblicare: {m_} post con CTA al manuale (didattici) e {s_} con 'segui' "
                   "(virali). ")
-        if s_ >= 2 * max(m_, 1) and s_ - m_ >= 2:
+        if s_ >= m_:
             soglia = ("PAREGGIA: i post pronti sono quasi tutti 'segui'. Questa volta scegli tipo='manuale' se il "
                       "post lo regge anche solo in parte (un dolore, un errore, una dinamica che un nostro manuale "
                       "spiega): aggancia il manuale più vicino al tema. 'segui' solo se il post è puro "
                       "intrattenimento senza nessun aggancio possibile. ")
-        elif m_ >= 2 * max(s_, 1) and m_ - s_ >= 2:
+        elif m_ >= 3 * max(s_, 1) and m_ - s_ >= 3:
             soglia = ("PAREGGIA: i post pronti sono quasi tutti al manuale. Questa volta scegli tipo='segui', "
                       "a meno che il post apra un dolore fortissimo e precisissimo di un nostro manuale. ")
     natura = slides_out.get("natura") or "?"
     return ("\n\nSCELTA DELLA CTA (questo post è stato classificato " + natura.upper() + "): " + quota + soglia +
-            "Scegli tipo='manuale' quando il post dà valore vero o apre un dolore specifico che un nostro manuale "
-            "risolve (vale anche per un virale che crea un dolore forte). Scegli tipo='segui' quando il post è "
-            "intrattenimento, ego, polarizzazione o un valore generico senza un dolore preciso da risolvere. "
-            "Mai il manuale forzato su un post che non lo regge.")
+            "Scegli tipo='manuale' ogni volta che il post dà valore, insegna qualcosa, tocca un dolore, un errore o "
+            "una dinamica che un nostro manuale spiega, didattico o virale che sia: è la scelta normale. Scegli "
+            "tipo='segui' solo quando il post è puro intrattenimento o ego senza nessun aggancio a un nostro "
+            "manuale. Il manuale mai forzato su un post che non c'entra niente.")
 
 
 def _source_cta_note(slides_out: dict) -> str:
