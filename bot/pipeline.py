@@ -267,6 +267,40 @@ def _accorcia_cta(post: dict) -> None:
     post["_testo_cta_finale"] = "\n\n".join([testa, *mezzo, *coda])
 
 
+def rifai_cta(post: dict, jdir: Path, ref_path: Path):
+    """Gabriele 05/12: "gli chiedo di modificare la CTA e mi manda solo la descrizione". La CTA rifatta su
+    richiesta segue le stesse regole di quella del primo invio: personaggio nostro se il post ha personaggi,
+    altrimenti sfondo pieno della pagina; nei post di solo testo, lo stile del post."""
+    import logging
+    _accorcia_cta(post)
+    plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
+    styled = None
+    if not plain_post:
+        from . import cta_illustrata
+        if cta_illustrata._personaggio(post) is not None:
+            op = jdir / "originali" / "01.jpg"
+            try:
+                styled = cta_illustrata.make(post, [op.read_bytes()], jdir) if op.exists() else None
+            except Exception:
+                logging.getLogger(__name__).exception("CTA con il personaggio non rifatta")
+        if styled is None:
+            try:
+                styled = _cta_monocolore(post, jdir, ref_path)
+            except Exception:
+                logging.getLogger(__name__).exception("CTA monocolore non rifatta")
+    if styled is None:
+        try:
+            styled = styled_cta_slide(post, jdir)
+        except Exception:
+            logging.getLogger(__name__).exception("CTA nello stile del post non rifatta")
+    if styled is None:
+        try:
+            styled = _cta_monocolore(post, jdir, ref_path)
+        except Exception:
+            pass
+    return styled
+
+
 def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path):
     """In fondo al carosello va sempre la nostra slide CTA: sostituisce la CTA della pagina di origine
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""

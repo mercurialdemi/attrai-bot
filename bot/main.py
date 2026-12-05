@@ -1177,6 +1177,7 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
         extra_slides = old["slides"][n_orig:]
         extra_paths = job["slide_paths"][n_orig:]
 
+        rev_full = []
         if RETRY_RE.match(instruction):
             if not old_failed:
                 await status.edit_text("Questo post non ha slide da rifare. Per cambiare qualcosa scrivimi cosa.")
@@ -1186,6 +1187,7 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
         else:
             new = await asyncio.to_thread(writer.revise_post, old, instruction, brand,
                                           storage.list_rules(), storage.recent_style())
+            rev_full = list(new["slides"])          # anche la slide CTA finale, che sta dopo le originali
             new["slides"] = new["slides"][:len(originals)]
             changed = {n for n in _changed_slides(old, new)
                        if n <= n_orig and "(slide CTA" not in (new["slides"][n - 1].get("testo") or "")}
@@ -1212,15 +1214,22 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
             or any(k in low for k in ("cta", "ultima slide", "libri", "copertin", "manual", "casella", "alone")))
         if wants_cta:
             changed.discard(cta_i + 1)
-            if cta_i < len(new["slides"]) and new["slides"][cta_i].get("testo") and \
-                    (new["slides"][cta_i].get("testo") or "").strip() != (old["slides"][cta_i].get("testo") or "").strip():
-                new["_testo_cta_finale"] = new["slides"][cta_i]["testo"]
-            new.setdefault("_testo_cta_finale", old.get("_testo_cta_finale"))
-            style = ("alone" if any(k in low for k in ("casella", "alone", "riquadro", "box", "sfondo del post"))
-                     else "libri" if any(k in low for k in ("libri", "uomo", "copertin", "personaggio"))
-                     else ("libri" if old["slides"][cta_i].get("_via") == "cta-alone" else "alone"))
-            await status.edit_text("Rifaccio la slide CTA con le nostre copertine…")
-            r = await asyncio.to_thread(pipeline.illustrated_cta, {**new, "slides": old["slides"]}, jdir, style)
+            nuova_cta = (rev_full[cta_i].get("testo") or "").strip() if cta_i < len(rev_full) else ""
+            if nuova_cta and nuova_cta != (old["slides"][cta_i].get("testo") or "").strip() \
+                    and "(slide CTA" not in nuova_cta:
+                new["_testo_cta_finale"] = nuova_cta
+            if not new.get("_testo_cta_finale"):
+                new["_testo_cta_finale"] = old.get("_testo_cta_finale")
+            await status.edit_text("Rifaccio la slide CTA…")
+            if any(k in low for k in ("casella", "alone", "riquadro", "box", "sfondo del post")):
+                r = await asyncio.to_thread(pipeline.illustrated_cta, {**new, "slides": old["slides"]}, jdir, "alone")
+            else:   # stesse regole del primo invio (personaggio nostro / sfondo pieno / stile del post)
+                r = await asyncio.to_thread(pipeline.rifai_cta, {**new, "slides": old["slides"]}, jdir,
+                                            job["slide_paths"][0])
+            if not r:
+                await status.edit_text("Non sono riuscito a rifare la slide CTA. Riprova, magari dicendomi il testo "
+                                       "che vuoi.")
+                return
             if r:
                 target, info = r
                 info["numero"] = cta_i + 1
