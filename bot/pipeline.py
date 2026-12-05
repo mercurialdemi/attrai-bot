@@ -91,6 +91,8 @@ def styled_cta_slide(post: dict, jdir: Path) -> tuple[Path, dict] | None:
         return None
     if post.get("_peso_testo"):
         lay.weight = post["_peso_testo"]
+    if post.get("_cta_piu_piccola"):
+        lay.size = int(lay.size * 0.8)
     placements: list = []
     img = textslide.render(original, lay, text, placements)
     out = jdir / "cta_stile_post.jpg"
@@ -134,7 +136,8 @@ def _cta_monocolore(post: dict, jdir: Path, ref_path: Path) -> tuple[Path, dict]
     carattere = ref.get("carattere") or "normale"
     if carattere == "fumetto":
         carattere = "normale"           # niente lettering da fumetto nella CTA (bocciato più volte)
-    block = {"testo": "\n\n".join(paras), "x": 90, "y": 250, "w": 820, "h": 500,
+    piccola = bool(post.get("_cta_piu_piccola"))     # richiesta "caratteri più piccoli": riquadro più basso
+    block = {"testo": "\n\n".join(paras), "x": 90, "y": 320 if piccola else 250, "w": 820, "h": 360 if piccola else 500,
              "colore": "#FFFFFF", "colore_evidenziato": pal["accento"],
              "allineamento": "center", "carattere": carattere,
              "peso": ref.get("peso") or "semibold", "maiuscolo": bool(ref.get("maiuscolo"))}

@@ -1209,8 +1209,10 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
         cta_i = next((i for i in range(len(old["slides"]) - 1, -1, -1)
                       if str(old["slides"][i].get("_via") or "").startswith("cta-")), None)
         low = instruction.lower()
+        m_sl2 = re.match(r"Slide (\d+) \(solo questa", instruction)
         wants_cta = cta_i is not None and (
             (cta_i + 1) in changed
+            or (m_sl2 is not None and int(m_sl2.group(1)) == cta_i + 1)   # risposta proprio alla slide CTA
             or any(k in low for k in ("cta", "ultima slide", "libri", "copertin", "manual", "casella", "alone")))
         if wants_cta:
             changed.discard(cta_i + 1)
@@ -1221,6 +1223,8 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
             if not new.get("_testo_cta_finale"):
                 new["_testo_cta_finale"] = old.get("_testo_cta_finale")
             await status.edit_text("Rifaccio la slide CTA…")
+            if any(k in low for k in ("più piccol", "piu piccol", "meno grand", "rimpicciol", "troppo grand")):
+                new["_cta_piu_piccola"] = True      # Gabriele 05/12: "caratteri più piccoli"
             if any(k in low for k in ("casella", "alone", "riquadro", "box", "sfondo del post")):
                 r = await asyncio.to_thread(pipeline.illustrated_cta, {**new, "slides": old["slides"]}, jdir, "alone")
             else:   # stesse regole del primo invio (personaggio nostro / sfondo pieno / stile del post)
