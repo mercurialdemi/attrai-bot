@@ -1066,6 +1066,7 @@ async def _elabora_link(bot, chat_id: int, user_id: int, msg_id: int, url: str):
             return
         await bot.send_chat_action(chat_id, ChatAction.TYPING)
         post, paths, failed = await pipeline.build_post(src, brand, str(msg_id), on_status=status.edit_text)
+        post["_url"] = src.url or ""   # per l'archivio: lo stesso link rifatto sostituisce il vecchio
         job_id = storage.save_job(chat_id, user_id, url, src.owner, post, paths)
         pipeline.after_save(job_id, src.url, post, paths, failed)
         await status.delete()
@@ -1450,6 +1451,7 @@ async def process_album(update: Update, context: ContextTypes.DEFAULT_TYPE, albu
         brand = writer.load_brand()
         post, paths, failed = await pipeline.build_post(src, brand, str(first.message_id),
                                                         on_status=status.edit_text, originals=originals)
+        post["_url"] = src.url or ""   # per l'archivio: lo stesso link rifatto sostituisce il vecchio
         job_id = storage.save_job(chat_id, update.effective_user.id, src.url, src.owner, post, paths)
         pipeline.after_save(job_id, src.url, post, paths, failed)
         await status.delete()

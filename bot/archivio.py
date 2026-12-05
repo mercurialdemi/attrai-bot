@@ -103,6 +103,57 @@ def registra(job_id, post: dict, messaggi: list, canva=None, genere: str = "post
     threading.Thread(target=lavoro, daemon=True).start()
 
 
+def aggiorna(job_id, post: dict, nuove: dict, solo_testo: bool = False) -> None:
+    """Gabriele 05/12: "se rifaccio fare un post, nell'archivio non ci deve essere più la slide vecchia ma quella
+    nuova". Dopo una correzione la scheda del post si aggiorna: le slide rifatte prendono il posto delle vecchie
+    (stessa posizione) e la descrizione diventa quella nuova."""
+    if not attivo():
+        return
+    cambi = {}
+    for n, m in (nuove or {}).items():
+        doc = getattr(m, "document", None)
+        if doc:
+            thumb = getattr(doc, "thumbnail", None) or getattr(doc, "thumb", None)
+            cambi[int(n)] = {"file": doc.file_id, "anteprima": thumb.file_id if thumb else doc.file_id,
+                             "nome": doc.file_name or ""}
+    if not cambi and not solo_testo:
+        return
+    slug = pagine.corrente()
+
+    def lavoro():
+        try:
+            with httpx.Client(timeout=30) as http:
+                url = f"{API}/repos/{config.GITHUB_REPO}/contents/archivio/{slug}/{job_id}.json"
+                r = http.get(url, headers=_h(), params={"ref": RAMO})
+                if r.status_code != 200:
+                    return                       # post mai finito nell'archivio (es. incompleto)
+                scheda = json.loads(base64.b64decode(r.json()["content"]))
+                slide = scheda.get("slide") or []
+                for n, nuovo in sorted(cambi.items()):
+                    if 1 <= n <= len(slide):
+                        slide[n - 1] = nuovo
+                    elif n == len(slide) + 1:
+                        slide.append(nuovo)
+                scheda["slide"] = slide
+                if post.get("descrizione"):
+                    scheda["descrizione"] = post["descrizione"]
+                cta = post.get("cta") or {}
+                if cta:
+                    scheda["cta"] = {"tipo": cta.get("tipo") or "", "manuale": cta.get("manuale") or "",
+                                     "frase": cta.get("frase") or ""}
+                scheda["modificato"] = datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M")
+                http.put(url, headers=_h(), json={
+                    "message": f"Archivio: {slug} {job_id} slide rifatte {sorted(cambi)}", "branch": RAMO,
+                    "sha": r.json()["sha"],
+                    "content": base64.b64encode(json.dumps(scheda, ensure_ascii=False, indent=1).encode()).decode(),
+                }).raise_for_status()
+            log.info("Archivio: post %s aggiornato (slide %s)", job_id, sorted(cambi))
+        except Exception as e:
+            log.warning("Archivio: post %s non aggiornato (%s)", job_id, e)
+
+    threading.Thread(target=lavoro, daemon=True).start()
+
+
 def deposito(chat_id: int) -> None:
     """Dice al sito dell'archivio in quale chat Telegram appoggiare le slide caricate a mano (servono i file_id).
     I messaggi vengono cancellati subito dopo: il file resta su Telegram."""

@@ -817,17 +817,28 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
     minimo = int(W * MIN_CORPO)
     size = max(lay.size, minimo)
     max_h = H * 0.84
+    largo = lay.width
     while True:
         font = _font(lay.weight, size)
-        lines = _wrap(draw, text, font, lay.width, soft=lay.align != "center")
+        lines = _wrap(draw, text, font, largo, soft=lay.align != "center")
         line_h = int(size * lay.line_ratio)
         blank_h = int(size * lay.blank_ratio)
         total = sum(blank_h if not ln else line_h for ln in lines)
-        if total <= max_h or size <= minimo:
+        if total <= max_h:
+            break
+        if size <= minimo:
+            # Gabriele 05/12: "le CTA escono dallo schermo". Al corpo minimo il testo non ci sta ancora: invece di
+            # sforare, il blocco si allarga a tutta la slide (margini di sicurezza) e si riprova
+            pieno = int(W * (1 - 2 * SAFE_X))
+            if largo < pieno:
+                largo, size = pieno, max(lay.size, minimo)
+                continue
             break
         size = max(minimo, size - 2)
-    if lay.centered_v:
-        y = int((H - total) / 2)
+    if largo != lay.width and lay.align != "center":
+        lay.left = int(W * SAFE_X)
+    if lay.centered_v or total > H - lay.top - H * 0.06:
+        y = max(int(H * 0.04), int((H - total) / 2))
     else:
         y = max(int(H * max(0.06, SAFE_Y)), min(lay.top - int(size * 0.2), int(H - total - H * 0.08)))
     left = max(lay.left, int(W * SAFE_X))

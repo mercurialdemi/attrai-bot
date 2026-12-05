@@ -91,7 +91,21 @@ def schede(forza: bool = False) -> list[dict]:
                 continue
         out.append({**_blob[sha], "_path": path})
     out.sort(key=lambda s: s.get("data", ""), reverse=True)
-    return out
+    # Gabriele 05/12: lo stesso post rifatto dallo stesso link compare una volta sola, nella versione più nuova
+    # (che eredita la spunta "pubblicato" della vecchia)
+    visti, tenuti = {}, []
+    for sc in out:
+        chiave = (sc.get("pagina"), sc.get("genere", "post"), (sc.get("fonte") or "").split("?")[0].rstrip("/"))
+        if not chiave[2]:
+            tenuti.append(sc)
+            continue
+        if chiave in visti:
+            if sc.get("pubblicato") and not visti[chiave].get("pubblicato"):
+                visti[chiave]["pubblicato"] = True
+            continue
+        visti[chiave] = sc
+        tenuti.append(sc)
+    return tenuti
 
 
 def segna(path: str, pubblicato: bool) -> None:

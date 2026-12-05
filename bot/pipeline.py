@@ -248,11 +248,31 @@ def apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path
     return paths, failed
 
 
+CTA_MAX_PAROLE = 60
+
+
+def _accorcia_cta(post: dict) -> None:
+    """Gabriele 05/12: CTA troppo lunghe uscivano dallo schermo (sotto un corpo minimo non si scende). Oltre
+    60 parole si tolgono i paragrafi centrali: restano l'aggancio (primo) e l'invito finale con la parola o il link."""
+    t = (post.get("_testo_cta_finale") or "").strip()
+    if len(t.replace("[[", "").replace("]]", "").split()) <= CTA_MAX_PAROLE:
+        return
+    paras = [p for p in t.split("\n\n") if p.strip()]
+    if len(paras) < 3:
+        return
+    testa, coda, mezzo = paras[0], [paras[-1]], paras[1:-1]
+    conta = lambda ps: sum(len(p.replace("[[", "").replace("]]", "").split()) for p in ps)
+    while mezzo and conta([testa, *mezzo, *coda]) > CTA_MAX_PAROLE:
+        mezzo.pop()          # via l'ultimo paragrafo centrale finché ci sta
+    post["_testo_cta_finale"] = "\n\n".join([testa, *mezzo, *coda])
+
+
 def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path):
     """In fondo al carosello va sempre la nostra slide CTA: sostituisce la CTA della pagina di origine
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""
     if paths:
         styled = None
+        _accorcia_cta(post)
         plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
         if not plain_post:
             # Gabriele 01/12: post con personaggi (es. dialogo tra A e B) -> l'ultima slide è la CTA fatta dal
@@ -382,6 +402,17 @@ async def send_post(bot, chat_id: int, job_id: int, post: dict, paths: list[Path
             except Exception:
                 import logging
                 logging.getLogger(__name__).exception("Archivio non aggiornato")
+    if numbers_given or only_text:   # correzione di un post già consegnato: l'archivio prende le slide nuove
+        try:
+            from . import archivio
+            nuove = {}
+            if not only_text:
+                fatte = [n for n, _p in good]
+                nuove = {n: m for n, m in zip(fatte, slide_msgs)}
+            archivio.aggiorna(job_id, post, nuove, solo_testo=only_text)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Archivio non aggiornato dopo la correzione")
     if con_descrizione:
         sent.append(await bot.send_message(chat_id, post["descrizione"]))
         testo = summary(post, failed, header)
