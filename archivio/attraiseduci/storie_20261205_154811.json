@@ -1,0 +1,38 @@
+{
+ "job": "storie_20261205_154811",
+ "pagina": "attraiseduci",
+ "genere": "storie",
+ "data": "2026-12-05 16:49",
+ "titolo": "[bundle] Sei al tavolo con amici e una donna che ti interessa: racconti qualcosa, ti parlano sopra, nessuno ti riporta la parola. Poi un altro prende la scena e lei si gira verso di lui. Lei non giudica cosa dici: legge chi il gruppo ascolta.",
+ "descrizione": "STORIE · vendita · [bundle] Sei al tavolo con amici e una donna che ti interessa: racconti qualcosa, ti parlano sopra, nessuno ti riporta la parola. Poi un altro prende la scena e lei si gira verso di lui. Lei non giudica cosa dici: legge chi il gruppo ascolta.\nStruttura: Il mito smontato (contrarian) · manuale non citato\nUltima slide: metti lo sticker link MANUALE sotto il testo.\nIl file Canva ha i testi modificabili.",
+ "cta": {
+  "tipo": "vendita",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxUHaxQybfHZNbYiNI1WfPmgH1Oz9UcAAo8hAAJBzKlQh0BpiPywqJQ9BA",
+   "anteprima": "AAMCBAADFQdrFDJt8dk1tiI0jVZ8-aAfU7P1RwACjyEAAkHMqVCHQGmI_LColAEAB20AAz0E",
+   "nome": "storia_01.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaxQybcaLm94niAw_mLoKwKYCL3AAApAhAAJBzKlQugABY0XXURa2PQQ",
+   "anteprima": "AAMCBAADFQdrFDJtxoub3ieIDD-YugrApgIvcAACkCEAAkHMqVC6AAFjRddRFrYBAAdtAAM9BA",
+   "nome": "storia_02.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaxQybTrNbzdXHNKsMEiU5QKzqWQAApIhAAJBzKlQioOIMQPNX_g9BA",
+   "anteprima": "AAMCBAADFQdrFDJtOs1vN1cc0qwwSJTlArOpZAACkiEAAkHMqVCKg4gxA81f-AEAB20AAz0E",
+   "nome": "storia_03.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHaxQybeg8VQABpK-TPsqb8_asflN3AAKRIQACQcypUCd8Xw1Wwo5kPQQ",
+   "anteprima": "AAMCBAADFQdrFDJt6DxVAAGkr5M-ypvz9qx-U3cAApEhAAJBzKlQJ3xfDVbCjmQBAAdtAAM9BA",
+   "nome": "storia_04.jpg"
+  }
+ ],
+ "canva": "BQACAgQAAxkDAAIStGsUMm1BnSFMfGIqxl18sTjQyOU1AAKTIQACQcypUIs4swjUvm5nPQQ",
+ "fonte": "",
+ "categoria": "vendita"
+}
