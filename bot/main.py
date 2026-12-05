@@ -1222,7 +1222,7 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
             # testo solo quando la richiesta parla del testo
             sul_testo = any(k in low for k in ("testo", "scriv", "frase", "parol", "corta", "corto", "lung",
                                                "riscriv", "togli", "aggiung", "cambia la cta", "invito", "commenta",
-                                               "link", "manuale", "titolo", "dì ", "di' ", "metti"))
+                                               "link", "manuale", "titolo"))
             solo_grafica = any(k in low for k in ("caratter", "font", "piccol", "grand", "foto", "immagin", "colore",
                                                   "sfondo", "grafic", "impagin", "spazio", "margin"))
             if nuova_cta and nuova_cta != (old["slides"][cta_i].get("testo") or "").strip() \
