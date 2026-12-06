@@ -623,28 +623,29 @@ AGGANCI_CTA = {   # Gabriele 20/11: "non possiamo usare sempre gli stessi stili 
 }
 
 
-ESEMPI_CTA = {   # Gabriele 06/12: "le CTA per ogni pagina vanno fatte da dio". Livello e tono per pagina.
+ESEMPI_CTA = {   # Gabriele 06/12: "le CTA per ogni pagina vanno fatte da dio"; il manuale si presenta con curiosità
     "attraiseduci": [
         "Il suo no dura cinque secondi. / Il rimpianto di non averci provato ti segue per anni. // Nel manuale "
-        "\"Diventa l'uomo a cui nessuna donna sa resistere\" ti mostro perché la paura del rifiuto non è timidezza: è il "
-        "segnale che stai dando troppo valore a lei. // Commenta ATTRAZIONE.",
-        "Ogni volta che rimandi, quella donna la conquista un altro. / Uno che non è migliore di te: ha solo smesso di "
-        "avere paura. // In \"Diventa l'uomo a cui nessuna donna sa resistere\" impari a farlo senza sentirti fuori posto. "
+        "\"Diventa l'uomo a cui nessuna donna sa resistere\" scoprirai cosa accende davvero il desiderio nella mente "
+        "di una donna. E quando inizi a vederlo, non puoi più tornare indietro. // Commenta ATTRAZIONE.",
+        "Ogni volta che rimandi, quella donna la conquista un altro. / Uno che non è migliore di te: sa solo una cosa "
+        "che tu ancora non sai. // È la prima cosa che ti svelo in \"Diventa l'uomo a cui nessuna donna sa resistere\". "
         "// Commenta ATTRAZIONE.",
     ],
     "poteresociale": [
         "Ti interrompono perché sanno che non reagirai. / Non è educazione: è il posto che ti hanno dato. // In "
-        "\"Potere Sociale\" impari a riprenderti la parola senza alzare la voce e senza sembrare aggressivo. // "
-        "Commenta POTERE.",
-        "In ogni gruppo c'è chi decide e chi si adatta. / Se stai sempre ad aspettare il tuo turno, sai già quale sei. "
-        "// \"Potere Sociale\" ti insegna a cambiare posto, da domani. // Commenta POTERE.",
+        "\"Potere Sociale\" ti mostro le regole non scritte che decidono chi viene ascoltato in una stanza. Una volta "
+        "che le vedi, le noti ovunque. // Commenta POTERE.",
+        "In ogni gruppo c'è chi decide e chi si adatta. / E chi decide non è quasi mai il più bravo. // Perché? Te lo "
+        "spiego in \"Potere Sociale\", ed è la cosa che nessuno ti ha mai detto. // Commenta POTERE.",
     ],
     "amoreinfedele": [
         "Non sei tu che non riesci a staccarti. / È lui che sa esattamente quando tornare. // In \"Nella mente del "
-        "partner narcisista\" capisci il copione prima che ricominci, e smetti di chiamarlo amore. // Commenta "
-        "NARCISISTA.",
+        "partner narcisista\" scoprirai cosa succede davvero nella sua testa ogni volta che torna. E dopo, le sue "
+        "promesse non suoneranno più allo stesso modo. // Commenta NARCISISTA.",
         "Ti ha fatto credere di essere troppo sensibile. / Eri solo l'unica a vedere cosa stava succedendo. // In "
-        "\"Nella mente del partner narcisista\" rimetti in ordine quello che ti ha confuso. // Commenta LIBERTÀ.",
+        "\"Nella mente del partner narcisista\" ti mostro il copione che ripete con tutte. Quando lo riconosci, "
+        "smette di funzionare. // Commenta LIBERTÀ.",
         "Se ti sei ritrovata in queste parole, non sei sola. / E non sei pazza. // Segui @amoreinfedele: qui trovi "
         "quello che nessuno ti ha mai spiegato.",
     ],
@@ -657,8 +658,8 @@ ESEMPI_CTA = {   # Gabriele 06/12: "le CTA per ogni pagina vanno fatte da dio". 
         "@ilpensatore se vuoi continuare a guardarti dentro senza filtri.",
     ],
     "ascesamentale": [
-        "Domani non diventi un altro. / Diventi quello che ripeti oggi. // In \"Abitudini\" costruisci, un giorno alla "
-        "volta, l'uomo che continui a rimandare. // Lo trovi nel link in bio.",
+        "Domani non diventi un altro. / Diventi quello che ripeti oggi. // In \"Abitudini\" scoprirai perché la forza "
+        "di volontà non basta mai, e cosa usano invece quelli che non mollano. // Lo trovi nel link in bio.",
     ],
 }
 
@@ -681,8 +682,12 @@ def cta_che_vende() -> str:
         "vederla). Mai frasi generiche senza un dolore vero dietro.\n"
         "2. FALSA CREDENZA DISTRUTTA: una frase che rovescia quello che crede (non ti manca X, ti manca Y; non è colpa "
         "tua, è…).\n"
-        "3. SPERANZA: se è la CTA al manuale, titolo tra virgolette e in una riga COSA CAMBIA per chi legge (mai la "
-        "descrizione del libro); se è 'segui la pagina', cosa trova qui che non trova altrove.\n"
+        "3. CURIOSITÀ, non promessa piatta: il manuale si presenta stimolando chi legge, come un segreto che sta per "
+        "scoprire e da cui non si torna indietro ('scoprirai cosa accende davvero il desiderio nella mente femminile, "
+        "e quando inizi a vederlo non puoi più tornare indietro'; 'ti mostro le regole non scritte che…'; 'perché? "
+        "te lo spiego in…'). Titolo tra virgolette. MAI frasi da indice o da corso tipo 'nel libro impari a farti "
+        "rispettare', 'impari a gestire…', 'capisci cosa accende l'attrazione', 'ti aiuta a…'. Se è 'segui la "
+        "pagina', cosa trova qui che non trova altrove, con la stessa tensione.\n"
         "4. CHIUSURA secca: la parola da commentare, o 'segui @pagina', o 'link in bio' dove la pagina non ha parole "
         "attive; niente giri tipo 'Dai un'occhiata al link in bio o…'.\n"
         "Massimo 40 parole, 3 paragrafi brevi, ogni parola deve pesare. Niente emoji, niente numeri o testimonianze "
@@ -690,9 +695,9 @@ def cta_che_vende() -> str:
         + tono + "\n"
         "ESEMPI DEL LIVELLO GIUSTO PER QUESTA PAGINA (non copiarli: prendi tono e forza; '/' = a capo, '//' = "
         "paragrafo):\n- " + "\n- ".join(es) + "\n"
-        "ESEMPIO DA NON FARE: 'Il problema non è il suo no. È non averci provato. Nel mio manuale … capisci cosa "
+        "ESEMPI DA NON FARE: 'Il problema non è il suo no. È non averci provato. Nel mio manuale … capisci cosa "
         "accende l'attrazione. Dai un'occhiata al link in bio o commenta …' (piatto, nessun dolore, descrive il libro, "
-        "chiusura molle)."
+        "chiusura molle); 'Nel libro impari a farti rispettare.' (promessa da indice, non incuriosisce)."
     )
 
 
