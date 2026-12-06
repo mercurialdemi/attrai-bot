@@ -47,6 +47,7 @@ perche-lei-ti-ha-lasciato:
 dipendenza-emotiva:
   pagina: ilpensatore
   stato: in_arrivo
+  attivo_dal: "2026-12-10"   # lancio: dal 10/12 il bot lo vende da solo (29,99 -> 14,99 prime 30 copie)
   nome: Uscire dalla dipendenza emotiva
   titoli: ["Uscire dalla dipendenza emotiva"]
   dolori: >-

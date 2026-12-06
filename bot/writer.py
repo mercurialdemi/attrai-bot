@@ -7,6 +7,8 @@ Tre lavori separati, ognuno con le sue istruzioni:
 """
 from __future__ import annotations
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import base64
 import io
 import json
@@ -294,7 +296,11 @@ def catalogo_manuali(slug: str | None = None) -> dict:
     for mid, m in cat.items():
         if m.get("pagina") != slug:
             continue
-        out[mid] = {**m, "attivo": att.get(mid, m.get("stato") == "attivo")}
+        # Gabriele 07/12: un manuale con "attivo_dal" si accende da solo quel giorno (lancio del Pensatore il 10/12)
+        dal = str(m.get("attivo_dal") or "")
+        oggi = datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d") if dal else ""
+        di_file = m.get("stato") == "attivo" or (bool(dal) and oggi >= dal)
+        out[mid] = {**m, "attivo": att.get(mid, di_file)}
     return out
 
 
