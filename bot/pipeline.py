@@ -273,7 +273,7 @@ def _testo_cta_di_riserva(post: dict) -> None:
                                      f"Segui @{handle}: qui trovi quello che nessuno ti dice.")
 
 
-CTA_MAX_PAROLE = 45
+CTA_MAX_PAROLE = 125   # le CTA modello di Gabriele arrivano a ~100 parole: non si tagliano
 
 
 def _accorcia_cta(post: dict) -> None:

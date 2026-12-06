@@ -137,15 +137,15 @@ CAPTION_TOOL = {
                 "description": "Testo della NOSTRA slide finale di CTA (c'è in OGNI post, anche 'segui la pagina'), scritto "
                                "poi con lo stesso stile grafico delle altre slide. Base: per un manuale, il MODELLO CTA SCRITTO DA "
                                "GABRIELE per quel manuale più coerente con questo post (se mancano, i TESTI DELLE NOSTRE SLIDE "
-                               "CTA di quel manuale); per 'segui la pagina', i nostri testi 'segui'. Tieni IDENTICI il titolo del manuale e la "
-                               "parola da commentare; tutto il resto riscrivilo seguendo COME SCRIVERE LA SLIDE CTA FINALE "
-                               "(dolore forte, falsa credenza distrutta, cosa cambia per lui, chiusura secca). Aggancio con lo STILE DI AGGANCIO "
+                               "CTA di quel manuale); per 'segui la pagina', i nostri testi 'segui'. Gabriele 06/12: le sue CTA originali "
+                               "funzionavano, le versioni riscritte no. Quindi del modello tieni IDENTICI (parola per parola) "
+                               "la presentazione del manuale, la leva e la chiusura con la parola da commentare o il link; "
+                               "RISCRIVI SOLO l'aggancio iniziale (1-2 frasi) con lo STILE DI AGGANCIO "
                                "indicato nel messaggio (cambia da un post all'altro: Gabriele 20/11), legato a QUESTO post "
                                "e alla cosa concreta di cui parla (mai 'scena' se non c'è una scena). Chi legge deve sentire che la "
                                "CTA è la naturale conclusione del post, non un testo incollato. Mai partire dalle CTA delle "
                                "descrizioni. Righe corte con a capo. Niente emoji. Titolo del manuale sempre tra virgolette \"...\". "
-                               "LUNGHEZZA (Gabriele 05/12: la CTA non deve mai occupare troppo spazio): al massimo 40 parole "
-                               "in tutto, in 2-3 paragrafi brevi; meglio corta e forte che lunga.",
+                               "Se il modello è lungo, puoi togliere al massimo una frase centrale, mai riscriverlo.",
             },
             "slide_cta": {
                 "type": "array",
@@ -665,7 +665,15 @@ ESEMPI_CTA = {   # Gabriele 06/12: "le CTA per ogni pagina vanno fatte da dio"; 
 
 
 def cta_che_vende() -> str:
-    """Regola fissa per la slide CTA finale (e la CTA della descrizione), con tono ed esempi della pagina."""
+    """Regola fissa per la slide CTA finale (e la CTA della descrizione), con tono ed esempi della pagina.
+    Gabriele 06/12: dove ci sono le SUE CTA modello (AttraiSeduci, Potere Sociale, Reset) si parte da quelle e si
+    cambia solo l'aggancio: "quelle che ti avevo mandato funzionavano bene, poi hai iniziato a cambiarle. Male." """
+    if any((v or {}).get("modelli") for v in load_cta_models().values() if isinstance(v, dict)):
+        return ("SLIDE CTA FINALE CON IL MANUALE: parti SEMPRE da uno dei MODELLI CTA SCRITTI DA GABRIELE per quel "
+                "manuale, il più vicino al post, e copialo IDENTICO (presentazione del manuale, leva, chiusura con la "
+                "parola da commentare o il link). Cambia SOLO l'aggancio iniziale, 1-2 frasi che prendono il dolore "
+                "preciso di questo post e lo portano dentro il modello. Non accorciarlo, non 'migliorarlo', non "
+                "riformularlo: quelle CTA funzionano così come sono.")
     from . import pagine
     brand = load_brand()
     slug = pagine.corrente()
@@ -1398,12 +1406,6 @@ def pick_cta_slide_text(proposed: str, cta: dict) -> str:
         keys = _re.findall(r'["“”«»]([^"“”«»]{2,30})["“”«»]', t["testo"])
         if keys and all(k.lower() in p for k in keys):
             return proposed
-    # 06/12: la CTA riscritta per vendere (dolore, falsa credenza, chiusura secca) si tiene se chiede la stessa cosa
-    # delle nostre: stessa parola da commentare in maiuscolo o stesso titolo del manuale
-    parole_maiusc = {w for t in pool for w in _re.findall(r"\b[A-ZÀ-Ý]{4,}\b", t["testo"])}
-    titolo = (cta.get("manuale") or "").strip().lower()
-    if p and (any(w.lower() in p for w in parole_maiusc) or (titolo and titolo in p)):
-        return proposed
     return scored[0][1] if p else pool[0]["testo"]
 
 
