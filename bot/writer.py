@@ -1415,8 +1415,10 @@ def pick_cta_slide_text(proposed: str, cta: dict) -> str:
         # manuale che non dice il titolo non vende: se il titolo manca si usa il modello più simile, intero.
         import re as _re
         titoli = {norm(k) for t in pool for k in _re.findall(r'["“”«»]([^"“”«»]{12,90})["“”«»]', t["testo"])}
-        if titoli and not any(k in p for k in titoli):
-            con_titolo = [t for _, t in scored if any(k in norm(t) for k in titoli)]
+        # Gabriele 07/12: non serve per forza il titolo, basta che dica cos'è ("ho scritto un libro che…")
+        dice = lambda x: any(k in x for k in titoli) or _re.search(r"\b(libr[oi]|manual[ei]|guida)\b", x)
+        if titoli and not dice(p):
+            con_titolo = [t for _, t in scored if dice(norm(t))]
             return con_titolo[0] if con_titolo else scored[0][1]
     if p and scored[0][0] >= 0.35:
         return proposed                  # è una delle nostre, con l'aggancio riscritto per questo post
