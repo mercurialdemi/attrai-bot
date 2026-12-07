@@ -1,0 +1,30 @@
+{
+ "giorno": "2026-12-07",
+ "post_preparati": 4,
+ "slide_totali": 29,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "testo-su-sfondo-uniforme": {
+   "totali": 18,
+   "fallite": 0
+  },
+  "cta-stile-post": {
+   "totali": 3,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 2,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 3,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 3,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": []
+}
