@@ -1579,6 +1579,9 @@ def _causa_errore(e: Exception, cosa: str) -> str:
         return "Non riesco a scrivere i testi: il credito di Claude (Anthropic) è finito. Va ricaricato su console.anthropic.com."
     if "openai" in t and ("billing" in t or "quota" in t):
         return "Non riesco a rifare le immagini: il credito di OpenAI è finito. Va ricaricato su platform.openai.com."
+    if "troncata" in t:
+        return (f"Non sono riuscito a preparare {cosa}: è troppo lungo anche con il doppio dello spazio. "
+                "Prova a mandarmelo di nuovo, oppure dimmi quali slide tenere.")
     return f"Qualcosa è andato storto mentre preparavo {cosa} ({type(e).__name__}). Riprova tra un minuto."
 
 

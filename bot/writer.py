@@ -455,7 +455,7 @@ def _tool_call(system: str, content: list, tool: dict, model: str | None = None,
     use_strict = True
     from bot import costi
     costi.controlla(tool["name"])
-    for attempt in range(3):
+    for attempt in range(4):
         try:
             resp = client().messages.create(
                 model=model or config.CLAUDE_MODEL,
@@ -477,6 +477,12 @@ def _tool_call(system: str, content: list, tool: dict, model: str | None = None,
             raise
         costi.registra(tool["name"], model or config.CLAUDE_MODEL, getattr(resp, "usage", None))
         if resp.stop_reason == "max_tokens":
+            # 07/12: un carosello molto lungo superava lo spazio di risposta e il post falliva. Si riprova con il
+            # doppio dello spazio (fino a 48.000), poi ci si arrende.
+            if max_tokens < 48000:
+                log.warning("Risposta di Claude troncata (%s token): riprovo con più spazio", max_tokens)
+                max_tokens = min(48000, max_tokens * 2)
+                continue
             raise RuntimeError("Risposta di Claude troncata: post troppo lungo.")
         for block in resp.content:
             if block.type == "tool_use":
