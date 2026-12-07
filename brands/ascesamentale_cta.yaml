@@ -1,0 +1,27 @@
+# CTA modello per "Abitudini" (scelte da Claude su richiesta di Gabriele, 07/12/2026).
+# Il bot parte SEMPRE da una di queste: tiene presentazione del manuale e chiusura, riscrive solo l'aggancio.
+
+abitudini:
+  parola: ''
+  modelli:
+  - 'Ogni lunedì ricominci. Ogni giovedì molli.
+
+    Non ti manca la forza di volontà: nessuno ne ha abbastanza per cambiare vita a forza di sforzi.
+
+    Ho scritto "Abitudini" per mostrarti cosa usano davvero quelli che non mollano, e come costruire la persona che vuoi diventare un giorno alla volta, senza dipendere dalla motivazione.
+
+    Lo trovi nel link in bio.'
+  - 'Tra un anno sarai una versione di te costruita da quello che ripeti oggi.
+
+    La domanda è se ti piacerà.
+
+    Ho scritto "Abitudini" per gli uomini che sono stanchi di rimandare: un metodo concreto per costruire disciplina, focus e forza mentale senza aspettare il momento giusto.
+
+    Lo trovi nel link in bio.'
+  - 'Ti dici che inizierai quando avrai più tempo, più energia, più voglia.
+
+    Quel momento non arriva mai, perché aspettarlo è già un''abitudine.
+
+    In "Abitudini" ti mostro come rompere il ciclo del rimando e costruire, giorno dopo giorno, l''uomo che continui a promettere di diventare.
+
+    Link in bio.'

@@ -1,0 +1,27 @@
+# CTA modello per "Uscire dalla dipendenza emotiva" (scelte da Claude su richiesta di Gabriele, 07/12/2026).
+# Il bot parte SEMPRE da una di queste: tiene presentazione del manuale e chiusura, riscrive solo l'aggancio.
+
+dipendenza-emotiva:
+  parola: ''
+  modelli:
+  - 'Il telefono è sul tavolo, a faccia in su. Visualizzato da tre ore. Niente.
+
+    Quando finalmente risponde, respiri. E chiami quel sollievo amore.
+
+    Non è amore: è un dolore che si spegne. Ho scritto "Uscire dalla dipendenza emotiva" per spiegarti da dove nasce questo meccanismo e perché, cambiando persona, ti ritrovi sempre nello stesso punto.
+
+    Lo trovi nel link in bio.'
+  - 'Scegli sempre persone che non ci sono del tutto. E con loro dai il massimo, convinto che prima o poi ti sceglieranno.
+
+    Non è sfortuna. È un copione che hai imparato molto prima di loro.
+
+    Ho scritto "Uscire dalla dipendenza emotiva" per farti vedere quel copione, perché finché non lo vedi continuerai a chiamarlo destino.
+
+    Lo trovi nel link in bio.'
+  - 'Ti accorgi che stai bene solo quando l''altro ti cerca. Se si allontana, anche di poco, crolla tutto: l''umore, la serata, la voglia di fare qualsiasi cosa.
+
+    Non è un difetto del tuo carattere. È uno schema, e si può spezzare.
+
+    In "Uscire dalla dipendenza emotiva" ti mostro come smettere di avere bisogno degli altri per sentirti amato, senza diventare freddo.
+
+    Link in bio.'
