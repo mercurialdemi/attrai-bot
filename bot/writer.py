@@ -1406,10 +1406,18 @@ def pick_cta_slide_text(proposed: str, cta: dict) -> str:
     pool = pool or [t for t in texts if t["tipo"] == "segui"]
     if not pool:
         return proposed
-    norm = lambda x: " ".join((x or "").lower().split())
+    norm = lambda x: " ".join((x or "").lower().replace("’", "'").split())
     p = norm(proposed)
     scored = sorted(((difflib.SequenceMatcher(None, p, norm(t["testo"])).ratio(), t["testo"]) for t in pool),
                     reverse=True)
+    if cta.get("tipo") == "manuale":
+        # Gabriele 07/12: "lo trovi nel link in bio… senza neanche aver mai nominato il manuale?". Una CTA al
+        # manuale che non dice il titolo non vende: se il titolo manca si usa il modello più simile, intero.
+        import re as _re
+        titoli = {norm(k) for t in pool for k in _re.findall(r'["“”«»]([^"“”«»]{12,90})["“”«»]', t["testo"])}
+        if titoli and not any(k in p for k in titoli):
+            con_titolo = [t for _, t in scored if any(k in norm(t) for k in titoli)]
+            return con_titolo[0] if con_titolo else scored[0][1]
     if p and scored[0][0] >= 0.35:
         return proposed                  # è una delle nostre, con l'aggancio riscritto per questo post
     # stessa chiusura (es. stessa parola da commentare tra virgolette): è comunque la nostra CTA adattata
