@@ -121,6 +121,7 @@ h3.sub small{text-transform:none;letter-spacing:0;font-weight:400}
       <h3 class="sub">2 · Audio ed effetti delle clip</h3>
       <p class="note" style="margin:0 0 6px">Muta: si sente solo la voce narrante (più musica ed effetti). Suo audio: si sente anche il suono della clip, sotto la voce, che parte sempre dal primo fotogramma.</p>
       <div class="list" id="fxlist"></div>
+      <label class="chk" id="animbox" hidden style="margin-top:8px"><input type="checkbox" id="anima" checked> Anima le illustrazioni (movimento e profondità, gratis)</label>
       <div class="vol" id="secbox" hidden><label for="secimg">Secondi per immagine</label><input type="range" id="secimg" min="1" max="8" step="0.5" value="3"><output id="secout">3 s</output></div>
     </div>
     <input class="txt" id="titolo" placeholder="Titolo (facoltativo), es. Il test della distanza" maxlength="80">
@@ -176,6 +177,7 @@ function drawList(){
   const isImg=f=>f.type.startsWith("image/")||/\.(jpe?g|png|webp)$/i.test(f.name);
   $("secbox").hidden=!(files.some(isImg)&&!audio&&modo!=="parlate");
   if(modo==="mix"){$("secbox").hidden=!!audio||!files.length}
+  $("animbox").hidden=!(files.some(isImg)&&modo!=="mix");
   $("fxlist").innerHTML=files.map((f,i)=>`<div class="fxr"><div><b>${i+1}</b>${esc(f.name)}${f.fx?` · ♪ ${esc(f.fx.name)}`:""}</div><span style="display:flex;gap:6px;flex:none">${modo==="parlate"||isImg(f)?"":`<button class="btn ${f.suo?"on":""}" data-suo="${i}">${f.suo?"🔊 Suo audio":"🔇 Muta"}</button>`}${f.fx?`<button class="btn on" data-rmfx="${i}">Togli suono</button>`:`<button class="btn" data-fx="${i}">＋ Effetto</button>`}</span></div>${isImg(f)?`<textarea class="tsopra" rows="2" data-testo="${i}" placeholder="Testo sopra l'immagine ${i+1} (facoltativo)">${esc(f.testo||"")}</textarea>`:""}`).join("");
 }
 let fxPer=-1;
@@ -231,7 +233,7 @@ $("go").onclick=async()=>{
   files.forEach((f,i)=>fd.append("clip",f,String(i+1).padStart(2,"0")+"_"+f.name)); if(audio&&modo!=="parlate")fd.append("audio",audio,audio.name);
   if(musica){fd.append("musica",musica,musica.name);fd.append("volume_musica",$("vmus").value);fd.append("abbassa_musica",$("gmus").value)} files.forEach((f,i)=>{if(f.fx)fd.append("effetto_clip",f.fx,i+"__"+f.fx.name)});
   if(copertina)fd.append("copertina",copertina,copertina.name);
-  fd.append("testi",JSON.stringify(files.map(f=>f.testo||"")));fd.append("secondi_immagine",$("secimg").value);
+  fd.append("testi",JSON.stringify(files.map(f=>f.testo||"")));fd.append("secondi_immagine",$("secimg").value);fd.append("anima_immagini",$("anima").checked?"1":"0");
   if(modo!=="parlate")fd.append("con_audio",files.map((f,i)=>f.suo?i:-1).filter(i=>i>=0).join(","));
   try{const r=await fetch("/api/studio/carica",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.errore||"errore "+r.status);

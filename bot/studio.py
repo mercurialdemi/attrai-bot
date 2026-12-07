@@ -268,12 +268,25 @@ def _re_ap(t: str) -> str:
 IMMAGINI = {".jpg", ".jpeg", ".png", ".webp"}
 
 
-def _immagine_in_clip(img: Path, dest: Path, formato: str) -> str:
+def _immagine_in_clip(img: Path, dest: Path, formato: str, anima: bool = False, verso: int = 1) -> str:
     """Un'immagine diventa una clip ferma di 12 s: intera (mai tagliata, anche se è una slide 4:5 con il testo)
     sopra la stessa immagine sfocata a riempire lo schermo."""
     sys.path.insert(0, str(config.ROOT))
     from video import monta as _m
     W, H = (1080, 1350) if formato == "4:5" else (1080, 1920)
+    # Gabriele 07/12: le illustrazioni (stessa forma del video, più o meno) diventano clip animate 2.5D: movimento
+    # lento di camera e profondità, zero crediti. Le slide con il testo (forma diversa) restano intere e ferme.
+    if anima:
+        try:
+            import cv2
+            im = cv2.imread(str(img))
+            r = (im.shape[1] / im.shape[0]) / (W / H) if im is not None else 0
+            if 0.75 <= r <= 1.35:
+                from video.anima import anima_immagine
+                anima_immagine(str(img), str(dest), W, H, durata=8.0, verso=verso)
+                return str(dest)
+        except Exception as e:
+            log.warning("Studio: animazione 2.5D non riuscita (%s), immagine ferma", e)
     vf = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:2,eq=brightness=-0.12[bg];"
           f"[0:v]scale={W}:{H}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p[v]")
     subprocess.run([_m.ffmpeg(), "-v", "error", "-y", "-loop", "1", "-i", str(img), "-t", "12", "-r", "30",
@@ -307,7 +320,9 @@ def _lavora(http: httpx.Client, path: str) -> None:
                 clip.append(str(_scarica(http, c["file"], cart / f"img{i:03d}{est}")))
             elif est in IMMAGINI:     # Gabriele 03/12: immagini a rotazione: ogni immagine diventa una clip ferma
                 img = _scarica(http, c["file"], cart / f"img{i:02d}{est}")
-                clip.append(_immagine_in_clip(img, cart / f"clip{i:02d}.mp4", job.get("formato", "9:16")))
+                clip.append(_immagine_in_clip(img, cart / f"clip{i:02d}.mp4", job.get("formato", "9:16"),
+                                              anima=job.get("anima_immagini", True) is not False,
+                                              verso=1 if i % 2 == 0 else -1))
             else:
                 clip.append(str(_scarica(http, c["file"], cart / f"clip{i:02d}.mp4")))
         audio = _scarica(http, job["audio"]["file"], cart / ("voce" + Path(job["audio"].get("nome", "a.mp3")).suffix)) \
