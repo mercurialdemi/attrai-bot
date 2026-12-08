@@ -1421,7 +1421,11 @@ def pick_cta_slide_text(proposed: str, cta: dict) -> str:
         titoli = {norm(k) for t in pool for k in _re.findall(r'["“”«»]([^"“”«»]{12,90})["“”«»]', t["testo"])}
         # Gabriele 07/12: non serve per forza il titolo, basta che dica cos'è ("ho scritto un libro che…")
         dice = lambda x: any(k in x for k in titoli) or _re.search(r"\b(libr[oi]|manual[ei]|guida)\b", x)
-        if titoli and not dice(p):
+        try:                                    # anche i titoli del catalogo, per ogni pagina (Gabriele 08/12)
+            titoli |= {norm(t) for m in catalogo_manuali().values() for t in (m.get("titoli") or [m.get("nome", "")]) if t}
+        except Exception:
+            pass
+        if not dice(p):
             con_titolo = [t for _, t in scored if dice(norm(t))]
             return con_titolo[0] if con_titolo else scored[0][1]
     if p and scored[0][0] >= 0.35:

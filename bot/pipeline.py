@@ -276,6 +276,30 @@ def _testo_cta_di_riserva(post: dict) -> None:
 CTA_MAX_PAROLE = 125   # le CTA modello di Gabriele arrivano a ~100 parole: non si tagliano
 
 
+def _cta_nomina_manuale(post: dict) -> None:
+    """Gabriele 07-08/12, su TUTTE le pagine: mai un "lo trovi nel link in bio" su un manuale mai nominato. Ultimo
+    controllo prima di disegnare la slide (vale anche per le CTA rifatte su richiesta e per quella di riserva):
+    se manda al link/alla parola ma non dice che è un libro/manuale, si usa il modello della pagina che lo dice."""
+    import re as _re
+    t = (post.get("_testo_cta_finale") or "").strip()
+    cta = post.get("cta") or {}
+    if not t or not _re.search(r"link|bio|comment|dm|evidenza|scriv", t, _re.I):
+        return
+    if _re.search(r"\b(libr[oi]|manual[ei]|guida)\b", t, _re.I):
+        return
+    try:
+        titoli = [x.lower() for m in writer.catalogo_manuali().values() for x in (m.get("titoli") or [m.get("nome", "")]) if x]
+    except Exception:
+        titoli = []
+    if any(x in t.lower().replace("’", "'") for x in titoli):
+        return
+    if cta.get("tipo") != "manuale":
+        return
+    nuovo = writer.pick_cta_slide_text(t, cta)
+    if nuovo and nuovo != t:
+        post["_testo_cta_finale"] = writer.quote_titles(nuovo, writer.load_brand())
+
+
 def _accorcia_cta(post: dict) -> None:
     """Gabriele 05/12: CTA troppo lunghe uscivano dallo schermo (sotto un corpo minimo non si scende). Oltre
     60 parole si tolgono i paragrafi centrali: restano l'aggancio (primo) e l'invito finale con la parola o il link."""
@@ -297,6 +321,7 @@ def rifai_cta(post: dict, jdir: Path, ref_path: Path):
     richiesta segue le stesse regole di quella del primo invio: personaggio nostro se il post ha personaggi,
     altrimenti sfondo pieno della pagina; nei post di solo testo, lo stile del post."""
     import logging
+    _cta_nomina_manuale(post)
     _accorcia_cta(post)
     plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
     styled = None
@@ -332,6 +357,7 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
     if paths:
         styled = None
         _testo_cta_di_riserva(post)
+        _cta_nomina_manuale(post)
         _accorcia_cta(post)
         plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
         if not plain_post:
