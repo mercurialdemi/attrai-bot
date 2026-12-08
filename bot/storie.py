@@ -269,7 +269,9 @@ LANCIO_TESTO = (
 CTA_TESTO = {
     "citato": "Chiusura di vendita col MANUALE CITATO (titolo + 'trovi esattamente: 3 cose concrete' + 'Ti lascio il link qua.').",
     "non_citato": "Chiusura di vendita col MANUALE NON CITATO: niente titolo né contenuti, solo dolore, costo del non "
-                  "agire e 'Se vuoi capire come [risultato] senza [rischio]… ti lascio il link qua.'",
+                  "agire e 'Ho scritto un manuale che ti spiega come [risultato] senza [rischio]… ti lascio il link "
+                  "qua.' Il titolo si può omettere, ma deve essere SEMPRE chiaro che il link porta a un libro/manuale "
+                  "(mai un link a qualcosa mai nominato).",
 }
 
 
@@ -340,12 +342,24 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
                             [{"type": "text", "text": f"Tema: {tema}\n{richiesta}\nScrivi con lo strumento serie_storie."}],
                             STORIE_TOOL, model=config.STORIE_MODEL, max_tokens=4000, cache_ora=True)
     out = _revisione(brand, rules, out, STORIE_TOOL, f"Tema: {tema}\n{richiesta}")
+    if tipo in ("vendita", "lancio") and not _nomina_manuale(out, brand):
+        # Gabriele 08/12: "non puoi mettermi un link di un manuale mai citato" -> si rifà la chiusura
+        out = _revisione(brand, rules, out, STORIE_TOOL, f"Tema: {tema}\n{richiesta}\nERRORE DA CORREGGERE: "
+                         "l'ultima slide manda al link ma non dice mai che è un manuale/libro. Riscrivi la chiusura "
+                         "dicendo che è un manuale scritto da noi (es. 'ho scritto un manuale che…'), poi il link.")
     out["tipo"] = tipo
     out["struttura"] = struttura or ""
     out["cta"] = cta
     out["slides"] = (out.get("slides") or [])[:1 if tipo == "domande" else 4]
     _pulisci(out, brand)
     return out
+
+
+def _nomina_manuale(out: dict, brand: dict) -> bool:
+    import re as _re
+    testo = " ".join(b for s in out.get("slides") or [] for b in (s.get("blocchi") or [])).lower().replace("’", "'")
+    titoli = [t.lower() for m in brand.get("manuali") or [] for t in (m.get("titoli") or [m.get("nome", "")]) if t]
+    return any(t in testo for t in titoli) or bool(_re.search(r"\b(libr[oi]|manual[ei]|guida)\b", testo))
 
 
 def _revisione(brand: dict, rules: list[dict], bozza: dict, tool: dict, richiesta: str) -> dict:

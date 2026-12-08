@@ -40,7 +40,10 @@ CHIUSURA
     è uno di quelli che il manuale approfondisce, col titolo), detto come lettura che aiuta a riconoscere/capire
     [2-3 cose legate alle slide, con le loro stesse parole]; poi una frase di senso più ampio; poi "Ti lascio il
     link qua". Mai un elenco.
-  · MANUALE NON CITATO: niente titolo: la stessa chiusura ("se vuoi approfondire come [risultato]…"), poi il link.
+  · MANUALE NON CITATO: niente titolo, ma il lettore deve SEMPRE sapere che il link porta a un libro/manuale
+    scritto da noi (Gabriele 08/12: "non puoi mettermi un link di un manuale mai citato"): "ho scritto un
+    manuale che…" / "nel libro che ho scritto…" + come [risultato], poi il link. Mai un "ti lascio il link"
+    senza aver detto che è un manuale.
   (Le frasi tra virgolette qui descrivono la funzione: scrivile ogni volta con parole tue.)
 - Sotto l'ultima slide di vendita resta spazio per lo sticker link MANUALE (lo mette Gabriele).
 
