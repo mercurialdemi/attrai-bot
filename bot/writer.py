@@ -522,6 +522,10 @@ def descrizione_instagram(desc: str, brand: dict | None = None) -> str:
                 break
             if h.lower() not in tags:
                 tags.append(h.lower())
+    # Gabriele 08/12: su AttraiSeduci tra gli hashtag ci sono SEMPRE #seduzione e #attrazione (hashtag_fissi)
+    fissi = [("#" + str(h).lstrip("#")).lower() for h in (brand.get("hashtag_fissi") or [])]
+    if fissi:
+        tags = fissi + [t for t in tags if t not in fissi]
     tags = tags[:5]
     coda = " ".join(tags)
     spazio = IG_MAX - (len(coda) + 2 if coda else 0)

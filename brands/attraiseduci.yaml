@@ -6,6 +6,7 @@ nome: AttraiSeduci
 handle: attraiseduci          # handle Instagram senza @
 personaggio: assets/scheletro_riferimento.jpg  # il nostro scheletro (riferimento a figura intera, 24/11): compare nella scena della CTA illustrata
 hashtag: "#seduzione #attrazione #psicologiafemminile #crescitapersonaleuomo #uominidivalore #dinamichedicoppia #frame #friendzone #sicurezzainteriore #rapportiuomodonna"   # bacino di nicchia per i 5 hashtag finali (15/11)
+hashtag_fissi: ["#seduzione", "#attrazione"]   # sempre presenti tra i 5 (Gabriele 08/12)
 
 # ---------------------------------------------------------------
 # PAGINE MONITORATE dal report mattutino: vostre pagine e collaboratori autorizzati.
