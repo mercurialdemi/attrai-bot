@@ -40,7 +40,12 @@ CAPTION_MODEL = _env("CAPTION_MODEL", "claude-opus-5-5")
 # lettura e prima traduzione delle slide (posizioni, colori, blocchi): il testo poi lo riscrive la rilettura
 # 26/11: Sonnet (metà prezzo di Opus): questo passaggio legge la slide e fa una prima traduzione, ma il testo
 # italiano finale lo riscrive la rilettura con CAPTION_MODEL, quindi la qualità del testo resta la stessa
-SLIDES_MODEL = _env("SLIDES_MODEL", "claude-sonnet-5-5")
+# 09/12 (Gabriele: "spende troppo"): sul server la vecchia variabile SLIDES_MODEL la portava su Opus; ora si legge
+# SLIDES_MODEL_LETTURA, e di base è Sonnet (metà prezzo, il testo finale lo riscrive comunque la rilettura con Opus)
+SLIDES_MODEL = _env("SLIDES_MODEL_LETTURA", "claude-sonnet-5-5")
+# cache delle istruzioni: 5 minuti (scrittura 1,25x) invece di 1 ora (scrittura 2x). I post arrivano a gruppi e da
+# pagine diverse (istruzioni diverse): con la cache di un'ora quasi ogni post pagava la scrittura al doppio
+CACHE_ORA = _env("CACHE_ORA", "off").lower() in ("on", "1", "si", "sì", "true")
 # correzioni: di base il modello più economico; "livello medio" / "livello alto" nel messaggio le fanno salire
 REVISE_MODEL = _env("REVISE_MODEL", "claude-haiku-5-5")
 GEMINI_IMAGE_MODEL = _env("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")

@@ -463,7 +463,8 @@ def _tool_call(system: str, content: list, tool: dict, model: str | None = None,
                 # cache: istruzioni e strumento uguali da una chiamata all'altra costano un decimo dalla seconda in poi
                 # cache_ora: istruzioni usate a ogni post (descrizione, correzioni) restano in cache un'ora, non 5 minuti
                 system=[{"type": "text", "text": system,
-                         "cache_control": {"type": "ephemeral", "ttl": "1h"} if cache_ora else {"type": "ephemeral"}}]
+                         "cache_control": {"type": "ephemeral", "ttl": "1h"} if (cache_ora and config.CACHE_ORA)
+                         else {"type": "ephemeral"}}]
                 if system else [],
                 tools=[strict_tool if use_strict else tool],
                 tool_choice={"type": "auto"},
