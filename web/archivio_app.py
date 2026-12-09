@@ -96,7 +96,7 @@ def schede(forza: bool = False) -> list[dict]:
     visti, tenuti = {}, []
     for sc in out:
         chiave = (sc.get("pagina"), sc.get("genere", "post"), (sc.get("fonte") or "").split("?")[0].rstrip("/"))
-        if not chiave[2]:
+        if not chiave[2].startswith("http"):     # aggiunti a mano (fonte "manuale"): mai uniti tra loro (09/12)
             tenuti.append(sc)
             continue
         if chiave in visti:
@@ -162,7 +162,8 @@ def aggiungi(campi: dict, files: list[tuple[str, str, bytes]]) -> str:
     chat = _deposito()
     slide = [su_telegram(chat, nome, dati) for _, nome, dati in slide_f]
     canva = next((su_telegram(chat, nome, dati)["file"] for k, nome, dati in files if k == "canva"), None)
-    ora = time.strftime("%Y%m%d_%H%M%S", time.gmtime())
+    import random
+    ora = time.strftime("%Y%m%d_%H%M%S", time.gmtime()) + f"_{random.randint(100, 999)}"   # mai due file uguali
     from datetime import datetime
     from zoneinfo import ZoneInfo
     scheda = {"job": f"m{ora}", "pagina": pagina, "genere": genere, "categoria": categoria,
