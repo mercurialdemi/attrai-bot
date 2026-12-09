@@ -109,7 +109,7 @@ def analizza(handle: str, quanti: int = 30, top: int = 5) -> str:
         "4. CHIUSURA E CTA: come finiscono, come portano a seguire, commentare o al prodotto.\n"
         "5. DESCRIZIONI: lunghezza, domanda finale, hashtag.\n"
         "6. COSA HANNO IN COMUNE QUESTI REEL PIÙ VISTI.\n"
-        "7. FORMAT DA PROVARE su AttraiSeduci (personaggio: uno scheletro elegante con cappello di paglia), 3 idee "
+        "7. FORMAT DA PROVARE su AttraiSeduci (personaggio: uno scheletro elegante con cappello nero con fascia rossa), 3 idee "
         "concrete che usano gli stessi meccanismi su temi di attrazione e potere maschile, senza deridere le donne.\n"
         "Basati solo su ciò che vedi e leggi; se un dato non si vede (es. audio), dillo.")
     _su_github(handle, salva, "(analisi in corso)", video, vis)     # prima i dati: restano anche se Claude fallisce

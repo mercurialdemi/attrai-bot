@@ -81,10 +81,10 @@ def _volto_nostro(ritr: Image.Image, img_logo: Image.Image) -> Image.Image | Non
     w, h = ritr.size
     size = "1024x1536" if h > w * 1.1 else ("1536x1024" if w > h * 1.1 else "1024x1024")
     prompt = ("Prima immagine: un ritratto storico. Seconda immagine: il nostro personaggio, uno scheletro elegante "
-              "con cappello di paglia. Rifai la PRIMA immagine identica (stessa composizione, stessi vestiti, stessa "
+              "con cappello nero a fascia rossa. Rifai la PRIMA immagine identica (stessa composizione, stessi vestiti, stessa "
               "posa, stesso sfondo, stesso stile pittorico o fotografico, stessi colori) ma sostituisci la testa e il "
-              "volto della persona con il teschio del personaggio della seconda immagine, con il suo cappello di "
-              "paglia e la sua espressione sicura e beffarda, dipinto nello stesso stile del ritratto. Nessuna scritta.")
+              "volto della persona con il teschio del personaggio della seconda immagine, con il suo cappello "
+              "nero con fascia rossa e la sua espressione sicura e beffarda, dipinto nello stesso stile del ritratto. Nessuna scritta. IMPORTANTE: il cappello ora è NERO con fascia rossa (non di paglia), anche se nell'immagine di riferimento è di paglia.")
     costi.controlla("immagini_openai")
     cl = OpenAI(api_key=config.OPENAI_API_KEY, timeout=180, max_retries=1)
     resp = cl.images.edit(model=config.OPENAI_IMAGE_MODEL, image=[png(ritr, "ritratto.png"), png(img_logo, "personaggio.png")],
@@ -99,10 +99,10 @@ def _scena(c, img_logo: Image.Image) -> Image.Image | None:
     prompt = ("Crea un'illustrazione verticale in stile fumetto/graphic novel, linee pulite, colori caldi e ombre "
               f"morbide, con questa scena: {c[3]}. Il protagonista della scena è il personaggio dell'immagine di "
               "riferimento: uno scheletro elegante in completo scuro, camicia bianca, cravatta e fiore rossi, cappello "
-              "di paglia, con il suo atteggiamento sicuro e un po' beffardo; prende il posto dell'autore nella scena, "
+              "nero con fascia rossa, con il suo atteggiamento sicuro e un po' beffardo; prende il posto dell'autore nella scena, "
               "vestito come lui ma riconoscibile. Il personaggio è al centro, ben visibile. La parte alta dell'immagine "
               "(circa il 25%) deve essere un fondo semplice, un muro o un cielo, senza figure. Nessuna scritta, nessuna "
-              "lettera, nessun logo nell'immagine.")
+              "lettera, nessun logo nell'immagine. IMPORTANTE: il cappello ora è NERO con fascia rossa (non di paglia), anche se nell'immagine di riferimento è di paglia.")
     return _openai_edit(img_logo.convert("RGB").resize((1024, 1536)), prompt)
 
 

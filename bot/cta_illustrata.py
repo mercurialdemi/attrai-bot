@@ -66,11 +66,11 @@ def _al_pubblico(prompt: str) -> str:
 
 
 SCHELETRO = (
-    "the character from the SECOND reference image (our mascot): an elegant skeleton with a straw hat, dark "
+    "the character from the SECOND reference image (our mascot): an elegant skeleton with a black hat with a red band, dark "
     "pinstripe three-piece suit, white shirt, red tie and red flower on the lapel, confident and slightly mocking "
-    "attitude. Redraw him in the art style of the FIRST image, but keep him clearly recognizable (skull face, straw "
-    "hat, suit, red tie). The FIRST image gives only the style, colors and setting; the SECOND image gives only the "
-    "character (ignore any chess pieces or furniture in it). He has exactly two arms and two bony hands. "
+    "attitude. Redraw him in the art style of the FIRST image, but keep him clearly recognizable (skull face, black "
+    "hat with red band, suit, red tie). The FIRST image gives only the style, colors and setting; the SECOND image gives only the "
+    "character (ignore any chess pieces or furniture in it). His hat is now BLACK with a red band (not straw), even if the reference shows a straw hat. He has exactly two arms and two bony hands. "
     "Everyone in the scene is elegantly and fully dressed; nothing suggestive"
 )
 

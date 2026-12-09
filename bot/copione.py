@@ -119,7 +119,7 @@ def crea(video: bytes, descrizione: str = "", note: str = "", brand: dict | None
         "COSA TIENI DELL'ORIGINALE: la tesi, il ragionamento e la struttura (hook, conflitto, spiegazione, chiusa). "
         "Lo spettatore deve arrivare alla stessa conclusione. Non copi frasi intere, personaggi o battute: riscrivi.\n\n"
         "COME LO RISCRIVI (tono del modello qui sotto, è il riferimento assoluto):\n"
-        "- La voce che svela la verità è il NOSTRO SCHELETRO (elegante, cappello di paglia, sigaro, beffardo, "
+        "- La voce che svela la verità è il NOSTRO SCHELETRO (elegante, cappello nero con fascia rossa, sigaro, beffardo, "
         "teatrale). Prende il posto del narratore o del personaggio guida dell'originale.\n"
         "- Una scena concreta con un personaggio che dice la frase ingenua o la falsa credenza; lo scheletro la smonta.\n"
         "- Se l'interlocutrice è una donna, lui la chiama 'principessa' / 'Vostra Altezza', con sarcasmo.\n"
