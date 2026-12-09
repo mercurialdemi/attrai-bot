@@ -123,7 +123,7 @@ def _cartiglio(img: Image.Image, c, rosso, y0: int = 200) -> Image.Image:
     d = ImageDraw.Draw(img)
     f, fa = storie._font(storie.FONT_BOLD, 54), storie._font(storie.FONT_BOLD, 40)
     righe = storie._righe(d, c[0], f, 840)
-    h = len(righe) * 68 + 150
+    h = len(righe) * 68 + (150 if c[1] else 80)
     x0, x1 = 90, 990
     d.rectangle((x0 + 8, y0 + 8, x1 + 8, y0 + h + 8), fill=(40, 30, 20))
     d.rectangle((x0, y0, x1, y0 + h), fill=(244, 234, 210), outline=(60, 45, 30), width=5)
@@ -137,9 +137,10 @@ def _cartiglio(img: Image.Image, c, rosso, y0: int = 200) -> Image.Image:
                 x += d.textlength(t, font=f)
             x += d.textlength(" ", font=f)
         y += 68
-    firma = f"— {c[1]}, {c[2]}"
-    w = d.textlength(firma, font=fa)
-    d.text(((1080 - w) / 2, y + 18), firma, font=fa, fill=(90, 60, 40))
+    if c[1]:                                         # citazione senza autore (testo dato da Gabriele): niente firma
+        firma = f"— {c[1]}, {c[2]}" if c[2] else f"— {c[1]}"
+        w = d.textlength(firma, font=fa)
+        d.text(((1080 - w) / 2, y + 18), firma, font=fa, fill=(90, 60, 40))
     fs = storie._font(storie.FONT_BOLD, 34)
     w = d.textlength("@attraiseduci", font=fs)
     d.text(((1080 - w) / 2 + 2, 1832), "@attraiseduci", font=fs, fill=(0, 0, 0))
@@ -169,3 +170,37 @@ def genera(brand: dict, n: int = 1, uscita: Path | None = None) -> list[Path]:
         img.save(p, quality=93)
         out.append(p)
     return out
+
+
+PREPARA_TOOL = {
+    "name": "citazione_pronta",
+    "description": "Citazione in italiano pronta per la storia, con le parole chiave in rosso e la scena da illustrare.",
+    "input_schema": {"type": "object", "properties": {
+        "testo": {"type": "string", "description": "La citazione in italiano corretto e naturale (se è in un'altra lingua, "
+                  "tradotta con lo stesso senso, non parola per parola), con 1-2 parole o un breve gruppo chiave tra ** ** "
+                  "(vanno in rosso)."},
+        "scena": {"type": "string", "description": "Una scena da illustrare (una frase, in italiano) che rappresenti il "
+                  "senso della citazione, con un uomo sicuro di sé come protagonista: ambienti eleganti, notturni, "
+                  "cinematografici. Niente scritte."}},
+        "required": ["testo", "scena"], "additionalProperties": False}}
+
+
+def genera_da_testo(brand: dict, testo: str, uscita: Path | None = None) -> list[Path]:
+    """/citazione <testo> (Gabriele 09/12): la citazione la sceglie lui (anche in inglese, anche senza autore).
+    Stessa resa delle altre: scena illustrata con lo scheletro e la citazione nel cartiglio."""
+    from . import writer
+    uscita = uscita or Path(config.DATA_DIR) / "citazioni"
+    uscita.mkdir(parents=True, exist_ok=True)
+    out = writer._tool_call("Prepari citazioni per le storie Instagram di AttraiSeduci (psicologia maschile, "
+                            "attrazione): italiano impeccabile con accenti e apostrofi.",
+                            [{"type": "text", "text": "Citazione:\n" + testo.strip()}], PREPARA_TOOL,
+                            model=config.CHECK_MODEL, max_tokens=800)
+    c = (out.get("testo") or testo.strip(), "", "", out.get("scena") or "un uomo elegante in un lounge di notte", "")
+    logo = Image.open(LOGO)
+    sc = _scena(c, logo)
+    if sc is None:
+        return []
+    img = _cartiglio(sc, c, (222, 0, 20))
+    p = uscita / f"citazione_{random.randint(1000, 9999)}.jpg"
+    img.save(p, quality=93)
+    return [p]

@@ -40,7 +40,7 @@ COMMANDS = [
          "/copione <link del reel> (oppure rispondi con /copione a un video mandato qui): stesso senso "
          "dell'originale, tono AttraiSeduci con lo scheletro. Dopo il link puoi aggiungere una richiesta"),
         ("citazione", "Storia-citazione con il nostro personaggio",
-         "/citazione o /citazione 3: scena illustrata con lo scheletro al posto dell'autore e la citazione"),
+         "/citazione o /citazione 3: scena illustrata con lo scheletro al posto dell'autore e la citazione. /citazione <frase>: con la tua frase (anche in inglese)"),
         ("temistorie", "I migliori temi per le storie",
          "/temistorie: 8 temi presi da quello che rende di più sulla pagina; poi /storie 3, o /storie 1 4 6 per più insieme"),
         ("riserva", "Foto di riserva per i post",
@@ -709,12 +709,18 @@ async def cmd_citazione(update: Update, context: ContextTypes.DEFAULT_TYPE):
     msg = update.effective_message
     n = int(context.args[0]) if context.args and context.args[0].isdigit() else 1
     n = max(1, min(n, 5))
+    # /citazione <testo>: la citazione la sceglie Gabriele (09/12), anche in inglese
+    testo = (msg.text or "").split(None, 1)[1].strip() if len((msg.text or "").split(None, 1)) > 1 else ""
+    if testo.isdigit():
+        testo = ""
     brand = writer.load_brand()
 
     async def go():
-        status = await msg.reply_text(f"Preparo {n} storia/e con citazione (circa un minuto ciascuna)…")
+        status = await msg.reply_text("Preparo la storia con la tua citazione (circa un minuto)…" if testo else
+                                      f"Preparo {n} storia/e con citazione (circa un minuto ciascuna)…")
         try:
-            files = await asyncio.to_thread(citazioni.genera, brand, n)
+            files = await asyncio.to_thread(citazioni.genera_da_testo, brand, testo) if testo else \
+                await asyncio.to_thread(citazioni.genera, brand, n)
         except costi.TettoSpesa:
             await status.edit_text("Tetto di spesa di oggi raggiunto: riprova dopo l'1 di notte.")
             return
