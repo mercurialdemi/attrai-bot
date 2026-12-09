@@ -115,6 +115,38 @@ def _light(c: str | None) -> str:
     return "#" + c if (0.299 * r + 0.587 * g + 0.114 * b) > 140 else "#FFFFFF"
 
 
+def colore_sfondo_post(paths: list) -> tuple | None:
+    """Gabriele 09/12: "mi fai tutto il post bianco tranne l'ultima slide nera". Colore di fondo delle slide del
+    post (mediana dei bordi): se è un colore pieno, la CTA usa quello, così il post resta coerente dall'inizio
+    alla fine. Sulle foto (bordi non uniformi) None: si usa il colore della pagina."""
+    from PIL import Image
+    import statistics
+    cols = []
+    for pth in paths or []:
+        try:
+            im = Image.open(pth).convert("RGB").resize((60, 75))
+        except Exception:
+            continue
+        px = [im.getpixel((x, y)) for x in range(60) for y in range(75) if x < 4 or x > 55 or y < 4 or y > 70]
+        med = tuple(int(statistics.median(c[i] for c in px)) for i in range(3))
+        vicini = sum(1 for c in px if max(abs(c[i] - med[i]) for i in range(3)) < 24) / len(px)
+        if vicini >= 0.8:
+            cols.append(med)
+    if not cols or len(cols) < max(1, len(paths or []) // 2):
+        return None
+    return tuple(int(statistics.median(c[i] for c in cols)) for i in range(3))
+
+
+def _colori_cta(post: dict) -> tuple[tuple, str, str]:
+    """(sfondo, colore testo, colore evidenziato) della slide CTA: il fondo del post se è pieno, altrimenti
+    quello della pagina; testo scuro sui fondi chiari."""
+    from . import pagine, storie
+    pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"bg": (12, 12, 12), "accento": "#E5605A"}
+    bg = tuple(post.get("_sfondo_post") or pal["bg"])
+    chiaro = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) > 150
+    return bg, ("#141414" if chiaro else "#FFFFFF"), pal["accento"]
+
+
 def _cta_monocolore(post: dict, jdir: Path, ref_path: Path) -> tuple[Path, dict] | None:
     """CTA su sfondo pieno nel colore della pagina, con il font e i colori dei testi del post."""
     from PIL import Image
@@ -122,12 +154,12 @@ def _cta_monocolore(post: dict, jdir: Path, ref_path: Path) -> tuple[Path, dict]
     text = (post.get("_testo_cta_finale") or "").strip()
     if not text:
         return None
-    pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"bg": (12, 12, 12), "accento": "#E5605A"}
+    sfondo, col_testo, accento = _colori_cta(post)
     try:
         W, H = Image.open(ref_path).size
     except Exception:
         W, H = 1080, 1350
-    bg = Image.new("RGB", (W, H), tuple(pal["bg"]))
+    bg = Image.new("RGB", (W, H), sfondo)
     ref = next((b for sl in post.get("slides", []) if not sl.get("e_cta")
                 for b in (sl.get("blocchi") or []) if (b.get("testo") or "").strip()), {})
     paras = [p for p in text.split("\n\n") if p.strip()]
@@ -138,7 +170,7 @@ def _cta_monocolore(post: dict, jdir: Path, ref_path: Path) -> tuple[Path, dict]
         carattere = "normale"           # niente lettering da fumetto nella CTA (bocciato più volte)
     piccola = bool(post.get("_cta_piu_piccola"))     # richiesta "caratteri più piccoli": riquadro più basso
     block = {"testo": "\n\n".join(paras), "x": 90, "y": 320 if piccola else 250, "w": 820, "h": 360 if piccola else 500,
-             "colore": "#FFFFFF", "colore_evidenziato": pal["accento"],
+             "colore": col_testo, "colore_evidenziato": accento,
              "allineamento": "center", "carattere": carattere,
              "peso": ref.get("peso") or "semibold", "maiuscolo": bool(ref.get("maiuscolo"))}
     placements: list = []
@@ -321,6 +353,9 @@ def rifai_cta(post: dict, jdir: Path, ref_path: Path):
     richiesta segue le stesse regole di quella del primo invio: personaggio nostro se il post ha personaggi,
     altrimenti sfondo pieno della pagina; nei post di solo testo, lo stile del post."""
     import logging
+    if "_sfondo_post" not in post:
+        n = len([sl for sl in post.get("slides", []) if not sl.get("e_cta")]) or 1
+        post["_sfondo_post"] = colore_sfondo_post(sorted(jdir.glob("slide_[0-9][0-9].jpg"))[:n] or [ref_path])
     _cta_nomina_manuale(post)
     _accorcia_cta(post)
     plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
@@ -356,6 +391,7 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""
     if paths:
         styled = None
+        post["_sfondo_post"] = colore_sfondo_post([q for i, q in enumerate(paths) if i not in failed])
         _testo_cta_di_riserva(post)
         _cta_nomina_manuale(post)
         _accorcia_cta(post)

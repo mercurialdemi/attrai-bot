@@ -459,7 +459,8 @@ def poco_testo(text: str) -> bool:
     return len((text or "").replace("[[", "").replace("]]", "").split()) <= POCO_TESTO
 
 
-def _texts_separati(img: Image.Image, text: str, font_path: Path, bg: tuple, accento: str) -> Image.Image:
+def _texts_separati(img: Image.Image, text: str, font_path: Path, bg: tuple, accento: str,
+                    col_testo: str = "#FFFFFF") -> Image.Image:
     """Gabriele 03/12: "o scrivi tanto e non ci metti l'immagine, o scrivi poco e ci metti l'immagine; se c'è
     l'immagine non deve essere coperta dalla scritta". Testo breve in alto sul colore pieno della pagina,
     sotto l'immagine intera (ridotta quanto serve, mai tagliata né coperta)."""
@@ -488,7 +489,9 @@ def _texts_separati(img: Image.Image, text: str, font_path: Path, bg: tuple, acc
             break
         sh, sb = max(minimo + 6, sh - 2), max(minimo, sb - 1)
     y = int(H * 0.05)
-    for lines, f, col, step in ((lh_, fh, (255, 255, 255), 1.12), (lb_, fb, (235, 235, 235), 1.28)):
+    ct = tuple(int(col_testo.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    ct2 = tuple(min(255, c + 20) if sum(ct) > 380 else max(0, c + 30) for c in ct)
+    for lines, f, col, step in ((lh_, fh, ct, 1.12), (lb_, fb, ct2, 1.28)):
         for ln in lines:
             w = d.textlength(ln.replace("[[", "").replace("]]", ""), font=f)
             _draw_rich(d, (W - w) / 2, y, ln, f, col, acc)
@@ -566,9 +569,9 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         else:
             img = gen
         bg = img.copy()
-        from . import pagine, storie
-        pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"bg": (12, 12, 12), "accento": "#E5605A"}
-        img = _texts_separati(img, text, _post_font(post), pal["bg"], pal["accento"])
+        from .pipeline import _colori_cta
+        sfondo, col_testo, accento = _colori_cta(post)        # stesso fondo del post (Gabriele 09/12)
+        img = _texts_separati(img, text, _post_font(post), sfondo, accento, col_testo)
         out = jdir / "cta_illustrata.jpg"
         img.save(out, "JPEG", quality=95, subsampling=0)
         bgp = jdir / "sfondo_cta_illustrata.jpg"
