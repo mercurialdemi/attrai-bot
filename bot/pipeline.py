@@ -237,7 +237,7 @@ def illustrated_cta(post: dict, jdir: Path, style: str | None = None):
     if cta_illustrata._personaggio(post) is not None:
         # 24/11: con il nostro scheletro serve la scena in cui LUI mostra il manuale; nello stile "casella" la
         # casella scura lo copriva quasi tutto
-        order = ["libri", "alone"]
+        order = ["libri"]      # 10/12: mai la casella sopra lo scheletro (gli copre il volto)
     for st in order:
         try:
             if st == "alone":

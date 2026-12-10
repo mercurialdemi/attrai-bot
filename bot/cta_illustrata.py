@@ -452,7 +452,7 @@ def _texts_sopra(img: Image.Image, text: str, font_path: Path = COMIC) -> Image.
     return img.convert("RGB")
 
 
-POCO_TESTO = 20   # parole: oltre, la CTA va su sfondo pieno senza immagine (Gabriele 03/12)
+POCO_TESTO = 30   # parole (30 dal 10/12, CTA accorciata per lo scheletro): oltre, la CTA va su sfondo pieno senza immagine (Gabriele 03/12)
 
 
 def poco_testo(text: str) -> bool:
@@ -536,6 +536,14 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         if not books or not all(b.exists() for b in books):
             return None
     text = (post.get("_testo_cta_finale") or "").strip()
+    if text and not poco_testo(text) and _personaggio(post) is not None:
+        # Gabriele 10/12: con lo scheletro la scritta non copre mai il volto -> CTA accorciata, testo sopra,
+        # immagine intera sotto
+        from . import writer
+        breve = writer.cta_breve(text, cta)
+        if poco_testo(breve):
+            text = breve
+            post["_testo_cta_finale"] = breve
     if not text or not (config.GEMINI_API_KEY or config.OPENAI_API_KEY) or not poco_testo(text):
         return None                       # tanto testo -> niente immagine: CTA su sfondo pieno
     from . import images
