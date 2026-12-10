@@ -66,7 +66,7 @@ def registra(job_id, post: dict, messaggi: list, canva=None, genere: str = "post
     messaggi Telegram delle slide (documenti)."""
     if not attivo():
         return
-    slide = []
+    slide, ids, chat = [], [], None
     for m in messaggi:
         doc = getattr(m, "document", None)
         if not doc:
@@ -74,6 +74,8 @@ def registra(job_id, post: dict, messaggi: list, canva=None, genere: str = "post
         thumb = getattr(doc, "thumbnail", None) or getattr(doc, "thumb", None)
         slide.append({"file": doc.file_id, "anteprima": thumb.file_id if thumb else doc.file_id,
                       "nome": doc.file_name or ""})
+        ids.append(getattr(m, "message_id", None))
+        chat = chat or getattr(m, "chat_id", None)
     if not slide:
         return
     slug = pagine.corrente()
@@ -88,6 +90,8 @@ def registra(job_id, post: dict, messaggi: list, canva=None, genere: str = "post
         "canva": getattr(getattr(canva, "document", None), "file_id", None),
         "fonte": post.get("_url") or post.get("url") or "",
     }
+    if chat and all(ids):   # dove stanno le slide su Telegram: se Gabriele cancella il post, esce dall'archivio
+        scheda["tg"] = {"chat": chat, "msg": ids}
     if genere == "storie":   # sezione storie divisa in vendita / didattiche (Gabriele 01/12)
         scheda["categoria"] = "vendita" if (cta.get("tipo") or "") in ("vendita", "lancio") else "didattica"
 
@@ -109,10 +113,12 @@ def aggiorna(job_id, post: dict, nuove: dict, solo_testo: bool = False) -> None:
     (stessa posizione) e la descrizione diventa quella nuova."""
     if not attivo():
         return
-    cambi = {}
+    cambi, nuovi_id = {}, {}
     for n, m in (nuove or {}).items():
         doc = getattr(m, "document", None)
         if doc:
+            if getattr(m, "message_id", None):
+                nuovi_id[int(n)] = m.message_id
             thumb = getattr(doc, "thumbnail", None) or getattr(doc, "thumb", None)
             cambi[int(n)] = {"file": doc.file_id, "anteprima": thumb.file_id if thumb else doc.file_id,
                              "nome": doc.file_name or ""}
@@ -135,6 +141,13 @@ def aggiorna(job_id, post: dict, nuove: dict, solo_testo: bool = False) -> None:
                     elif n == len(slide) + 1:
                         slide.append(nuovo)
                 scheda["slide"] = slide
+                tg = scheda.get("tg") or {}
+                if tg.get("msg"):
+                    for n, mid in nuovi_id.items():
+                        if 1 <= n <= len(tg["msg"]):
+                            tg["msg"][n - 1] = mid
+                        elif n == len(tg["msg"]) + 1:
+                            tg["msg"].append(mid)
                 if post.get("descrizione"):
                     scheda["descrizione"] = post["descrizione"]
                 cta = post.get("cta") or {}
@@ -219,3 +232,47 @@ def da_pubblicare(slug: str) -> dict | None:
     except Exception as e:
         log.warning("Archivio: conteggio non riuscito (%s)", e)
         return None
+
+
+def schede_su_telegram() -> list[tuple[str, dict]]:
+    """Le schede non ancora pubblicate che sanno dove stanno le loro slide su Telegram: (percorso, scheda)."""
+    if not attivo():
+        return []
+    out = []
+    with httpx.Client(timeout=20) as http:
+        r = http.get(f"{API}/repos/{config.GITHUB_REPO}/git/trees/{RAMO}", headers=_h(), params={"recursive": "1"})
+        if r.status_code != 200:
+            return []
+        for t in r.json().get("tree", []):
+            p = t["path"]
+            if not (p.startswith("archivio/") and p.endswith(".json")):
+                continue
+            if t["sha"] not in _schede_sha:
+                b = http.get(f"{API}/repos/{config.GITHUB_REPO}/git/blobs/{t['sha']}", headers=_h())
+                if b.status_code != 200:
+                    continue
+                _schede_sha[t["sha"]] = json.loads(base64.b64decode(b.json()["content"]))
+            s = _schede_sha[t["sha"]]
+            if not s.get("pubblicato") and (s.get("tg") or {}).get("msg"):
+                out.append((p, s))
+    return out
+
+
+def togli(path: str) -> bool:
+    """Gabriele 11/12: "se elimino il post da Telegram vuol dire che l'ho già postato, toglilo dall'archivio".
+    Cancella la scheda dal ramo archivio (resta comunque nella storia di GitHub)."""
+    try:
+        with httpx.Client(timeout=20) as http:
+            url = f"{API}/repos/{config.GITHUB_REPO}/contents/{path}"
+            r = http.get(url, headers=_h(), params={"ref": RAMO})
+            if r.status_code != 200:
+                return False
+            http.request("DELETE", url, headers=_h(), json={
+                "message": f"Archivio: {path} tolto (post cancellato da Telegram)", "branch": RAMO,
+                "sha": r.json()["sha"]}).raise_for_status()
+        _conteggio.clear()
+        log.info("Archivio: %s tolto, post cancellato da Telegram", path)
+        return True
+    except Exception as e:
+        log.warning("Archivio: %s non tolto (%s)", path, e)
+        return False

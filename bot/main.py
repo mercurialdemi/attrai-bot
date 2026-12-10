@@ -1930,6 +1930,39 @@ def main():
             log.info("Pulizia disco: cancellate %s cartelle di post vecchi", n)
     # ogni ora (e subito all'avvio): con 20-25 post al giorno il disco da 1 GB si riempiva in pochi giorni
     app.job_queue.run_repeating(cleanup, interval=3600, first=30, name="pulizia_disco")
+
+    async def archivio_cancellati(ctx):
+        """Gabriele 11/12: se cancella un post da Telegram l'ha già pubblicato, quindi esce dall'archivio. Telegram non
+        avvisa il bot delle cancellazioni: si prova a "ritoccare" i pulsanti delle slide (che non ne hanno). Se il
+        messaggio c'è, Telegram risponde "non modificato" e non cambia nulla; se è stato cancellato, "non trovato".
+        Il post esce dall'archivio solo se TUTTE le sue slide sono state cancellate."""
+        from telegram.error import BadRequest
+        from . import archivio
+        try:
+            schede = await asyncio.to_thread(archivio.schede_su_telegram)
+        except Exception as e:
+            log.warning("Archivio: controllo cancellati non riuscito (%s)", e)
+            return
+        for path, sc in schede:
+            tg = sc["tg"]
+            sparite = 0
+            for mid in tg["msg"]:
+                try:
+                    await ctx.bot.edit_message_reply_markup(tg["chat"], mid, reply_markup=None)
+                    break                                   # modificato: il messaggio c'è (non dovrebbe succedere)
+                except BadRequest as e:
+                    m = str(e).lower()
+                    if "not found" in m:
+                        sparite += 1
+                        continue
+                    break                                   # "not modified" o altro: il messaggio c'è
+                except Exception:
+                    break
+                finally:
+                    await asyncio.sleep(0.4)
+            if sparite == len(tg["msg"]):
+                await asyncio.to_thread(archivio.togli, path)
+    app.job_queue.run_repeating(archivio_cancellati, interval=1800, first=300, name="archivio_cancellati")
     for slug in pagine.elenco():                      # ogni pagina ha il suo report, i suoi caroselli e il suo studio
         if _brand_di(slug).get("in_pausa"):
             log.info("%s: in pausa, niente report né studio", slug)
