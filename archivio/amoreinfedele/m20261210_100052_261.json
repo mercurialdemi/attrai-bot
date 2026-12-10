@@ -1,0 +1,44 @@
+{
+ "job": "m20261210_100052_261",
+ "pagina": "amoreinfedele",
+ "genere": "post",
+ "categoria": "didattici",
+ "data": "2026-12-10 11:00",
+ "titolo": "",
+ "descrizione": "",
+ "cta": {
+  "tipo": "",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxkDAAIU5WsaeFQ_HzZIHmq1WHLnTKzS5mkCAAJtIQACXRPZUJR1lZ-GzZK2PQQ",
+   "anteprima": "AAMCBAADGQMAAhTlaxp4VD8fNkgearVYcudMrNLmaQIAAm0hAAJdE9lQlHWVn4bNkrYBAAdtAAM9BA",
+   "nome": "01_96929.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIU5msaeFRVF3bdzwNB0bzMca8_hJzcAAJuIQACXRPZUH6xyAOIduATPQQ",
+   "anteprima": "AAMCBAADGQMAAhTmaxp4VFUXdt3PA0HRvMxxrz-EnNwAAm4hAAJdE9lQfrHIA4h24BMBAAdtAAM9BA",
+   "nome": "02_96930.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIU52saeFQ_McPnXa5fW0RF1x8dPRVxAAJvIQACXRPZUKjCf62Uh5JgPQQ",
+   "anteprima": "AAMCBAADGQMAAhTnaxp4VD8xw-ddrl9bREXXHx09FXEAAm8hAAJdE9lQqMJ_rZSHkmABAAdtAAM9BA",
+   "nome": "03_96931.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIU6GsaeFTK1st_U3ufHrh2oxX8a2GJAAJwIQACXRPZUIbPEAxPzBaaPQQ",
+   "anteprima": "AAMCBAADGQMAAhToaxp4VMrWy39Te58euHajFfxrYYkAAnAhAAJdE9lQhs8QDE_MFpoBAAdtAAM9BA",
+   "nome": "04_96932.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIU6WsaeFR5tZH35GryKjNVh-8rgiMtAAJxIQACXRPZUJYv4JyedGj9PQQ",
+   "anteprima": "AAMCBAADGQMAAhTpaxp4VHm1kffkavIqM1WH7yuCIy0AAnEhAAJdE9lQli_gnJ50aP0BAAdtAAM9BA",
+   "nome": "05_96933.jpg"
+  }
+ ],
+ "canva": null,
+ "fonte": "manuale",
+ "pubblicato": false
+}
