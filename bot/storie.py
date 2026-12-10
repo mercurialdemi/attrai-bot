@@ -264,7 +264,20 @@ LANCIO_TESTO = (
     "- Scarsità e urgenza SOLO vere (prezzo di lancio, copie, data). MAI inventare numeri di richieste, vendite, "
     "messaggi ricevuti o testimonianze: se il tema li riporta, usali uguali, altrimenti non parlarne.\n"
     "- Niente toni da televendita ('imperdibile', 'occasione unica', esclamativi a raffica): l'hype nasce dalla "
-    "tensione e dal dolore, non dagli aggettivi.")
+    "tensione e dal dolore, non dagli aggettivi.\n"
+    "FORMATO DEL LANCIO (Gabriele 10/12: 'così non convertono'). Una storia si legge in 3 secondi, quindi:\n"
+    "- 4 o 5 slide, UNA sola idea per slide, MASSIMO 30 parole per slide, 1-2 blocchi brevi (non muri di testo).\n"
+    "- Slide 1: il momento esatto del dolore in 1-2 frasi grandi (es. 'Ha letto alle 21. Sono le 23.'). MAI aprire "
+    "con 'Finalmente è uscito' o 'è disponibile': la notizia non interessa finché il lettore non si è riconosciuto. "
+    "Nella metà alta resta lo spazio per lo sticker SONDAGGIO: scrivilo in sticker_testo come 'Domanda? / "
+    "Risposta 1 / Risposta 2' (es. 'Ti è mai successo? / Sì / Troppe volte').\n"
+    "- Slide 2: la falsa credenza ribaltata in 1-2 frasi ('Non è amore che cresce. È un'abitudine che si stringe').\n"
+    "- Slide 3: la notizia (titolo esatto del manuale, uscito oggi) + 2-3 promesse concrete brevissime, dette come "
+    "azioni su quel momento ('cosa fare nei 10 minuti in cui l'ansia sale').\n"
+    "- Ultima slide: solo l'offerta vera, chiara in un colpo d'occhio: prezzo nuovo e vecchio, la condizione vera "
+    "(es. 'solo per le prime 30 copie'), cosa è incluso, e 'Tocca il link qui sotto'. Lo sticker link va subito "
+    "sotto il testo. Rispetta ESATTAMENTE l'offerta scritta nei dati del manuale (es. un bonus incluso per tutti "
+    "non diventa 'in omaggio alle prime 30 copie').")
 
 CTA_TESTO = {
     "citato": "Chiusura di vendita col MANUALE CITATO (titolo + 'trovi esattamente: 3 cose concrete' + 'Ti lascio il link qua.').",
@@ -294,7 +307,7 @@ STORIE_TOOL = {
         "tipo": {"type": "string", "enum": TIPI},
         "sfondo": {"type": "string", "enum": SFONDI, "description": "Categoria di foto di sfondo più coerente col tema."},
         "slides": {"type": "array", "items": _SLIDE},
-        "sticker_testo": {"type": "string", "description": "Solo per il box domande: il testo da scrivere nello sticker DOMANDA (breve). Altrimenti vuoto."},
+        "sticker_testo": {"type": "string", "description": "Box domande: il testo dello sticker DOMANDA (breve). Lancio: lo sticker SONDAGGIO della prima slide ('Domanda? / Risposta 1 / Risposta 2'). Altrimenti vuoto."},
     }, "required": ["tesi", "filo", "tipo", "sfondo", "slides", "sticker_testo"]},
 }
 
@@ -347,6 +360,14 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
         out = _revisione(brand, rules, out, STORIE_TOOL, f"Tema: {tema}\n{richiesta}\nERRORE DA CORREGGERE: "
                          "l'ultima slide manda al link ma non dice mai che è un manuale/libro. Riscrivi la chiusura "
                          "dicendo che è un manuale scritto da noi (es. 'ho scritto un manuale che…'), poi il link.")
+    if tipo == "lancio":
+        lunghe = [i + 1 for i, sl in enumerate(out.get("slides") or [])
+                  if len(" ".join(sl.get("blocchi") or []).replace("**", "").split()) > 38]
+        if lunghe:
+            # Gabriele 10/12: storie di lancio con muri di testo non convertono
+            out = _revisione(brand, rules, out, STORIE_TOOL, f"Tema: {tema}\n{richiesta}\nERRORE DA CORREGGERE: le "
+                             f"slide {lunghe} superano 30 parole. Accorciale: una sola idea per slide, massimo 30 "
+                             "parole, stesso senso, stessa offerta.")
     out["tipo"] = tipo
     out["struttura"] = struttura or ""
     out["cta"] = cta
@@ -763,7 +784,8 @@ def _disegna_serie(serie: dict, brand: dict, slug: str, jdir: Path, nome: str) -
                 log.warning("Mockup del manuale non riuscito: %s", e)
         img, sf = disegna(s.get("blocchi") or [], i == 1, brand, base_i, pl,
                           domanda=(serie.get("domanda") or "").strip() if serie.get("_mostra_domanda") else "",
-                          sticker=i == 1 and serie.get("tipo") == "domande")
+                          sticker=i == 1 and (serie.get("tipo") == "domande"
+                                                  or (serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo")))))
         TOP_SAFE = top_prima
         p = jdir / f"{nome}_{i:02d}.jpg"
         img.save(p, quality=95)
@@ -816,8 +838,10 @@ def istruzioni(serie: dict) -> str:
         if tipo == "vendita":
             righe.append("Ultima slide: metti lo sticker link MANUALE sotto il testo.")
         if tipo == "lancio":
-            righe.append("Se è la storia d'uscita: sticker link sull'ultima slide. Prima dell'uscita: sticker conto alla "
-                         "rovescia con la data e l'ora del lancio.")
+            if serie.get("sticker_testo"):
+                righe.append(f"Prima slide: metti lo sticker SONDAGGIO nella metà alta: \"{serie['sticker_testo']}\".")
+            righe.append("Se è la storia d'uscita: sticker link sull'ultima slide, subito sotto il testo. Prima "
+                         "dell'uscita: sticker conto alla rovescia con la data e l'ora del lancio.")
     righe.append("Il file Canva ha i testi modificabili.")
     return "\n".join(righe)
 
