@@ -834,6 +834,11 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
             if largo < pieno:
                 largo, size = pieno, max(lay.size, minimo)
                 continue
+            # Gabriele 11/12: ancora fuori dalla slide anche a tutta larghezza -> ultima difesa: si scende sotto il
+            # corpo minimo quanto basta perché il testo resti dentro (a monte la CTA viene già accorciata)
+            if total > H * 0.9 and size > int(W * 0.028):
+                size -= 1
+                continue
             break
         size = max(minimo, size - 2)
     if largo != lay.width and lay.align != "center":
@@ -1790,7 +1795,7 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
 
         def fit(p_):
             sz = start
-            while sz >= minimo:
+            while sz >= int(W * 0.028):
                 f_, b_ = _font(weight, sz), _font(_bold_weight(weight), sz)
                 lh_ = int(sz * ratio)
                 cand = _layout(draw, p_, f_, int(max_w), b_)
@@ -1798,8 +1803,11 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
                 if tot - lh_ + sz * 0.95 <= bh * 1.04 and \
                         max((_line_w(draw, ln, f_, b_) for ln in cand if ln), default=0) <= max_w:
                     return (f_, b_, cand, lh_, tot)
-                if sz == minimo:      # al minimo non si scende più: il testo può occupare più spazio
-                    return (f_, b_, cand, lh_, tot)
+                if sz <= minimo:      # al minimo non si scende più: il testo può occupare più spazio...
+                    if tot - lh_ + sz * 0.95 <= H * 0.9 or sz <= int(W * 0.028):
+                        return (f_, b_, cand, lh_, tot)
+                    sz -= 1           # ...ma mai fuori dalla slide (Gabriele 11/12): ultima difesa sotto il minimo
+                    continue
                 sz = max(minimo, sz - (1 if sz < 40 else 2))
             return None
         # prima gli a capo dell'originale (elenchi, frasi brevi una per riga); le parole si ridistribuiscono

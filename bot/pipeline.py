@@ -348,6 +348,46 @@ def _accorcia_cta(post: dict) -> None:
     post["_testo_cta_finale"] = "\n\n".join([testa, *mezzo, *coda])
 
 
+def _cta_sfora(styled) -> bool:
+    """Gabriele 11/12: "le call to action escono dalla slide". Vero se una riga della CTA disegnata finisce fuori
+    dai margini della slide (le righe sono quelle salvate per il file Canva)."""
+    if not styled:
+        return False
+    target, info = styled
+    righe = ((info or {}).get("_canva") or {}).get("righe") or []
+    if not righe:
+        return False
+    try:
+        from PIL import Image
+        W, H = Image.open(target).size
+    except Exception:
+        return False
+    for r in righe:
+        y, size = float(r.get("y", 0)), float(r.get("size", 0))
+        x = float(r.get("x", 0))
+        if y < H * 0.015 or y + size * 1.25 > H * 0.975 or x < 0:
+            return True
+    return False
+
+
+def _cta_dentro(post: dict, crea):
+    """Disegna la CTA con `crea()`; se esce dalla slide la accorcia (prima a ~45 parole, poi a ~28) e la ridisegna."""
+    import logging
+    styled = crea()
+    for parole in (45, 28):
+        if not _cta_sfora(styled):
+            return styled
+        testo = (post.get("_testo_cta_finale") or "").strip()
+        from . import writer
+        breve = writer.cta_breve(testo, post.get("cta"), parole=parole)
+        if not breve or breve == testo:
+            continue
+        logging.getLogger(__name__).info("CTA fuori dalla slide: accorciata a %d parole", parole)
+        post["_testo_cta_finale"] = breve
+        styled = crea() or styled
+    return styled
+
+
 def rifai_cta(post: dict, jdir: Path, ref_path: Path):
     """Gabriele 05/12: "gli chiedo di modificare la CTA e mi manda solo la descrizione". La CTA rifatta su
     richiesta segue le stesse regole di quella del primo invio: personaggio nostro se il post ha personaggi,
@@ -358,6 +398,11 @@ def rifai_cta(post: dict, jdir: Path, ref_path: Path):
         post["_sfondo_post"] = colore_sfondo_post(sorted(jdir.glob("slide_[0-9][0-9].jpg"))[:n] or [ref_path])
     _cta_nomina_manuale(post)
     _accorcia_cta(post)
+    return _cta_dentro(post, lambda: _rifai_cta_una(post, jdir, ref_path))
+
+
+def _rifai_cta_una(post: dict, jdir: Path, ref_path: Path):
+    import logging
     plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
     styled = None
     if not plain_post:
@@ -395,30 +440,34 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
         _testo_cta_di_riserva(post)
         _cta_nomina_manuale(post)
         _accorcia_cta(post)
-        plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
-        if not plain_post:
-            # Gabriele 01/12: post con personaggi (es. dialogo tra A e B) -> l'ultima slide è la CTA fatta dal
-            # NOSTRO personaggio della pagina (che tiene il manuale, testo in alto senza coprirlo). Tutti gli altri
-            # post -> CTA su sfondo monocolore della pagina (le caselle bianche sul disegno "sono brutte").
-            from . import cta_illustrata
-            if cta_illustrata._personaggio(post) is not None:
-                op = jdir / "originali" / "01.jpg"
+        def _crea():
+            styled = None
+            plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
+            if not plain_post:
+                # Gabriele 01/12: post con personaggi (es. dialogo tra A e B) -> l'ultima slide è la CTA fatta dal
+                # NOSTRO personaggio della pagina (che tiene il manuale, testo in alto senza coprirlo). Tutti gli altri
+                # post -> CTA su sfondo monocolore della pagina (le caselle bianche sul disegno "sono brutte").
+                from . import cta_illustrata
+                if cta_illustrata._personaggio(post) is not None:
+                    op = jdir / "originali" / "01.jpg"
+                    try:
+                        styled = cta_illustrata.make(post, [op.read_bytes()], jdir) if op.exists() else None
+                    except Exception:
+                        import logging
+                        logging.getLogger(__name__).exception("CTA con il personaggio non creata")
                 try:
-                    styled = cta_illustrata.make(post, [op.read_bytes()], jdir) if op.exists() else None
+                    styled = styled or _cta_monocolore(post, jdir, paths[0])
                 except Exception:
                     import logging
-                    logging.getLogger(__name__).exception("CTA con il personaggio non creata")
+                    logging.getLogger(__name__).exception("CTA monocolore non creata")
             try:
-                styled = styled or _cta_monocolore(post, jdir, paths[0])
+                styled = styled or styled_cta_slide(post, jdir)
             except Exception:
                 import logging
-                logging.getLogger(__name__).exception("CTA monocolore non creata")
-        try:
-            styled = styled or styled_cta_slide(post, jdir)
-        except Exception:
-            import logging
-            logging.getLogger(__name__).exception("Slide CTA nello stile del post non creata")
-            styled = None
+                logging.getLogger(__name__).exception("Slide CTA nello stile del post non creata")
+                styled = None
+            return styled
+        styled = _cta_dentro(post, _crea)
         if styled:
             target, info = styled
             slides = post["slides"]

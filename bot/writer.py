@@ -1655,17 +1655,17 @@ CTA_BREVE_TOOL = {
     "name": "cta_breve",
     "description": "La stessa CTA, accorciata per stare sopra un'immagine.",
     "input_schema": {"type": "object", "properties": {
-        "testo": {"type": "string", "description": "Massimo 28 parole, 2 paragrafi brevi separati da una riga vuota."}},
+        "testo": {"type": "string", "description": "Entro il limite di parole indicato, 2-3 paragrafi brevi separati da una riga vuota."}},
         "required": ["testo"], "additionalProperties": False}}
 
 
-def cta_breve(testo: str, cta: dict | None = None) -> str:
+def cta_breve(testo: str, cta: dict | None = None, parole: int = 28) -> str:
     """Gabriele 10/12: "se c'è l'immagine dello scheletro non va coperto il volto, quindi la CTA deve essere più
     breve". Versione corta della stessa CTA: stesso aggancio sul dolore, titolo del manuale (o 'il mio libro')
     e la stessa chiusura (parola da commentare / link in bio). Modello economico, una chiamata sola."""
     try:
         out = _tool_call(
-            "Accorci CTA di post Instagram in italiano senza cambiarne il senso. Regole: massimo 28 parole; un "
+            f"Accorci CTA di post Instagram in italiano senza cambiarne il senso. Regole: massimo {parole} parole; un "
             "aggancio di una frase sul dolore; il libro nominato per titolo tra virgolette se c'è; la stessa "
             "chiusura dell'originale (stessa parola tra virgolette da commentare, oppure link in bio). Niente "
             "parole inventate, italiano corretto con accenti e apostrofi. Il libro si presenta con curiosità "
@@ -1675,4 +1675,4 @@ def cta_breve(testo: str, cta: dict | None = None) -> str:
         breve = (out.get("testo") or "").strip()
     except Exception:
         return testo
-    return breve if breve and len(breve.split()) <= 34 else testo
+    return breve if breve and len(breve.split()) <= parole + 6 else testo
