@@ -1,9 +1,13 @@
-# CTA modello per "Nella mente del partner narcisista" (scelte da Claude su richiesta di Gabriele, 07/12/2026).
-# Il bot parte SEMPRE da una di queste: tiene presentazione del manuale e chiusura, riscrive solo l'aggancio.
+# CTA modello per "Nella mente del partner narcisista" (AmoreInfedele, pubblico femminile).
+# 10/12/2026, Gabriele: "il narcisismo ha tanti punti di forza su cui fare leva: trova i più forti e usiamoli a
+# rotazione". Dieci leve, un modello per leva. Il bot le usa A ROTAZIONE (rotazione: true): a ogni post la leva
+# successiva, e riscrive solo l'aggancio iniziale; presentazione del manuale e chiusura restano identiche.
 
 partner-narcisista:
   parola: NARCISISTA
+  rotazione: true
   modelli:
+  # 1 · Camminare sulle uova
   - 'Prima di dirgli qualcosa ti chiedi come reagirà. Scegli le parole, il momento, il tono. E alla fine chiedi scusa tu, anche quando eri tu quella ferita.
 
     Non è amore difficile. È uno schema, e ha regole precise.
@@ -11,17 +15,83 @@ partner-narcisista:
     Ho scritto "Nella mente del partner narcisista" per mostrarti cosa succede davvero nella sua testa, e perché ogni volta che stai per andartene lui torna a essere quello di cui ti eri innamorata.
 
     Commenta "NARCISISTA" e te lo invio in DM.'
-  - 'Ti ha fatto credere di essere troppo sensibile. Troppo gelosa, troppo pesante, troppo tutto.
+  # 2 · Gaslighting
+  - 'Ti ha fatto credere di essere troppo sensibile. Troppo gelosa, troppo pesante, troppo tutto. E adesso dubiti perfino di quello che ricordi.
 
-    Ma non eri troppo. Eri l''unica a vedere cosa stava succedendo.
+    Non eri troppo. Eri l''unica a vedere cosa stava succedendo.
 
-    In "Nella mente del partner narcisista" ti spiego il copione che ripete con tutte, dall''inizio perfetto al silenzio che ti punisce. Quando lo riconosci, smette di funzionare su di te.
+    In "Nella mente del partner narcisista" ti mostro come riscrive la realtà mentre la stai vivendo, frase per frase. Quando riconosci il trucco, smette di funzionare su di te.
 
-    Commenta "LIBERTÀ" e te lo mando in DM.'
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 3 · I ritorni
   - 'Lo hai lasciato tre volte. E tre volte è bastato un messaggio per farti tornare.
 
-    Non sei debole. Sei dentro un legame costruito apposta per non farti andare via: un giorno ti fa sentire unica, il giorno dopo ti toglie tutto.
+    Non sei debole. Sei dentro un legame costruito apposta per non farti andare via.
 
-    Ho scritto "Nella mente del partner narcisista" per farti vedere quel meccanismo dall''interno, perché finché non lo vedi, ci ricadi.
+    Ho scritto "Nella mente del partner narcisista" per farti vedere cosa c''è dietro ogni suo ritorno, e come distinguere un cambiamento vero da una nuova trappola. Finché non lo vedi, ci ricadi.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 4 · Love bombing
+  - 'All''inizio era perfetto. Ti scriveva tutto il giorno, sapeva cosa dire, ti faceva sentire l''unica. E da allora aspetti che quell''uomo torni.
+
+    Quell''uomo non è mai esistito. Era la prima fase del copione.
+
+    In "Nella mente del partner narcisista" ti spiego perché ha iniziato così, e perché il ricordo di quell''inizio è proprio ciò che ti tiene ancora legata.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 5 · Il senso di colpa
+  - 'Ogni litigio finisce nello stesso punto: con te che chiedi scusa. Anche quando hai cominciato a parlare per difenderti.
+
+    Il senso di colpa non è tuo. Te l''ha messo addosso lui, un pezzo alla volta.
+
+    Ho scritto "Nella mente del partner narcisista" per mostrarti come ribalta ogni discussione, e cosa cambia quando smetti di caricarti colpe che non hai.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 6 · L'isolamento
+  - 'Hai smesso di raccontare alle tue amiche come vanno davvero le cose. Un po'' per vergogna, un po'' perché tanto "non capirebbero".
+
+    Non ti sei allontanata da sola. Isolarti fa parte del metodo.
+
+    In "Nella mente del partner narcisista" ti mostro come ti ha tolto, una persona alla volta, chi poteva vedere quello che tu non vedevi più.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 7 · Il silenzio punitivo
+  - 'Giorni di silenzio. Nessuna spiegazione. E tu che ripassi ogni parola per capire cosa hai sbagliato.
+
+    Quel silenzio non è distanza. È una punizione, e funziona proprio perché ti fa cercare la colpa in te.
+
+    Ho scritto "Nella mente del partner narcisista" per farti vedere a cosa serve davvero quel gelo, e perché quando torna dolce ti sembra di respirare.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 8 · La triangolazione
+  - 'Ti parla della ex. Di una collega che "lo capisce". Di quanto certe donne siano più tranquille di te. E tu finisci a competere senza averlo scelto.
+
+    Non sei insicura. Sei dentro un triangolo costruito apposta.
+
+    In "Nella mente del partner narcisista" ti spiego perché ha bisogno di metterti in gara, e cosa succede quando ti rifiuti di giocare.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 9 · Trauma bond
+  - 'Più ti fa male, più ti senti legata. Non ha senso, eppure ogni volta che si riavvicina il sollievo è così forte che sembra amore.
+
+    Non è amore. È rinforzo intermittente: lo stesso meccanismo che tiene incollato chi gioca d''azzardo.
+
+    Ho scritto "Nella mente del partner narcisista" per mostrarti come il dolore diventa attaccamento, e come si spezza.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 10 · La donna che eri prima
+  - 'Ti guardi allo specchio e non ti riconosci più. Più spenta, più attenta, più piccola. Ti chiedi dove sia finita la donna che eri prima di lui.
+
+    Non è sparita. È stata messa a tacere, un compromesso alla volta.
+
+    In "Nella mente del partner narcisista" ti mostro come è successo, e la strada per ricostruire autostima e identità, anche se oggi ti sembra impossibile.
+
+    Commenta "NARCISISTA" e te lo invio in DM.'
+  # 11 · La relazione appena iniziata: capire chi hai davanti
+  - 'Lo frequenti da poco. È attento, presente, sembra perfetto. Eppure qualcosa, ogni tanto, ti lascia un piccolo dubbio che non sai spiegare.
+
+    Quel dubbio non è paranoia. I segnali ci sono sempre, fin dall''inizio: bisogna solo sapere dove guardare.
+
+    In "Nella mente del partner narcisista" ti mostro i segnali da riconoscere nelle prime settimane, prima di esserci dentro fino al collo. Capire adesso costa molto meno che capire tra due anni.
 
     Commenta "NARCISISTA" e te lo invio in DM.'

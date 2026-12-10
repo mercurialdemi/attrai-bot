@@ -1198,6 +1198,30 @@ REGOLE FISSE DATE DA GABRIELE (hanno la precedenza su tutto il resto)
 
 
 
+def _cta_rotazione() -> str:
+    """Gabriele 10/12 (AmoreInfedele): le leve del manuale si usano a rotazione. Per i manuali con `rotazione: true`
+    nel file CTA della pagina, a ogni post si indica il modello successivo."""
+    righe = []
+    for mid, m in load_cta_models().items():
+        if not isinstance(m, dict) or not m.get("rotazione") or not m.get("modelli"):
+            continue
+        from . import pagine
+        p = config.DATA_DIR / f"cta_rotazione_{pagine.corrente()}_{mid}.txt"
+        try:
+            i = int(p.read_text().strip())
+        except (OSError, ValueError):
+            i = 0
+        n = len(m["modelli"])
+        try:
+            p.write_text(str((i + 1) % n))
+        except OSError:
+            pass
+        righe.append(f"ROTAZIONE DELLE LEVE (Gabriele 10/12): se la CTA va al manuale {mid}, questa volta parti dal "
+                     f"modello {mid}#{i % n + 1}, non da un altro; cambia solo l'aggancio iniziale perché porti il "
+                     "dolore del post dentro quella leva.")
+    return ("\n\n" + "\n".join(righe)) if righe else ""
+
+
 def _cta_da_natura(slides_out: dict) -> str:
     """Gabriele 16/11: circa metà CTA al manuale e metà "segui". Il manuale va dove il post dà valore vero o apre un
     dolore preciso che il manuale risolve, didattico o virale che sia; altrimenti "segui"."""
@@ -1285,6 +1309,7 @@ def write_caption(slides_out: dict, caption: str, brand: dict, rules: list[dict]
         + _cta_slides_request(slides_out)
         + _source_cta_note(slides_out)
         + _cta_da_natura(slides_out)
+        + (_cta_rotazione() if len(slides_out.get("slides") or []) > 1 else "")
         + "\n\n" + _caption_variabile(recent)
         + f"\n\nSTILE DI AGGANCIO della CTA nella descrizione (diverso dalla formula 'Se ti sei…'): "
           f"{scegli_aggancio_cta()[1]}."
