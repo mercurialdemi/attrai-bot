@@ -1,0 +1,26 @@
+{
+ "giorno": "2026-12-10",
+ "post_preparati": 4,
+ "slide_totali": 20,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "blocchi-ricostruzione-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 14,
+   "fallite": 0
+  },
+  "cta-stile-post": {
+   "totali": 4,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 1,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": []
+}
