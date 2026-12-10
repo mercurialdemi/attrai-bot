@@ -1211,14 +1211,21 @@ def _cta_rotazione() -> str:
             i = int(p.read_text().strip())
         except (OSError, ValueError):
             i = 0
-        n = len(m["modelli"])
+        leve = m.get("leve") or []
+        n = len(leve) or len(m["modelli"])
         try:
             p.write_text(str((i + 1) % n))
         except OSError:
             pass
-        righe.append(f"ROTAZIONE DELLE LEVE (Gabriele 10/12): se la CTA va al manuale {mid}, questa volta parti dal "
-                     f"modello {mid}#{i % n + 1}, non da un altro; cambia solo l'aggancio iniziale perché porti il "
-                     "dolore del post dentro quella leva.")
+        if leve:      # leve scritte per il libro: si usa il modello più vicino, l'aggancio prende questa leva
+            righe.append(f"ROTAZIONE DELLE LEVE (Gabriele 10/12): se la CTA va al manuale {mid}, questa volta "
+                         f"l'aggancio iniziale fa leva su: \"{leve[i % n]}\", collegato al dolore del post. Parti dal "
+                         "modello di quel manuale più vicino a questa leva e cambia solo l'aggancio; il libro va "
+                         "sempre nominato per titolo.")
+        else:         # ogni modello è già una leva (AmoreInfedele): si ruota sui modelli
+            righe.append(f"ROTAZIONE DELLE LEVE (Gabriele 10/12): se la CTA va al manuale {mid}, questa volta parti "
+                         f"dal modello {mid}#{i % n + 1}, non da un altro; cambia solo l'aggancio iniziale perché "
+                         "porti il dolore del post dentro quella leva.")
     return ("\n\n" + "\n".join(righe)) if righe else ""
 
 

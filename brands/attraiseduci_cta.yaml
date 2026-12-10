@@ -4,6 +4,18 @@
 # Il bundle Friendzone + Seduzione per ora NON si propone.
 
 attraiseduci:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - 'Il bisognoso: lei sente la tua fame di approvazione prima ancora che tu parli'
+  - 'Il bravo ragazzo: gentile, disponibile, presente, e lei sceglie un altro'
+  - 'La conversazione piatta: parlate per ore e non nasce nessuna tensione'
+  - 'Il passaggio fisico: non sai quando toccarla, quando baciarla, e il momento passa'
+  - 'Il giorno dopo: scrivi troppo, troppo presto, e lei si raffredda'
+  - 'Troppo preso: più ti interessa, più perdi valore ai suoi occhi'
+  - 'La paura del rifiuto: non ti avvicini, e lei non saprà mai che esisti'
+  - 'Il rispetto perso in coppia: lei ti ama ma ha smesso di desiderarti'
+  - 'Tecniche e copioni: le hai provate tutte e sembri finto'
+  - 'Parole e comportamenti: lei dice una cosa e ne fa un''altra, e tu credi alle parole'
   parola: ATTRAZIONE
   modelli:
     - |
@@ -35,6 +47,16 @@ attraiseduci:
       Perché quando capisci le regole, tutto diventa un gioco… se vuoi smettere di essere quello "sempre buono ma mai scelto davvero", dai un'occhiata al link in bio o scrivimi "ATTRAZIONE" nei commenti o in DM.
 
 friendzone:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - 'Il confidente: ti racconta degli altri e tu ascolti'
+  - 'Quello che cerca quando sta male: importante, ma mai desiderato'
+  - 'Il limbo: vicino ma mai scelto'
+  - Più fai per lei, meno ti vede come uomo
+  - Hai scambiato fiducia e affetto per segnali di interesse
+  - La paura di perderla ti tiene fermo da mesi
+  - Hai rinunciato alle tue priorità per esserci sempre
+  - Lei sceglie un altro che fa la metà di quello che fai tu
   parola: FRIENDZONE
   modelli:
     - |
@@ -69,6 +91,16 @@ friendzone:
       Puoi continuare a chiederti perché abbia scelto lui, oppure iniziare a capire perché non ha scelto te. Trovi il manuale nel link in bio.
 
 potere-sociale:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - 'Competente ma invisibile: le tue idee valgono solo se le dice un altro'
+  - Ti interrompono e lasci fare
+  - Dici sempre sì e ti caricano di tutto
+  - Gente mediocre rispettata più di te
+  - Nel gruppo sei 'quello tranquillo'
+  - Gentile con tutti, preso sul serio da nessuno, donne comprese
+  - Cerchi rispetto con la disponibilità
+  - Ti giustifichi prima che te lo chiedano
   parola: BUNDLE
   modelli:
     - |

@@ -2,6 +2,18 @@
 # Il bot parte SEMPRE da una di queste: tiene presentazione del manuale e chiusura, riscrive solo l'aggancio.
 
 dipendenza-emotiva:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - 'Il telefono a faccia in su: l''umore appeso a un messaggio'
+  - 'Il sollievo che sembra amore: quando risponde smetti solo di stare male'
+  - Scegli sempre persone che non ci sono del tutto
+  - Cambi persona ma ti ritrovi sempre nello stesso punto
+  - Interpreti ogni silenzio, rileggi ogni parola
+  - Chiedi rassicurazioni continue, e non bastano mai
+  - Ti annulli pur di non perdere qualcuno
+  - Più hai dato, più fatichi ad andartene
+  - Non sai stare bene da solo
+  - Anche in una relazione 'normale' vivi con l'ansia che finisca
   parola: ''
   modelli:
   - 'Il telefono è sul tavolo, a faccia in su. Visualizzato da tre ore. Niente.

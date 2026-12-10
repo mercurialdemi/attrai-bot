@@ -1,6 +1,13 @@
 # CTA modello per ResetRelazionale: per ora solo il manuale friendzone (copiate da quelle di AttraiSeduci scritte da Gabriele).
 
 friendzone:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - 'Il confidente: ti racconta degli altri e tu ascolti'
+  - 'Il limbo: vicino ma mai scelto'
+  - Più fai per lei, meno ti vede come uomo
+  - Hai scambiato fiducia e affetto per segnali di interesse
+  - Lei sceglie un altro che fa la metà di quello che fai tu
   parola: FRIENDZONE
   modelli:
     - |
@@ -36,6 +43,18 @@ friendzone:
 
 # "Perché lei ti ha lasciato" (lancio 20/12/2026): stesse regole, si cambia solo l'aggancio.
 perche-lei-ti-ha-lasciato:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - 'Le tre di notte: rileggi la chat cercando il punto in cui è cambiato tutto'
+  - 'Scrivi e cancelli: vuoi riscriverle'
+  - Controlli i suoi social e la vedi sorridere
+  - All'inizio era lei a cercarti, poi la dinamica si è invertita
+  - Ti sei ammorbidito e il tuo mondo si è rimpicciolito intorno a lei
+  - Inseguirla e sparire per farla tornare sono la stessa richiesta
+  - Il lutto di una persona viva
+  - Il contatto zero e le ricadute
+  - Ti senti sostituito
+  - Cosa fare se lei si fa viva
   parola: ''
   modelli:
     - |

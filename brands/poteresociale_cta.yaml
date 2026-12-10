@@ -3,6 +3,17 @@
 # iniziale sul post. Manuale Potere Sociale: commenta POTERE e arriva in DM (Gabriele 16/11).
 
 potere-sociale-solo:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - 'Competente ma invisibile: le tue idee valgono solo se le ripete un altro'
+  - Ti interrompono e lasci fare
+  - Dici sì e ti caricano di richieste
+  - Ti giustifichi prima che te lo chiedano
+  - Cerchi conferme con lo sguardo mentre parli
+  - Reagisci troppo in fretta alle provocazioni
+  - Aspetti che il gruppo decida per te
+  - Rispettato solo quando servi
+  - Gente mediocre rispettata più di te, e non capisci perché
   parola: "POTERE"
   modelli:
     - |
@@ -21,6 +32,14 @@ potere-sociale-solo:
       Commenta POTERE e ti mando il manuale "Potere Sociale" in privato.
 
 bundle-attrazione-potere:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - Non ti prendono sul serio né nel gruppo né lei
+  - Cerchi rispetto con la disponibilità
+  - Confondi attrazione e gentilezza
+  - Chiedi conferme invece di tenere la tua posizione
+  - Gentile con tutti, desiderato da nessuno
+  - 'Lo stesso errore al lavoro e con le donne: chiedere il permesso di esistere'
   parola: ""
   modelli:
     - |

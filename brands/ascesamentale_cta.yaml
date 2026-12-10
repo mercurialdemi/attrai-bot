@@ -2,6 +2,17 @@
 # Il bot parte SEMPRE da una di queste: tiene presentazione del manuale e chiusura, riscrive solo l'aggancio.
 
 abitudini:
+  rotazione: true
+  leve:   # Gabriele 10/12: i pain/problemi più forti del libro, usati a rotazione (uno per post)
+  - Parti forte e dopo qualche giorno crolla tutto
+  - Sai cosa fare e non lo fai
+  - Una giornata storta e riparti da zero
+  - Dentro di te convivono chi vuole migliorare e chi si sabota
+  - 'Non sei indisciplinato: sei automatico'
+  - 'L''entusiasmo che si spegne: la dopamina cala sempre'
+  - L'ambiente decide più della tua volontà
+  - I primi 30 giorni sono quelli in cui molli
+  - Cambi abitudini senza cambiare identità
   parola: ''
   modelli:
   - 'Ogni lunedì ricominci. Ogni giovedì molli.
