@@ -67,7 +67,10 @@
   "file": "BQACAgQAAxkDAAISQmsR3CEPCkdRe2FNx-Q_7uMTaJfFAAIZIQACNSuRUMpovBrtFvAnPQQ",
   "nome": "Locrian Dominant.mp3"
  },
- "copertina": null,
+ "copertina": {
+  "file": "BQACAgQAAxkDAAIU3msZ98JEbaa3sPnFqjwWGcc9XmmiAAJjIQACXRPRUErvTth8NozVPQQ",
+  "nome": "file_00000000f9408210b0aada2a2c3ad1ad.png"
+ },
  "volume_musica": 3,
  "effetti": [],
  "parole": [
