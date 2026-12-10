@@ -28,6 +28,7 @@ arte-sedurre-chat:
 perche-lei-ti-ha-lasciato:
   pagina: resetrelazionale
   stato: in_arrivo
+  attivo_dal: "2026-12-20"   # lancio: dal 20/12 il bot lo vende da solo (29,99 -> 14,99 prime 30 copie)
   nome: Perché lei ti ha lasciato (e cosa fare adesso)
   titoli: ["Perché lei ti ha lasciato"]
   dolori: >-
