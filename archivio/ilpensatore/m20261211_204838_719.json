@@ -1,0 +1,39 @@
+{
+ "job": "m20261211_204838_719",
+ "pagina": "ilpensatore",
+ "genere": "storie",
+ "categoria": "vendita",
+ "data": "2026-12-11 21:48",
+ "titolo": "",
+ "descrizione": "",
+ "cta": {
+  "tipo": "",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxkDAAIWEGscYaYJpKPaY_Rq0cCs90TJ3zPrAALpIAACZtboUB2F4xvcjYByPQQ",
+   "anteprima": "AAMCBAADGQMAAhYQaxxhpgmko9pj9GrRwKz3RMnfM-sAAukgAAJm1uhQHYXjG9yNgHIBAAdtAAM9BA",
+   "nome": "01_97520.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWEWscYaYiLKQlu_w_luomnWnTBRs6AALqIAACZtboUCsdhXsHaedKPQQ",
+   "anteprima": "AAMCBAADGQMAAhYRaxxhpiIspCW7_D-W6iadadMFGzoAAuogAAJm1uhQKx2Fewdp50oBAAdtAAM9BA",
+   "nome": "02_97521.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWEmscYaayV5w5beDmJbm6hb1A-vHoAALrIAACZtboUDSRgCa2UuklPQQ",
+   "anteprima": "AAMCBAADGQMAAhYSaxxhprJXnDlt4OYlubqFvUD68egAAusgAAJm1uhQNJGAJrZS6SUBAAdtAAM9BA",
+   "nome": "03_97522.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWE2scYaaKgsRhgZhv9lSb7nTEskwqAALsIAACZtboUFwsELFroVIOPQQ",
+   "anteprima": "AAMCBAADGQMAAhYTaxxhpoqCxGGBmG_2VJvudMSyTCoAAuwgAAJm1uhQXCwQsWuhUg4BAAdtAAM9BA",
+   "nome": "04_97523.jpg"
+  }
+ ],
+ "canva": null,
+ "fonte": "manuale",
+ "pubblicato": false
+}
