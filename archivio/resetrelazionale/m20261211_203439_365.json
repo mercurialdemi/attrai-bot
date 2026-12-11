@@ -1,0 +1,39 @@
+{
+ "job": "m20261211_203439_365",
+ "pagina": "resetrelazionale",
+ "genere": "storie",
+ "categoria": "vendita",
+ "data": "2026-12-11 21:34",
+ "titolo": "",
+ "descrizione": "",
+ "cta": {
+  "tipo": "",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxkDAAIVwGscXl7HzIrNrJM4zQk6SPYxLbL9AAKRIAACZtboUKNTNwNV74S9PQQ",
+   "anteprima": "AAMCBAADGQMAAhXAaxxeXsfMis2skzjNCTpI9jEtsv0AApEgAAJm1uhQo1M3A1XvhL0BAAdtAAM9BA",
+   "nome": "01_97573.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIVwWscXl-sp0iaNbGdYWBqGVo2ZEa2AAKSIAACZtboUPYJ7V4r_in-PQQ",
+   "anteprima": "AAMCBAADGQMAAhXBaxxeX6ynSJo1sZ1hYGoZWjZkRrYAApIgAAJm1uhQ9gntXiv-Kf4BAAdtAAM9BA",
+   "nome": "02_97574.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIVwmscXl_e0o3Oj-AkE6ynAYX7uacOAAKTIAACZtboUIk9Dc9iDpofPQQ",
+   "anteprima": "AAMCBAADGQMAAhXCaxxeX97Sjc6P4CQTrKcBhfu5pw4AApMgAAJm1uhQiT0Nz2IOmh8BAAdtAAM9BA",
+   "nome": "03_97575.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIVw2scXl8uWGNTsPLnSRl3shPw5mnLAAKUIAACZtboUAvDgUFVaLyPPQQ",
+   "anteprima": "AAMCBAADGQMAAhXDaxxeXy5YY1Ow8udJGXeyE_DmacsAApQgAAJm1uhQC8OBQVVovI8BAAdtAAM9BA",
+   "nome": "04_97576.jpg"
+  }
+ ],
+ "canva": null,
+ "fonte": "manuale",
+ "pubblicato": false
+}
