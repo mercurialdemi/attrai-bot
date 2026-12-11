@@ -1,0 +1,22 @@
+{
+ "giorno": "2026-12-11",
+ "post_preparati": 4,
+ "slide_totali": 24,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "blocchi-pulizia-codice": {
+   "totali": 2,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 18,
+   "fallite": 0
+  },
+  "cta-stile-post": {
+   "totali": 4,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": []
+}
