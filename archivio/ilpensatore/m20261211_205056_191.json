@@ -1,0 +1,34 @@
+{
+ "job": "m20261211_205056_191",
+ "pagina": "ilpensatore",
+ "genere": "storie",
+ "categoria": "didattica",
+ "data": "2026-12-11 21:50",
+ "titolo": "",
+ "descrizione": "",
+ "cta": {
+  "tipo": "",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxkDAAIWI2scYjBYR2e5hQWRa95GThoKAAHAggAC_CAAAmbW6FDMO8IUP7lT_T0E",
+   "anteprima": "AAMCBAADGQMAAhYjaxxiMFhHZ7mFBZFr3kZOGgoAAcCCAAL8IAACZtboUMw7whQ_uVP9AQAHbQADPQQ",
+   "nome": "01_97468.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWJGscYjAodkbBx2sZ1X7uSu7aWSGvAAL9IAACZtboUAZELRprvWU0PQQ",
+   "anteprima": "AAMCBAADGQMAAhYkaxxiMCh2RsHHaxnVfu5K7tpZIa8AAv0gAAJm1uhQBkQtGmu9ZTQBAAdtAAM9BA",
+   "nome": "02_97469.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWJWscYjCTeAI2KxMUyOZSzLGPvAFhAAL-IAACZtboULU0a1KeQNFCPQQ",
+   "anteprima": "AAMCBAADGQMAAhYlaxxiMJN4AjYrExTI5lLMsY-8AWEAAv4gAAJm1uhQtTRrUp5A0UIBAAdtAAM9BA",
+   "nome": "03_97470.jpg"
+  }
+ ],
+ "canva": null,
+ "fonte": "manuale",
+ "pubblicato": false
+}
