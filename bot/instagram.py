@@ -138,6 +138,45 @@ def _parse_item(url: str, it: dict) -> SourcePost:
     )
 
 
+def _cookie_header() -> str:
+    """12/12: lo scraper con accesso ora accetta i cookie solo come "sessionid=...; csrftoken=..." (o JSON valido) e
+    scartava quelli salvati su Render ("cookies JSON is invalid"), leggendo in anonimo e quindi bloccato.
+    Qui si convertono nel formato "nome=valore; ..." qualunque sia il formato salvato (array esportato
+    dall'estensione, oggetto, o già stringa). Nei log solo il formato e i nomi dei cookie, mai i valori."""
+    import json as _json
+    raw = (config.INSTAGRAM_COOKIES or "").strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "'\"":
+        raw = raw[1:-1].strip()
+    coppie: list[tuple[str, str]] = []
+    formato = "sconosciuto"
+    try:
+        dati = _json.loads(raw)
+        if isinstance(dati, str):
+            dati = _json.loads(dati)
+        if isinstance(dati, dict) and isinstance(dati.get("cookies"), list):
+            dati = dati["cookies"]
+        if isinstance(dati, list):
+            formato = "array JSON"
+            for c in dati:
+                if isinstance(c, dict) and c.get("name") and c.get("value") is not None:
+                    coppie.append((str(c["name"]), str(c["value"])))
+        elif isinstance(dati, dict):
+            formato = "oggetto JSON"
+            coppie = [(str(k), str(v)) for k, v in dati.items() if not isinstance(v, (dict, list))]
+    except ValueError:
+        if "=" in raw:
+            formato = "stringa"
+            for parte in re.split(r";\s*|\n+", raw):
+                if "=" in parte:
+                    k, v = parte.split("=", 1)
+                    if k.strip():
+                        coppie.append((k.strip(), v.strip()))
+    nomi = [k for k, _ in coppie]
+    log.info("Cookie Instagram: formato %s, %d cookie (%s)%s", formato, len(coppie), ", ".join(nomi[:12]),
+             "" if "sessionid" in nomi else " — MANCA sessionid")
+    return "; ".join(f"{k}={v}" for k, v in coppie) if coppie else raw
+
+
 def _run_login_actor(targets: list[str], limit: int = 30, newer_than: str | None = None) -> list[dict]:
     """Legge con l'accesso di un account (cookie): serve per pagine e post con limite d'età."""
     client = ApifyClient(config.APIFY_TOKEN)
@@ -146,7 +185,7 @@ def _run_login_actor(targets: list[str], limit: int = 30, newer_than: str | None
         "resultsLimit": limit,
         "dataDetailLevel": "detailedData",
         "latestCommentsLimit": 0,
-        "cookies": config.INSTAGRAM_COOKIES,
+        "cookies": _cookie_header(),
     }
     if newer_than:
         run_input["onlyPostsNewerThan"] = newer_than
