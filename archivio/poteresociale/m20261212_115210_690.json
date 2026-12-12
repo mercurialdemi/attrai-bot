@@ -1,0 +1,34 @@
+{
+ "job": "m20261212_115210_690",
+ "pagina": "poteresociale",
+ "genere": "storie",
+ "categoria": "vendita",
+ "data": "2026-12-12 12:52",
+ "titolo": "",
+ "descrizione": "",
+ "cta": {
+  "tipo": "",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxkDAAIWfmsdNWlQmQGbRoSUJVJE2t8O7yXYAAIMJAACH4PpUEo2xkcbj5eOPQQ",
+   "anteprima": "AAMCBAADGQMAAhZ-ax01aVCZAZtGhJQlUkTa3w7vJdgAAgwkAAIfg-lQSjbGRxuPl44BAAdtAAM9BA",
+   "nome": "01_97374.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWf2sdNWmupVjy63hoQ2_qayXH3gqmAAINJAACH4PpUIEhoYo6c0IHPQQ",
+   "anteprima": "AAMCBAADGQMAAhZ_ax01aa6lWPLreGhDb-prJcfeCqYAAg0kAAIfg-lQgSGhijpzQgcBAAdtAAM9BA",
+   "nome": "02_97375.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWgGsdNWpQKsN8zlYCZKQ0w7VuD7RtAAIOJAACH4PpUDCJUFkcAAH9Tz0E",
+   "anteprima": "AAMCBAADGQMAAhaAax01alAqw3zOVgJkpDTDtW4PtG0AAg4kAAIfg-lQMIlQWRwAAf1PAQAHbQADPQQ",
+   "nome": "03_97376.jpg"
+  }
+ ],
+ "canva": null,
+ "fonte": "manuale",
+ "pubblicato": false
+}
