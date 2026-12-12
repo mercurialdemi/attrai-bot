@@ -300,7 +300,7 @@ def _scheletro_al_posto_uomo(slide: dict, brand: dict) -> Image.Image | None:
 
 
 SCHELETRO_DESC = ("an elegant skeleton with a black hat with a red band, dark pinstripe three-piece suit, white shirt, red tie and red "
-                  "flower on the lapel; he stays clearly recognizable (skull face, black hat with red band, suit, red tie). IMPORTANT: his hat is now BLACK with a red band (not straw), even if the reference image shows a straw hat.")
+                  "flower on the lapel; he stays clearly recognizable (skull face, black hat with red band, suit, red tie). His hat is BLACK with a red band, as in the reference.")
 
 
 def scambio_prompt(brand: dict) -> str:

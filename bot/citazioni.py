@@ -15,7 +15,8 @@ from . import config, storie
 
 log = logging.getLogger(__name__)
 
-LOGO = config.ROOT / "assets" / "logo.png"
+# riferimento dello scheletro: dal 12/12 con il cappello NERO a fascia rossa (prima il logo, con il cappello di paglia)
+LOGO = config.ROOT / "assets" / "scheletro_cappello_nero.jpg"
 
 # testo (con **parole rosse**), autore, opera, scena da illustrare (il personaggio prende il posto dell'autore)
 CITAZIONI = [
@@ -84,7 +85,7 @@ def _volto_nostro(ritr: Image.Image, img_logo: Image.Image) -> Image.Image | Non
               "con cappello nero a fascia rossa. Rifai la PRIMA immagine identica (stessa composizione, stessi vestiti, stessa "
               "posa, stesso sfondo, stesso stile pittorico o fotografico, stessi colori) ma sostituisci la testa e il "
               "volto della persona con il teschio del personaggio della seconda immagine, con il suo cappello "
-              "nero con fascia rossa e la sua espressione sicura e beffarda, dipinto nello stesso stile del ritratto. Nessuna scritta. IMPORTANTE: il cappello ora è NERO con fascia rossa (non di paglia), anche se nell'immagine di riferimento è di paglia.")
+              "nero con fascia rossa e la sua espressione sicura e beffarda, dipinto nello stesso stile del ritratto. Nessuna scritta. Il cappello è NERO con fascia rossa, come nel riferimento.")
     costi.controlla("immagini_openai")
     cl = OpenAI(api_key=config.OPENAI_API_KEY, timeout=180, max_retries=1)
     resp = cl.images.edit(model=config.OPENAI_IMAGE_MODEL, image=[png(ritr, "ritratto.png"), png(img_logo, "personaggio.png")],
@@ -102,8 +103,14 @@ def _scena(c, img_logo: Image.Image) -> Image.Image | None:
               "nero con fascia rossa, con il suo atteggiamento sicuro e un po' beffardo; prende il posto dell'autore nella scena, "
               "vestito come lui ma riconoscibile. Il personaggio è al centro, ben visibile. La parte alta dell'immagine "
               "(circa il 25%) deve essere un fondo semplice, un muro o un cielo, senza figure. Nessuna scritta, nessuna "
-              "lettera, nessun logo nell'immagine. IMPORTANTE: il cappello ora è NERO con fascia rossa (non di paglia), anche se nell'immagine di riferimento è di paglia.")
-    return _openai_edit(img_logo.convert("RGB").resize((1024, 1536)), prompt)
+              "lettera, nessun logo nell'immagine. Il cappello è NERO con fascia rossa, come nel riferimento.")
+    # 12/12: il riferimento non va stirato in verticale (lo scheletro usciva deformato): si appoggia su fondo scuro
+    ref = img_logo.convert("RGB")
+    r = min(1024 / ref.width, 1536 / ref.height)
+    ref = ref.resize((int(ref.width * r), int(ref.height * r)), Image.LANCZOS)
+    base = Image.new("RGB", (1024, 1536), (14, 10, 8))
+    base.paste(ref, ((1024 - ref.width) // 2, (1536 - ref.height) // 2))
+    return _openai_edit(base, prompt)
 
 
 def _impagina_ritratto(img: Image.Image) -> Image.Image:

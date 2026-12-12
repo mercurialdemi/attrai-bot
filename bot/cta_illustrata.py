@@ -70,7 +70,7 @@ SCHELETRO = (
     "pinstripe three-piece suit, white shirt, red tie and red flower on the lapel, confident and slightly mocking "
     "attitude. Redraw him in the art style of the FIRST image, but keep him clearly recognizable (skull face, black "
     "hat with red band, suit, red tie). The FIRST image gives only the style, colors and setting; the SECOND image gives only the "
-    "character (ignore any chess pieces or furniture in it). His hat is now BLACK with a red band (not straw), even if the reference shows a straw hat. He has exactly two arms and two bony hands. "
+    "character (ignore any chess pieces or furniture in it). His hat is BLACK with a red band, as in the reference. He has exactly two arms and two bony hands. "
     "Everyone in the scene is elegantly and fully dressed; nothing suggestive"
 )
 
