@@ -1,0 +1,41 @@
+{
+ "job": "storie_20261212_120942",
+ "pagina": "attraiseduci",
+ "genere": "storie",
+ "data": "2026-12-12 13:10",
+ "titolo": "Due uomini allo stesso tavolo con la stessa donna. Il primo riempie ogni silenzio, parla veloce, ride troppo. Il secondo parla lento e lascia le pause. Lei non ascolta le parole: legge la calma come segnale di status e la fretta come bisogno (Buss, L'evoluzione del desiderio).",
+ "descrizione": "STORIE · didattica · Due uomini allo stesso tavolo con la stessa donna. Il primo riempie ogni silenzio, parla veloce, ride troppo. Il secondo parla lento e lascia le pause. Lei non ascolta le parole: legge la calma come segnale di status e la fretta come bisogno (Buss, L'evoluzione del desiderio).\nStruttura: SCQA · situazione, complicazione, domanda, risposta\nIl file Canva ha i testi modificabili.",
+ "cta": {
+  "tipo": "didattica",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxUHax05ropNJyPRuggDzFplYEVunfIAAmQkAAIfg-lQjdExdQHPaME9BA",
+   "anteprima": "AAMCBAADFQdrHTmuik0nI9G6CAPMWmVgRW6d8gACZCQAAh-D6VCN0TF1Ac9owQEAB20AAz0E",
+   "nome": "storia_01.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHax05rieusL4B5iRQ059sbmHCZ9gAAmMkAAIfg-lQ52Gm5dW0yhw9BA",
+   "anteprima": "AAMCBAADFQdrHTmuJ66wvgHmJFDTn2xuYcJn2AACYyQAAh-D6VDnYabl1bTKHAEAB20AAz0E",
+   "nome": "storia_02.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHax05rkkNzQPlNppQF0lAOGY4ZX4AAmUkAAIfg-lQm21Gvtv-IoE9BA",
+   "anteprima": "AAMCBAADFQdrHTmuSQ3NA-U2mlAXSUA4ZjhlfgACZSQAAh-D6VCbbUa-2_4igQEAB20AAz0E",
+   "nome": "storia_03.jpg"
+  }
+ ],
+ "canva": "BQACAgQAAxkDAAIW42sdOa5h_9RXsY1XU1vSnNlV-wgaAAJmJAACH4PpUKrr7h3OrmJcPQQ",
+ "fonte": "",
+ "tg": {
+  "chat": 819651958,
+  "msg": [
+   5856,
+   5857,
+   5858
+  ]
+ },
+ "categoria": "didattica"
+}
