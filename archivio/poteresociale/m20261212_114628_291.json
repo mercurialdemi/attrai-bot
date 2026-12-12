@@ -1,0 +1,39 @@
+{
+ "job": "m20261212_114628_291",
+ "pagina": "poteresociale",
+ "genere": "storie",
+ "categoria": "vendita",
+ "data": "2026-12-12 12:46",
+ "titolo": "",
+ "descrizione": "",
+ "cta": {
+  "tipo": "",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxkDAAIWb2sdNBNxZtBxJSlBdAsI25lGNuBTAAL6IwACH4PpUHWoUgNG6M0MPQQ",
+   "anteprima": "AAMCBAADGQMAAhZvax00E3Fm0HElKUF0CwjbmUY24FMAAvojAAIfg-lQdahSA0bozQwBAAdtAAM9BA",
+   "nome": "01_97364.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWcGsdNBNxC3tG0dIBRzU0nwl4_9RxAAL7IwACH4PpUC56BDWWbtPdPQQ",
+   "anteprima": "AAMCBAADGQMAAhZwax00E3ELe0bR0gFHNTSfCXj_1HEAAvsjAAIfg-lQLnoENZZu090BAAdtAAM9BA",
+   "nome": "02_97365.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWcWsdNBOyD9f1_Om4Ke838Tx1cwAB4gAC_CMAAh-D6VBvqaibHyVlQT0E",
+   "anteprima": "AAMCBAADGQMAAhZxax00E7IP1_X86bgp7zfxPHVzAAHiAAL8IwACH4PpUG-pqJsfJWVBAQAHbQADPQQ",
+   "nome": "03_97366.jpg"
+  },
+  {
+   "file": "BQACAgQAAxkDAAIWcmsdNBTXFXuozznCh9p648kPPpYaAAL9IwACH4PpUF7I9ogatK1UPQQ",
+   "anteprima": "AAMCBAADGQMAAhZyax00FNcVe6jPOcKH2nrjyQ8-lhoAAv0jAAIfg-lQXsj2iBq0rVQBAAdtAAM9BA",
+   "nome": "04_97367.jpg"
+  }
+ ],
+ "canva": null,
+ "fonte": "manuale",
+ "pubblicato": false
+}
