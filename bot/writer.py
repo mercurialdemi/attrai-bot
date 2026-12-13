@@ -297,6 +297,11 @@ def catalogo_manuali(slug: str | None = None) -> dict:
         if slug != m.get("pagina") and slug not in (m.get("altre_pagine") or []):   # 13/12: anche su altre pagine
             continue
         # Gabriele 07/12: un manuale con "attivo_dal" si accende da solo quel giorno (lancio del Pensatore il 10/12)
+        if slug != m.get("pagina"):
+            # 13/12: su una pagina in più (AttraiSeduci) parte spento e si accende solo a mano con /manuali attiva,
+            # indipendente dalla pagina principale (Gabriele: "non so quando pubblicheremo, te lo farò sapere")
+            out[mid] = {**m, "attivo": bool(att.get(f"{mid}@{slug}", False))}
+            continue
         dal = str(m.get("attivo_dal") or "")
         oggi = datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d") if dal else ""
         di_file = m.get("stato") == "attivo" or (bool(dal) and oggi >= dal)

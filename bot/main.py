@@ -901,7 +901,8 @@ async def cmd_manuali(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.effective_message.reply_text(
                 f"Non trovo il manuale {args[1]} per questa pagina. Quelli disponibili: {', '.join(cat) or 'nessuno'}.")
             return
-        writer.attiva_manuale(args[1], args[0] == "attiva")
+        chiave = args[1] if cat[args[1]].get("pagina") == pagine.corrente() else f"{args[1]}@{pagine.corrente()}"
+        writer.attiva_manuale(chiave, args[0] == "attiva")
         await update.effective_message.reply_text(
             f"{cat[args[1]]['nome']}: " + ("ATTIVO. Da ora descrizioni, CTA e storie di vendita di questa pagina lo "
                                            "propongono quando il tema è il suo." if args[0] == "attiva" else
