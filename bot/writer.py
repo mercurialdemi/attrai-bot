@@ -294,7 +294,7 @@ def catalogo_manuali(slug: str | None = None) -> dict:
         att = {}
     out = {}
     for mid, m in cat.items():
-        if m.get("pagina") != slug:
+        if slug != m.get("pagina") and slug not in (m.get("altre_pagine") or []):   # 13/12: anche su altre pagine
             continue
         # Gabriele 07/12: un manuale con "attivo_dal" si accende da solo quel giorno (lancio del Pensatore il 10/12)
         dal = str(m.get("attivo_dal") or "")

@@ -28,7 +28,15 @@ BOOKS = {
     "potere-sociale": ["attraiseduci", "potere-sociale"],     # il bundle: si vedono tutti e due
     "friendzone": ["friendzone"],
     "abitudini": ["abitudini"],
+    "perche-lei-ti-ha-lasciato": ["perche-lei-ti-ha-lasciato"],
 }
+
+
+def _copertina(b: str):
+    """13/12: se la pagina ha una sua versione della copertina (assets/manuali/<id>@<pagina>.png) usa quella."""
+    from . import pagine
+    alt = COVERS / f"{b}@{pagine.corrente()}.png"
+    return alt if alt.exists() else COVERS / f"{b}.png"
 
 PROMPT = (
     "Create a NEW vertical 4:5 illustration in EXACTLY the same art style, colors and rendering as the reference "
@@ -532,7 +540,7 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
     cta = post.get("cta") or {}
     books = []
     if cta.get("tipo") == "manuale":
-        books = [COVERS / f"{b}.png" for b in BOOKS.get(cta.get("manuale") or "", [])]
+        books = [_copertina(b) for b in BOOKS.get(cta.get("manuale") or "", [])]
         if not books or not all(b.exists() for b in books):
             return None
     text = (post.get("_testo_cta_finale") or "").strip()
@@ -714,7 +722,7 @@ def make_alone(post: dict, jdir: Path) -> tuple[Path, dict] | None:
     if bg is None:
         return None
     cta = post.get("cta") or {}
-    books = [COVERS / f"{b}.png" for b in BOOKS.get(cta.get("manuale") or "", [])] if cta.get("tipo") == "manuale" else []
+    books = [_copertina(b) for b in BOOKS.get(cta.get("manuale") or "", [])] if cta.get("tipo") == "manuale" else []
     img = alone(bg, text, _post_font(post), books)
     out = jdir / "cta_alone.jpg"
     img.save(out, "JPEG", quality=95, subsampling=0)
