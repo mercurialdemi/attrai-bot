@@ -221,7 +221,7 @@ def da_pubblicare(slug: str) -> dict | None:
                         continue
                     _schede_sha[t["sha"]] = json.loads(base64.b64decode(b.json()["content"]))
                 s = _schede_sha[t["sha"]]
-                if s.get("pubblicato") or s.get("genere") == "storie":
+                if s.get("pubblicato") or s.get("genere") in ("storie", "recensioni"):
                     continue
                 cat = s.get("categoria")
                 cta = s.get("cta") or {}
@@ -276,3 +276,29 @@ def togli(path: str) -> bool:
     except Exception as e:
         log.warning("Archivio: %s non tolto (%s)", path, e)
         return False
+
+
+def recensione(slug: str, file_id: str, anteprima: str, nota: str = "") -> None:
+    """Gabriele 13/12: recensioni vere dei clienti (foto o screenshot) caricate da Telegram, una scheda per foto,
+    nella sezione Recensioni dell'archivio di quella pagina. Il file resta su Telegram, come le slide."""
+    if not attivo():
+        return
+    import random
+    ora = datetime.now(ZoneInfo("Europe/Rome"))
+    job = "r" + ora.strftime("%Y%m%d_%H%M%S") + f"_{random.randint(100, 999)}"
+    scheda = {"job": job, "pagina": slug, "genere": "recensioni", "categoria": "recensioni",
+              "data": ora.strftime("%Y-%m-%d %H:%M"), "titolo": (nota or "Recensione")[:90],
+              "descrizione": nota, "cta": {"tipo": "", "manuale": "", "frase": ""},
+              "slide": [{"file": file_id, "anteprima": anteprima or file_id, "nome": f"{job}.jpg"}],
+              "canva": None, "fonte": "recensione", "pubblicato": False}
+
+    def lavoro():
+        try:
+            with httpx.Client(timeout=30) as http:
+                _ramo(http)
+                scrivi(http, f"archivio/{slug}/{job}.json", scheda, f"Archivio: recensione {slug}")
+            log.info("Recensione %s salvata (%s)", job, slug)
+        except Exception as e:
+            log.warning("Archivio: recensione non salvata (%s)", e)
+
+    threading.Thread(target=lavoro, daemon=True).start()

@@ -153,15 +153,27 @@ def aggiungi(campi: dict, files: list[tuple[str, str, bytes]]) -> str:
     pagina = campi.get("pagina", "")
     if pagina not in {p["id"] for p in pagine()}:
         raise ValueError("pagina sconosciuta")
-    genere = "storie" if campi.get("genere") == "storie" else "post"
-    validi = {"post": ("didattici", "virali"), "storie": ("vendita", "didattica")}[genere]
+    genere = campi.get("genere") if campi.get("genere") in ("storie", "recensioni") else "post"
+    validi = {"post": ("didattici", "virali"), "storie": ("vendita", "didattica"), "recensioni": ("recensioni",)}[genere]
     categoria = campi.get("categoria") if campi.get("categoria") in validi else validi[0]
     slide_f = [f for f in files if f[0] == "slide"]
     if not slide_f:
         raise ValueError("nessuna slide")
     chat = _deposito()
     slide = [su_telegram(chat, nome, dati) for _, nome, dati in slide_f]
+    if genere == "recensioni":   # Gabriele 13/12: una recensione per immagine, ognuna la sua scheda
+        ultimo = ""
+        for sl in slide:
+            ultimo = _salva_scheda(pagina, genere, categoria, campi, [sl], None)
+        schede(forza=True)
+        return ultimo
     canva = next((su_telegram(chat, nome, dati)["file"] for k, nome, dati in files if k == "canva"), None)
+    path = _salva_scheda(pagina, genere, categoria, campi, slide, canva)
+    schede(forza=True)
+    return path
+
+
+def _salva_scheda(pagina: str, genere: str, categoria: str, campi: dict, slide: list, canva) -> str:
     import random
     ora = time.strftime("%Y%m%d_%H%M%S", time.gmtime()) + f"_{random.randint(100, 999)}"   # mai due file uguali
     from datetime import datetime
@@ -171,11 +183,13 @@ def aggiungi(campi: dict, files: list[tuple[str, str, bytes]]) -> str:
               "titolo": (campi.get("titolo") or campi.get("descrizione") or "").strip().split("\n")[0][:90],
               "descrizione": campi.get("descrizione", ""), "cta": {"tipo": "", "manuale": "", "frase": ""},
               "slide": slide, "canva": canva, "fonte": "manuale", "pubblicato": False}
+    if genere == "recensioni":
+        scheda["fonte"] = "recensione"
+        scheda["titolo"] = scheda["titolo"] or "Recensione"
     path = f"archivio/{pagina}/m{ora}.json"
     http.put(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), json={
         "message": f"Archivio: {pagina} {genere} aggiunto a mano", "branch": RAMO,
         "content": base64.b64encode(json.dumps(scheda, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
-    schede(forza=True)
     return path
 
 

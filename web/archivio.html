@@ -34,6 +34,7 @@ header.top .count{color:var(--muted);font-size:13px}
 .sez button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .sez b{margin-left:6px;font:700 11px var(--text);vertical-align:2px;color:var(--todo)}
 .sez button[aria-pressed="true"] b{color:var(--bg);opacity:.7}
+[hidden]{display:none!important}
 .sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .sub button{text-align:left;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;min-width:0}
 .sub button b{font:600 14px var(--text);display:flex;justify-content:space-between;gap:6px}
@@ -108,6 +109,7 @@ header.top .count{margin-left:auto;white-space:nowrap}
   <div class="sez" role="group" aria-label="Tipo">
     <button data-g="post" aria-pressed="true">Post<b id="g-post"></b></button>
     <button data-g="storie" aria-pressed="false">Storie<b id="g-storie"></b></button>
+    <button data-g="recensioni" aria-pressed="false">Recensioni<b id="g-recensioni"></b></button>
   </div>
   <div class="sub" id="sub" role="group" aria-label="Gruppo"></div>
   <div class="filters" role="group" aria-label="Filtro">
@@ -120,12 +122,14 @@ header.top .count{margin-left:auto;white-space:nowrap}
 <div id="sheet" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <script>
-let vecchiTutti=false,PAGES=[],POSTS=[],page=null,filtro="todo",gen="post",grp={post:"didattici",storie:"vendita"};
+let vecchiTutti=false,PAGES=[],POSTS=[],page=null,filtro="todo",gen="post",grp={post:"didattici",storie:"vendita",recensioni:"recensioni"};
 try{page=localStorage.getItem("arch_page");gen=localStorage.getItem("arch_gen")||"post";Object.assign(grp,JSON.parse(localStorage.getItem("arch_grp")||"{}"))}catch(e){}
 const GRUPPI={post:[["didattici","Didattici","CTA al manuale · vendono"],["virali","Virali","CTA segui · portano follower"]],
-  storie:[["vendita","Vendita","Sticker link al manuale"],["didattica","Didattiche","Valore e domande"]]};
-const genDi=x=>x.genere==="storie"?"storie":"post";
-const grpDi=x=>x.genere==="storie"?(x.categoria==="vendita"?"vendita":"didattica"):x.categoria||((x.cta&&x.cta.tipo&&x.cta.tipo!=="segui")||(x.cta&&x.cta.manuale)?"didattici":"virali");
+  storie:[["vendita","Vendita","Sticker link al manuale"],["didattica","Didattiche","Valore e domande"]],
+  recensioni:[["recensioni","Recensioni","Recensioni vere dei clienti"]]};
+const isRec=x=>x.genere==="recensioni";
+const genDi=x=>isRec(x)?"recensioni":x.genere==="storie"?"storie":"post";
+const grpDi=x=>isRec(x)?"recensioni":x.genere==="storie"?(x.categoria==="vendita"?"vendita":"didattica"):x.categoria||((x.cta&&x.cta.tipo&&x.cta.tipo!=="segui")||(x.cta&&x.cta.manuale)?"didattici":"virali");
 const P=id=>PAGES.find(x=>x.id===id)||{nome:id,colore:"#888",sigla:"?"};
 const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dataIt=d=>{const m=(d||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}`:""};
@@ -137,15 +141,18 @@ async function load(){
   render();
 }
 function render(){
-  document.getElementById("pages").innerHTML=PAGES.map(pg=>{const n=POSTS.filter(x=>x.pagina===pg.id&&!x.pubblicato).length;
+  document.getElementById("pages").innerHTML=PAGES.map(pg=>{const n=POSTS.filter(x=>x.pagina===pg.id&&!x.pubblicato&&!isRec(x)).length;
     return `<button class="page-btn" aria-pressed="${pg.id===page}" data-p="${pg.id}"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span>${esc(pg.nome)}${n?` <span style="color:var(--todo)">· ${n}</span>`:""}</button>`}).join("");
   const qui=POSTS.filter(x=>x.pagina===page), aperti=k=>qui.filter(x=>!x.pubblicato&&k(x)).length||"";
-  ["post","storie"].forEach(g=>{document.getElementById("g-"+g).textContent=aperti(x=>genDi(x)===g);document.querySelector(`.sez [data-g="${g}"]`).setAttribute("aria-pressed",g===gen)});
+  ["post","storie","recensioni"].forEach(g=>{document.getElementById("g-"+g).textContent=g==="recensioni"?(qui.filter(isRec).length||""):aperti(x=>genDi(x)===g);document.querySelector(`.sez [data-g="${g}"]`).setAttribute("aria-pressed",g===gen)});
   document.getElementById("sub").innerHTML=GRUPPI[gen].map(([k,n,d])=>`<button data-k="${k}" aria-pressed="${grp[gen]===k}"><b>${n}<i>${aperti(x=>genDi(x)===gen&&grpDi(x)===k)}</i></b><span>${d}</span></button>`).join("");
-  const isSt=gen==="storie"; document.getElementById("grid").classList.toggle("st",isSt);
+  const isSt=gen==="storie"||gen==="recensioni", rec=gen==="recensioni"; document.getElementById("grid").classList.toggle("st",isSt);
+  document.getElementById("sub").hidden=rec;
+  document.getElementById("f-todo").firstChild.textContent=rec?"Da usare":"Da pubblicare";
+  document.getElementById("f-done").firstChild.textContent=rec?"Usate":"Pubblicati";
   const mine=qui.filter(x=>genDi(x)===gen&&grpDi(x)===grp[gen]), todo=mine.filter(x=>!x.pubblicato), done=mine.filter(x=>x.pubblicato);
   document.getElementById("n-todo").textContent=todo.length;document.getElementById("n-done").textContent=done.length;document.getElementById("n-all").textContent=mine.length;
-  document.getElementById("count").textContent=`${POSTS.filter(x=>!x.pubblicato).length} da pubblicare in tutto`;
+  document.getElementById("count").textContent=`${POSTS.filter(x=>!x.pubblicato&&!isRec(x)).length} da pubblicare in tutto`;
   ["todo","done","all"].forEach(f=>document.getElementById("f-"+f).setAttribute("aria-pressed",f===filtro));
   // pubblicati: prima solo gli ultimi 30 giorni, i più vecchi con un tasto (restano tutti salvati)
   const limite=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
@@ -153,7 +160,7 @@ function render(){
   let list=filtro==="todo"?todo:filtro==="done"?done:mine;
   const nascosti=vecchiTutti?0:list.filter(vecchio).length;
   if(nascosti) list=list.filter(x=>!vecchio(x));
-  document.getElementById("grid").innerHTML=(list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?"Pubblicato":"Da fare"}</span></span></button>`).join(""):`<div class="empty">${filtro==="todo"?"Niente da pubblicare qui.":(isSt?"Nessuna storia qui per ora.":"Nessun post qui per ora.")}</div>`)
+  document.getElementById("grid").innerHTML=(list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?(rec?"Usata":"Pubblicato"):(rec?"Da usare":"Da fare")}</span></span></button>`).join(""):`<div class="empty">${rec?"Nessuna recensione qui. Mandala al bot con scritto \"recensione\", oppure + Aggiungi.":filtro==="todo"?"Niente da pubblicare qui.":(isSt?"Nessuna storia qui per ora.":"Nessun post qui per ora.")}</div>`)
     +(nascosti?`<button class="btn piu" id="piu">Mostra i più vecchi (${nascosti})</button>`:"");
   const piu=document.getElementById("piu"); if(piu) piu.onclick=()=>{vecchiTutti=true;render()};
 }
@@ -161,20 +168,20 @@ function toast(t){const el=document.getElementById("toast");el.textContent=t;el.
 function openPost(path){
   const x=POSTS.find(p=>p._path===path); if(!x) return; const pg=P(x.pagina), sh=document.getElementById("sheet");
   sh.innerHTML=`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Post del ${dataIt(x.data)}">
-   <div class="sheet-head"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span><div class="who"><b>${esc(pg.nome)}</b><span>${dataIt(x.data)} · ${x.genere==="storie"?(x.categoria==="vendita"?"Storie vendita":"Storie didattiche"):x.slide.length+" slide"}${x.genere==="storie"&&x.titolo?" · "+esc(x.titolo):""}</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
-   <div class="car${x.genere==="storie"?" st":""}" id="car" tabindex="0" aria-label="Slide">${x.slide.map((s,k)=>`<div><img loading="lazy" src="/f/${encodeURIComponent(s.file)}" alt="Slide ${k+1}"><button class="one" data-k="${k}">Scarica</button></div>`).join("")}</div>
+   <div class="sheet-head"><span class="av" style="background:${pg.colore}">${esc(pg.sigla)}</span><div class="who"><b>${esc(pg.nome)}</b><span>${dataIt(x.data)} · ${isRec(x)?"Recensione":x.genere==="storie"?(x.categoria==="vendita"?"Storie vendita":"Storie didattiche"):x.slide.length+" slide"}${x.genere==="storie"&&x.titolo?" · "+esc(x.titolo):""}</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
+   <div class="car${x.genere==="storie"||isRec(x)?" st":""}" id="car" tabindex="0" aria-label="Slide">${x.slide.map((s,k)=>`<div><img loading="lazy" src="/f/${encodeURIComponent(s.file)}" alt="Slide ${k+1}"><button class="one" data-k="${k}">Scarica</button></div>`).join("")}</div>
    <div class="dots" id="dots">${x.slide.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>
    <div class="body"><div class="actions">
      <button class="btn primary" id="all" disabled>Preparo le immagini…</button>
-     <button class="btn" id="cp">${x.genere==="storie"?"Copia istruzioni":"Copia descrizione"}</button>
+     <button class="btn" id="cp">${isRec(x)?"Copia nota":x.genere==="storie"?"Copia istruzioni":"Copia descrizione"}</button>
      ${x.canva?`<a class="btn wide" href="/f/${encodeURIComponent(x.canva)}?nome=Canva_${x.job}.pptx">File per Canva</a>`:""}
-     <button class="btn pub wide" id="pub" aria-pressed="${!!x.pubblicato}">${x.pubblicato?"✓ Pubblicato":"Segna come pubblicato"}</button></div>
-     <div class="cap-label"><span>${x.genere==="storie"?"Istruzioni (sticker)":"Descrizione"}</span>${x.genere!=="storie"&&ctaTxt(x.cta)?`<span class="cta-pill">${esc(ctaTxt(x.cta))}</span>`:""}</div>
+     <button class="btn pub wide" id="pub" aria-pressed="${!!x.pubblicato}">${isRec(x)?(x.pubblicato?"✓ Usata":"Segna come usata"):(x.pubblicato?"✓ Pubblicato":"Segna come pubblicato")}</button></div>
+     <div class="cap-label"><span>${isRec(x)?"Nota":x.genere==="storie"?"Istruzioni (sticker)":"Descrizione"}</span>${x.genere!=="storie"&&ctaTxt(x.cta)?`<span class="cta-pill">${esc(ctaTxt(x.cta))}</span>`:""}</div>
      <div class="caption" id="cap">${esc(x.descrizione)}</div></div></div></div>`;
   sh.hidden=false;
   const car=document.getElementById("car"),dots=[...document.querySelectorAll("#dots i")];
   // Download in PNG, pensato per il telefono: tutte insieme nel menu Condividi -> "Salva immagini" (Gabriele 01/12)
-  const nomeBase=`${x.pagina}_${x.genere==="storie"?"storia":"slide"}`;
+  const nomeBase=`${x.pagina}_${isRec(x)?"recensione":x.genere==="storie"?"storia":"slide"}`;
   const png=async(s,k)=>{const b=await (await fetch("/f/"+encodeURIComponent(s.file))).blob();
     const im=await createImageBitmap(b),c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);
     const out=await new Promise(r=>c.toBlob(r,"image/png"));return new File([out],`${nomeBase}_${String(k+1).padStart(2,"0")}.png`,{type:"image/png"})};
@@ -207,7 +214,7 @@ function openPost(path){
   document.getElementById("cp").onclick=()=>{navigator.clipboard.writeText(x.descrizione).then(()=>toast("Copiato")).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("cap"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Testo selezionato: copialo")})};
   document.getElementById("pub").onclick=async e=>{const b=e.currentTarget,nuovo=!x.pubblicato;b.disabled=true;
     try{const r=await fetch("/api/pubblicato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x._path,pubblicato:nuovo})});
-      if(!r.ok) throw 0; x.pubblicato=nuovo;b.setAttribute("aria-pressed",nuovo);b.textContent=nuovo?"✓ Pubblicato":"Segna come pubblicato";render();toast(nuovo?"Segnato come pubblicato":"Tornato tra i da pubblicare")}
+      if(!r.ok) throw 0; x.pubblicato=nuovo;b.setAttribute("aria-pressed",nuovo);b.textContent=isRec(x)?(nuovo?"✓ Usata":"Segna come usata"):(nuovo?"✓ Pubblicato":"Segna come pubblicato");render();toast(isRec(x)?(nuovo?"Segnata come usata":"Tornata tra le da usare"):(nuovo?"Segnato come pubblicato":"Tornato tra i da pubblicare"))}
     catch(_){toast("Non salvato, riprova")} b.disabled=false};
 }
 document.addEventListener("click",e=>{
@@ -221,18 +228,18 @@ function openAdd(){
   const sh=document.getElementById("sheet"); let g=gen, k=grp[gen], files=[], canva=null;
   const draw=()=>{
     sh.innerHTML=`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Aggiungi">
-    <div class="sheet-head"><div class="who"><b>Aggiungi ${g==="storie"?"storie":"un post"}</b><span>Fatto fuori dal bot: finisce nell'archivio come gli altri</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
+    <div class="sheet-head"><div class="who"><b>Aggiungi ${g==="recensioni"?"recensioni":g==="storie"?"storie":"un post"}</b><span>${g==="recensioni"?"Solo recensioni vere: ogni immagine diventa una recensione":"Fatto fuori dal bot: finisce nell'archivio come gli altri"}</span></div><button class="x" id="close" aria-label="Chiudi">×</button></div>
     <div class="form">
       <div><label class="t" for="a-pg">Pagina</label><select id="a-pg">${PAGES.map(p=>`<option value="${p.id}" ${p.id===page?"selected":""}>${esc(p.nome)}</option>`).join("")}</select></div>
       <div><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Tipo</span>
-        <div class="seg" id="a-g"><button data-v="post" aria-pressed="${g==="post"}">Post</button><button data-v="storie" aria-pressed="${g==="storie"}">Storie</button></div>
-        <div class="seg" id="a-k" style="margin-top:6px">${GRUPPI[g].map(([v,n])=>`<button data-v="${v}" aria-pressed="${k===v}">${n}</button>`).join("")}</div></div>
-      <div><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${g==="storie"?"Storie":"Slide"} (in ordine)</span>
+        <div class="seg" id="a-g"><button data-v="post" aria-pressed="${g==="post"}">Post</button><button data-v="storie" aria-pressed="${g==="storie"}">Storie</button><button data-v="recensioni" aria-pressed="${g==="recensioni"}">Recensioni</button></div>
+        <div class="seg" id="a-k" style="margin-top:6px" ${g==="recensioni"?"hidden":""}>${GRUPPI[g].map(([v,n])=>`<button data-v="${v}" aria-pressed="${k===v}">${n}</button>`).join("")}</div></div>
+      <div><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${g==="recensioni"?"Foto o screenshot delle recensioni":g==="storie"?"Storie":"Slide"}${g==="recensioni"?"":" (in ordine)"}</span>
         <div class="drop" id="drop">Trascina qui le immagini o <u>sceglile</u><input type="file" id="a-f" accept="image/*" multiple hidden></div>
-        <div class="thumbs ${g==="storie"?"st":""}" id="th">${files.map((f,i)=>`<div><img src="${f.url}" alt=""><span>${i+1}</span><button data-rm="${i}" aria-label="Togli">×</button></div>`).join("")}</div>
+        <div class="thumbs ${g!=="post"?"st":""}" id="th">${files.map((f,i)=>`<div><img src="${f.url}" alt=""><span>${i+1}</span><button data-rm="${i}" aria-label="Togli">×</button></div>`).join("")}</div>
         <div class="hint">Vanno in ordine di nome file: rinominale 01, 02, 03… se serve.</div></div>
-      <div><label class="t" for="a-d">${g==="storie"?"Istruzioni (sticker, link)":"Descrizione"}</label><textarea id="a-d">${esc(desc)}</textarea></div>
-      <div><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">File per Canva (facoltativo)</span>
+      <div><label class="t" for="a-d">${g==="recensioni"?"Nota (facoltativa: di che manuale parla, chi l'ha scritta)":g==="storie"?"Istruzioni (sticker, link)":"Descrizione"}</label><textarea id="a-d">${esc(desc)}</textarea></div>
+      <div ${g==="recensioni"?"hidden":""}><span class="t" style="display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">File per Canva (facoltativo)</span>
         <button class="btn" id="a-cv" style="width:100%">${canva?esc(canva.name):"Scegli file"}</button><input type="file" id="a-cvf" hidden></div>
       <div class="err" id="a-err"></div>
       <button class="btn primary" id="a-ok">Aggiungi all'archivio</button>

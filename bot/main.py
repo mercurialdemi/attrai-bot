@@ -15,7 +15,7 @@ from telegram import Update
 from telegram.constants import ChatAction
 from telegram.ext import (Application, CommandHandler, ContextTypes, MessageHandler, TypeHandler, filters)
 
-from . import analysis, config, costi, crea, diagnostica, images, instagram, instagram_api, pagine, pipeline, report, storage, storie, writer
+from . import analysis, archivio, config, costi, crea, diagnostica, images, instagram, instagram_api, pagine, pipeline, report, storage, storie, writer
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -112,7 +112,8 @@ HELP = (
     "• regola: ...  → una regola fissa che il bot segue sempre.\n"
     "• segnala: ...  (rispondendo alla slide sbagliata) → il post parte subito verso Claude, che lo corregge "
     "e lo aggiunge alle prove fisse.\n"
-    "• Slide CTA finale tua: mandami l'immagine con didascalia \"cta segui\" (o \"cta friendzone\"...).\n\n"
+    "• Slide CTA finale tua: mandami l'immagine con didascalia \"cta segui\" (o \"cta friendzone\"...).\n"
+    "• Recensioni dei clienti: mandami le foto o gli screenshot con didascalia \"recensione\" (o \"recensione reset\" per un'altra pagina): finiscono nell'archivio, sezione Recensioni.\n\n"
     "COMANDI (toccali per usarli, oppure scrivi / per il menu)\n"
     + "\n".join(f"\n{group.upper()}\n" + "\n".join(f"/{c} – {long}" for c, _short, long in cmds)
                 for group, cmds in COMMANDS)
@@ -1398,6 +1399,8 @@ ALBUM_WAIT = 6  # secondi di attesa dopo l'ultima immagine: gli album inviati di
 
 
 _sfondi_album: dict[str, str] = {}          # album di foto-sfondo -> categoria scritta nella didascalia
+_recensioni_album: dict[str, tuple[str, str]] = {}   # album di recensioni: id album -> (pagina, nota)
+_recensioni_risposte: set[str] = set()
 _sfondi_esito: dict[str, dict] = {}
 
 
@@ -1507,6 +1510,30 @@ async def on_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             gruppo = mg or str(msg.message_id)
         await _salva_sfondo(update, context, file_id, cat, gruppo)
+        return
+    # recensioni dei clienti per l'archivio (Gabriele 13/12): didascalia "recensione" (+ nome pagina, facoltativo);
+    # in un album basta sulla prima foto. Ogni foto diventa una recensione nella sezione Recensioni della pagina.
+    rm = re.match(r"^\s*/?recension[ei](?:@\w+)?\b\s*:?\s*(.*)$", msg.caption or "", re.IGNORECASE | re.DOTALL)
+    if rm or (mg and mg in _recensioni_album):
+        if rm:
+            resto = rm.group(1).strip()
+            slug = pagine.trova(resto.split("\n")[0]) if resto else None
+            nota = resto if not slug else "\n".join(resto.split("\n")[1:]).strip()
+            slug = slug or pagine.di_chat(update.effective_chat.id) or pagine.corrente()
+            if mg:
+                _recensioni_album[mg] = (slug, nota)
+        else:
+            slug, nota = _recensioni_album[mg]
+        anteprima = msg.photo[0].file_id if msg.photo and len(msg.photo) > 1 else file_id
+        if not archivio.attivo():
+            await msg.reply_text("L'archivio non è attivo (manca il collegamento a GitHub): recensione non salvata.")
+            return
+        archivio.recensione(slug, file_id, anteprima, nota)
+        chiave = mg or str(msg.message_id)
+        if chiave not in _recensioni_risposte:
+            _recensioni_risposte.add(chiave)
+            await msg.reply_text(f"Recensione salvata nell'archivio di {_nome(slug)}, sezione Recensioni."
+                                 + (" Salvo anche le altre foto dell'album." if mg else ""))
         return
     cm = re.match(r"^\s*cta\s*:?\s*([\w-]+)\s*$", msg.caption or "", re.IGNORECASE)
     if cm:   # slide CTA di AttraiSeduci da mettere in fondo ai caroselli
