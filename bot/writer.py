@@ -959,9 +959,10 @@ def _caption_variabile(recent: dict) -> str:
             f"Autori citati di recente, da non ripetere: {', '.join(recent.get('autori', [])[:15]) or 'nessuno'}.\n")
     if style.get("cta_migliori") or style.get("testi_slide_cta") or (style.get("cta_conversioni") or {}).get("cta"):
         out += ("CTA DI QUESTO POST: " + (
-            "RIUSA una delle CTA migliori (quella più adatta al tema e al tipo di CTA richiesto), adattandola al "
-            "dolore del post: stessa struttura e stessa leva, parole aggiornate." if random.random() < 0.5 else
-            "scrivi una CTA NUOVA, costruita sulle stesse leve delle CTA migliori, senza copiarle.") + "\n")
+            "se porta a un manuale, usa il MODELLO DI GABRIELE di quel manuale IDENTICO parola per parola, "
+            "cambiando solo la prima frase per agganciarla al post (Gabriele 13/12: le sue CTA convertono, le "
+            "versioni riscritte no); se è 'segui la pagina', RIUSA una delle CTA migliori adattando solo l'aggancio.")
+            + "\n")
     return out
 
 
@@ -1425,6 +1426,29 @@ def quote_titles(text: str, brand: dict | None = None) -> str:
     return text
 
 
+def _cta_identica(proposed: str, modelli: list[str]) -> str:
+    """Gabriele 13/12: "ti ho dato delle CTA che convertivano e tu le cambi sempre". Ora è il codice a garantirlo:
+    si prende il SUO modello più vicino a quello che ha proposto Claude e lo si copia parola per parola; cambia
+    solo la PRIMA riga (l'aggancio al post), e solo se quella proposta è corta. Tutto il resto è il suo testo."""
+    import difflib
+    norm = lambda x: " ".join((x or "").lower().replace("’", "'").split())
+    righe = lambda t: [r for r in (t or "").strip().splitlines()]
+    def corpo(t):
+        r = [x for x in righe(t) if x.strip()]
+        return "\n".join(r[1:])
+    p = norm(corpo(proposed)) or norm(proposed)
+    modello = max(modelli, key=lambda m: difflib.SequenceMatcher(None, p, norm(corpo(m))).ratio())
+    piene = [x for x in righe(proposed) if x.strip()]
+    gancio = piene[0].strip() if piene else ""
+    mod_righe = righe(modello)
+    i0 = next((i for i, x in enumerate(mod_righe) if x.strip()), 0)
+    # l'aggancio nuovo si usa solo se è un aggancio vero: corto, e non già una frase del corpo del modello
+    if (gancio and 6 <= len(gancio.split()) <= 40 and norm(gancio) not in norm(corpo(modello))
+            and "link in bio" not in gancio.lower()):
+        mod_righe[i0] = gancio
+    return "\n".join(mod_righe).strip()
+
+
 def pick_cta_slide_text(proposed: str, cta: dict) -> str:
     """Il testo della slide CTA finale viene dalle NOSTRE slide CTA (lette dallo studio della pagina).
     Claude sceglie quella più coerente col post e cambia solo le parole fuori tema: se il suo testo deriva
@@ -1447,6 +1471,8 @@ def pick_cta_slide_text(proposed: str, cta: dict) -> str:
     p = norm(proposed)
     scored = sorted(((difflib.SequenceMatcher(None, p, norm(t["testo"])).ratio(), t["testo"]) for t in pool),
                     reverse=True)
+    if cta.get("tipo") == "manuale" and mods:
+        return _cta_identica(proposed, [m.strip() for m in mods])
     if cta.get("tipo") == "manuale":
         # Gabriele 07/12: "lo trovi nel link in bio… senza neanche aver mai nominato il manuale?". Una CTA al
         # manuale che non dice il titolo non vende: se il titolo manca si usa il modello più simile, intero.
