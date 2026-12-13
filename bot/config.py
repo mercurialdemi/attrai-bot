@@ -37,6 +37,8 @@ if REPORT_CHAT_IDS:
 CLAUDE_MODEL = _env("CLAUDE_MODEL", "claude-sonnet-5-5")
 # La descrizione è il testo che vende: la scrive il modello più forte nella scrittura (una chiamata per post)
 CAPTION_MODEL = _env("CAPTION_MODEL", "claude-opus-5-5")
+# Gabriele 13/12: la descrizione la proviamo con Sonnet per un po' (costava 0,28 € a post con Opus). "alto" = Opus.
+DESCRIZIONE_LIVELLO = _env("DESCRIZIONE_LIVELLO", "medio")
 # lettura e prima traduzione delle slide (posizioni, colori, blocchi): il testo poi lo riscrive la rilettura
 # 26/11: Sonnet (metà prezzo di Opus): questo passaggio legge la slide e fa una prima traduzione, ma il testo
 # italiano finale lo riscrive la rilettura con CAPTION_MODEL, quindi la qualità del testo resta la stessa
