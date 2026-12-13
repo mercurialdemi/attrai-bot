@@ -52,6 +52,12 @@ CACHE_ORA = _env("CACHE_ORA", "off").lower() in ("on", "1", "si", "sì", "true")
 REVISE_MODEL = _env("REVISE_MODEL", "claude-haiku-5-5")
 GEMINI_IMAGE_MODEL = _env("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
 OPENAI_API_KEY = _env("OPENAI_API_KEY")
+# 13/12 (Gabriele: "far tradurre le slide a ChatGPT e la descrizione, che costa poco"): traduzione, rilettura e
+# descrizione passano a un modello OpenAI economico. TESTO_MOTORE=claude su Render riporta tutto su Claude.
+TESTO_MOTORE = (_env("TESTO_MOTORE", "") or ("openai" if OPENAI_API_KEY else "claude")).lower()
+OPENAI_TEXT_MODEL = _env("OPENAI_TEXT_MODEL", "gpt-5.4-mini")
+OPENAI_TEXT_FALLBACK = _env("OPENAI_TEXT_FALLBACK", "gpt-4.1-mini")
+OPENAI_TEXT_EFFORT = _env("OPENAI_TEXT_EFFORT", "low")   # ragionamento: low | medium | high
 OPENAI_IMAGE_MODEL = _env("OPENAI_IMAGE_MODEL", "gpt-image-2.5-sunburst")   # il migliore nelle modifiche e nel testo piccolo
 OPENAI_IMAGE_QUALITY = _env("OPENAI_IMAGE_QUALITY", "high")
 # Motore per le immagini che il codice non sa fare (uno solo, per non pagare due volte):

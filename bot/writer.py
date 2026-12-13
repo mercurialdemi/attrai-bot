@@ -445,6 +445,85 @@ def _strict_schema(schema):
     return schema
 
 
+def modello_testo(claude_model: str) -> str:
+    """Traduzione, rilettura e descrizione: modello OpenAI economico se TESTO_MOTORE=openai, altrimenti Claude."""
+    return config.OPENAI_TEXT_MODEL if config.TESTO_MOTORE == "openai" and config.OPENAI_API_KEY else claude_model
+
+
+_oa_client = None
+
+
+def _openai_content(content: list) -> list:
+    out = []
+    for b in content:
+        t = b.get("type")
+        if t == "text":
+            out.append({"type": "text", "text": b["text"]})
+        elif t == "image":
+            src = b.get("source") or {}
+            url = src.get("url") or f"data:{src.get('media_type', 'image/jpeg')};base64,{src.get('data', '')}"
+            out.append({"type": "image_url", "image_url": {"url": url, "detail": "high"}})
+    return out
+
+
+class _UsoOpenAI:
+    def __init__(self, u):
+        cached = int(getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", 0) or 0)
+        self.input_tokens = int(getattr(u, "prompt_tokens", 0) or 0) - cached
+        self.cache_read_input_tokens = cached
+        self.cache_creation_input_tokens = 0
+        self.output_tokens = int(getattr(u, "completion_tokens", 0) or 0)
+
+
+def _tool_call_openai(system: str, content: list, tool: dict, model: str, max_tokens: int) -> dict:
+    """Stessa chiamata di _tool_call, ma su un modello OpenAI (funzione obbligatoria, risposta in JSON)."""
+    global _oa_client
+    from openai import OpenAI, BadRequestError, NotFoundError, PermissionDeniedError
+    from bot import costi
+    if _oa_client is None:
+        _oa_client = OpenAI(api_key=config.OPENAI_API_KEY, timeout=300, max_retries=2)
+    fn = {"type": "function", "function": {"name": tool["name"], "description": tool.get("description", ""),
+                                           "parameters": tool["input_schema"]}}
+    msgs = ([{"role": "system", "content": system}] if system else []) + \
+        [{"role": "user", "content": _openai_content(content)}]
+    extra = {"reasoning_effort": config.OPENAI_TEXT_EFFORT} if config.OPENAI_TEXT_EFFORT else {}
+    max_out = max(max_tokens, 16000)
+    for attempt in range(4):
+        try:
+            resp = _oa_client.chat.completions.create(
+                model=model, messages=msgs, tools=[fn], max_completion_tokens=max_out,
+                tool_choice={"type": "function", "function": {"name": tool["name"]}}, **extra)
+        except BadRequestError as e:
+            if extra:   # modello senza ragionamento regolabile: riprova senza
+                log.warning("OpenAI %s: riprovo senza reasoning_effort (%s)", model, e)
+                extra = {}
+                continue
+            raise
+        except (NotFoundError, PermissionDeniedError) as e:
+            if model != config.OPENAI_TEXT_FALLBACK:
+                log.warning("Modello OpenAI %s non disponibile, uso %s: %s", model, config.OPENAI_TEXT_FALLBACK, e)
+                model, extra = config.OPENAI_TEXT_FALLBACK, {}
+                continue
+            raise
+        costi.registra(tool["name"], model, _UsoOpenAI(resp.usage))
+        ch = resp.choices[0]
+        calls = getattr(ch.message, "tool_calls", None) or []
+        if ch.finish_reason == "length" and not calls:
+            if max_out < 64000:
+                max_out = min(64000, max_out * 2)
+                continue
+            raise RuntimeError("Risposta di OpenAI troncata: post troppo lungo.")
+        for c in calls:
+            try:
+                return json.loads(c.function.arguments)
+            except Exception as e:
+                log.warning("OpenAI: JSON non valido (%s), riprovo", e)
+                break
+        else:
+            log.warning("OpenAI ha risposto senza usare %s (tentativo %s)", tool["name"], attempt + 1)
+    raise RuntimeError("OpenAI non ha restituito il risultato.")
+
+
 def _tool_call(system: str, content: list, tool: dict, model: str | None = None, max_tokens: int = 8000,
                cache_ora: bool = False) -> dict:
     """Chiede a Claude di rispondere usando lo strumento indicato.
@@ -455,6 +534,8 @@ def _tool_call(system: str, content: list, tool: dict, model: str | None = None,
     use_strict = True
     from bot import costi
     costi.controlla(tool["name"])
+    if (model or "").startswith("gpt"):
+        return _tool_call_openai(system, content, tool, model, max_tokens)
     for attempt in range(4):
         try:
             resp = client().messages.create(
@@ -756,7 +837,7 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
         f"STILE DI AGGANCIO della slide CTA finale per QUESTO post: {scegli_aggancio_cta()[1]}.\n\n"
         + cta_che_vende()
     )})
-    out = _tool_call(_slides_system(brand, rules), content, SLIDES_TOOL, model=config.SLIDES_MODEL, max_tokens=16000)
+    out = _tool_call(_slides_system(brand, rules), content, SLIDES_TOOL, model=modello_testo(config.SLIDES_MODEL), max_tokens=16000)
     try:
         out = polish_slides(out)
     except Exception as e:
@@ -884,7 +965,7 @@ def polish_slides(out: dict) -> dict:
         f"Concetto del carosello: {out.get('concetto', '')}\n\n"
         f"Slide (JSON):\n{json.dumps(items, ensure_ascii=False, indent=1)}\n\n"
         "Restituisci tutte le slide ricevute con lo strumento slide_rilette.")}]
-    res = _tool_call(system, content, POLISH_TOOL, model=config.CAPTION_MODEL, max_tokens=12000, cache_ora=True)
+    res = _tool_call(system, content, POLISH_TOOL, model=modello_testo(config.CAPTION_MODEL), max_tokens=12000, cache_ora=True)
     by_num = {s["numero"]: s.get("blocchi") or [] for s in res.get("slides", []) if isinstance(s.get("numero"), int)}
     for sl in out.get("slides", []):
         new = by_num.get(sl.get("numero"))
@@ -1328,7 +1409,7 @@ def write_caption(slides_out: dict, caption: str, brand: dict, rules: list[dict]
     # Descrizione: Opus sulle pagine che vendono manuali (la CTA deve vendere), Sonnet (metà prezzo) su quelle che
     # chiedono solo "segui la pagina". Nella scheda della pagina modello_descrizione: alto | medio lo forza.
     liv = str(brand.get("modello_descrizione") or config.DESCRIZIONE_LIVELLO or "medio").lower()
-    modello = config.CLAUDE_MODEL if liv == "medio" else config.CAPTION_MODEL
+    modello = modello_testo(config.CLAUDE_MODEL if liv == "medio" else config.CAPTION_MODEL)
     try:
         res = _tool_call(system, content, CAPTION_TOOL, model=modello, max_tokens=6000, cache_ora=True)
         if (res.get("cta") or {}).get("tipo") != "manuale":

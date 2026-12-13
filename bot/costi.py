@@ -16,6 +16,9 @@ PREZZI = {
     "opus": (4.0, 5.0, 0.20, 20.0),
     "sonnet": (2.0, 2.5, 0.10, 10.0),
     "haiku": (0.10, 0.125, 0.01, 0.50),
+    # OpenAI testo (prezzi pubblici dic 2026): input, input (nessuna scrittura cache), cache letta, output
+    "5.4-mini": (0.75, 0.75, 0.075, 4.50),
+    "4.1-mini": (0.40, 0.40, 0.10, 1.60),
 }
 EURO_PER_DOLLARO = float(os.getenv("EURO_PER_DOLLARO", "0.92"))
 
@@ -87,7 +90,7 @@ def registra(strumento: str, model: str, usage) -> None:
                 d.pop(k, None)
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps(d, indent=1), encoding="utf-8")
-        log.info("Claude %s (%s): %.3f €", passo, _famiglia(model), eur)
+        log.info("%s %s (%s): %.3f €", "OpenAI" if "gpt" in (model or "") else "Claude", passo, _famiglia(model), eur)
         _dopo_registrazione()
     except Exception as e:  # il contatore non deve mai bloccare il lavoro
         log.warning("Contatore costi non aggiornato: %s", e)
