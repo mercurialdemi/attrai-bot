@@ -1,5 +1,6 @@
-# CTA modello per "Uscire dalla dipendenza emotiva" (scelte da Claude su richiesta di Gabriele, 07/12/2026).
-# Il bot parte SEMPRE da una di queste: tiene presentazione del manuale e chiusura, riscrive solo l'aggancio.
+# CTA per "Uscire dalla dipendenza emotiva" (Il Pensatore). 13/12/2026: riscritte con lo schema approvato
+# (introduzione -> dolore -> meccanismo -> "finché non..." -> libro). La riga '---' è il taglio in 2 slide.
+# Chiusura solo "link in bio" finché su Stan non c'è la risposta automatica con parola chiave.
 
 dipendenza-emotiva:
   rotazione: true
@@ -16,48 +17,75 @@ dipendenza-emotiva:
   - Anche in una relazione 'normale' vivi con l'ansia che finisca
   parola: ''
   modelli:
-  - 'Il telefono è sul tavolo, a faccia in su. Visualizzato da tre ore. Niente.
-
+  - |
+    Dimmi se ti suona familiare: il telefono è sul tavolo, a faccia in su. Visualizzato da tre ore. Lo prendi, lo riposi, lo riprendi.
     Quando finalmente risponde, respiri. E chiami quel sollievo amore.
-
-    Non è amore: è un dolore che si spegne. Ho scritto "Uscire dalla dipendenza emotiva" per spiegarti da dove nasce questo meccanismo e perché, cambiando persona, ti ritrovi sempre nello stesso punto.
-
-    Lo trovi nel link in bio.'
-  - 'Scegli sempre persone che non ci sono del tutto. E con loro dai il massimo, convinto che prima o poi ti sceglieranno.
-
-    Non è sfortuna. È un copione che hai imparato molto prima di loro.
-
-    Ho scritto "Uscire dalla dipendenza emotiva" per farti vedere quel copione, perché finché non lo vedi continuerai a chiamarlo destino.
-
-    Lo trovi nel link in bio.'
-  - 'Ti accorgi che stai bene solo quando l''altro ti cerca. Se si allontana, anche di poco, crolla tutto: l''umore, la serata, la voglia di fare qualsiasi cosa.
-
-    Non è un difetto del tuo carattere. È uno schema, e si può spezzare.
-
-    In "Uscire dalla dipendenza emotiva" ti mostro come smettere di avere bisogno degli altri per sentirti amato, senza diventare freddo.
-
-    Link in bio.'
-  - |
-    Dici sempre di sì. Rinunci a quello che vuoi, eviti ogni discussione, ti adatti a tutto. Pur di non perdere qualcuno, ti fai sempre più piccolo.
-
-    Ma una relazione in cui devi sparire per restare non ti sta proteggendo. Ti sta consumando.
-
-    Ho scritto "Uscire dalla dipendenza emotiva" per mostrarti da dove nasce questo bisogno e come smettere di pagare l'amore con te stesso.
-
+    Ma non è amore: è un dolore che per un attimo si spegne. E finché scambi il sollievo per amore, cercherai sempre chi te lo fa mancare.
+    ---
+    Ho scritto "Uscire dalla dipendenza emotiva" per farti vedere da dove nasce quel bisogno, e smettere di consegnare il tuo umore a un messaggio.
     Lo trovi nel link in bio.
   - |
-    Cambiano i nomi, le città, le storie. Ma il finale è sempre lo stesso: tu che dai tutto, e l'altro che si allontana.
-
-    Non è sfortuna e non è colpa delle persone sbagliate. È uno schema che porti con te da una relazione all'altra.
-
-    In "Uscire dalla dipendenza emotiva" ti aiuto a riconoscerlo, perché finché non lo vedi continuerai a ripeterlo.
-
+    Lascia che indovini. Cambiano i nomi, le città, le storie. Ma il finale è sempre lo stesso: tu che dai tutto, e l'altro che si allontana.
+    Ti dici che hai incontrato le persone sbagliate. Non è sfortuna. È uno schema, e lo porti tu da una relazione all'altra.
+    Finché non lo vedi, cambiare persona non servirà a niente: ti ritroverai sempre allo stesso punto.
+    ---
+    Ho scritto "Uscire dalla dipendenza emotiva" per metterti in condizione di riconoscere quello schema e spezzarlo, prima della prossima storia.
+    Link in bio.
+  - |
+    Ammettilo: rileggi i suoi messaggi cercando un segnale. Un punto invece dell'emoji. Una risposta più corta. E da lì costruisci un intero film.
+    Non è attenzione. È paura. E finché la scambi per intuito, ogni silenzio ti toglierà la pace.
+    "Uscire dalla dipendenza emotiva": lo trovi nel link in bio.
+  - |
+    Sii onesto con te stesso: perché ti attraggono sempre le persone che non ci sono del tutto? Quelle che un giorno ti cercano e il giorno dopo spariscono. Quelle da riconquistare ogni volta da capo.
+    E con chi c'è davvero, invece, ti annoi.
+    Non è un caso. Hai imparato a chiamare amore l'incertezza. E finché non lo capisci, sceglierai sempre chi ti fa stare in ansia, e scarterai chi ti farebbe stare bene.
+    ---
+    In "Uscire dalla dipendenza emotiva" ti mostro da dove nasce quell'attrazione, e come iniziare a scegliere persone che restano.
+    Link in bio.
+  - |
+    Lascia che ti faccia una domanda: quante volte hai detto sì quando volevi dire no? Per non creare tensioni. Per non sembrare pesante. Per non perdere chi ami.
+    Un pezzo alla volta, ti sei adattato a tutto.
+    Ma una relazione in cui devi sparire per restare non ti sta proteggendo. Ti sta consumando. E finché paghi l'amore con te stesso, l'altro smetterà di vederti, perché tu per primo hai smesso di esserci.
+    ---
+    Ho scritto "Uscire dalla dipendenza emotiva" per farti smettere di comprare amore con le tue rinunce, e tornare a esistere dentro la tua relazione.
     Lo trovi nel link in bio.
   - |
-    Va tutto bene, eppure non riesci a goderti niente. Un messaggio più breve, un tono diverso, e la mente parte: si sta stancando, sta per andarsene.
-
-    Quella paura non parla della tua relazione. Parla di un bisogno che nessuna rassicurazione riesce a riempire.
-
-    Ho scritto "Uscire dalla dipendenza emotiva" per spiegarti da dove nasce quest'ansia e come smettere di vivere ogni relazione col fiato sospeso.
-
+    Te lo dico senza girarci intorno: più hai dato, più ti è difficile andartene. Gli anni, le energie, le volte che hai perdonato. Andartene adesso sembrerebbe ammettere che è stato tutto inutile.
+    Così resti. E ogni giorno che resti, il conto sale.
+    Si chiama trappola dell'investimento, e funziona proprio perché hai dato tanto. Finché guardi quello che hai già perso, continuerai a perdere anche quello che ti resta.
+    ---
+    In "Uscire dalla dipendenza emotiva" ti mostro come uscire da quella trappola, e smettere di restare solo per non aver sprecato tutto.
+    Link in bio.
+  - |
+    Hai notato anche tu che stai bene solo quando l'altro ti cerca? Se si allontana, anche di poco, crolla tutto: l'umore, la serata, la voglia di fare qualsiasi cosa.
+    Non è amore. È aver messo il tuo equilibrio nelle mani di qualcun altro. E finché è lì, non sarà mai tuo.
+    "Uscire dalla dipendenza emotiva": link in bio.
+  - |
+    Fermati un secondo e pensaci: quando è stata l'ultima volta che hai passato una serata da solo senza sentire un vuoto? Senza scrollare, senza scrivere a qualcuno, senza cercare compagnia pur di non sentirti.
+    Tanti passano da una relazione all'altra non perché si innamorano in fretta, ma perché non sopportano il silenzio di stare con se stessi.
+    E finché non impari a stare bene da solo, sceglierai chiunque pur di non restarci.
+    ---
+    Ho scritto "Uscire dalla dipendenza emotiva" per farti ricostruire un'identità che non dipende da nessuno: la base per scegliere qualcuno, invece di averne bisogno.
     Lo trovi nel link in bio.
+  - |
+    Dimmi se sbaglio: va tutto bene, eppure non riesci a godertelo. Un messaggio più breve, un tono diverso, e la mente parte: si sta stancando, sta per andarsene.
+    Chiedi conferme. Te le dà. Per un'ora stai bene. Poi ricomincia.
+    Il problema non è la tua relazione. È un bisogno che nessuna rassicurazione può riempire. E finché la cerchi fuori, non basterà mai.
+    ---
+    In "Uscire dalla dipendenza emotiva" ti mostro come gestire l'ansia quando l'altro si allontana, e smettere di vivere ogni relazione aspettando la fine.
+    Link in bio.
+  - |
+    Rispondi sinceramente: quanto della tua giornata passi a pensare a cosa sta facendo l'altro? Dov'è. Con chi. Perché non ha risposto.
+    Controlli gli accessi, le storie, i "visualizzato". Ti dici che è interesse. In realtà è la paura che prende il volante.
+    E ogni volta che controlli, la paura cresce invece di calmarsi. Finché lasci guidare lei, ogni relazione diventerà una sorveglianza, e il primo a soffrirne sarai tu.
+    ---
+    Ho scritto "Uscire dalla dipendenza emotiva" per farti separare i fatti dalle interpretazioni, e smettere di controllare per sentirti al sicuro.
+    Lo trovi nel link in bio.
+  - |
+    Se ti sei stancato di avere l'umore appeso a qualcuno, ascoltami. Non ti serve una persona migliore. Ti serve smettere di avere bisogno di una persona per stare in piedi.
+    Finché non succede, ogni relazione sarà solo un'altra dipendenza.
+    "Uscire dalla dipendenza emotiva": link in bio.
+  - |
+    Dimmi se ti è mai successo: più ti ignora, più ne hai bisogno. Quando torna, è festa. Quando sparisce, è astinenza.
+    Non è passione. È rinforzo intermittente, lo stesso meccanismo delle slot machine. E finché non lo riconosci, continuerai a giocare.
+    "Uscire dalla dipendenza emotiva": lo trovi nel link in bio.
