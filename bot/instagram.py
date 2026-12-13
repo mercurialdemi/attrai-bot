@@ -164,13 +164,20 @@ def _cookie_header() -> str:
             formato = "oggetto JSON"
             coppie = [(str(k), str(v)) for k, v in dati.items() if not isinstance(v, (dict, list))]
     except ValueError:
-        if "=" in raw:
+        righe_tab = [r.split("\t") for r in raw.splitlines() if "\t" in r and not r.lstrip().startswith("#")]
+        if righe_tab and all(len(r) >= 7 for r in righe_tab):
+            formato = "cookies.txt"
+            coppie = [(r[5].strip(), r[6].strip()) for r in righe_tab if r[5].strip()]
+        elif "=" in raw:
             formato = "stringa"
             for parte in re.split(r";\s*|\n+", raw):
                 if "=" in parte:
                     k, v = parte.split("=", 1)
                     if k.strip():
                         coppie.append((k.strip(), v.strip()))
+    if not coppie and raw:   # solo la forma, mai il contenuto
+        log.info("Cookie Instagram non riconosciuti: %d caratteri, %d righe, tab=%s, primo carattere %r",
+                 len(raw), raw.count("\n") + 1, "\t" in raw, raw[:1] if not raw[:1].isalnum() else "lettera/numero")
     nomi = [k for k, _ in coppie]
     log.info("Cookie Instagram: formato %s, %d cookie (%s)%s", formato, len(coppie), ", ".join(nomi[:12]),
              "" if "sessionid" in nomi else " — MANCA sessionid")
@@ -208,7 +215,9 @@ def fetch_post(url: str) -> SourcePost:
         timeout_secs=240,
     )
     if not run:
-        raise InstagramError("Apify non ha risposto. Riprova tra un minuto.")
+        e = InstagramError("Apify non ha risposto. Riprova tra un minuto.")
+        e.bloccato = True
+        raise e
     all_items = list(client.dataset(run["defaultDatasetId"]).iterate_items())
     items = [i for i in all_items if not i.get("error")]
     if not items and config.INSTAGRAM_COOKIES:
@@ -228,7 +237,9 @@ def fetch_post(url: str) -> SourcePost:
                 + "\n\nIntanto puoi mandarmi direttamente le slide come album (meglio come File), "
                 "con la descrizione originale nella didascalia.")
         if errs:
-            raise InstagramError(f"Instagram ha rifiutato la lettura del post ({errs[0].get('errorDescription') or errs[0].get('error')}).")
+            e = InstagramError(f"Instagram ha rifiutato la lettura del post ({errs[0].get('errorDescription') or errs[0].get('error')}).")
+            e.bloccato = True      # Instagram blocca la lettura: il link va in coda e si riprova da solo
+            raise e
         raise InstagramError("Non riesco a leggere il post: è pubblico e il link è giusto?")
     post = _parse_item(url, items[0])
     if not post.owner:

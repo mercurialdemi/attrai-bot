@@ -302,6 +302,30 @@ async def cmd_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(f"Il tuo ID Telegram è {update.effective_user.id}")
 
 
+async def cmd_coda(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/coda: i link bloccati da Instagram in attesa. /coda riprova: li riprova subito. /coda svuota: li toglie."""
+    if not await _authorized(update):
+        return
+    arg = " ".join(context.args or []).strip().lower()
+    if arg == "svuota":
+        _coda_ig_scrivi([])
+        await update.effective_message.reply_text("Coda svuotata.")
+        return
+    coda = _coda_ig_leggi()
+    if not coda:
+        await update.effective_message.reply_text("Nessun link in attesa: Instagram non ne ha bloccato nessuno.")
+        return
+    righe = "\n".join(f"{i}. {c['url']}" for i, c in enumerate(coda, 1))
+    if arg == "riprova":
+        await update.effective_message.reply_text(f"Riprovo adesso {len(coda)} link:\n{righe}")
+        context.application.create_task(_svuota_coda_instagram(context))
+        return
+    await update.effective_message.reply_text(
+        f"Link in attesa perché Instagram ne bloccava la lettura ({len(coda)}):\n{righe}\n\n"
+        "Li riprovo da solo ogni 30 minuti e appena il bot riparte. /coda riprova per tentare subito, "
+        "/coda svuota per toglierli.")
+
+
 async def cmd_regole(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await _authorized(update):
         return
@@ -1046,7 +1070,7 @@ async def process_link(update: Update, context: ContextTypes.DEFAULT_TYPE, url: 
     await _elabora_link(context.bot, chat_id, update.effective_user.id, msg.message_id, url)
 
 
-async def _elabora_link(bot, chat_id: int, user_id: int, msg_id: int, url: str):
+async def _elabora_link(bot, chat_id: int, user_id: int, msg_id: int, url: str, da_coda: bool = False):
     # Gabriele 01/12: "se ti mando un reel, non mi devi fare il post". Nessun post e nessuna risposta dai reel.
     if re.search(r"instagram\.com/(?:[^/]+/)?(?:reel|reels|tv)/", url or ""):
         log.info("Reel ricevuto: nessun post, come da regola")
@@ -1078,6 +1102,17 @@ async def _elabora_link(bot, chat_id: int, user_id: int, msg_id: int, url: str):
         await status.delete()
         await pipeline.send_post(bot, chat_id, job_id, post, paths, failed)
     except instagram.InstagramError as e:
+        if getattr(e, "bloccato", False):
+            n = _coda_ig_aggiungi(chat_id, user_id, msg_id, url, in_testa=da_coda)
+            if da_coda:                    # dalla coda: nessun messaggio a ogni tentativo
+                try:
+                    await status.delete()
+                except Exception:
+                    pass
+                return "bloccato"
+            await status.edit_text(f"{e}\n\nL'ho messo in coda ({n} in attesa): lo rifaccio da solo appena Instagram "
+                                   "torna a farsi leggere, per esempio quando rimetti i cookie. /coda per vederli.")
+            return "bloccato"
         await status.edit_text(str(e))
     except costi.TettoSpesa as e:
         n = _coda_aggiungi(chat_id, user_id, msg_id, url)
@@ -1110,6 +1145,66 @@ async def _svuota_coda(context: ContextTypes.DEFAULT_TYPE):
         for c in rimasti:
             _coda_aggiungi(c["chat_id"], c["user_id"], c["msg_id"], c["url"])
         log.info("Coda notturna: %d link restano per domani (tetto)", len(rimasti))
+
+
+# ---------------------------------------------------------------- coda dei link bloccati da Instagram
+# Gabriele 13/12: "quelli che non erano stati letti, riusciamo a farli andare in coda?" Quando Instagram blocca la
+# lettura, il link si salva qui; ogni 30 minuti (e appena il bot riparte, per esempio dopo aver rimesso i cookie)
+# si riprova il primo: se passa, si fanno tutti, in ordine.
+
+def _coda_ig_file() -> Path:
+    return config.DATA_DIR / "link_bloccati_instagram.json"
+
+
+def _coda_ig_leggi() -> list:
+    try:
+        return json.loads(_coda_ig_file().read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def _coda_ig_scrivi(coda: list) -> None:
+    _coda_ig_file().parent.mkdir(parents=True, exist_ok=True)
+    _coda_ig_file().write_text(json.dumps(coda, ensure_ascii=False), encoding="utf-8")
+
+
+def _coda_ig_aggiungi(chat_id: int, user_id: int, msg_id: int, url: str, in_testa: bool = False) -> int:
+    coda = [c for c in _coda_ig_leggi() if _chiave_link(c["url"]) != _chiave_link(url)]
+    voce = {"chat_id": chat_id, "user_id": user_id, "msg_id": msg_id, "url": url}
+    coda = [voce] + coda if in_testa else coda + [voce]
+    _coda_ig_scrivi(coda)
+    return len(coda)
+
+
+_coda_ig_in_corso = False
+
+
+async def _svuota_coda_instagram(context: ContextTypes.DEFAULT_TYPE):
+    global _coda_ig_in_corso
+    if _coda_ig_in_corso or not _coda_ig_leggi():
+        return
+    _coda_ig_in_corso = True
+    fatti = 0
+    try:
+        while True:
+            coda = _coda_ig_leggi()
+            if not coda or _tetto_quasi_finito():
+                break
+            c = coda[0]
+            _coda_ig_scrivi(coda[1:])
+            pagine.imposta(pagine.di_chat(c["chat_id"]))
+            try:
+                esito = await _elabora_link(context.bot, c["chat_id"], c["user_id"], c["msg_id"], c["url"], da_coda=True)
+            except Exception:
+                log.exception("Coda Instagram: link non fatto %s", c["url"])
+                esito = None
+            if esito == "bloccato":          # Instagram blocca ancora: il link torna primo e si riprova più tardi
+                break
+            fatti += 1
+        if fatti:
+            log.info("Coda Instagram: %d link fatti, %d ancora in attesa", fatti, len(_coda_ig_leggi()))
+    finally:
+        _coda_ig_in_corso = False
 
 
 # ---------------------------------------------------------------- modifiche
@@ -1765,6 +1860,7 @@ def _schedule_diagnostics(app: Application):
     # (il conteggio della spesa riparte a mezzanotte UTC, cioè all'1 di notte in Italia)
     from datetime import time as _t
     app.job_queue.run_daily(_svuota_coda, time=_t(1, 10, tzinfo=ZoneInfo("Europe/Rome")), name="coda_tetto")
+    app.job_queue.run_repeating(_svuota_coda_instagram, interval=1800, first=90, name="coda_instagram")
     log.info("Studio della pagina programmato ogni settimana alle %s", at)
 
 
@@ -1874,6 +1970,7 @@ def main():
     app.add_handler(CommandHandler("collega", cmd_collega))
     app.add_handler(CommandHandler("pagina", cmd_pagina))
     app.add_handler(CommandHandler("id", cmd_id))
+    app.add_handler(CommandHandler("coda", cmd_coda))
     app.add_handler(CommandHandler("regole", cmd_regole))
     app.add_handler(CommandHandler("togli", cmd_togli))
     app.add_handler(CommandHandler("pagine", cmd_pagine))
