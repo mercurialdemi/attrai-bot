@@ -34,7 +34,10 @@ BOOKS = {
 
 def _copertina(b: str):
     """13/12: se la pagina ha una sua versione della copertina (assets/manuali/<id>@<pagina>.png) usa quella."""
-    from . import pagine
+    from . import copertine, pagine
+    scelta = copertine.copertina_salvata(b, pagine.corrente())      # caricata da Telegram ("copertina <id>")
+    if scelta:
+        return scelta
     alt = COVERS / f"{b}@{pagine.corrente()}.png"
     return alt if alt.exists() else COVERS / f"{b}.png"
 

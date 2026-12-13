@@ -41,6 +41,9 @@ COMMANDS = [
          "dell'originale, tono AttraiSeduci con lo scheletro. Dopo il link puoi aggiungere una richiesta"),
         ("citazione", "Storia-citazione con il nostro personaggio",
          "/citazione o /citazione 3: scena illustrata con lo scheletro al posto dell'autore e la citazione. /citazione <frase>: con la tua frase (anche in inglese)"),
+        ("copertina", "Copertina di un manuale in stile AttraiSeduci",
+         "/copertina perche-lei-ti-ha-lasciato: 2 proposte con lo scheletro (circa 2 minuti). Per usarne una, rimandamela "
+         "con didascalia \"copertina perche-lei-ti-ha-lasciato\": la uso nei post di questa pagina"),
         ("temistorie", "I migliori temi per le storie",
          "/temistorie: 8 temi presi da quello che rende di più sulla pagina; poi /storie 3, o /storie 1 4 6 per più insieme"),
         ("riserva", "Foto di riserva per i post",
@@ -759,6 +762,45 @@ async def cmd_citazione(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await msg.reply_document(fh, filename=f.name)
         if not files:
             await msg.reply_text("OpenAI non ha generato l'immagine: riprova.")
+    context.application.create_task(go())
+
+
+async def cmd_copertina(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/copertina <manuale>: proposte di copertina in stile AttraiSeduci con lo scheletro (Gabriele 13/12)."""
+    if not await _authorized(update):
+        return
+    from bot import copertine
+    msg = update.effective_message
+    slug = pagine.di_chat(update.effective_chat.id)
+    tutti = {}
+    for s_ in pagine.elenco():
+        tutti.update({k: v for k, v in writer.catalogo_manuali(s_).items() if k not in tutti})
+    q = " ".join(context.args or []).lower().strip()
+    scelto = next((k for k in tutti if q and (q == k or q in k or q in str(tutti[k].get("nome", "")).lower())), None)
+    if not scelto:
+        await msg.reply_text("Di quale manuale? Scrivi /copertina seguito da uno di questi:\n"
+                             + "\n".join(f"• {k} ({v.get('nome', k)})" for k, v in tutti.items()))
+        return
+
+    async def go():
+        status = await msg.reply_text(f"Preparo 2 copertine in stile AttraiSeduci per \"{tutti[scelto].get('nome')}\" "
+                                      "(circa 2 minuti)…")
+        try:
+            files = await asyncio.to_thread(copertine.genera, scelto, tutti[scelto], slug, 2)
+        except costi.TettoSpesa:
+            await status.edit_text("Tetto di spesa di oggi raggiunto: riprova dopo l'1 di notte.")
+            return
+        except Exception as e:
+            log.exception("copertina")
+            await status.edit_text("Non sono riuscito a fare la copertina: " + _causa_errore(e, "la copertina"))
+            return
+        await status.delete()
+        for f in files:
+            with open(f, "rb") as fh:
+                await msg.reply_document(fh, filename=f.name.replace("proposta_", "copertina_"))
+        await msg.reply_text("OpenAI non ha generato la copertina: riprova." if not files else
+                             f"Per usarne una nei post di {_nome(slug)}: rimandamela come File con didascalia "
+                             f"\"copertina {scelto}\".")
     context.application.create_task(go())
 
 
@@ -1535,6 +1577,21 @@ async def on_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await msg.reply_text(f"Recensione salvata nell'archivio di {_nome(slug)}, sezione Recensioni."
                                  + (" Salvo anche le altre foto dell'album." if mg else ""))
         return
+    cop = re.match(r"^\s*/?copertina\s*:?\s*([\w-]+)\s*$", msg.caption or "", re.IGNORECASE)
+    if cop:   # copertina scelta per un manuale su questa pagina (Gabriele 13/12)
+        from bot import copertine
+        slug = pagine.di_chat(update.effective_chat.id)
+        mid = cop.group(1).lower()
+        if mid not in writer.catalogo_manuali(slug) and mid not in {m.get("id") for m in writer.load_brand().get("manuali", [])}:
+            await msg.reply_text(f"Non conosco il manuale \"{mid}\" su {_nome(slug)}. Scrivi /copertina per l'elenco.")
+            return
+        f = await context.bot.get_file(file_id)
+        data = bytes(await f.download_as_bytearray())
+        from PIL import Image as _I
+        import io as _io
+        _I.open(_io.BytesIO(data)).convert("RGB").save(copertine.dir_copertine() / f"{mid}@{slug}.png", "PNG")
+        await msg.reply_text(f"Copertina di \"{mid}\" salvata per {_nome(slug)}: da ora la uso nei post con il libro in mano.")
+        return
     cm = re.match(r"^\s*cta\s*:?\s*([\w-]+)\s*$", msg.caption or "", re.IGNORECASE)
     if cm:   # slide CTA di AttraiSeduci da mettere in fondo ai caroselli
         brand = writer.load_brand()
@@ -2022,6 +2079,7 @@ def main():
     app.add_handler(CommandHandler("riserva", cmd_riserva))
     app.add_handler(CommandHandler(["temistorie", "temi_storie", "temi"], cmd_temi))
     app.add_handler(CommandHandler(["citazione", "citazioni"], cmd_citazione))
+    app.add_handler(CommandHandler(["copertina", "copertine"], cmd_copertina))
     app.add_handler(CommandHandler(["autorizza", "togli", "autorizzati"], cmd_autorizza))
     app.add_handler(CommandHandler(["analizzareel", "reel"], cmd_analizzareel))
     app.add_handler(CommandHandler(["copione", "script"], cmd_copione))
