@@ -502,6 +502,7 @@ def descrizione_instagram(desc: str, brand: dict | None = None) -> str:
     import re as _re
     brand = brand if brand is not None else load_brand()
     testo = (desc or "").strip()
+    testo = _re.sub(r"(?m)^\s*-{3,}\s*$\n?", "", testo)   # il segno del taglio in 2 slide non va nella descrizione
     righe = testo.split("\n")
     tags: list[str] = []
     def _solo_tag(r: str) -> bool:

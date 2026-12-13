@@ -332,6 +332,20 @@ def _cta_nomina_manuale(post: dict) -> None:
         post["_testo_cta_finale"] = writer.quote_titles(nuovo, writer.load_brand())
 
 
+_SEP_CTA = re.compile(r"\n\s*-{3,}\s*\n")
+
+
+def parti_cta(testo: str) -> list[str]:
+    """Gabriele 13/12: le CTA lunghe vanno su 2 slide. Nel modello il punto di taglio è una riga '---': la prima
+    parte crea tensione e chiude la penultima slide, la seconda (libro + chiusura) sta in piedi da sola."""
+    return [p.strip() for p in _SEP_CTA.split("\n" + (testo or "") + "\n") if p.strip()]
+
+
+def unisci_cta(testo: str) -> str:
+    """La stessa CTA in un pezzo solo (per la descrizione, la CTA con il personaggio, le modifiche)."""
+    return "\n".join(parti_cta(testo)) if testo else testo
+
+
 def _accorcia_cta(post: dict) -> None:
     """Gabriele 05/12: CTA troppo lunghe uscivano dallo schermo (sotto un corpo minimo non si scende). Oltre
     60 parole si tolgono i paragrafi centrali: restano l'aggancio (primo) e l'invito finale con la parola o il link."""
@@ -396,6 +410,7 @@ def rifai_cta(post: dict, jdir: Path, ref_path: Path):
     if "_sfondo_post" not in post:
         n = len([sl for sl in post.get("slides", []) if not sl.get("e_cta")]) or 1
         post["_sfondo_post"] = colore_sfondo_post(sorted(jdir.glob("slide_[0-9][0-9].jpg"))[:n] or [ref_path])
+    post["_testo_cta_finale"] = unisci_cta(post.get("_testo_cta_finale") or "")
     _cta_nomina_manuale(post)
     _accorcia_cta(post)
     return _cta_dentro(post, lambda: _rifai_cta_una(post, jdir, ref_path))
@@ -467,7 +482,33 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
                 logging.getLogger(__name__).exception("Slide CTA nello stile del post non creata")
                 styled = None
             return styled
-        styled = _cta_dentro(post, _crea)
+        parti = parti_cta(post.get("_testo_cta_finale") or "")
+        plain = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
+        try:
+            from . import cta_illustrata
+            con_personaggio = (not plain) and cta_illustrata._personaggio(post) is not None
+        except Exception:
+            con_personaggio = False
+        extra = None                    # (percorso, info) della slide CTA finale quando la CTA va su 2 slide
+        if len(parti) == 2 and not con_personaggio:
+            # Gabriele 13/12: penultima slide = tensione, ultima = libro e chiusura; ognuna ha senso da sola
+            import shutil
+            post["_testo_cta_finale"] = parti[0]
+            prima = _cta_dentro(post, _crea)
+            if prima:
+                p1 = prima[0].with_name(prima[0].stem + "_parte1" + prima[0].suffix)
+                shutil.copyfile(prima[0], p1)
+                prima = (p1, prima[1])
+            post["_testo_cta_finale"] = parti[1]
+            seconda = _cta_dentro(post, _crea)
+            post["_testo_cta_finale"] = "\n".join(parti)
+            if prima and seconda:
+                styled, extra = prima, seconda
+            else:                       # una delle due non è venuta: CTA intera su una slide
+                styled = _cta_dentro(post, _crea)
+        else:
+            post["_testo_cta_finale"] = "\n".join(parti) if parti else post.get("_testo_cta_finale")
+            styled = _cta_dentro(post, _crea)
         if styled:
             target, info = styled
             slides = post["slides"]
@@ -482,6 +523,15 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
                 info["numero"] = len(slides) + 1
                 slides.append(info)
                 paths = paths + [target]
+            if extra:
+                t2, info2 = extra
+                info2["numero"] = len(slides) + 1 if not (cta_idx and cta_idx[-1] >= len(slides) - 2) else info["numero"] + 1
+                pos = info["numero"]          # subito dopo la penultima
+                slides.insert(pos, info2)
+                for k, sl in enumerate(slides, 1):
+                    sl["numero"] = k
+                paths = paths[:pos] + [t2] + paths[pos:]
+                failed = [n if n <= pos else n + 1 for n in failed]
             return paths, failed
     cta = post.get("cta") or {}
     key = (cta.get("manuale") if cta.get("tipo") == "manuale" else "segui") or "segui"

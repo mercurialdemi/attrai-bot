@@ -225,6 +225,8 @@ def write_carousel(brand: dict, rules: list[dict], recent: dict, hint: str = "")
     cta = cap.get("cta") or {}
     out["_testo_cta_finale"] = writer.quote_titles(
         writer.pick_cta_slide_text(writer.clean_text(cap.pop("testo_slide_finale", "") or ""), cta), brand)
+    from .pipeline import unisci_cta
+    out["_testo_cta_finale"] = unisci_cta(out["_testo_cta_finale"])
     if cap.get("descrizione"):
         cap["descrizione"] = writer.quote_titles(
             writer.align_description_cta(cap["descrizione"], out["_testo_cta_finale"]), brand)
