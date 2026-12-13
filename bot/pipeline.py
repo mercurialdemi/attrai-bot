@@ -305,7 +305,7 @@ def _testo_cta_di_riserva(post: dict) -> None:
                                      f"Segui @{handle}: qui trovi quello che nessuno ti dice.")
 
 
-CTA_MAX_PAROLE = 125   # le CTA modello di Gabriele arrivano a ~100 parole: non si tagliano
+CTA_MAX_PAROLE = 140   # Gabriele 13/12: le CTA approvate da lui non si tagliano (fino a ~130 parole)
 
 
 def _cta_nomina_manuale(post: dict) -> None:
