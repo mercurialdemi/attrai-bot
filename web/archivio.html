@@ -191,20 +191,25 @@ function openPost(path){
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const salva=async lista=>{
     if(ios){try{if(navigator.canShare&&navigator.canShare({files:lista})){await navigator.share({files:lista});return}}catch(e){if(e&&e.name==="AbortError")return}}
+    if(/Android/i.test(navigator.userAgent)){for(const f of lista){await scaricaVero(f);await new Promise(r=>setTimeout(r,900))}return}
     if(lista.length>1)toast("Se il telefono chiede di consentire più download, premi Consenti");
     for(const f of lista){const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(u),60000);await new Promise(r=>setTimeout(r,700))}
     toast(lista.length>1?`${lista.length} immagini scaricate`:"Immagine scaricata")};
+  // Android (anche dall'icona sulla home): il PNG passa dal server e torna come download vero, così finisce in
+  // Download/galleria; i download di blob nell'app installata si perdevano (Gabriele 14/12)
+  const scaricaVero=async f=>{try{const r=await fetch("/api/dl",{method:"POST",headers:{"X-Nome":f.name},body:f});
+      const j=await r.json();if(!j.id)throw 0;const a=document.createElement("a");a.href="/dl/"+j.id;document.body.appendChild(a);a.click();a.remove();
+      toast("Immagine salvata in Download")}catch(e){toast("Download non riuscito: riprova")}};
   const all=document.getElementById("all"),n=x.slide.length;
   const android=/Android/i.test(navigator.userAgent);
   pronti.then(fs=>{all.disabled=false;
     if(android&&n>1){
       // Android blocca i download a raffica: uno per tocco, sempre consentito (Gabriele 01/12: ne arrivavano 2 su 20)
       let k=0;const et=()=>{all.textContent=k<n?`Salva immagine ${k+1} di ${n} (PNG)`:`Fatto: ${n} immagini salvate · ricomincia`};et();
-      all.onclick=()=>{if(k>=n)k=0;const f=fs[k],u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;
-        document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);k++;et()};
+      all.onclick=async()=>{if(k>=n)k=0;await scaricaVero(fs[k]);k++;et()};
     }else{all.textContent=n>1?`Salva tutte le ${n} immagini (PNG)`:"Salva l'immagine (PNG)";all.onclick=()=>salva(fs)}
-    car.querySelectorAll(".one").forEach(b=>b.onclick=()=>salva([fs[+b.dataset.k]]))})
+    car.querySelectorAll(".one").forEach(b=>b.onclick=()=>android?scaricaVero(fs[+b.dataset.k]):salva([fs[+b.dataset.k]]))})
    .catch(()=>{all.disabled=false;all.textContent="Riprova a preparare le immagini";all.onclick=()=>openPost(path)});
   car.querySelectorAll(".one").forEach(b=>b.onclick=()=>toast("Un attimo, preparo le immagini…"));
   car.addEventListener("scroll",()=>{const k=Math.round(car.scrollLeft/car.clientWidth);dots.forEach((d,j)=>d.classList.toggle("on",j===k))});

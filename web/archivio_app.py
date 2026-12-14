@@ -383,6 +383,22 @@ def file_tg(file_id: str) -> bytes:
     return data
 
 
+# 14/12 (Gabriele: dall'icona sulla home il numero avanza ma in galleria non arriva niente): nell'app installata
+# Android il download di un blob creato dalla pagina si perde. Il PNG fatto dal telefono passa un attimo dal server
+# e torna come download vero (Content-Disposition), che Android salva in Download e mostra in galleria.
+_DL: dict[str, tuple[float, str, bytes]] = {}
+
+
+def _dl_metti(nome: str, dati: bytes) -> str:
+    import secrets
+    import time as _t
+    for k in [k for k, v in _DL.items() if _t.time() - v[0] > 900]:
+        _DL.pop(k, None)
+    k = secrets.token_urlsafe(16)
+    _DL[k] = (_t.time(), nome, dati)
+    return k
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -436,6 +452,12 @@ class H(BaseHTTPRequestHandler):
                 return self._json({"pagine": pagine(), "lavori": lavori_studio()})
             if u.path == "/api/dati":
                 return self._json({"pagine": pagine(), "post": schede()})
+            if u.path.startswith("/dl/"):
+                v = _DL.get(u.path[4:])
+                if not v:
+                    return self._send(404, "Download scaduto: riprova.".encode(), "text/plain; charset=utf-8")
+                return self._send(200, v[2], "image/png", {
+                    "Content-Disposition": f"attachment; filename*=UTF-8''{quote(v[1])}", "Cache-Control": "no-store"})
             if u.path.startswith("/f/"):
                 fid = u.path[3:]
                 q = parse_qs(u.query)
@@ -494,6 +516,9 @@ class H(BaseHTTPRequestHandler):
                               "text/html; charset=utf-8")
         if not self._ok():
             return self._json({"errore": "accesso"}, 401)
+        if u.path == "/api/dl":
+            nome = re.sub(r"[^\w.\-]", "_", self.headers.get("X-Nome", "immagine.png"))[:80] or "immagine.png"
+            return self._json({"id": _dl_metti(nome, corpo)})
         if u.path == "/api/studio/rimonta":       # rifà un video con lo Studio aggiornato, senza ricaricare le clip
             try:
                 jid = re.sub(r"[^0-9_]", "", json.loads(corpo or b"{}").get("id", ""))
