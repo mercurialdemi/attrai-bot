@@ -47,6 +47,9 @@ COMMANDS = [
         ("frase", "Post-frase con il nostro personaggio dai tuoi testi",
          "/frase seguito dalle tue frasi: ogni frase (separate da una riga vuota) diventa un post 4:5 elegante, la frase "
          "sulla scena con il personaggio della pagina. Le *parole tra asterischi* vengono colorate. Circa 3 centesimi a post"),
+        ("spiega", "Carosello: la frase con lo scheletro + slide che la spiegano",
+         "/spiega seguito da una frase: prima slide la frase sulla scena con il personaggio (stile elegante), poi le "
+         "slide che la spiegano nello stile dei nostri caroselli, in fondo la CTA approvata con lo scheletro"),
         ("reel", "Reel-frase 9:16 (fascia nera + dipinto) dai tuoi testi",
          "/reel seguito dalle frasi: stesso funzionamento di /frase, ma nel formato dei reel: fascia nera con la frase "
          "bianca in alto e sotto un dipinto scuro con il personaggio della pagina"),
@@ -867,6 +870,49 @@ async def cmd_frase(update: Update, context: ContextTypes.DEFAULT_TYPE):
             except Exception:
                 pass
         await status.edit_text(f"Fatto: {fatti} post-frase pronti, li trovi anche nell'archivio.")
+    context.application.create_task(go())
+
+
+async def cmd_spiega(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Gabriele 14/12: la frase con lo scheletro come prima slide, poi le slide che la spiegano."""
+    if not await _authorized(update):
+        return
+    from bot import frasi
+    msg = update.effective_message
+    grezzo = msg.text or ""
+    try:
+        for ent, t_ in (msg.parse_entities(["bold"]) or {}).items():
+            if t_.strip():
+                grezzo = grezzo.replace(t_, f"*{t_}*", 1)
+    except Exception:
+        pass
+    parti = grezzo.split(None, 1)
+    frase = re.sub(r"\*([^*]+)\*", r"[[\1]]", parti[1].strip()) if len(parti) > 1 else ""
+    if not frase:
+        await msg.reply_text("Scrivi /spiega e la frase: faccio il carosello con la frase e lo scheletro in prima "
+                             "slide e poi le slide che la spiegano.")
+        return
+    chat_id, user_id = update.effective_chat.id, update.effective_user.id
+
+    async def go():
+        status = await msg.reply_text("Creo il carosello: frase con lo scheletro + spiegazione (1-2 minuti)…")
+        work = storage.start_work(chat_id, "spiega " + frase[:40])
+        try:
+            brand = writer.load_brand()
+            post, paths = await asyncio.to_thread(frasi.carosello, brand, storage.list_rules(),
+                                                  storage.recent_style(), frase)
+            job_id = storage.save_job(chat_id, user_id, "creato", brand.get("handle", ""), post, paths)
+            pipeline.after_save(job_id, "creato", post, paths, [])
+            await status.delete()
+            await pipeline.send_post(context.bot, chat_id, job_id, post, paths, [],
+                                     header="CAROSELLO DA FRASE · " + frase.replace("[[", "").replace("]]", "")[:80])
+        except costi.TettoSpesa as e:
+            await status.edit_text(str(e))
+        except Exception as e:
+            log.exception("Carosello da frase non creato")
+            await status.edit_text(_causa_errore(e, "il carosello"))
+        finally:
+            storage.end_work(work)
     context.application.create_task(go())
 
 
@@ -2187,6 +2233,7 @@ def main():
     app.add_handler(CommandHandler(["citazione", "citazioni"], cmd_citazione))
     app.add_handler(CommandHandler(["copertina", "copertine"], cmd_copertina))
     app.add_handler(CommandHandler(["frase", "frasi", "reel"], cmd_frase))
+    app.add_handler(CommandHandler(["spiega", "frasespiegata"], cmd_spiega))
     app.add_handler(CommandHandler(["aggiornacta", "aggiorna_cta"], cmd_aggiornacta))
     app.add_handler(CommandHandler(["autorizza", "togli", "autorizzati"], cmd_autorizza))
     app.add_handler(CommandHandler(["analizzareel", "reel"], cmd_analizzareel))

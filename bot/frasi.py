@@ -186,3 +186,50 @@ def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     out = jdir / "frase.jpg"
     img.save(out, "JPEG", quality=95, subsampling=0)
     return out
+
+
+def carosello(brand: dict, rules: list, recent: dict, frase: str) -> tuple[dict, list[Path]]:
+    """Gabriele 14/12: "prima slide lo scheletro con la frase, poi nelle slide dopo la spieghiamo". Carosello:
+    1) la frase (testo identico) sulla scena con il personaggio, stile elegante; 2..n) la spiegazione scritta nello
+    stile dei nostri caroselli; ultima) CTA approvata con lo scheletro."""
+    from datetime import datetime, timezone
+    from . import crea, pipeline
+    pulita = frase.replace("[[", "").replace("]]", "").strip()
+    hint = ("La PRIMA slide è già fatta ed è questa frase, identica: «" + pulita + "». Scrivi le slide SUCCESSIVE che "
+            "la spiegano: perché è vera, il meccanismo psicologico che c'è sotto, uno o due esempi concreti di vita "
+            "reale, cosa deve fare il lettore. Ogni slide nasce dalla precedente. La prima slide del tuo carosello "
+            "ripeti pure la frase (verrà sostituita), le altre non la ripetono.")
+    post = crea.write_carousel(brand, rules, recent, hint)
+    if post["slides"]:
+        post["slides"][0].update({"testo": pulita, "blocchi": [{"testo": pulita}]})
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S") + f"_{random.randint(100, 999)}"
+    jdir = config.DATA_DIR / "jobs" / f"frase_{stamp}"
+    paths = crea.render_post(post, brand, jdir)
+    prima = crea_in(frase, jdir, "elegante")
+    if prima:
+        paths[0] = prima
+        post["slides"][0].update({"_via": "frase-personaggio", "_canva": {"tipo": "immagine"}})
+    # CTA: quella approvata, con lo scheletro (penultima scritta + ultima con lo scheletro, o una sola se breve)
+    testo_cta = (post.get("_testo_cta_finale") or "").strip()
+    if testo_cta and post["slides"] and post["slides"][-1].get("e_cta"):
+        try:
+            sk = pipeline._cta_con_scheletro(post, pipeline.parti_cta(testo_cta), jdir, paths[:1])
+        except Exception:
+            log.exception("CTA con lo scheletro non creata (frase)")
+            sk = None
+        if sk:
+            (p1, i1), extra = sk
+            post["slides"] = post["slides"][:-1] + [{**i1, "e_cta": True}]
+            paths = paths[:-1] + [p1]
+            if extra:
+                p2, i2 = extra
+                post["slides"].append({**i2, "e_cta": True})
+                paths.append(p2)
+            for k, sl in enumerate(post["slides"], 1):
+                sl["numero"] = k
+    return post, paths
+
+
+def crea_in(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
+    jdir.mkdir(parents=True, exist_ok=True)
+    return crea(testo, jdir, stile)
