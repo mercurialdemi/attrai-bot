@@ -1,34 +1,94 @@
 {
  "giorno": "2026-12-14",
- "post_preparati": 6,
- "slide_totali": 32,
+ "post_preparati": 24,
+ "slide_totali": 131,
  "slide_fallite": 0,
  "lavorazione": {
-  "openai-testo": {
-   "totali": 1,
+  "foto-ripulita-codice": {
+   "totali": 4,
    "fallite": 0
   },
   "testo-su-sfondo-uniforme": {
-   "totali": 12,
+   "totali": 75,
    "fallite": 0
   },
   "cta-stile-post": {
-   "totali": 5,
+   "totali": 11,
    "fallite": 0
   },
   "blocchi-ricostruzione-codice": {
-   "totali": 2,
+   "totali": 4,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 5,
+   "fallite": 0
+  },
+  "cta-illustrata": {
+   "totali": 5,
    "fallite": 0
   },
   "blocchi-sfondo-pieno": {
-   "totali": 10,
+   "totali": 14,
    "fallite": 0
   },
   "cta-stile-post-foto": {
    "totali": 2,
    "fallite": 0
+  },
+  "frase-personaggio": {
+   "totali": 7,
+   "fallite": 0
+  },
+  "cta-monocolore": {
+   "totali": 3,
+   "fallite": 0
   }
  },
- "segnalazioni": [],
- "post_con_problemi": []
+ "segnalazioni": [
+  {
+   "job_id": 289,
+   "testo": "togli il nome di chi ha fatto ma citazione",
+   "quando": "2026-12-14T17:54:13+00:00"
+  }
+ ],
+ "post_con_problemi": [
+  {
+   "job_id": 289,
+   "fonte": "https://www.instagram.com/p/Dg5lFsIHexT/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "frase-personaggio",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "“YOU CAN’T FIX A\nRELATIONSHIP WITH SOMEONE\nWHO BELIEVES THE PROBLEM IS\nALWAYS YOUR REACTION AND\nNEVER THEIR BEHAVIOR.”\n\n- JOHNNY DEPP ON FIXING RELATIONSHIPS -",
+     "testo": "“NON SISTEMI UNA\nRELAZIONE CON CHI PENSA\nCHE IL PROBLEMA SIA SEMPRE\nLA TUA REAZIONE E MAI\nIL SUO COMPORTAMENTO.”\n\n- JOHNNY DEPP SULLE RELAZIONI -",
+     "blocchi": [
+      {
+       "x": 82,
+       "y": 744,
+       "w": 838,
+       "h": 192,
+       "carattere": "titolo",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    }
+   ],
+   "concetto": "Il punto è che una relazione non si sistema se una persona continua a pensare che il problema sia solo la tua reazione e mai il suo comportamento. Qui c'è il messaggio che certe dinamiche si sbloccano solo quando entrambi guardano i fatti, non quando uno scarica sempre la colpa sull'altro. Tono serio, tagliente e riflessivo, da citazione d'impatto.",
+   "descrizione": "Dimmi la verità: quante volte hai lasciato correre, solo per evitare che una discussione diventasse troppo grande? Poi succede sempre lo stesso: tu provi a chiarire, e dall'altra parte il colpevole resta solo uno. Quello che reagisce.\n\nQuando una relazione si blocca così, non stai litigando per un dettaglio. Stai pagando con rispetto, energia e lucidità il fatto che una persona rifiuta di guardare il proprio pezzo di responsabilità. Se ogni tuo malessere viene trasformato in “il problema sei tu che reagisci male”, la coppia smette di essere un confronto tra due adulti e diventa un tribunale a senso unico.\n\nLa dinamica è più sporca di quanto sembri. Chi non si assume mai nulla ha un vantaggio preciso: può spostare il fuoco dalla causa alla tua risposta, così non deve cambiare niente. Questo è il modo più comodo per restare innocente e lasciare a te tutto il peso emotivo. Ed è proprio per questo che il conflitto si ripete identico: non viene mai toccato il comportamento che lo genera.\n\nGottman, osservando le coppie per anni, ha mostrato che la qualità del rapporto dipende da come si risponde alle richieste dell'altro, non da chi urla più forte. Chi evita sempre la parte scomoda del problema non sta proteggendo la relazione: la sta consumando. Anche nei lavori di John Bowlby sull'attaccamento torna la stessa logica: senza sicurezza e responsabilità reciproca, il legame si trasforma in allarme continuo.\n\nTu non devi imparare a difenderti meglio da solo. Devi vedere quando una discussione è davvero una discussione e quando invece è un modo per non cambiare mai niente. Se accetti che la colpa sia sempre nella tua reazione, finirai per vivere in una relazione dove puoi solo spiegarti, mai risolvere.\n\nChi si assume la propria parte costruisce. Chi scarica tutto sull'altro lascia solo macerie.\n\nSei d'accordo con il post?\n\n#dinamichedicoppia #responsabilita #psicologiafemminile #attrazione #relazioni",
+   "segnalazioni": [
+    "togli il nome di chi ha fatto ma citazione"
+   ]
+  }
+ ]
 }
