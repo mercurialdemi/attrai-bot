@@ -182,6 +182,14 @@ def _cookie_header() -> str:
                     k, v = parte.split("=", 1)
                     if k.strip():
                         coppie.append((k.strip(), v.strip()))
+    if not coppie and raw.startswith("["):   # 14/12: JSON tagliato a metà (1024 caratteri): si salvano le coppie intere
+        for m in re.finditer(r'\{[^{}]*\}', raw):
+            n = re.search(r'"name"\s*:\s*"([^"]+)"', m.group(0))
+            v = re.search(r'"value"\s*:\s*"([^"]*)"', m.group(0))
+            if n and v:
+                coppie.append((n.group(1), v.group(1)))
+        if coppie:
+            formato = "array JSON tagliato"
     if not coppie and raw:   # solo la forma, mai il contenuto
         log.info("Cookie Instagram non riconosciuti: %d caratteri, %d righe, tab=%s, primo carattere %r",
                  len(raw), raw.count("\n") + 1, "\t" in raw, raw[:1] if not raw[:1].isalnum() else "lettera/numero")

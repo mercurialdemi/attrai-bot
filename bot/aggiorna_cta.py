@@ -20,7 +20,7 @@ PRIMA_DI = "2026-12-13 18:00"     # CTA approvate da quel momento: i post fatti 
 # manuali con CTA riscritte e approvate il 13/12, per pagina
 APPROVATE = {
     "attraiseduci": {"attraiseduci", "friendzone", "potere-sociale", "perche-lei-ti-ha-lasciato"},
-    "poteresociale": {"bundle-attrazione-potere"},
+    "poteresociale": {"bundle-attrazione-potere", "potere-sociale-solo"},
     "amoreinfedele": {"partner-narcisista"},
     "ilpensatore": {"dipendenza-emotiva"},
     "resetrelazionale": {"friendzone", "perche-lei-ti-ha-lasciato"},
