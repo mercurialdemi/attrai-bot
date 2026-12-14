@@ -177,8 +177,10 @@ def impagina_reel(scena: Image.Image, testo: str, accento: tuple) -> Image.Image
     return img
 
 
-# 14/12: Gabriele non vuole il Montserrat sulle frasi; 4 caratteri eleganti da provare (/fontfrase A|B|C|D)
+# 14/12: Gabriele preferisce l'impaginazione delle prime citazioni (M: Montserrat Bold bianco con ombra, parole finali
+# nel colore della pagina) sui suoi sfondi; restano 4 caratteri alternativi (/fontfrase M|A|B|C|D)
 FONT_FRASE = {
+    "M": ("../montserrat_bold.ttf", None, False, "Montserrat Bold", 84),
     "A": ("PlayfairDisplay.ttf", "Bold", False, "Playfair Display", 92),
     "B": ("Cinzel.ttf", "Bold", True, "Cinzel", 80),
     "C": ("BebasNeue-Regular.ttf", None, True, "Bebas Neue", 135),
@@ -189,9 +191,9 @@ FONT_FRASE = {
 def font_scelto() -> str:
     try:
         v = (pagine._base_data() / "frasi_font.txt").read_text().strip().upper()
-        return v if v in FONT_FRASE else "A"
+        return v if v in FONT_FRASE else "M"
     except OSError:
-        return "A"
+        return "M"
 
 
 def imposta_font(lettera: str) -> None:
@@ -268,10 +270,11 @@ def impagina_libreria(sfondo: Image.Image, testo: str, accento: tuple, lettera: 
     m = int(W * 0.09)
     area_top, area_bot = int(H * 0.06), nero - int(H * 0.05)
     size = FONT_FRASE[lettera or font_scelto()][4]
+    interl = 1.22 if (lettera or font_scelto()) == "M" else 1.15
     while True:
         f, _ = _font_frase(size, lettera)
         blocchi = [_righe(d, p, f, W - 2 * m) for p in paragrafi]
-        alto = sum(len(b) for b in blocchi) * int(size * 1.15) + (len(blocchi) - 1) * int(size * 0.35)
+        alto = sum(len(b) for b in blocchi) * int(size * interl) + (len(blocchi) - 1) * int(size * 0.45)
         if alto <= area_bot - area_top or size <= 44:
             break
         size -= 3
@@ -282,10 +285,12 @@ def impagina_libreria(sfondo: Image.Image, testo: str, accento: tuple, lettera: 
             x = (W - lw) / 2
             for kk, (parola, ros) in enumerate(riga):
                 t = parola + (" " if kk < len(riga) - 1 else "")
-                d.text((x, y), t, font=f, fill=accento if ros else (245, 238, 228))
+                if (lettera or font_scelto()) == "M":
+                    d.text((x + 2, y + 3), t, font=f, fill=(0, 0, 0))
+                d.text((x, y), t, font=f, fill=accento if ros else (245, 240, 232))
                 x += d.textlength(t, font=f)
-            y += int(size * 1.15)
-        y += int(size * 0.35)
+            y += int(size * interl)
+        y += int(size * 0.45)
     img.info["box_testo"] = (0, 0, W, nero)
     return img
 

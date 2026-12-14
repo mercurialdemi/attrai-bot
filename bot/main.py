@@ -47,8 +47,8 @@ COMMANDS = [
         ("frase", "Post-frase con il nostro personaggio dai tuoi testi",
          "/frase seguito dalle tue frasi: ogni frase (separate da una riga vuota) diventa un post 4:5 elegante, la frase "
          "sulla scena con il personaggio della pagina. Le *parole tra asterischi* vengono colorate. Circa 3 centesimi a post"),
-        ("fontfrase", "Carattere delle frasi (A, B, C, D)",
-         "/fontfrase A (Playfair), B (Cinzel), C (Bebas Neue), D (Cormorant): il carattere delle frasi con lo scheletro"),
+        ("fontfrase", "Carattere delle frasi (M, A, B, C, D)",
+         "/fontfrase M (Montserrat, come le prime citazioni), A (Playfair), B (Cinzel), C (Bebas Neue), D (Cormorant): il carattere delle frasi con lo scheletro"),
         ("spiega", "Carosello: la frase con lo scheletro + slide che la spiegano",
          "/spiega seguito da una frase: prima slide la frase sulla scena con il personaggio (stile elegante), poi le "
          "slide che la spiegano nello stile dei nostri caroselli, in fondo la CTA approvata con lo scheletro"),
