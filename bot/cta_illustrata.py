@@ -669,7 +669,16 @@ def _testo_sul_nero(img: Image.Image, text: str, font_path: Path, accento: str, 
     size = int(W * 0.052)
     while True:
         f = ImageFont.truetype(str(font_path), size)
-        blocchi = [_wrap(d, r, f, inner) for r in righe]
+        blocchi = []
+        for r in righe:            # niente parola sola sull'ultima riga ("due."): si restringe un po' la riga
+            b = _wrap(d, r, f, inner)
+            for k in (0.92, 0.85, 0.78):
+                if len(b) < 2 or len(b[-1].split()) > 1:
+                    break
+                b2 = _wrap(d, r, f, int(inner * k))
+                if len(b2) == len(b):
+                    b = b2
+            blocchi.append(b)
         tot = sum(int(size * 1.22) * len(b) for b in blocchi) + int(size * 0.5) * (len(blocchi) - 1)
         if tot <= spazio:
             break
