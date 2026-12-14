@@ -695,6 +695,38 @@ def _testo_sul_nero(img: Image.Image, text: str, font_path: Path, accento: str, 
     return out
 
 
+def _incolla_chroma(img: Image.Image, quads: list[np.ndarray], covers: list[Path]) -> Image.Image:
+    """Come un green screen: la copertina sostituisce SOLO i pixel verdi (con i bordi sfumati). Tutto ciò che non è
+    verde (dita, pollici, ombre della mano) resta com'è, quindi nessuna linea dritta attraversa le dita."""
+    import cv2
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
+    H, W = a.shape[:2]
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    verdezza = g - np.maximum(r, b)                       # quanto il pixel è "verde schermo"
+    alpha = np.clip((verdezza - 25) / 70.0, 0, 1)         # 0 = niente verde, 1 = verde pieno; in mezzo i bordi
+    out = a.copy()
+    for q, cp in zip(quads, covers):
+        cov = np.asarray(_book_face(Image.open(cp))).astype(np.float32)
+        ch, cw = cov.shape[:2]
+        # la copertina si allarga di un filo oltre il contorno, così i bordi sfumati del verde hanno sotto la copertina
+        c = q.mean(axis=0)
+        qq = (c + (q - c) * 1.015).astype(np.float32)
+        src = np.array([[0, 0], [cw - 1, 0], [cw - 1, ch - 1], [0, ch - 1]], dtype=np.float32)
+        M = cv2.getPerspectiveTransform(src, qq)
+        warped = cv2.warpPerspective(cov, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+        zona = np.zeros((H, W), np.uint8)
+        cv2.fillConvexPoly(zona, cv2.convexHull(qq.astype(np.int32)), 255)
+        zona = cv2.dilate(zona, np.ones((9, 9), np.uint8)) > 0
+        al = (alpha * zona)[..., None]
+        out = out * (1 - al) + warped * al
+    # despill: i pixel di confine (dita, bordo del libro) non restano tinti di verde
+    o = out
+    tetto = np.maximum(o[..., 0], o[..., 2])
+    spill = (alpha > 0) & (alpha < 1) | ((o[..., 1] - tetto) > 15)
+    o[..., 1] = np.where(spill, np.minimum(o[..., 1], tetto + 4), o[..., 1])
+    return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
+
+
 def da_libreria(post: dict, jdir: Path, books: list[Path], text: str) -> tuple[Path, dict] | None:
     """Slide CTA da un'immagine pronta della libreria, con la copertina vera sul libro verde."""
     from . import images, pagine
@@ -714,7 +746,7 @@ def da_libreria(post: dict, jdir: Path, books: list[Path], text: str) -> tuple[P
     if len(quads) != len(books):
         log.warning("CTA libreria: %s libri verdi trovati in %s (servivano %s)", len(quads), src.name, len(books))
         return None
-    img = _paste_covers(img, quads, books, mask, spessore=False)
+    img = _incolla_chroma(img, quads, books)
     bg = img.copy()
     from .pipeline import _colori_cta
     _sf, col_testo, accento = _colori_cta(post)
