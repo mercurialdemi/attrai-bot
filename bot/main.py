@@ -45,7 +45,7 @@ COMMANDS = [
          "/aggiornacta: mostra quanti post non pubblicati hanno ancora una CTA vecchia (fatti prima del 13/12); "
          "/aggiornacta vai: rifà la loro slide CTA con le CTA approvate del manuale, su 1 o 2 slide"),
         ("frase", "Post-frase con il nostro personaggio dai tuoi testi",
-         "/frase seguito dalle tue frasi: ogni frase (separate da una riga vuota) diventa un post 4:5 con la scena del "
+         "/frase seguito dalle tue frasi: ogni frase (separate da una riga vuota) diventa un reel-frase 9:16 con il dipinto del "
          "personaggio della pagina sotto. Le *parole tra asterischi* vengono colorate. Circa 3 centesimi a post"),
         ("copertina", "Copertina di un manuale in stile AttraiSeduci",
          "/copertina perche-lei-ti-ha-lasciato: 2 proposte con lo scheletro (circa 2 minuti). Per usarne una, rimandamela "

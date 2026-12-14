@@ -1,6 +1,7 @@
 """Gabriele 14/12: "mando un link, il bot capisce che è un post singolo e ci mette sotto il nostro scheletro".
-Post di una sola immagine con una frase ad effetto -> la frase (tradotta) su una scena con il personaggio della
-pagina (AttraiSeduci lo scheletro, le altre pagine il loro), nel formato 4:5 del feed."""
+Formato dei suoi reel-frase che vanno meglio (esempi del 14/12, fino a 1,7 mln di visualizzazioni): 9:16, fascia
+nera in alto con la frase in bianco bold, sotto un dipinto scuro a tutta larghezza. Da noi il dipinto ha il
+personaggio della pagina (AttraiSeduci lo scheletro). La foto si pubblica come reel aggiungendo la musica."""
 from __future__ import annotations
 
 import logging
@@ -37,17 +38,16 @@ def _scena(personaggio: Image.Image, scena: str) -> Image.Image | None:
     desc, scheletro = _descrizione_personaggio()
     chi = ("uno scheletro elegante in completo scuro gessato, camicia bianca, cravatta e rosa rossa, cappello NERO "
            "con fascia ROSSA, con il suo atteggiamento sicuro e un po' beffardo" if scheletro else desc)
-    prompt = ("Crea un'illustrazione verticale 4:5 nello stile di un dipinto a olio cinematografico e scuro, realistico, "
-              "neri profondi, rossi intensi e luce calda dorata. Il protagonista è il personaggio dell'immagine di "
-              f"riferimento: {chi}. Scena: il personaggio {scena}. Il personaggio sta nella metà BASSA dell'immagine, "
-              "intero o a mezzo busto, mai tagliato in modo strano. La metà ALTA dell'immagine deve essere uno spazio "
-              "scuro e calmo (cielo notturno, muro, penombra), senza figure né oggetti importanti, perché lì andrà una "
-              "frase. Nessuna scritta, nessuna lettera, nessun logo nell'immagine.")
+    prompt = ("Crea un dipinto a olio classico, scuro e drammatico, come un quadro da museo dell'Ottocento o un "
+              "fotogramma di un vecchio film noir: neri profondi, rossi intensi, luce calda e laterale, texture "
+              f"pittorica. Il protagonista è il personaggio dell'immagine di riferimento: {chi}. Scena: il personaggio "
+              f"{scena}. Il personaggio è al centro, ben visibile, con lo sguardo e la postura che raccontano "
+              "qualcosa. Inquadratura quasi quadrata. Nessuna scritta, nessuna lettera, nessun logo nell'immagine.")
     ref = personaggio.convert("RGB")
-    r = min(1088 / ref.width, 1360 / ref.height)
+    r = min(1088 / ref.width, 1088 / ref.height)
     ref = ref.resize((int(ref.width * r), int(ref.height * r)), Image.LANCZOS)
-    base = Image.new("RGB", (1088, 1360), (14, 10, 8))
-    base.paste(ref, ((1088 - ref.width) // 2, (1360 - ref.height) // 2))
+    base = Image.new("RGB", (1088, 1088), (14, 10, 8))
+    base.paste(ref, ((1088 - ref.width) // 2, (1088 - ref.height) // 2))
     return _openai_edit(base, prompt)
 
 
@@ -112,6 +112,43 @@ def impagina(scena: Image.Image, testo: str, accento: tuple) -> Image.Image:
     return img
 
 
+def impagina_reel(scena: Image.Image, testo: str, accento: tuple) -> Image.Image:
+    """9:16 come i reel-frase di AttraiSeduci: fascia nera con la frase bianca in bold, sotto il dipinto."""
+    RW, RH = 1080, 1920
+    img = Image.new("RGB", (RW, RH), (0, 0, 0))
+    top_img = 860                                   # da qui in giù il dipinto, a tutta larghezza
+    sc = scena.convert("RGB")
+    k = max(RW / sc.width, (RH - top_img) / sc.height)
+    sc = sc.resize((int(sc.width * k), int(sc.height * k)), Image.LANCZOS)
+    x0 = (sc.width - RW) // 2
+    img.paste(sc.crop((x0, 0, x0 + RW, RH - top_img)), (0, top_img))
+    d = ImageDraw.Draw(img)
+    font_path = str(config.ROOT / "assets" / "poppins_bold.ttf")
+    m = 110                                          # a destra Instagram mette i tasti: margini larghi
+    paragrafi = [p for p in re.split(r"\n\s*\n|\n", testo.strip()) if p.strip()]
+    size = 56
+    while True:
+        f = ImageFont.truetype(font_path, size)
+        blocchi = [_righe(d, p, f, RW - 2 * m) for p in paragrafi]
+        alto = sum(len(b) for b in blocchi) * int(size * 1.28) + (len(blocchi) - 1) * int(size * 0.9)
+        if alto <= 520 or size <= 40:
+            break
+        size -= 2
+    zona_top, zona_bot = 300, top_img - 50          # sotto la barra in alto di Instagram, sopra il dipinto
+    y = zona_top + max(0, (zona_bot - zona_top - alto) // 2)
+    for b in blocchi:
+        for riga in b:
+            lw = d.textlength(" ".join(x for x, _ in riga), font=f)
+            x = (RW - lw) / 2
+            for kk, (parola, ros) in enumerate(riga):
+                t = parola + (" " if kk < len(riga) - 1 else "")
+                d.text((x, y), t, font=f, fill=accento if ros else (255, 255, 255))
+                x += d.textlength(t, font=f)
+            y += int(size * 1.28)
+        y += int(size * 0.9)
+    return img
+
+
 def crea(testo: str, jdir: Path) -> Path | None:
     """La slide-frase finita (con il marchio della pagina), oppure None se la pagina non ha un personaggio."""
     from .cta_illustrata import personaggio_pagina
@@ -129,11 +166,7 @@ def crea(testo: str, jdir: Path) -> Path | None:
     pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"accento": "#E5605A"}
     acc = pal["accento"].lstrip("#")
     accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
-    img = impagina(scena, testo, accento)
-    try:
-        img = images.add_brand_mark(img, writer.load_brand())
-    except Exception:
-        log.exception("Marchio non messo sulla frase")
+    img = impagina_reel(scena, testo, accento)       # come i suoi reel: testo tutto bianco (colore solo se segnato)
     out = jdir / "frase.jpg"
     img.save(out, "JPEG", quality=95, subsampling=0)
     return out
