@@ -15,6 +15,26 @@ def job_dir(src_url: str, suffix: str) -> Path:
     return config.DATA_DIR / "jobs" / f"{code}_{suffix}"
 
 
+def _testo_frase(slide: dict, owner: str = "") -> str:
+    """Il testo della frase di un post singolo SENZA il marchio della pagina di origine (Gabriele 14/12: era
+    uscito "Masculine @wayofmens" sopra la frase): via handle, nome della pagina e watermark."""
+    wm = " ".join(str(slide.get("watermark_originale") or "").lower().split())
+    own = (owner or "").lower().lstrip("@")
+    blocchi = [(b.get("testo") or "").strip() for b in (slide.get("blocchi") or []) if (b.get("testo") or "").strip()]
+    def marchio(t: str) -> bool:
+        tl = " ".join(t.replace("[[", "").replace("]]", "").lower().split())
+        if "@" in tl or (own and own in tl.replace(" ", "")):
+            return True
+        if wm and (tl in wm or wm in tl):
+            return True
+        # nome di pagina: una o due parole, senza punteggiatura, quando c'è anche una frase vera
+        return len(tl.split()) <= 2 and not re.search(r"[.!?:,…]", tl)
+    tenuti = [t for t in blocchi if not marchio(t)]
+    if not tenuti or sum(len(t.split()) for t in tenuti) < 3:
+        tenuti = [t for t in blocchi if "@" not in t]
+    return "\n".join(tenuti)
+
+
 async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
                      on_status=None, originals: list[bytes] | None = None) -> tuple[dict, list[Path], list[int]]:
     """Scarica le slide (o usa quelle già fornite), scrive il post con Claude e rigenera le slide con Gemini."""
@@ -39,8 +59,7 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
     # Gabriele 14/12: post singolo (una sola immagine con una frase) -> la frase va sulla scena con il nostro
     # personaggio (scheletro su AttraiSeduci, il personaggio della pagina sulle altre). Una slide sola, niente CTA.
     if len(originals) == 1 and post["slides"]:
-        testo = "\n".join((b.get("testo") or "").strip() for b in (post["slides"][0].get("blocchi") or [])
-                          if (b.get("testo") or "").strip())
+        testo = _testo_frase(post["slides"][0], src.owner)
         if testo and len(testo.replace("[[", "").replace("]]", "").split()) <= 60:
             await status("Post singolo: metto la frase sulla scena con il nostro personaggio…")
             try:

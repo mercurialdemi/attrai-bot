@@ -84,40 +84,59 @@ def _righe(d, testo: str, f, larg: int) -> list[list[tuple[str, bool]]]:
 
 
 def impagina(scena: Image.Image, testo: str, accento: tuple) -> Image.Image:
-    img = scena.convert("RGB").resize((W, H), Image.LANCZOS)
-    # sfumatura scura dall'alto per leggere la frase
-    velo = Image.new("L", (1, H))
-    for y in range(H):
-        velo.putpixel((0, y), int(215 * max(0.0, 1 - y / (H * 0.62)) ** 1.2))
-    img = Image.composite(Image.new("RGB", (W, H), (6, 5, 5)), img, velo.resize((W, H)))
-    d = ImageDraw.Draw(img)
+    """Stile elegante 4:5. 14/12 (Gabriele: la frase era finita sopra il teschio): prima si misura la frase, poi la
+    scena va SOTTO la frase; sopra resta la parte alta della scena sfocata e scurita. La scritta non tocca mai il
+    personaggio, qualunque scena generi OpenAI."""
+    sc = scena.convert("RGB")
+    d0 = ImageDraw.Draw(Image.new("RGB", (W, H)))
     font_path = str(config.ROOT / "assets" / "montserrat_bold.ttf")
     m = int(W * 0.08)
     testo = testo.strip()
     if "[[" not in testo and len(testo.split()) > 3:   # parole in rosso: se non ci sono, le ultime due
         testo = re.sub(r"(\S+\s+\S+)\s*$", r"[[\1]]", testo)
     paragrafi = [p for p in re.split(r"\n\s*\n|\n", testo) if p.strip()]
-    size = int(W * 0.075)
+    size = int(W * 0.068)
     while True:
         f = ImageFont.truetype(font_path, size)
-        blocchi = [_righe(d, p, f, W - 2 * m) for p in paragrafi]
-        alto = sum(len(b) for b in blocchi) * int(size * 1.22) + (len(blocchi) - 1) * int(size * 0.5)
-        if alto <= H * 0.42 or size <= int(W * 0.045):
+        blocchi = [_righe(d0, p, f, W - 2 * m) for p in paragrafi]
+        alto = sum(len(b) for b in blocchi) * int(size * 1.2) + (len(blocchi) - 1) * int(size * 0.45)
+        if alto <= H * 0.34 or size <= int(W * 0.045):
             break
         size -= 2
-    y = int(H * 0.07) + max(0, int((H * 0.42 - alto) / 2))
+    top_testo = int(H * 0.07)
+    inizio_scena = top_testo + alto + int(H * 0.05)
+    # scena a tutta larghezza, dal fondo della frase in giù (se avanza, si taglia sopra il cielo, mai i piedi)
+    k = W / sc.width
+    sc_r = sc.resize((W, int(sc.height * k)), Image.LANCZOS)
+    spazio = H - inizio_scena
+    if sc_r.height > spazio:
+        taglio = min(sc_r.height - spazio, int(sc_r.height * 0.18))
+        sc_r = sc_r.crop((0, taglio, W, taglio + spazio)) if sc_r.height - taglio >= spazio else sc_r.crop((0, taglio, W, sc_r.height))
+    img = sc.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(28))
+    img = Image.blend(img, Image.new("RGB", (W, H), (8, 6, 6)), 0.72)
+    y0 = H - sc_r.height
+    # attacco morbido tra la parte sfocata e la scena
+    sfuma = Image.new("L", sc_r.size, 255)
+    dd = ImageDraw.Draw(sfuma)
+    fascia = min(120, sc_r.height // 5)
+    for yy in range(fascia):
+        dd.line([(0, yy), (W, yy)], fill=int(255 * yy / fascia))
+    img.paste(sc_r, (0, y0), sfuma)
+    d = ImageDraw.Draw(img)
+    y = top_testo
     bianco = (245, 240, 232)
     for b in blocchi:
         for riga in b:
             lw = d.textlength(" ".join(x for x, _ in riga), font=f)
             x = (W - lw) / 2
-            for k, (parola, ros) in enumerate(riga):
-                t = parola + (" " if k < len(riga) - 1 else "")
+            for kk, (parola, ros) in enumerate(riga):
+                t = parola + (" " if kk < len(riga) - 1 else "")
                 d.text((x + 2, y + 3), t, font=f, fill=(0, 0, 0))
                 d.text((x, y), t, font=f, fill=accento if ros else bianco)
                 x += d.textlength(t, font=f)
-            y += int(size * 1.22)
-        y += int(size * 0.5)
+            y += int(size * 1.2)
+        y += int(size * 0.45)
+    img.info["box_testo"] = (0, max(0, top_testo - 30), W, y + 20)    # il marchio non ci va sopra
     return img
 
 
@@ -180,7 +199,8 @@ def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     else:                     # Gabriele 14/12: frasi e citazioni nello stile elegante (frase sulla scena, logo)
         img = impagina(scena, testo, accento)
         try:
-            img = images.add_brand_mark(img, writer.load_brand())
+            box = img.info.get("box_testo")
+            img = images.add_brand_mark(img, writer.load_brand(), avoid=[box] if box else None)
         except Exception:
             log.exception("Marchio non messo sulla frase")
     out = jdir / "frase.jpg"
