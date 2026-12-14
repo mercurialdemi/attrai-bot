@@ -381,19 +381,37 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
     import numpy as np
     from . import citazioni
     WS, HS = 1080, 1920
+    c = (segna_parole(testo), "", "", "", "")
+    h_box = citazioni.altezza_cartiglio(c)
+    # 14/12, Gabriele: troppo nero sopra. Si tiene solo il nero che serve al cartiglio (margine sopra e sotto) e si
+    # ingrandisce la scena: inquadratura 9:16 ancorata in basso, spostata in orizzontale dove c'è il personaggio.
     sc = sfondo.convert("RGB")
-    k = max(WS / sc.width, HS / sc.height)
-    sc = sc.resize((round(sc.width * k), round(sc.height * k)), Image.LANCZOS)
-    x0 = (sc.width - WS) // 2
-    sc = sc.crop((x0, sc.height - HS, x0 + WS, sc.height))       # se avanza, si taglia sopra: mai lo scheletro
+    sc = sc.resize((WS, round(sc.height * WS / sc.width)), Image.LANCZOS)
     g = np.asarray(sc.convert("L")).astype(np.int16)
     scure = np.percentile(g, 99, axis=1) < 40
     nero = 0
-    while nero < HS and scure[nero]:
+    while nero < len(scure) and scure[nero]:
         nero += 1
-    c = (segna_parole(testo), "", "", "", "")
-    h = citazioni.altezza_cartiglio(c)
-    y0 = max(int(HS * 0.08), (min(nero, int(HS * 0.5)) - h) // 2)
+    serve = (int(HS * 0.07) + h_box + int(HS * 0.05)) / HS          # quota di nero da tenere nella storia
+    alto = int((sc.height - nero) / max(0.5, 1 - serve))
+    alto = max(int(sc.height * 0.87), min(alto, sc.height))          # zoom al massimo 1,15: ai lati si perde poco
+    largo = round(alto * WS / HS)
+    if largo >= sc.width:
+        x0 = 0
+        largo = sc.width
+    else:     # si tiene dentro lo scheletro: pixel color osso (chiari, poco saturi) pesano molto; a parità, centro
+        a = np.asarray(sc).astype(np.int16)[nero:]
+        mx, mn = a.max(axis=2), a.min(axis=2)
+        osso = ((mx > 165) & (mx - mn < 70) & (a[..., 0] >= a[..., 2])).sum(axis=0).astype(float)
+        cum = np.concatenate([[0], np.cumsum(osso)])
+        somme = cum[largo:] - cum[:len(cum) - largo]
+        centro = (sc.width - largo) / 2
+        pena = np.abs(np.arange(len(somme)) - centro) * (somme.max() * 0.004 + 1e-6)
+        x0 = int(np.argmax(somme - pena))
+    top = sc.height - alto
+    sc = sc.crop((x0, top, x0 + largo, sc.height)).resize((WS, HS), Image.LANCZOS)
+    nero_out = int((nero - top) * HS / alto)
+    y0 = max(int(HS * 0.05), (nero_out - h_box) // 2)
     try:
         handle = writer.load_brand().get("handle") or pagine.corrente()
     except Exception:
