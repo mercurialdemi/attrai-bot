@@ -180,7 +180,7 @@ def impagina_reel(scena: Image.Image, testo: str, accento: tuple) -> Image.Image
 # 14/12: Gabriele preferisce l'impaginazione delle prime citazioni (M: Montserrat Bold bianco con ombra, parole finali
 # nel colore della pagina) sui suoi sfondi; restano 4 caratteri alternativi (/fontfrase M|A|B|C|D)
 FONT_FRASE = {
-    "M": ("../montserrat_bold.ttf", None, False, "Montserrat Bold", 84),
+    "M": ("../montserrat_bold.ttf", None, False, "cartiglio come le citazioni", 84),
     "A": ("PlayfairDisplay.ttf", "Bold", False, "Playfair Display", 92),
     "B": ("Cinzel.ttf", "Bold", True, "Cinzel", 80),
     "C": ("BebasNeue-Regular.ttf", None, True, "Bebas Neue", 135),
@@ -295,6 +295,59 @@ def impagina_libreria(sfondo: Image.Image, testo: str, accento: tuple, lettera: 
     return img
 
 
+PAROLE_TOOL = {
+    "name": "parole_chiave",
+    "description": "La frase identica, con 1-3 parole chiave tra ** ** (vanno in rosso).",
+    "input_schema": {"type": "object", "properties": {"testo": {"type": "string", "description":
+        "La frase IDENTICA, parola per parola, con le 1-3 parole che portano il senso (contrasto, concetto chiave) "
+        "racchiuse tra ** **. Nessun'altra modifica."}}, "required": ["testo"], "additionalProperties": False}}
+
+
+def segna_parole(testo: str) -> str:
+    """Parole rosse come nelle citazioni di Gabriele: se non le ha segnate lui, le sceglie il modello di testo
+    (frazione di centesimo); se qualcosa non torna, le ultime due parole."""
+    testo = re.sub(r"\[\[(.+?)\]\]", r"**\1**", testo.strip())
+    if "**" in testo:
+        return testo
+    try:
+        out = writer._tool_call("Segni le parole chiave di una frase per un post Instagram di psicologia maschile.",
+                                [{"type": "text", "text": testo}], PAROLE_TOOL,
+                                model=writer.modello_testo(config.CHECK_MODEL), max_tokens=400)
+        t = (out.get("testo") or "").strip()
+        if t.replace("**", "").split() == testo.split() and 2 <= t.count("**") <= 6:
+            return t
+    except Exception:
+        log.exception("Parole chiave non scelte")
+    return re.sub(r"(\S+\s+\S+)\s*$", r"**\1**", testo) if len(testo.split()) > 3 else testo
+
+
+def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
+    """14/12, Gabriele: le frasi come le sue citazioni. Storia 9:16 sul suo sfondo con lo scheletro, frase in un
+    cartiglio chiaro con bordo e ombra, testo scuro con le parole chiave in rosso, @pagina in basso."""
+    import numpy as np
+    from . import citazioni
+    WS, HS = 1080, 1920
+    sc = sfondo.convert("RGB")
+    k = max(WS / sc.width, HS / sc.height)
+    sc = sc.resize((round(sc.width * k), round(sc.height * k)), Image.LANCZOS)
+    x0 = (sc.width - WS) // 2
+    sc = sc.crop((x0, sc.height - HS, x0 + WS, sc.height))       # se avanza, si taglia sopra: mai lo scheletro
+    g = np.asarray(sc.convert("L")).astype(np.int16)
+    scure = np.percentile(g, 99, axis=1) < 40
+    nero = 0
+    while nero < HS and scure[nero]:
+        nero += 1
+    c = (segna_parole(testo), "", "", "", "")
+    h = citazioni.altezza_cartiglio(c)
+    y0 = max(int(HS * 0.08), (min(nero, int(HS * 0.5)) - h) // 2)
+    try:
+        handle = writer.load_brand().get("handle") or pagine.corrente()
+    except Exception:
+        handle = pagine.corrente()
+    img = citazioni._cartiglio(sc, c, (222, 0, 20), y0=y0, handle=handle)
+    return img
+
+
 def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     """La slide-frase finita (con il marchio della pagina), oppure None se la pagina non ha un personaggio."""
     from .cta_illustrata import personaggio_pagina
@@ -306,12 +359,15 @@ def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
     sf = _prossimo_sfondo() if stile != "reel" else None
     if sf is not None:                      # sfondi di Gabriele: niente immagine da generare (costo zero)
-        img = impagina_libreria(Image.open(sf), testo, accento)
-        try:
-            box = img.info.get("box_testo")
-            img = images.add_brand_mark(img, writer.load_brand(), avoid=[box] if box else None)
-        except Exception:
-            log.exception("Marchio non messo sulla frase")
+        if (font_scelto() or "M") == "M":    # come le sue citazioni: cartiglio e @pagina (niente logo sopra)
+            img = impagina_cartiglio(Image.open(sf), testo)
+        else:
+            img = impagina_libreria(Image.open(sf), testo, accento)
+            try:
+                box = img.info.get("box_testo")
+                img = images.add_brand_mark(img, writer.load_brand(), avoid=[box] if box else None)
+            except Exception:
+                log.exception("Marchio non messo sulla frase")
         out = jdir / "frase.jpg"
         img.save(out, "JPEG", quality=95, subsampling=0)
         return out

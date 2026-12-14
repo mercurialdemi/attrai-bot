@@ -125,7 +125,13 @@ def _impagina_ritratto(img: Image.Image) -> Image.Image:
     return fondo
 
 
-def _cartiglio(img: Image.Image, c, rosso, y0: int = 200) -> Image.Image:
+def altezza_cartiglio(c) -> int:
+    d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    f = storie._font(storie.FONT_BOLD, 54)
+    return len(storie._righe(d, c[0], f, 840)) * 68 + (150 if c[1] else 80)
+
+
+def _cartiglio(img: Image.Image, c, rosso, y0: int = 200, handle: str = "attraiseduci") -> Image.Image:
     img = img.convert("RGB").resize((1080, 1920))
     d = ImageDraw.Draw(img)
     f, fa = storie._font(storie.FONT_BOLD, 54), storie._font(storie.FONT_BOLD, 40)
@@ -149,9 +155,10 @@ def _cartiglio(img: Image.Image, c, rosso, y0: int = 200) -> Image.Image:
         w = d.textlength(firma, font=fa)
         d.text(((1080 - w) / 2, y + 18), firma, font=fa, fill=(90, 60, 40))
     fs = storie._font(storie.FONT_BOLD, 34)
-    w = d.textlength("@attraiseduci", font=fs)
-    d.text(((1080 - w) / 2 + 2, 1832), "@attraiseduci", font=fs, fill=(0, 0, 0))
-    d.text(((1080 - w) / 2, 1830), "@attraiseduci", font=fs, fill=(255, 255, 255))
+    tag = "@" + (handle or "attraiseduci")
+    w = d.textlength(tag, font=fs)
+    d.text(((1080 - w) / 2 + 2, 1832), tag, font=fs, fill=(0, 0, 0))
+    d.text(((1080 - w) / 2, 1830), tag, font=fs, fill=(255, 255, 255))
     return img
 
 
