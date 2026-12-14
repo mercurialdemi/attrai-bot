@@ -32,22 +32,31 @@ SCENE = [
 ]
 
 
-def _scena(personaggio: Image.Image, scena: str) -> Image.Image | None:
+def _scena(personaggio: Image.Image, scena: str, stile: str = "elegante") -> Image.Image | None:
     from .images import _openai_edit
     from .cta_illustrata import _descrizione_personaggio
     desc, scheletro = _descrizione_personaggio()
     chi = ("uno scheletro elegante in completo scuro gessato, camicia bianca, cravatta e rosa rossa, cappello NERO "
            "con fascia ROSSA, con il suo atteggiamento sicuro e un po' beffardo" if scheletro else desc)
-    prompt = ("Crea un dipinto a olio classico, scuro e drammatico, come un quadro da museo dell'Ottocento o un "
-              "fotogramma di un vecchio film noir: neri profondi, rossi intensi, luce calda e laterale, texture "
-              f"pittorica. Il protagonista è il personaggio dell'immagine di riferimento: {chi}. Scena: il personaggio "
-              f"{scena}. Il personaggio è al centro, ben visibile, con lo sguardo e la postura che raccontano "
-              "qualcosa. Inquadratura quasi quadrata. Nessuna scritta, nessuna lettera, nessun logo nell'immagine.")
+    if stile == "reel":
+        prompt = ("Crea un dipinto a olio classico, scuro e drammatico, come un quadro da museo dell'Ottocento o un "
+                  "fotogramma di un vecchio film noir: neri profondi, rossi intensi, luce calda e laterale, texture "
+                  f"pittorica. Il protagonista è il personaggio dell'immagine di riferimento: {chi}. Scena: il "
+                  f"personaggio {scena}. Il personaggio è al centro, ben visibile, con lo sguardo e la postura che "
+                  "raccontano qualcosa. Inquadratura quasi quadrata. Nessuna scritta, nessuna lettera, nessun logo.")
+    else:
+        prompt = ("Crea un'illustrazione verticale 4:5 nello stile di un dipinto a olio cinematografico e scuro, "
+                  "elegante, neri profondi, rossi intensi e luce calda dorata. Il protagonista è il personaggio "
+                  f"dell'immagine di riferimento: {chi}. Scena: il personaggio {scena}. Il personaggio sta nella metà "
+                  "BASSA dell'immagine, intero o a mezzo busto. La metà ALTA deve essere uno spazio scuro e calmo "
+                  "(cielo notturno, muro, penombra), senza figure né oggetti importanti, perché lì andrà una frase. "
+                  "Nessuna scritta, nessuna lettera, nessun logo nell'immagine.")
+    lato_h = 1088 if stile == "reel" else 1360
     ref = personaggio.convert("RGB")
-    r = min(1088 / ref.width, 1088 / ref.height)
+    r = min(1088 / ref.width, lato_h / ref.height)
     ref = ref.resize((int(ref.width * r), int(ref.height * r)), Image.LANCZOS)
-    base = Image.new("RGB", (1088, 1088), (14, 10, 8))
-    base.paste(ref, ((1088 - ref.width) // 2, (1088 - ref.height) // 2))
+    base = Image.new("RGB", (1088, lato_h), (14, 10, 8))
+    base.paste(ref, ((1088 - ref.width) // 2, (lato_h - ref.height) // 2))
     return _openai_edit(base, prompt)
 
 
@@ -149,7 +158,7 @@ def impagina_reel(scena: Image.Image, testo: str, accento: tuple) -> Image.Image
     return img
 
 
-def crea(testo: str, jdir: Path) -> Path | None:
+def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     """La slide-frase finita (con il marchio della pagina), oppure None se la pagina non ha un personaggio."""
     from .cta_illustrata import personaggio_pagina
     from . import images
@@ -158,7 +167,7 @@ def crea(testo: str, jdir: Path) -> Path | None:
         return None
     scena = None
     for _ in range(2):
-        scena = _scena(pers, random.choice(SCENE))
+        scena = _scena(pers, random.choice(SCENE), stile)
         if scena is not None:
             break
     if scena is None:
@@ -166,7 +175,14 @@ def crea(testo: str, jdir: Path) -> Path | None:
     pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"accento": "#E5605A"}
     acc = pal["accento"].lstrip("#")
     accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
-    img = impagina_reel(scena, testo, accento)       # come i suoi reel: testo tutto bianco (colore solo se segnato)
+    if stile == "reel":       # come i suoi reel: fascia nera, testo tutto bianco (colore solo se segnato), niente logo
+        img = impagina_reel(scena, testo, accento)
+    else:                     # Gabriele 14/12: frasi e citazioni nello stile elegante (frase sulla scena, logo)
+        img = impagina(scena, testo, accento)
+        try:
+            img = images.add_brand_mark(img, writer.load_brand())
+        except Exception:
+            log.exception("Marchio non messo sulla frase")
     out = jdir / "frase.jpg"
     img.save(out, "JPEG", quality=95, subsampling=0)
     return out
