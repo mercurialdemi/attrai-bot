@@ -41,6 +41,9 @@ COMMANDS = [
          "dell'originale, tono AttraiSeduci con lo scheletro. Dopo il link puoi aggiungere una richiesta"),
         ("citazione", "Storia-citazione con il nostro personaggio",
          "/citazione o /citazione 3: scena illustrata con lo scheletro al posto dell'autore e la citazione. /citazione <frase>: con la tua frase (anche in inglese)"),
+        ("aggiornacta", "Mette le CTA approvate sui post vecchi dell'archivio",
+         "/aggiornacta: mostra quanti post non pubblicati hanno ancora una CTA vecchia (fatti prima del 13/12); "
+         "/aggiornacta vai: rifà la loro slide CTA con le CTA approvate del manuale, su 1 o 2 slide"),
         ("copertina", "Copertina di un manuale in stile AttraiSeduci",
          "/copertina perche-lei-ti-ha-lasciato: 2 proposte con lo scheletro (circa 2 minuti). Per usarne una, rimandamela "
          "con didascalia \"copertina perche-lei-ti-ha-lasciato\": la uso nei post di questa pagina"),
@@ -762,6 +765,46 @@ async def cmd_citazione(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await msg.reply_document(fh, filename=f.name)
         if not files:
             await msg.reply_text("OpenAI non ha generato l'immagine: riprova.")
+    context.application.create_task(go())
+
+
+async def cmd_aggiornacta(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Gabriele 14/12: post dell'archivio fatti prima delle CTA approvate -> slide CTA rifatta con quelle approvate."""
+    if not await _authorized(update):
+        return
+    from bot import aggiorna_cta
+    msg = update.effective_message
+    vai = (context.args or [""])[0].lower() in ("vai", "si", "sì", "ok")
+
+    async def go():
+        status = await msg.reply_text("Controllo l'archivio…")
+        try:
+            if not vai:
+                rifare, senza = await asyncio.to_thread(aggiorna_cta.piano)
+                per = {}
+                for _, s_, man in rifare:
+                    per[(s_["pagina"], man)] = per.get((s_["pagina"], man), 0) + 1
+                righe = [f"Post non pubblicati con la CTA vecchia (fatti prima del 13/12): {len(rifare)}"]
+                righe += [f"• {_nome(p)} · {m}: {n}" for (p, m), n in sorted(per.items())]
+                if senza:
+                    righe.append("\nQuesti hanno un manuale senza CTA approvate, li lascio come sono:")
+                    righe += [f"• {_nome(p)} · {m}: {n}" for (p, m), n in sorted(senza.items())]
+                righe.append("\nScrivi /aggiornacta vai per rifare la loro slide CTA con le CTA approvate "
+                             "(testo identico, su 1 o 2 slide). Il file Canva di quei post resta quello vecchio.")
+                await status.edit_text("\n".join(righe))
+                return
+            chat = min(config.ALLOWED_USER_IDS or [update.effective_chat.id])
+            ok, err, senza = await asyncio.to_thread(aggiorna_cta.esegui, chat)
+            t = f"Fatto: CTA approvata messa su {ok} post dell'archivio."
+            if err:
+                t += f" {err} non sono riuscito ad aggiornarli (vedi /diagnosi)."
+            if senza:
+                t += " Lasciati come sono (manuale senza CTA approvate): " + ", ".join(
+                    f"{_nome(p)} · {m} ({n})" for (p, m), n in sorted(senza.items())) + "."
+            await status.edit_text(t)
+        except Exception as e:
+            log.exception("aggiornacta")
+            await status.edit_text("Non ci sono riuscito: " + _causa_errore(e, "l'aggiornamento delle CTA"))
     context.application.create_task(go())
 
 
@@ -2081,6 +2124,7 @@ def main():
     app.add_handler(CommandHandler(["temistorie", "temi_storie", "temi"], cmd_temi))
     app.add_handler(CommandHandler(["citazione", "citazioni"], cmd_citazione))
     app.add_handler(CommandHandler(["copertina", "copertine"], cmd_copertina))
+    app.add_handler(CommandHandler(["aggiornacta", "aggiorna_cta"], cmd_aggiornacta))
     app.add_handler(CommandHandler(["autorizza", "togli", "autorizzati"], cmd_autorizza))
     app.add_handler(CommandHandler(["analizzareel", "reel"], cmd_analizzareel))
     app.add_handler(CommandHandler(["copione", "script"], cmd_copione))
