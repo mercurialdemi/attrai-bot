@@ -36,6 +36,26 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
     for i, data in enumerate(originals, 1):
         (jdir / "originali" / f"{i:02d}.jpg").write_bytes(data)
 
+    # Gabriele 14/12: post singolo (una sola immagine con una frase) -> la frase va sulla scena con il nostro
+    # personaggio (scheletro su AttraiSeduci, il personaggio della pagina sulle altre). Una slide sola, niente CTA.
+    if len(originals) == 1 and post["slides"]:
+        testo = "\n".join((b.get("testo") or "").strip() for b in (post["slides"][0].get("blocchi") or [])
+                          if (b.get("testo") or "").strip())
+        if testo and len(testo.replace("[[", "").replace("]]", "").split()) <= 60:
+            await status("Post singolo: metto la frase sulla scena con il nostro personaggio…")
+            try:
+                from . import frasi
+                fr = await asyncio.to_thread(frasi.crea, testo, jdir)
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception("Frase con il personaggio non creata")
+                fr = None
+            if fr:
+                post["slides"][0].update({"_via": "frase-personaggio", "da_modificare": False,
+                                          "_canva": {"tipo": "immagine"}})
+                post["_fallite"] = []
+                return post, [fr], []
+
     da_fare = sum(1 for x in post["slides"] if x.get("da_modificare", True) or x.get("watermark_originale"))
     await status(f"Preparo le slide: {da_fare} da rifare in italiano, {len(post['slides']) - da_fare} già a posto…")
     async def progress(n, tot):
