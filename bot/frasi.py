@@ -350,32 +350,79 @@ def impagina_libreria(sfondo: Image.Image, testo: str, accento: tuple, lettera: 
 
 
 PAROLE_TOOL = {
-    "name": "parole_chiave",
-    "description": "La frase identica, con 1-3 parole chiave tra ** ** (vanno in rosso).",
-    "input_schema": {"type": "object", "properties": {"testo": {"type": "string", "description":
-        "La frase IDENTICA, parola per parola, con le 1-3 parole che portano il senso (contrasto, concetto chiave) "
-        "racchiuse tra ** **. Nessun'altra modifica."}}, "required": ["testo"], "additionalProperties": False}}
+    "name": "citazione_pronta",
+    "description": "La frase pronta per il cartiglio: testo, parole chiave e firma dell'autore se va tenuta.",
+    "input_schema": {"type": "object", "properties": {
+        "testo": {"type": "string", "description":
+            "SOLO la frase, senza l'autore e senza virgolette intorno, con le stesse parole dell'originale. Se è "
+            "tutta in MAIUSCOLO riscrivila con maiuscole e minuscole normali. 1-3 parole chiave (il concetto o il "
+            "contrasto) tra ** ** (vanno in rosso)."},
+        "firma": {"type": "string", "description":
+            "Autore (e opera, se indicata) SOLO se è un autore classico o storico riconosciuto: filosofi, scrittori, "
+            "poeti, condottieri, personaggi storici (es. 'Ovidio, L'arte di amare', 'Seneca', 'Nietzsche'). "
+            "Stringa VUOTA se l'autore è una celebrità o un personaggio di oggi (attori, cantanti, sportivi, "
+            "influencer, es. Johnny Depp, Keanu Reeves), se è anonimo o se non c'è autore: quelle attribuzioni "
+            "sono spesso inventate e la frase deve restare senza nome."}},
+        "required": ["testo", "firma"], "additionalProperties": False}}
+
+
+def _senza_autore(testo: str) -> str:
+    """Toglie a mano una riga finale di firma ("- Johnny Depp sulle relazioni -", "— Seneca") e le virgolette."""
+    righe = [r for r in testo.strip().splitlines() if r.strip()]
+    if len(righe) > 1 and re.match(r"^\s*[-–—~]", righe[-1]):
+        righe = righe[:-1]
+    t = "\n".join(righe).strip()
+    t = re.sub(r"\s*[-–—]\s*[A-ZÀ-Ü][^.!?\n]{2,60}[-–—]?\s*$", "", t) if re.search(r"[.!?\"”»]\s*[-–—]", t) else t
+    t = t.strip().strip('"“”«»').strip()
+    if t.isupper():
+        t = t.lower()
+        t = re.sub(r"(^|[.!?]\s+)([a-zà-ù])", lambda m: m.group(1) + m.group(2).upper(), t)
+    return t
+
+
+def prepara_citazione(testo: str) -> tuple[str, str]:
+    """14/12, Gabriele: (frase con le parole rosse, firma). L'autore va in piccolo sotto la frase, con un carattere
+    elegante, e solo se è un autore classico o storico; con le celebrità di oggi (Johnny Depp & co.) si toglie."""
+    grezzo = re.sub(r"\[\[(.+?)\]\]", r"**\1**", testo.strip())
+    try:
+        out = writer._tool_call(
+            "Prepari frasi e citazioni per i post Instagram di AttraiSeduci (psicologia maschile): italiano "
+            "corretto, nessuna parola cambiata.",
+            [{"type": "text", "text": grezzo}], PAROLE_TOOL,
+            model=writer.modello_testo(config.CHECK_MODEL), max_tokens=500)
+        t = (out.get("testo") or "").strip().strip('"“”«»').strip()
+        firma = (out.get("firma") or "").strip().strip("-–—").strip()
+        base = {w.strip(".,;:!?\"“”«»*").lower() for w in grezzo.replace("**", "").split()}
+        nuove = [w.strip(".,;:!?\"“”«»*").lower() for w in t.replace("**", "").split()]
+        if t and nuove and sum(w in base for w in nuove) >= 0.85 * len(nuove):
+            if "**" not in t:
+                t = re.sub(r"(\S+\s+\S+)\s*$", r"**\1**", t) if len(t.split()) > 3 else t
+            return t, firma
+    except Exception:
+        log.exception("Citazione non preparata")
+    t = _senza_autore(grezzo)
+    if "**" not in t and len(t.split()) > 3:
+        t = re.sub(r"(\S+\s+\S+)\s*$", r"**\1**", t)
+    return t, ""
 
 
 def segna_parole(testo: str) -> str:
-    """Parole rosse come nelle citazioni di Gabriele: se non le ha segnate lui, le sceglie il modello di testo
-    (frazione di centesimo); se qualcosa non torna, le ultime due parole."""
-    testo = re.sub(r"\[\[(.+?)\]\]", r"**\1**", testo.strip())
-    if "**" in testo:
-        return testo
+    return prepara_citazione(testo)[0]
+
+
+FONT_FIRMA = config.ROOT / "assets" / "fonts" / "Lora-Italic.ttf"
+
+
+def _font_firma(size: int):
+    f = ImageFont.truetype(str(FONT_FIRMA), size)
     try:
-        out = writer._tool_call("Segni le parole chiave di una frase per un post Instagram di psicologia maschile.",
-                                [{"type": "text", "text": testo}], PAROLE_TOOL,
-                                model=writer.modello_testo(config.CHECK_MODEL), max_tokens=400)
-        t = (out.get("testo") or "").strip()
-        if t.replace("**", "").split() == testo.split() and 2 <= t.count("**") <= 6:
-            return t
+        f.set_variation_by_name("Medium Italic")
     except Exception:
-        log.exception("Parole chiave non scelte")
-    return re.sub(r"(\S+\s+\S+)\s*$", r"**\1**", testo) if len(testo.split()) > 3 else testo
+        pass
+    return f
 
 
-def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle: str) -> Image.Image:
+def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle: str, firma: str = "") -> Image.Image:
     """Cartiglio delle citazioni di Gabriele (fondo crema, bordo scuro, ombra, testo scuro, parole chiave rosse)."""
     W_, H_ = img.size
     d = ImageDraw.Draw(img)
@@ -383,7 +430,7 @@ def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle:
     larg = int(W_ * 0.78)
     righe = storie._righe(d, testo, f, larg)
     passo = int(size * 1.26)
-    h = len(righe) * passo + int(size * 1.4)
+    h = len(righe) * passo + int(size * 1.4) + (int(size * 1.05) if firma else 0)
     x0, x1 = int(W_ * 0.085), int(W_ * 0.915)
     d.rectangle((x0 + 8, y0 + 8, x1 + 8, y0 + h + 8), fill=(40, 30, 20))
     d.rectangle((x0, y0, x1, y0 + h), fill=(244, 234, 210), outline=(60, 45, 30), width=5)
@@ -397,6 +444,12 @@ def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle:
                 x += d.textlength(t, font=f)
             x += d.textlength(" ", font=f)
         y += passo
+    if firma:     # l'autore in piccolo, corsivo elegante, sotto la frase
+        ff = _font_firma(max(24, int(size * 0.6)))
+        t = "— " + firma
+        while d.textlength(t, font=ff) > larg and len(t) > 10:
+            t = t[:-2].rstrip(" ,") + "…"
+        d.text(((W_ - d.textlength(t, font=ff)) / 2, y + int(size * 0.12)), t, font=ff, fill=(110, 72, 45))
     fs = storie._font(storie.FONT_BOLD, 30)
     tag = "@" + handle
     w = d.textlength(tag, font=fs)
@@ -405,10 +458,11 @@ def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle:
     return img
 
 
-def _misura_cartiglio(testo: str, W_: int, size: int) -> int:
+def _misura_cartiglio(testo: str, W_: int, size: int, firma: str = "") -> int:
     d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     f = storie._font(storie.FONT_BOLD, size)
-    return len(storie._righe(d, testo, f, int(W_ * 0.78))) * int(size * 1.26) + int(size * 1.4)
+    return len(storie._righe(d, testo, f, int(W_ * 0.78))) * int(size * 1.26) + int(size * 1.4) \
+        + (int(size * 1.05) if firma else 0)
 
 
 def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
@@ -417,11 +471,11 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
     (griglia 3:4 al centro), quindi il cartiglio sta dentro la zona sicura e il testo è grande."""
     import numpy as np
     WS, HS = 1080, 1350
-    testo = segna_parole(testo)
+    testo, firma = prepara_citazione(testo)
     size = 64
-    while size > 44 and _misura_cartiglio(testo, WS, size) > HS * 0.40:
+    while size > 44 and _misura_cartiglio(testo, WS, size, firma) > HS * 0.40:
         size -= 2
-    h_box = _misura_cartiglio(testo, WS, size)
+    h_box = _misura_cartiglio(testo, WS, size, firma)
     sc = sfondo.convert("RGB")
     sc = sc.resize((WS, round(sc.height * WS / sc.width)), Image.LANCZOS)
     g = np.asarray(sc.convert("L")).astype(np.int16)
@@ -442,11 +496,16 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
         handle = writer.load_brand().get("handle") or pagine.corrente()
     except Exception:
         handle = pagine.corrente()
-    return _disegna_cartiglio(sc, testo, y0, size, handle)
+    return _disegna_cartiglio(sc, testo, y0, size, handle, firma)
 
 
-def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
-    """La slide-frase finita (con il marchio della pagina), oppure None se la pagina non ha un personaggio."""
+ULTIMO_SFONDO = ""     # nome dello sfondo usato dall'ultima crea(): si salva nel post per le correzioni
+
+
+def crea(testo: str, jdir: Path, stile: str = "elegante", sfondo: str = "") -> Path | None:
+    """La slide-frase finita (con il marchio della pagina), oppure None se la pagina non ha un personaggio.
+    sfondo: nome di uno sfondo della libreria da riusare (correzioni: la frase cambia, la scena resta)."""
+    global ULTIMO_SFONDO
     from .cta_illustrata import personaggio_pagina
     from . import images
     if not testo.strip():
@@ -454,7 +513,12 @@ def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"accento": "#E5605A"}
     acc = pal["accento"].lstrip("#")
     accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
-    sf = scegli_sfondo(testo) if stile != "reel" else None
+    sf = None
+    if sfondo and stile != "reel":
+        sf = next((p for p in sfondi_libreria() if p.name == sfondo), None)
+    if sf is None:
+        sf = scegli_sfondo(testo) if stile != "reel" else None
+    ULTIMO_SFONDO = sf.name if sf is not None else ""
     if sf is not None:                      # sfondi di Gabriele: niente immagine da generare (costo zero)
         if (font_scelto() or "M") == "M":    # come le sue citazioni: cartiglio e @pagina (niente logo sopra)
             img = impagina_cartiglio(Image.open(sf), testo)

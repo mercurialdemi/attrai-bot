@@ -1465,6 +1465,35 @@ async def _revise_created(update, context, job: dict, instruction: str, status):
         await pipeline.send_post(context.bot, chat_id, job["id"], new, paths, [], only_text=True)
 
 
+async def _rivedi_frase(update, context, job: dict, instruction: str, status) -> None:
+    from bot import frasi
+    brand = writer.load_brand()
+    old = job["post"]
+    s0 = dict(old["slides"][0])
+    base = {**old, "slides": [{**s0, "testo": s0.get("_frase") or s0.get("testo") or ""}]}
+    new = await asyncio.to_thread(writer.revise_post, base, instruction, brand, storage.list_rules(),
+                                  storage.recent_style())
+    testo = ((new.get("slides") or [{}])[0].get("testo") or base["slides"][0]["testo"]).strip()
+    low = instruction.lower()
+    cambia_sfondo = any(k in low for k in ("sfondo", "immagine", "foto", "scena", "scheletro"))
+    jdir = job["slide_paths"][0].parent
+    await status.edit_text("Rifaccio la frase…")
+    out = await asyncio.to_thread(frasi.crea, testo, jdir, "elegante", "" if cambia_sfondo else s0.get("_sfondo", ""))
+    if not out:
+        await status.edit_text("Non sono riuscito a rifare la frase. Riprova.")
+        return
+    target = jdir / f"frase_{int(time.time())}.jpg"
+    out.replace(target)
+    s0.update({"testo": testo, "_frase": testo, "_sfondo": frasi.ULTIMO_SFONDO})
+    new["slides"] = [s0]
+    new["_fallite"], new["slide_da_rifare"] = [], []
+    storage.update_job(job["id"], new, [target])
+    await status.delete()
+    same_desc = (new.get("descrizione") or "").strip() == (old.get("descrizione") or "").strip()
+    await pipeline.send_post(context.bot, update.effective_chat.id, job["id"], new, [target], [],
+                             numbers=[1], con_descrizione=not same_desc)
+
+
 async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, job: dict, instruction: str):
     msg = update.effective_message
     chat_id = update.effective_chat.id
@@ -1478,6 +1507,17 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
         except Exception:
             log.exception("Errore nella modifica del carosello creato %s", job["id"])
             await status.edit_text("Non sono riuscito ad applicare la modifica. Riprova riformulandola.")
+        return
+    # 14/12, Gabriele: una correzione su un post-frase (scheletro + cartiglio) non deve ripartire dall'immagine
+    # originale (era uscito di nuovo Johnny Depp col logo dell'altra pagina): si corregge la FRASE e si rifà la
+    # slide con lo stesso sfondo (un altro sfondo solo se lo chiede)
+    old0 = (job["post"].get("slides") or [{}])[0]
+    if old0.get("_via") == "frase-personaggio":
+        try:
+            await _rivedi_frase(update, context, job, instruction, status)
+        except Exception:
+            log.exception("Correzione del post-frase %s", job["id"])
+            await status.edit_text("Non sono riuscito a correggere la frase. Riprova riformulando.")
         return
     try:
         brand = writer.load_brand()

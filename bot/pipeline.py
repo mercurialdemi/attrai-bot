@@ -71,7 +71,8 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
                 fr = None
             if fr:
                 post["slides"][0].update({"_via": "frase-personaggio", "da_modificare": False,
-                                          "_canva": {"tipo": "immagine"}})
+                                          "_canva": {"tipo": "immagine"}, "_frase": testo,
+                                          "_sfondo": frasi.ULTIMO_SFONDO})
                 post["_fallite"] = []
                 return post, [fr], []
 
