@@ -160,8 +160,31 @@ def _cta_monocolore(post: dict, jdir: Path, ref_path: Path) -> tuple[Path, dict]
     except Exception:
         W, H = 1080, 1350
     bg = Image.new("RGB", (W, H), sfondo)
-    ref = next((b for sl in post.get("slides", []) if not sl.get("e_cta")
-                for b in (sl.get("blocchi") or []) if (b.get("testo") or "").strip()), {})
+    corpo = [b for sl in post.get("slides", []) if not sl.get("e_cta")
+             for b in (sl.get("blocchi") or []) if (b.get("testo") or "").strip()]
+    ref = next(iter(corpo), {})
+    if corpo:
+        # 14/12 (Gabriele: post bianco con scritte nere e verdi, CTA grigia in maiuscolo bianco): la CTA prende lo
+        # stile del TESTO del post (non del titolo): maiuscolo solo se lo è quasi tutto il post, stessi colori.
+        from collections import Counter
+        peso_txt = lambda b: len(b.get("testo") or "")
+        tot = sum(peso_txt(b) for b in corpo) or 1
+        maiu = sum(peso_txt(b) for b in corpo if b.get("maiuscolo")) / tot > 0.6
+        ref = dict(max(corpo, key=peso_txt))
+        ref["maiuscolo"] = maiu
+        if post.get("_sfondo_post"):
+            def _rgb(h):
+                h = str(h or "").lstrip("#")
+                return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else None
+            lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+            cols = Counter(str(b.get("colore") or "").upper() for b in corpo if _rgb(b.get("colore")))
+            for c, _ in cols.most_common():
+                if abs(lum(_rgb(c)) - lum(sfondo)) > 90:      # leggibile sul fondo
+                    col_testo = c
+                    break
+            acc = Counter(str(b.get("colore_evidenziato") or "").upper() for b in corpo if _rgb(b.get("colore_evidenziato")))
+            if acc:
+                accento = acc.most_common(1)[0][0]
     paras = [p for p in text.split("\n\n") if p.strip()]
     if len(paras) > 1:
         paras[0] = "[[" + paras[0].replace("\n", " ") + "]]"
@@ -451,13 +474,23 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""
     if paths:
         styled = None
-        post["_sfondo_post"] = colore_sfondo_post([q for i, q in enumerate(paths) if i not in failed])
+        _cta_src = {i for i, sl in enumerate(post.get("slides", [])) if sl.get("e_cta")}
+        post["_sfondo_post"] = colore_sfondo_post([q for i, q in enumerate(paths)
+                                                   if i not in failed and i not in _cta_src])
         _testo_cta_di_riserva(post)
         _cta_nomina_manuale(post)
         _accorcia_cta(post)
         def _crea():
             styled = None
             plain_post = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
+            if plain_post and post.get("_sfondo_post"):
+                # 14/12: post di solo testo su fondo pieno -> CTA con lo stesso fondo e gli stessi colori del post,
+                # non nello stile della CTA della pagina di origine (era grigia con scritte bianche)
+                try:
+                    styled = _cta_monocolore(post, jdir, paths[0])
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception("CTA nello stile del post non creata")
             if not plain_post:
                 # Gabriele 01/12: post con personaggi (es. dialogo tra A e B) -> l'ultima slide è la CTA fatta dal
                 # NOSTRO personaggio della pagina (che tiene il manuale, testo in alto senza coprirlo). Tutti gli altri

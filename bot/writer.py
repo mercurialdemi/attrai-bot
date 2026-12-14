@@ -1534,10 +1534,8 @@ def _cta_identica(proposed: str, modelli: list[str]) -> str:
     gancio = piene[0].strip() if piene else ""
     mod_righe = righe(modello)
     i0 = next((i for i, x in enumerate(mod_righe) if x.strip()), 0)
-    # l'aggancio nuovo si usa solo se è un aggancio vero: corto, e non già una frase del corpo del modello
-    if (gancio and 6 <= len(gancio.split()) <= 40 and norm(gancio) not in norm(corpo(modello))
-            and "link in bio" not in gancio.lower()):
-        mod_righe[i0] = gancio
+    # 14/12 (Gabriele: "Prima di ringraziarla, rispondi a questo: Per questo in tanti..." non ha senso): la prima
+    # riga NON si cambia più. Le CTA approvate reggono solo intere: il resto del testo si appoggia alla prima frase.
     return "\n".join(mod_righe).strip()
 
 
