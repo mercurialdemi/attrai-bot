@@ -375,16 +375,53 @@ def segna_parole(testo: str) -> str:
     return re.sub(r"(\S+\s+\S+)\s*$", r"**\1**", testo) if len(testo.split()) > 3 else testo
 
 
+def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle: str) -> Image.Image:
+    """Cartiglio delle citazioni di Gabriele (fondo crema, bordo scuro, ombra, testo scuro, parole chiave rosse)."""
+    W_, H_ = img.size
+    d = ImageDraw.Draw(img)
+    f = storie._font(storie.FONT_BOLD, size)
+    larg = int(W_ * 0.78)
+    righe = storie._righe(d, testo, f, larg)
+    passo = int(size * 1.26)
+    h = len(righe) * passo + int(size * 1.4)
+    x0, x1 = int(W_ * 0.085), int(W_ * 0.915)
+    d.rectangle((x0 + 8, y0 + 8, x1 + 8, y0 + h + 8), fill=(40, 30, 20))
+    d.rectangle((x0, y0, x1, y0 + h), fill=(244, 234, 210), outline=(60, 45, 30), width=5)
+    y = y0 + int(size * 0.62)
+    for r in righe:
+        lw = sum(d.textlength(t, font=f) for par in r for t, _ in par) + d.textlength(" ", font=f) * (len(r) - 1)
+        x = (W_ - lw) / 2
+        for par in r:
+            for t, ros in par:
+                d.text((x, y), t, font=f, fill=(222, 0, 20) if ros else (35, 28, 22))
+                x += d.textlength(t, font=f)
+            x += d.textlength(" ", font=f)
+        y += passo
+    fs = storie._font(storie.FONT_BOLD, 30)
+    tag = "@" + handle
+    w = d.textlength(tag, font=fs)
+    d.text(((W_ - w) / 2 + 2, H_ - 62), tag, font=fs, fill=(0, 0, 0))
+    d.text(((W_ - w) / 2, H_ - 64), tag, font=fs, fill=(255, 255, 255))
+    return img
+
+
+def _misura_cartiglio(testo: str, W_: int, size: int) -> int:
+    d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    f = storie._font(storie.FONT_BOLD, size)
+    return len(storie._righe(d, testo, f, int(W_ * 0.78))) * int(size * 1.26) + int(size * 1.4)
+
+
 def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
-    """14/12, Gabriele: le frasi come le sue citazioni. Storia 9:16 sul suo sfondo con lo scheletro, frase in un
-    cartiglio chiaro con bordo e ombra, testo scuro con le parole chiave in rosso, @pagina in basso."""
+    """14/12, Gabriele: le frasi come le sue citazioni (cartiglio crema, parole chiave rosse, @pagina in basso) sul
+    suo sfondo con lo scheletro. Formato post 4:5: la copertina deve leggersi tutta anche nell'anteprima del profilo
+    (griglia 3:4 al centro), quindi il cartiglio sta dentro la zona sicura e il testo è grande."""
     import numpy as np
-    from . import citazioni
-    WS, HS = 1080, 1920
-    c = (segna_parole(testo), "", "", "", "")
-    h_box = citazioni.altezza_cartiglio(c)
-    # 14/12, Gabriele: troppo nero sopra. Si tiene solo il nero che serve al cartiglio (margine sopra e sotto) e si
-    # ingrandisce la scena: inquadratura 9:16 ancorata in basso, spostata in orizzontale dove c'è il personaggio.
+    WS, HS = 1080, 1350
+    testo = segna_parole(testo)
+    size = 64
+    while size > 44 and _misura_cartiglio(testo, WS, size) > HS * 0.40:
+        size -= 2
+    h_box = _misura_cartiglio(testo, WS, size)
     sc = sfondo.convert("RGB")
     sc = sc.resize((WS, round(sc.height * WS / sc.width)), Image.LANCZOS)
     g = np.asarray(sc.convert("L")).astype(np.int16)
@@ -392,32 +429,20 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
     nero = 0
     while nero < len(scure) and scure[nero]:
         nero += 1
-    serve = (int(HS * 0.07) + h_box + int(HS * 0.05)) / HS          # quota di nero da tenere nella storia
-    alto = int((sc.height - nero) / max(0.5, 1 - serve))
-    alto = max(int(sc.height * 0.87), min(alto, sc.height))          # zoom al massimo 1,15: ai lati si perde poco
-    largo = round(alto * WS / HS)
-    if largo >= sc.width:
-        x0 = 0
-        largo = sc.width
-    else:     # si tiene dentro lo scheletro: pixel color osso (chiari, poco saturi) pesano molto; a parità, centro
-        a = np.asarray(sc).astype(np.int16)[nero:]
-        mx, mn = a.max(axis=2), a.min(axis=2)
-        osso = ((mx > 165) & (mx - mn < 70) & (a[..., 0] >= a[..., 2])).sum(axis=0).astype(float)
-        cum = np.concatenate([[0], np.cumsum(osso)])
-        somme = cum[largo:] - cum[:len(cum) - largo]
-        centro = (sc.width - largo) / 2
-        pena = np.abs(np.arange(len(somme)) - centro) * (somme.max() * 0.004 + 1e-6)
-        x0 = int(np.argmax(somme - pena))
-    top = sc.height - alto
-    sc = sc.crop((x0, top, x0 + largo, sc.height)).resize((WS, HS), Image.LANCZOS)
-    nero_out = int((nero - top) * HS / alto)
-    y0 = max(int(HS * 0.05), (nero_out - h_box) // 2)
+    serve = int(HS * 0.07) + h_box + int(HS * 0.05)        # nero da tenere sopra la scena
+    if sc.height >= HS:
+        top = max(0, min(nero - serve, sc.height - HS))      # si taglia sopra il nero in più, poi il fondo della scena
+        sc = sc.crop((0, top, WS, top + HS))
+        nero_out = nero - top
+    else:
+        sc = sc.resize((WS, HS), Image.LANCZOS)
+        nero_out = int(nero * HS / sc.height)
+    y0 = max(int(HS * 0.06), (min(nero_out, int(HS * 0.55)) - h_box) // 2)
     try:
         handle = writer.load_brand().get("handle") or pagine.corrente()
     except Exception:
         handle = pagine.corrente()
-    img = citazioni._cartiglio(sc, c, (222, 0, 20), y0=y0, handle=handle)
-    return img
+    return _disegna_cartiglio(sc, testo, y0, size, handle)
 
 
 def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
