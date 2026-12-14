@@ -612,6 +612,127 @@ def _post_font(post: dict) -> Path:
     return textslide.FONTS["bold"]
 
 
+# ---------------------------------------------------------------- libreria di Gabriele (14/12)
+# Immagini pronte dello scheletro con un libro VERDE in mano (fatte con ChatGPT): il bot incolla la copertina del
+# manuale giusto sul verde e scrive la CTA nel nero in alto. Costo zero, stesso stile ogni volta, a rotazione.
+# File: assets/cta_libri/<pagina>/libro1_NN.png (un libro) e libro2_NN.png (due libri, per i bundle).
+SEGUI_LIBRI = {"attraiseduci": ["attraiseduci", "friendzone"]}   # CTA "segui": i manuali della pagina a turno
+
+
+def _libreria(n_libri: int) -> list[Path]:
+    from . import pagine
+    d = config.ROOT / "assets" / "cta_libri" / pagine.corrente()
+    return sorted(d.glob(f"libro{n_libri}_*.png")) + sorted(d.glob(f"libro{n_libri}_*.jpg")) if d.exists() else []
+
+
+def _turno(chiave: str, n: int) -> int:
+    """Indice a rotazione (mai lo stesso due volte di fila) salvato per pagina."""
+    import json
+    from . import pagine
+    f = pagine._base_data() / "cta_libri_turno.json"
+    try:
+        st = json.loads(f.read_text())
+    except Exception:
+        st = {}
+    i = (int(st.get(chiave, -1)) + 1) % max(1, n)
+    st[chiave] = i
+    try:
+        f.write_text(json.dumps(st))
+    except OSError:
+        pass
+    return i
+
+
+def _testo_sul_nero(img: Image.Image, text: str, font_path: Path, accento: str, col_testo: str) -> Image.Image | None:
+    """CTA scritta nel nero in alto dell'immagine (come le frasi), senza riquadri. Ultimo paragrafo nel colore
+    d'accento. None se non ci sta neanche al corpo minimo."""
+    W, H = img.size
+    g = np.asarray(img.convert("L")).astype(np.int16)
+    scure = np.percentile(g, 99, axis=1) < 45
+    nero = 0
+    while nero < H and scure[nero]:
+        nero += 1
+    spazio = max(nero, int(H * 0.30)) - int(H * 0.05)
+    righe = [" ".join(r.split()) for r in text.replace("[[", "").replace("]]", "").split("\n\n") if r.strip()]
+    righe = [r for blocco in righe for r in [blocco]]
+    if not righe:
+        return None
+    acc = tuple(int(accento.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    ct = tuple(int(col_testo.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    out = img.convert("RGB").copy()
+    d = ImageDraw.Draw(out)
+    from . import textslide
+    minimo = int(W * textslide.MIN_CORPO)
+    inner = W - 2 * int(W * 0.07)
+    size = int(W * 0.052)
+    while True:
+        f = ImageFont.truetype(str(font_path), size)
+        blocchi = [_wrap(d, r, f, inner) for r in righe]
+        tot = sum(int(size * 1.22) * len(b) for b in blocchi) + int(size * 0.5) * (len(blocchi) - 1)
+        if tot <= spazio:
+            break
+        if size <= minimo:
+            return None
+        size -= 2
+    y = int(H * 0.04) + max(0, (spazio - tot) // 2)
+    if y + tot > nero:          # il testo scende sulla scena: si scurisce la parte alta con una sfumatura
+        fine = min(H, y + tot + int(H * 0.06))
+        vel = Image.new("L", (1, fine), 0)
+        for yy in range(fine):
+            vel.putpixel((0, yy), 235 if yy < nero else int(235 * max(0.0, 1 - (yy - nero) / max(1, fine - nero))))
+        nero_img = Image.new("RGB", (W, fine), (0, 0, 0))
+        out.paste(nero_img, (0, 0), vel.resize((W, fine)))
+        d = ImageDraw.Draw(out)
+    for i, b in enumerate(blocchi):
+        ultima = i == len(blocchi) - 1 and len(blocchi) > 1
+        for ln in b:
+            w = d.textlength(ln, font=f)
+            d.text(((W - w) / 2, y), ln, font=f, fill=acc if ultima else ct)
+            y += int(size * 1.22)
+        y += int(size * 0.5)
+    return out
+
+
+def da_libreria(post: dict, jdir: Path, books: list[Path], text: str) -> tuple[Path, dict] | None:
+    """Slide CTA da un'immagine pronta della libreria, con la copertina vera sul libro verde."""
+    from . import images, pagine
+    if not books:
+        return None
+    imm = _libreria(len(books))
+    if not imm:
+        return None
+    src = imm[_turno(f"libro{len(books)}", len(imm))]
+    img = Image.open(src).convert("RGB")
+    W, H = 1080, 1350
+    k = max(W / img.width, H / img.height)
+    img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+    x0, y0 = (img.width - W) // 2, img.height - H
+    img = img.crop((x0, y0, x0 + W, y0 + H))
+    quads, mask = _green_quads(img, len(books))
+    if len(quads) != len(books):
+        log.warning("CTA libreria: %s libri verdi trovati in %s (servivano %s)", len(quads), src.name, len(books))
+        return None
+    img = _paste_covers(img, quads, books, mask)
+    bg = img.copy()
+    from .pipeline import _colori_cta
+    _sf, col_testo, accento = _colori_cta(post)
+    lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    if lum(tuple(int(col_testo.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))) < 128:
+        col_testo = "#F4EAD2"                 # sul nero il testo è sempre chiaro
+    fin = _testo_sul_nero(img, text, _post_font(post), accento, col_testo)
+    if fin is None:
+        log.info("CTA libreria: il testo non ci sta nel nero di %s", src.name)
+        return None
+    out = jdir / "cta_illustrata.jpg"
+    fin.save(out, "JPEG", quality=95, subsampling=0)
+    bg.save(jdir / "sfondo_cta_illustrata.jpg", "JPEG", quality=95)
+    log.info("CTA dalla libreria: %s, copertine %s", src.name, [b.name for b in books])
+    info = {"numero": 0, "testo": text.replace("[[", "").replace("]]", ""), "testo_originale": "",
+            "watermark_originale": "", "e_cta": True, "da_modificare": False, "_via": "cta-libreria",
+            "_canva": {"tipo": "immagine"}}
+    return out, info
+
+
 def make(post: dict, originals: list[bytes], jdir: Path, intero: bool = False) -> tuple[Path, dict] | None:
     """`intero` (Gabriele 14/12): CTA approvata da mettere con lo scheletro parola per parola, mai accorciata."""
     cta = post.get("cta") or {}
@@ -621,6 +742,17 @@ def make(post: dict, originals: list[bytes], jdir: Path, intero: bool = False) -
         if not books or not all(b.exists() for b in books):
             return None
     text = (post.get("_testo_cta_finale") or "").strip()
+    # 14/12, Gabriele: prima le immagini pronte (scheletro con il libro), a rotazione e a costo zero
+    if text:
+        from . import pagine
+        libri = books
+        if not libri and cta.get("tipo") != "manuale":
+            ids = SEGUI_LIBRI.get(pagine.corrente()) or []
+            libri = [_copertina(ids[_turno("segui", len(ids))])] if ids else []
+            libri = [b for b in libri if b.exists()]
+        pronta = da_libreria(post, jdir, libri, text) if libri else None
+        if pronta:
+            return pronta
     if intero and text and (config.GEMINI_API_KEY or config.OPENAI_API_KEY):
         pass
     elif text and not poco_testo(text) and _personaggio(post) is not None:
