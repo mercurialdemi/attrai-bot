@@ -44,6 +44,9 @@ COMMANDS = [
         ("aggiornacta", "Mette le CTA approvate sui post vecchi dell'archivio",
          "/aggiornacta: mostra quanti post non pubblicati hanno ancora una CTA vecchia (fatti prima del 13/12); "
          "/aggiornacta vai: rifà la loro slide CTA con le CTA approvate del manuale, su 1 o 2 slide"),
+        ("frase", "Post-frase con il nostro personaggio dai tuoi testi",
+         "/frase seguito dalle tue frasi: ogni frase (separate da una riga vuota) diventa un post 4:5 con la scena del "
+         "personaggio della pagina sotto. Le *parole tra asterischi* vengono colorate. Circa 3 centesimi a post"),
         ("copertina", "Copertina di un manuale in stile AttraiSeduci",
          "/copertina perche-lei-ti-ha-lasciato: 2 proposte con lo scheletro (circa 2 minuti). Per usarne una, rimandamela "
          "con didascalia \"copertina perche-lei-ti-ha-lasciato\": la uso nei post di questa pagina"),
@@ -805,6 +808,61 @@ async def cmd_aggiornacta(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except Exception as e:
             log.exception("aggiornacta")
             await status.edit_text("Non ci sono riuscito: " + _causa_errore(e, "l'aggiornamento delle CTA"))
+    context.application.create_task(go())
+
+
+async def cmd_frase(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Gabriele 14/12: "ho già le scritte con cui voglio fare i post": /frase + testi -> un post per frase."""
+    if not await _authorized(update):
+        return
+    from bot import archivio, frasi
+    import tempfile
+    msg = update.effective_message
+    grezzo = msg.text or ""
+    try:   # parole messe in grassetto su Telegram (che toglie gli asterischi): colorate anche loro
+        for ent, t_ in (msg.parse_entities(["bold"]) or {}).items():
+            if t_.strip():
+                grezzo = grezzo.replace(t_, f"*{t_}*", 1)
+    except Exception:
+        pass
+    testo = grezzo.split(None, 1)
+    testo = testo[1] if len(testo) > 1 else ""
+    pezzi = [p.strip() for p in re.split(r"\n\s*\n", testo) if p.strip()]
+    if not pezzi:
+        await msg.reply_text("Scrivi /frase e sotto le tue frasi, una per post, separate da una riga vuota. "
+                             "Le *parole tra asterischi* escono colorate.")
+        return
+    pezzi = pezzi[:20]
+
+    async def go():
+        status = await msg.reply_text(f"Preparo {len(pezzi)} post-frase con il personaggio della pagina…")
+        fatti = 0
+        for i, p in enumerate(pezzi, 1):
+            t = re.sub(r"\*([^*]+)\*", r"[[\1]]", p)
+            try:
+                with tempfile.TemporaryDirectory() as d:
+                    out = await asyncio.to_thread(frasi.crea, t, Path(d))
+                    if not out:
+                        await msg.reply_text(f"Frase {i}: non sono riuscito a creare la scena, riprova.")
+                        continue
+                    job = "f" + datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y%m%d%H%M%S") + f"_{i}"
+                    with open(out, "rb") as fh:
+                        m = await msg.reply_document(fh, filename=f"{pagine.corrente()}_frase_{i}.jpg",
+                                                     caption=p.replace("*", "")[:1000])
+                    archivio.registra(job, {"slides": [{"testo": p.replace("*", "")}], "descrizione": "",
+                                            "cta": {"tipo": "segui"}}, [m])
+                    fatti += 1
+            except costi.TettoSpesa:
+                await msg.reply_text("Tetto di spesa di oggi raggiunto: le altre frasi domani.")
+                break
+            except Exception as e:
+                log.exception("frase")
+                await msg.reply_text(f"Frase {i}: " + _causa_errore(e, "la frase"))
+            try:
+                await status.edit_text(f"Post-frase: {fatti} di {len(pezzi)} pronti…")
+            except Exception:
+                pass
+        await status.edit_text(f"Fatto: {fatti} post-frase pronti, li trovi anche nell'archivio.")
     context.application.create_task(go())
 
 
@@ -2124,6 +2182,7 @@ def main():
     app.add_handler(CommandHandler(["temistorie", "temi_storie", "temi"], cmd_temi))
     app.add_handler(CommandHandler(["citazione", "citazioni"], cmd_citazione))
     app.add_handler(CommandHandler(["copertina", "copertine"], cmd_copertina))
+    app.add_handler(CommandHandler(["frase", "frasi"], cmd_frase))
     app.add_handler(CommandHandler(["aggiornacta", "aggiorna_cta"], cmd_aggiornacta))
     app.add_handler(CommandHandler(["autorizza", "togli", "autorizzati"], cmd_autorizza))
     app.add_handler(CommandHandler(["analizzareel", "reel"], cmd_analizzareel))
