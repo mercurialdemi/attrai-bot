@@ -69,7 +69,16 @@ studio:                  # SOLO AttraiSeduci: una volta a settimana studia i suo
 #   fedele   = stesso contenuto, ordine e tono dell'originale, in italiano naturale (consigliato per i post già scelti)
 #   adattata = riscritto nel tono di AttraiSeduci
 # La descrizione invece è sempre scritta nel tono di AttraiSeduci.
-traduzione_slide: fedele
+traduzione_slide: adattata   # 14/12, Gabriele: tutti i post con lo stile narrativo di AttraiSeduci
+
+# 14/12, Gabriele: colori del brand su tutti i post, per distinguerci dalle altre pagine (costo zero: lo fa il codice).
+# Slide di solo testo su fondo pieno -> fondo nero, testo crema, parole evidenziate rosse; sulle slide illustrate
+# le scritte chiare diventano crema e le parole evidenziate rosse (l'illustrazione resta quella). CTA uguale.
+colori_brand:
+  attivo: true
+  sfondo: "#0E0B09"
+  testo: "#F4EAD2"
+  accento: "#DE0014"
 
 posizionamento: >
   Psicologia maschile, attrazione, seduzione e dinamiche di coppia per uomini.

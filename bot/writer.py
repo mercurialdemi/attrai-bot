@@ -213,8 +213,12 @@ TRADUZIONE = {
         "imitare l'inglese o per fare effetto."
     ),
     "adattata": (
-        "ADATTATA: stesso significato e stessa forza, ma riscritta nel tono della nostra pagina "
-        "(vedi TONO), mai parola per parola."
+        "ADATTATA (Gabriele 14/12: ogni post deve avere lo stile narrativo della nostra pagina): stesse idee, stesso "
+        "ordine e stessa struttura delle slide, ma raccontate con la NOSTRA voce (vedi TONO): maschile, crudo, "
+        "diretto, da fratello maggiore che dice la verità scomoda, mai romantico, mai da manuale scolastico. "
+        "Frasi corte e parlate, chiaro chi è chi (TU = l'uomo che legge, LEI = la donna). Nessuna idea aggiunta o "
+        "tolta, mai parola per parola, niente calchi dall'inglese. Lunghezza: ogni slide al massimo +15% di "
+        "caratteri rispetto all'originale, perché il testo deve entrare nello stesso spazio."
     ),
 }
 

@@ -926,6 +926,31 @@ def _fix_block_scale(slide: dict, W: int, H: int) -> None:
         return
 
 
+def colori_brand(brand: dict) -> dict | None:
+    """Colori del brand da usare al posto di quelli della pagina di origine (Gabriele 14/12), se attivi."""
+    cb = (brand or {}).get("colori_brand") or {}
+    if not cb.get("attivo"):
+        return None
+    rgb = lambda h: tuple(int(str(h).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    return {"sfondo": rgb(cb.get("sfondo", "#0E0B09")), "testo": rgb(cb.get("testo", "#F4EAD2")),
+            "accento": rgb(cb.get("accento", "#DE0014")), "hex_testo": cb.get("testo", "#F4EAD2"),
+            "hex_accento": cb.get("accento", "#DE0014")}
+
+
+def _blocchi_brand(blocks: list[dict], cb: dict, fondo_pieno: bool) -> None:
+    """Scritte nei colori del brand. Su fondo pieno (diventato nero) tutto crema + evidenziato rosso; sulle
+    illustrazioni solo le scritte chiare diventano crema (quelle scure restano scure, per leggersi) e l'evidenziato
+    diventa rosso."""
+    lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    for b in blocks:
+        h = str(b.get("colore") or "").lstrip("#")
+        c = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else (255, 255, 255)
+        if fondo_pieno or lum(c) > 150:
+            b["colore"] = cb["hex_testo"]
+        if b.get("colore_evidenziato") or "[[" in (b.get("testo") or ""):
+            b["colore_evidenziato"] = cb["hex_accento"]
+
+
 def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> tuple[Image.Image, bool, str]:
     """Restituisce (slide, ok, problemi). ok=False se dopo tutti i tentativi la slide non è corretta:
     in quel caso NON va consegnata come pronta."""
@@ -984,14 +1009,22 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
             lay.size = int(slide["_size_post"])
             lay.width = min(max(lay.width, int(slide.get("_width_post") or 0)),
                             W_o - max(lay.left, int(W_o * textslide.SAFE_X)) - int(W_o * textslide.SAFE_X))
+        cb = colori_brand(brand)
+        if lay and cb and textslide._is_flat(original, lay):
+            # fondo pieno della pagina di origine -> nero del brand, testo crema, titoletto rosso
+            lay.bg, lay.color = cb["sfondo"], cb["testo"]
+            lay.head_color = cb["accento"] if lay.head_color else None
+            lay.para_colors = None
+            slide["_colori_brand"] = True
         if lay:
             placements: list = []
             # emoji dell'originale (❌ ✅ a inizio riga...) che la traduzione ha perso: si rimettono (19/11, post 148)
             testo_e = textslide.rimetti_emoji(slide.get("testo_originale", ""), testo)
-            img = textslide.render(original, lay, testo_e, placements)
+            base = Image.new("RGB", original.size, lay.bg) if slide.get("_colori_brand") else original
+            img = textslide.render(base, lay, testo_e, placements)
             slide["_canva"] = {"tipo": "testo", "righe": placements}
             slide["_via"] = "testo-su-sfondo-uniforme"
-            slide["_sfondo"] = textslide.background(original, lay)
+            slide["_sfondo"] = textslide.background(base, lay)
             img = add_brand_mark(img, brand, _avoid_boxes(slide, *img.size), textslide.wm_box(slide, *img.size), slide.get('_wm_alto')) if needs_logo(slide, brand) else img
             if slide.get("_sfondo") is not None and needs_logo(slide, brand):
                 slide["_sfondo"] = add_brand_mark(slide["_sfondo"], brand, _avoid_boxes(slide, *slide["_sfondo"].size), textslide.wm_box(slide, *slide["_sfondo"].size), slide.get('_wm_alto'))
@@ -1040,6 +1073,11 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
             for b_ in blocks0:
                 if (b_.get("carattere") or "normale") == "normale" and uni.weight in textslide.FONTS:
                     b_["peso"] = uni.weight
+            cb = colori_brand(brand)
+            if cb and textslide._is_flat(orig_fit, uni):
+                clean = Image.new("RGB", clean.size, cb["sfondo"])
+                _blocchi_brand(blocks0, cb, True)
+                slide["_colori_brand"] = True
             img = textslide.render_blocks(clean, orig_fit, blocks0, placements, boxes=caselle)
             ok, problems = (True, "")
             if config.SLIDE_CHECK:
@@ -1053,6 +1091,8 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
                 img = add_brand_mark(img, brand, _avoid_boxes(slide, *img.size), textslide.wm_box(slide, *img.size), slide.get('_wm_alto')) if needs_logo(slide, brand) else img
                 return img, True, ""
             slide["_motivo_codice"] = problems
+        if colori_brand(brand) and not slide.get("_colori_brand"):
+            _blocchi_brand(blocks0, colori_brand(brand), False)
         local = textslide.try_local_clean(orig_fit, blocks0)
         if local:
             # il testo sta su fasce/zone di colore uniforme: cancellazione precisa col codice, niente Gemini

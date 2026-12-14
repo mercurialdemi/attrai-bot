@@ -181,6 +181,14 @@ def _colori_cta(post: dict) -> tuple[tuple, str, str]:
     """(sfondo, colore testo, colore evidenziato) della slide CTA: il fondo del post se è pieno, altrimenti
     quello della pagina; testo scuro sui fondi chiari."""
     from . import pagine, storie
+    try:
+        from .images import colori_brand
+        from . import writer
+        cb = colori_brand(writer.load_brand())
+    except Exception:
+        cb = None
+    if cb:                     # Gabriele 14/12: CTA nei colori del brand, come le slide
+        return cb["sfondo"], cb["hex_testo"], cb["hex_accento"]
     pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"bg": (12, 12, 12), "accento": "#E5605A"}
     bg = tuple(post.get("_sfondo_post") or pal["bg"])
     chiaro = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) > 150
@@ -212,7 +220,13 @@ def _cta_monocolore(post: dict, jdir: Path, ref_path: Path) -> tuple[Path, dict]
         maiu = sum(peso_txt(b) for b in corpo if b.get("maiuscolo")) / tot > 0.6
         ref = dict(max(corpo, key=peso_txt))
         ref["maiuscolo"] = maiu
-        if post.get("_sfondo_post"):
+        try:
+            from .images import colori_brand
+            from . import writer
+            _cb_on = bool(colori_brand(writer.load_brand()))
+        except Exception:
+            _cb_on = False
+        if post.get("_sfondo_post") and not _cb_on:
             def _rgb(h):
                 h = str(h or "").lstrip("#")
                 return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else None
