@@ -234,7 +234,8 @@ def _draw_thickness(out: np.ndarray, q: np.ndarray) -> None:
                   cv2.LINE_AA)
 
 
-def _paste_covers(img: Image.Image, quads: list[np.ndarray], covers: list[Path], mask: np.ndarray) -> Image.Image:
+def _paste_covers(img: Image.Image, quads: list[np.ndarray], covers: list[Path], mask: np.ndarray,
+                  spessore: bool = True) -> Image.Image:
     import cv2
     out = cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2BGR)
     orig = out.copy()
@@ -263,7 +264,8 @@ def _paste_covers(img: Image.Image, quads: list[np.ndarray], covers: list[Path],
             simile = (np.abs(oa - np.median(col, axis=0)).sum(axis=2) < 75)
             intorno |= ((vicino > 0) & (qm == 0) & simile).astype(np.uint8) * 255
     for q, cp in zip(quads, covers):
-        _draw_thickness(out, q)
+        if spessore:      # le immagini pronte hanno già il loro libro con lo spessore: niente pagine sopra le dita
+            _draw_thickness(out, q)
         cov = cv2.cvtColor(np.asarray(_book_face(Image.open(cp))), cv2.COLOR_RGB2BGR)
         ch, cw = cov.shape[:2]
         src = np.array([[0, 0], [cw - 1, 0], [cw - 1, ch - 1], [0, ch - 1]], dtype=np.float32)
@@ -712,7 +714,7 @@ def da_libreria(post: dict, jdir: Path, books: list[Path], text: str) -> tuple[P
     if len(quads) != len(books):
         log.warning("CTA libreria: %s libri verdi trovati in %s (servivano %s)", len(quads), src.name, len(books))
         return None
-    img = _paste_covers(img, quads, books, mask)
+    img = _paste_covers(img, quads, books, mask, spessore=False)
     bg = img.copy()
     from .pipeline import _colori_cta
     _sf, col_testo, accento = _colori_cta(post)
