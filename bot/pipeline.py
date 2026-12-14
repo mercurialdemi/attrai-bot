@@ -407,10 +407,88 @@ def _cta_sfora(styled) -> bool:
     return False
 
 
+def _cta_approvata(post: dict) -> bool:
+    """Il testo della CTA è una delle CTA approvate da Gabriele (o un suo pezzo): allora non si riscrive mai."""
+    from . import writer
+    norm = lambda x: " ".join((x or "").replace("[[", "").replace("]]", "").lower().split())
+    t = norm(post.get("_testo_cta_finale"))
+    if not t:
+        return False
+    for v in (writer.load_cta_models() or {}).values():
+        for m in (v or {}).get("modelli") or []:
+            if t in norm(unisci_cta(str(m))) or norm(unisci_cta(str(m))) in t:
+                return True
+    return False
+
+
+def _cta_con_scheletro(post: dict, parti: list[str], jdir: Path, paths: list):
+    """Gabriele 14/12: "le call to action le voglio sempre con lo scheletro". CTA lunga (2 parti): penultima slide
+    scritta (stile del post), ultima con lo scheletro e la chiusura. CTA breve: una slide con lo scheletro.
+    Testo sempre quello approvato, intero. Restituisce (slide, slide_finale_o_None) oppure None."""
+    import logging
+    from . import cta_illustrata
+    if not parti or cta_illustrata.personaggio_pagina() is None:
+        return None
+    post["_cta_scheletro_sempre"] = True
+    op = jdir / "originali" / "01.jpg"
+    orig = [op.read_bytes()] if op.exists() else ([Path(paths[0]).read_bytes()] if paths else [])
+    if not orig:
+        return None
+    def frasi(t):
+        out = []
+        for r in t.splitlines():
+            out += [f for f in re.split(r"(?<=[.!?…])\s+(?=[A-ZÀ-Ü\"«])", r.strip()) if f.strip()]
+        return out
+
+    def dividi(testa: str, coda: str):
+        """Sposta frasi intere dall'inizio della coda alla penultima slide finché la coda sta sopra lo scheletro."""
+        fr = frasi(coda)
+        for k in range(len(fr) - 1, 0, -1):          # tieni in coda il più possibile
+            if cta_illustrata.entra_con_scheletro(post, " ".join(fr[-k:])):
+                prima = (testa + "\n" if testa else "") + " ".join(fr[:-k])
+                return [prima.strip(), " ".join(fr[-k:])]
+        return None
+
+    if len(parti) == 1 and not cta_illustrata.entra_con_scheletro(post, parti[0]):
+        # CTA "corta" ma troppo lunga per stare sopra lo scheletro: si divide tra frasi intere, l'ultima slide
+        # tiene la chiusura (libro + commenta/link) con lo scheletro
+        parti = dividi("", parti[0])
+        if not parti:
+            return None
+    elif len(parti) == 2 and not cta_illustrata.entra_con_scheletro(post, parti[1]):
+        parti = dividi(parti[0], parti[1])
+        if not parti:
+            return None
+    try:
+        if len(parti) == 2:
+            post["_testo_cta_finale"] = parti[0]
+            prima = _cta_monocolore(post, jdir, paths[0])
+            if prima:
+                import shutil
+                p1 = prima[0].with_name(prima[0].stem + "_parte1" + prima[0].suffix)
+                shutil.copyfile(prima[0], p1)
+                prima = (p1, prima[1])
+            post["_testo_cta_finale"] = parti[1]
+            seconda = cta_illustrata.make(post, orig, jdir, intero=True)
+            post["_testo_cta_finale"] = "\n".join(parti)
+            if prima and seconda:
+                return prima, seconda
+            return None
+        post["_testo_cta_finale"] = parti[0]
+        sola = cta_illustrata.make(post, orig, jdir, intero=True)
+        return (sola, None) if sola else None
+    except Exception:
+        logging.getLogger(__name__).exception("CTA con lo scheletro non creata")
+        post["_testo_cta_finale"] = "\n".join(parti)
+        return None
+
+
 def _cta_dentro(post: dict, crea):
     """Disegna la CTA con `crea()`; se esce dalla slide la accorcia (prima a ~45 parole, poi a ~28) e la ridisegna."""
     import logging
     styled = crea()
+    if _cta_approvata(post):
+        return styled          # 14/12: le CTA approvate non si accorciano mai (il testo rimpicciolisce da solo)
     for parole in (45, 28):
         if not _cta_sfora(styled):
             return styled
@@ -517,13 +595,18 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
             return styled
         parti = parti_cta(post.get("_testo_cta_finale") or "")
         plain = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
+        extra = None
+        scheletro = _cta_con_scheletro(post, parti, jdir, paths)
+        if scheletro:
+            styled, extra = scheletro
         try:
             from . import cta_illustrata
             con_personaggio = (not plain) and cta_illustrata._personaggio(post) is not None
         except Exception:
             con_personaggio = False
-        extra = None                    # (percorso, info) della slide CTA finale quando la CTA va su 2 slide
-        if len(parti) == 2 and not con_personaggio:
+        if scheletro:
+            pass                        # CTA con lo scheletro già fatta
+        elif len(parti) == 2 and not con_personaggio:
             # Gabriele 13/12: penultima slide = tensione, ultima = libro e chiusura; ognuna ha senso da sola
             import shutil
             post["_testo_cta_finale"] = parti[0]

@@ -105,6 +105,20 @@ def _personaggio(post: dict) -> Image.Image | None:
         return None
 
 
+def personaggio_pagina() -> Image.Image | None:
+    """Il personaggio della pagina, anche se nel post non ci sono persone (Gabriele 14/12: CTA sempre con lo
+    scheletro)."""
+    from . import writer
+    rel = str(writer.load_brand().get("personaggio") or "").strip()
+    if not rel or not config.OPENAI_API_KEY:
+        return None
+    p = config.ROOT / rel
+    try:
+        return Image.open(p).convert("RGB") if p.exists() else None
+    except OSError:
+        return None
+
+
 def _descrizione_personaggio() -> tuple[str, bool]:
     """Descrizione del personaggio della pagina (brand: personaggio_descrizione); di default lo scheletro.
     Restituisce (descrizione, è_lo_scheletro)."""
@@ -136,6 +150,12 @@ def _genera(post: dict, ref: Image.Image, prompt: str) -> Image.Image | None:
     """Scena della CTA: con il personaggio della pagina (OpenAI con 2 riferimenti) oppure come prima."""
     from . import images
     pers = _personaggio(post)
+    if pers is None and post.get("_cta_scheletro_sempre"):
+        # 14/12: CTA sempre con lo scheletro, anche nei post senza persone: lo stile lo dà il personaggio stesso
+        # (il quadro scuro di AttraiSeduci), non la slide di solo testo del post
+        pers = personaggio_pagina()
+        if pers is not None:
+            ref = pers
     if pers is not None:
         log.info("CTA illustrata: scena con il personaggio della pagina")
         return images._openai_edit(ref, _con_personaggio(prompt), extra=[pers])
@@ -519,6 +539,59 @@ def _texts_separati(img: Image.Image, text: str, font_path: Path, bg: tuple, acc
     return canvas
 
 
+def _texts_testo_intero(img: Image.Image, text: str, font_path: Path, bg: tuple, accento: str,
+                        col_testo: str = "#FFFFFF") -> Image.Image | None:
+    """Gabriele 14/12: CTA sempre con lo scheletro e con il testo APPROVATO intero (mai riscritto). Il testo va in
+    alto, in minuscolo normale, la frase col libro/chiusura nel colore d'accento; sotto lo scheletro intero.
+    None se il testo non ci sta neanche al corpo minimo (allora si usa la CTA scritta)."""
+    W, H = img.size
+    righe = [" ".join(r.split()) for r in text.replace("[[", "").replace("]]", "").splitlines() if r.strip()]
+    if not righe:
+        return None
+    acc = tuple(int(accento.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    ct = tuple(int(col_testo.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    margin = int(W * 0.06)
+    inner = W - 2 * margin
+    canvas = Image.new("RGB", (W, H), tuple(bg))
+    d = ImageDraw.Draw(canvas)
+    from . import textslide
+    minimo = int(W * textslide.MIN_CORPO)
+    size = int(W * 0.05)
+    while True:
+        f = ImageFont.truetype(str(font_path), size)
+        blocchi = [_wrap(d, r, f, inner) for r in righe]
+        tot = sum(int(size * 1.2) * len(b) for b in blocchi) + int(size * 0.4) * (len(blocchi) - 1)
+        if tot <= int(H * 0.56):
+            break
+        if size <= minimo:
+            return None
+        size -= 2
+    y = int(H * 0.05)
+    for i, b in enumerate(blocchi):
+        ultima = i == len(blocchi) - 1 and len(blocchi) > 1
+        for ln in b:
+            w = d.textlength(ln, font=f)
+            d.text(((W - w) / 2, y), ln, font=f, fill=acc if ultima else ct)
+            y += int(size * 1.2)
+        y += int(size * 0.4)
+    top = y + int(H * 0.01)
+    box_w, box_h = W - 2 * int(W * 0.05), H - top - int(H * 0.04)
+    if box_h < H * 0.42:
+        return None                    # lo scheletro verrebbe troppo piccolo
+    k = min(box_w / img.width, box_h / img.height)
+    im = img.resize((max(1, int(img.width * k)), max(1, int(img.height * k))), Image.LANCZOS)
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=int(W * 0.035), fill=255)
+    canvas.paste(im, ((W - im.width) // 2, top + (box_h - im.height) // 2), mask)
+    return canvas
+
+
+def entra_con_scheletro(post: dict, text: str) -> bool:
+    """Il testo intero ci sta sopra lo scheletro (prova su una slide 4:5 finta, senza generare niente)."""
+    finta = Image.new("RGB", (1080, 1350), (40, 40, 40))
+    return _texts_testo_intero(finta, text, _post_font(post), (0, 0, 0), "#E5605A") is not None
+
+
 def _post_font(post: dict) -> Path:
     from . import textslide
     blocks = [b for sl in post.get("slides", []) for b in (sl.get("blocchi") or [])]
@@ -539,7 +612,8 @@ def _post_font(post: dict) -> Path:
     return textslide.FONTS["bold"]
 
 
-def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | None:
+def make(post: dict, originals: list[bytes], jdir: Path, intero: bool = False) -> tuple[Path, dict] | None:
+    """`intero` (Gabriele 14/12): CTA approvata da mettere con lo scheletro parola per parola, mai accorciata."""
     cta = post.get("cta") or {}
     books = []
     if cta.get("tipo") == "manuale":
@@ -547,7 +621,9 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         if not books or not all(b.exists() for b in books):
             return None
     text = (post.get("_testo_cta_finale") or "").strip()
-    if text and not poco_testo(text) and _personaggio(post) is not None:
+    if intero and text and (config.GEMINI_API_KEY or config.OPENAI_API_KEY):
+        pass
+    elif text and not poco_testo(text) and _personaggio(post) is not None:
         # Gabriele 10/12: con lo scheletro la scritta non copre mai il volto -> CTA accorciata, testo sopra,
         # immagine intera sotto
         from . import writer
@@ -555,7 +631,7 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         if poco_testo(breve):
             text = breve
             post["_testo_cta_finale"] = breve
-    if not text or not (config.GEMINI_API_KEY or config.OPENAI_API_KEY) or not poco_testo(text):
+    if not text or not (config.GEMINI_API_KEY or config.OPENAI_API_KEY) or (not intero and not poco_testo(text)):
         return None                       # tanto testo -> niente immagine: CTA su sfondo pieno
     from . import images
     ref = Image.open(io.BytesIO(originals[0])).convert("RGB")
@@ -590,7 +666,13 @@ def make(post: dict, originals: list[bytes], jdir: Path) -> tuple[Path, dict] | 
         bg = img.copy()
         from .pipeline import _colori_cta
         sfondo, col_testo, accento = _colori_cta(post)        # stesso fondo del post (Gabriele 09/12)
-        img = _texts_separati(img, text, _post_font(post), sfondo, accento, col_testo)
+        if intero:
+            img = _texts_testo_intero(img, text, _post_font(post), sfondo, accento, col_testo)
+            if img is None:
+                log.info("CTA con lo scheletro: il testo intero non ci sta, uso la CTA scritta")
+                return None
+        else:
+            img = _texts_separati(img, text, _post_font(post), sfondo, accento, col_testo)
         out = jdir / "cta_illustrata.jpg"
         img.save(out, "JPEG", quality=95, subsampling=0)
         bgp = jdir / "sfondo_cta_illustrata.jpg"
