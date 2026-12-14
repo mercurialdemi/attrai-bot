@@ -491,7 +491,9 @@ def _tool_call_openai(system: str, content: list, tool: dict, model: str, max_to
                                            "parameters": tool["input_schema"]}}
     msgs = ([{"role": "system", "content": system}] if system else []) + \
         [{"role": "user", "content": _openai_content(content)}]
-    extra = {"reasoning_effort": config.OPENAI_TEXT_EFFORT} if config.OPENAI_TEXT_EFFORT else {}
+    # 14/12: gpt-5.4-mini rifiuta reasoning_effort insieme agli strumenti (/v1/chat/completions): non si manda più,
+    # così non c'è una chiamata a vuoto prima di ogni risposta
+    extra = {}
     max_out = max(max_tokens, 16000)
     for attempt in range(4):
         try:
