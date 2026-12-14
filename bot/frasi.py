@@ -237,6 +237,59 @@ def _prossimo_sfondo() -> Path | None:
     return scelto
 
 
+SCELTA_TOOL = {
+    "name": "sfondo_scelto",
+    "description": "Gli sfondi più adatti alla frase, dal migliore.",
+    "input_schema": {"type": "object", "properties": {"sfondi": {"type": "array", "items": {"type": "string"},
+        "description": "I nomi file dei 3 sfondi più adatti al senso della frase, dal migliore."}},
+        "required": ["sfondi"], "additionalProperties": False}}
+
+
+def scegli_sfondo(testo: str) -> Path | None:
+    """14/12, Gabriele: il bot abbina da solo la foto alla frase. Ogni sfondo ha una scheda (scena e temi) in
+    schede.json; il modello di testo sceglie i 3 più adatti (frazione di centesimo) e si prende il primo non usato
+    di recente, così lo stesso sfondo non esce di fila. Senza schede o se qualcosa va storto: rotazione."""
+    import json
+    tutti = sfondi_libreria()
+    if not tutti:
+        return None
+    try:
+        schede = json.loads((tutti[0].parent / "schede.json").read_text())
+    except Exception:
+        schede = {}
+    nomi = {p.name: p for p in tutti}
+    descritti = {k: v for k, v in schede.items() if k in nomi}
+    if len(descritti) < 2:
+        return _prossimo_sfondo()
+    f = pagine._base_data() / "frasi_sfondi_usati.json"
+    try:
+        usati = json.loads(f.read_text())
+    except Exception:
+        usati = []
+    elenco = "\n".join(f"{k}: {v}" for k, v in descritti.items())
+    try:
+        out = writer._tool_call(
+            "Abbini una frase per un post Instagram di psicologia maschile allo sfondo illustrato più adatto: "
+            "la scena deve raccontare lo stesso senso della frase (situazione, emozione, dinamica tra lui e lei).",
+            [{"type": "text", "text": f"Sfondi disponibili:\n{elenco}\n\nFrase:\n{testo.replace('[[', '').replace(']]', '').replace('**', '')}"}],
+            SCELTA_TOOL, model=writer.modello_testo(config.CHECK_MODEL), max_tokens=300)
+        scelti = [n for n in (out.get("sfondi") or []) if n in nomi]
+    except Exception:
+        log.exception("Sfondo non scelto dal modello")
+        scelti = []
+    if not scelti:
+        return _prossimo_sfondo()
+    recenti = usati[-3:]
+    nome = next((n for n in scelti if n not in recenti), scelti[0])
+    usati = ([u for u in usati if u != nome] + [nome])[-max(1, len(tutti) - 2):]
+    try:
+        f.write_text(json.dumps(usati))
+    except OSError:
+        pass
+    log.info("Frase: sfondo %s (proposti %s)", nome, scelti)
+    return nomi[nome]
+
+
 def impagina_libreria(sfondo: Image.Image, testo: str, accento: tuple, lettera: str | None = None) -> Image.Image:
     """Frase nel nero in alto dello sfondo (come gli sfondi di Gabriele), niente riquadri né sfocature."""
     import numpy as np
@@ -357,7 +410,7 @@ def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"accento": "#E5605A"}
     acc = pal["accento"].lstrip("#")
     accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
-    sf = _prossimo_sfondo() if stile != "reel" else None
+    sf = scegli_sfondo(testo) if stile != "reel" else None
     if sf is not None:                      # sfondi di Gabriele: niente immagine da generare (costo zero)
         if (font_scelto() or "M") == "M":    # come le sue citazioni: cartiglio e @pagina (niente logo sopra)
             img = impagina_cartiglio(Image.open(sf), testo)
