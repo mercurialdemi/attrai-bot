@@ -247,8 +247,8 @@ SCELTA_TOOL = {
 
 def scegli_sfondo(testo: str) -> Path | None:
     """14/12, Gabriele: il bot abbina da solo la foto alla frase. Ogni sfondo ha una scheda (scena e temi) in
-    schede.json; il modello di testo sceglie i 3 più adatti (frazione di centesimo) e si prende il primo non usato
-    di recente, così lo stesso sfondo non esce di fila. Senza schede o se qualcosa va storto: rotazione."""
+    schede.json; il modello di testo sceglie tra quelli non ancora usati nel giro (frazione di centesimo). Nessuno
+    sfondo si ripete finché non sono usciti tutti; poi il giro ricomincia."""
     import json
     tutti = sfondi_libreria()
     if not tutti:
@@ -258,35 +258,36 @@ def scegli_sfondo(testo: str) -> Path | None:
     except Exception:
         schede = {}
     nomi = {p.name: p for p in tutti}
-    descritti = {k: v for k, v in schede.items() if k in nomi}
-    if len(descritti) < 2:
-        return _prossimo_sfondo()
     f = pagine._base_data() / "frasi_sfondi_usati.json"
     try:
-        usati = json.loads(f.read_text())
+        usati = [u for u in json.loads(f.read_text()) if u in nomi]
     except Exception:
         usati = []
-    elenco = "\n".join(f"{k}: {v}" for k, v in descritti.items())
-    try:
-        out = writer._tool_call(
-            "Abbini una frase per un post Instagram di psicologia maschile allo sfondo illustrato più adatto: "
-            "la scena deve raccontare lo stesso senso della frase (situazione, emozione, dinamica tra lui e lei).",
-            [{"type": "text", "text": f"Sfondi disponibili:\n{elenco}\n\nFrase:\n{testo.replace('[[', '').replace(']]', '').replace('**', '')}"}],
-            SCELTA_TOOL, model=writer.modello_testo(config.CHECK_MODEL), max_tokens=300)
-        scelti = [n for n in (out.get("sfondi") or []) if n in nomi]
-    except Exception:
-        log.exception("Sfondo non scelto dal modello")
-        scelti = []
-    if not scelti:
-        return _prossimo_sfondo()
-    recenti = usati[-3:]
-    nome = next((n for n in scelti if n not in recenti), scelti[0])
-    usati = ([u for u in usati if u != nome] + [nome])[-max(1, len(tutti) - 2):]
+    liberi = [n for n in nomi if n not in usati]
+    if not liberi:                       # giro finito: si ricomincia
+        usati, liberi = [], list(nomi)
+    descritti = {k: v for k, v in schede.items() if k in liberi}
+    nome = None
+    if len(descritti) >= 2:              # Gabriele 14/12: mai lo stesso sfondo finché non sono usciti tutti
+        elenco = "\n".join(f"{k}: {v}" for k, v in descritti.items())
+        try:
+            out = writer._tool_call(
+                "Abbini una frase per un post Instagram di psicologia maschile allo sfondo illustrato più adatto: "
+                "la scena deve raccontare lo stesso senso della frase (situazione, emozione, dinamica tra lui e lei).",
+                [{"type": "text", "text": f"Sfondi disponibili:\n{elenco}\n\nFrase:\n"
+                  + testo.replace('[[', '').replace(']]', '').replace('**', '')}],
+                SCELTA_TOOL, model=writer.modello_testo(config.CHECK_MODEL), max_tokens=300)
+            nome = next((n for n in (out.get("sfondi") or []) if n in liberi), None)
+        except Exception:
+            log.exception("Sfondo non scelto dal modello")
+    if nome is None:
+        nome = random.choice(liberi)
+    usati.append(nome)
     try:
         f.write_text(json.dumps(usati))
     except OSError:
         pass
-    log.info("Frase: sfondo %s (proposti %s)", nome, scelti)
+    log.info("Frase: sfondo %s (%d/%d del giro)", nome, len(usati), len(nomi))
     return nomi[nome]
 
 
