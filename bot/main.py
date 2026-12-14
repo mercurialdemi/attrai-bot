@@ -47,6 +47,8 @@ COMMANDS = [
         ("frase", "Post-frase con il nostro personaggio dai tuoi testi",
          "/frase seguito dalle tue frasi: ogni frase (separate da una riga vuota) diventa un post 4:5 elegante, la frase "
          "sulla scena con il personaggio della pagina. Le *parole tra asterischi* vengono colorate. Circa 3 centesimi a post"),
+        ("fontfrase", "Carattere delle frasi (A, B, C, D)",
+         "/fontfrase A (Playfair), B (Cinzel), C (Bebas Neue), D (Cormorant): il carattere delle frasi con lo scheletro"),
         ("spiega", "Carosello: la frase con lo scheletro + slide che la spiegano",
          "/spiega seguito da una frase: prima slide la frase sulla scena con il personaggio (stile elegante), poi le "
          "slide che la spiegano nello stile dei nostri caroselli, in fondo la CTA approvata con lo scheletro"),
@@ -871,6 +873,21 @@ async def cmd_frase(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pass
         await status.edit_text(f"Fatto: {fatti} post-frase pronti, li trovi anche nell'archivio.")
     context.application.create_task(go())
+
+
+async def cmd_fontfrase(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not await _authorized(update):
+        return
+    from bot import frasi
+    a = (context.args or [""])[0].upper()
+    if a not in frasi.FONT_FRASE:
+        cur = frasi.font_scelto()
+        await update.effective_message.reply_text(
+            "Carattere delle frasi: " + ", ".join(f"{k} = {v[3]}" for k, v in frasi.FONT_FRASE.items())
+            + f". Adesso: {cur} ({frasi.FONT_FRASE[cur][3]}). Scrivi /fontfrase e la lettera.")
+        return
+    frasi.imposta_font(a)
+    await update.effective_message.reply_text(f"Fatto: le frasi escono con {frasi.FONT_FRASE[a][3]}.")
 
 
 async def cmd_spiega(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -2234,6 +2251,7 @@ def main():
     app.add_handler(CommandHandler(["copertina", "copertine"], cmd_copertina))
     app.add_handler(CommandHandler(["frase", "frasi", "reel"], cmd_frase))
     app.add_handler(CommandHandler(["spiega", "frasespiegata"], cmd_spiega))
+    app.add_handler(CommandHandler(["fontfrase", "font"], cmd_fontfrase))
     app.add_handler(CommandHandler(["aggiornacta", "aggiorna_cta"], cmd_aggiornacta))
     app.add_handler(CommandHandler(["autorizza", "togli", "autorizzati"], cmd_autorizza))
     app.add_handler(CommandHandler(["analizzareel", "reel"], cmd_analizzareel))

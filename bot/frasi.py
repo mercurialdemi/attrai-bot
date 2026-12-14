@@ -97,7 +97,7 @@ def impagina(scena: Image.Image, testo: str, accento: tuple) -> Image.Image:
     paragrafi = [p for p in re.split(r"\n\s*\n|\n", testo) if p.strip()]
     size = int(W * 0.068)
     while True:
-        f = ImageFont.truetype(font_path, size)
+        f, _ = _font_frase(size)
         blocchi = [_righe(d0, p, f, W - 2 * m) for p in paragrafi]
         alto = sum(len(b) for b in blocchi) * int(size * 1.2) + (len(blocchi) - 1) * int(size * 0.45)
         if alto <= H * 0.34 or size <= int(W * 0.045):
@@ -177,12 +177,141 @@ def impagina_reel(scena: Image.Image, testo: str, accento: tuple) -> Image.Image
     return img
 
 
+# 14/12: Gabriele non vuole il Montserrat sulle frasi; 4 caratteri eleganti da provare (/fontfrase A|B|C|D)
+FONT_FRASE = {
+    "A": ("PlayfairDisplay.ttf", "Bold", False, "Playfair Display", 92),
+    "B": ("Cinzel.ttf", "Bold", True, "Cinzel", 80),
+    "C": ("BebasNeue-Regular.ttf", None, True, "Bebas Neue", 135),
+    "D": ("CormorantGaramond.ttf", "Bold", False, "Cormorant Garamond", 104),
+}
+
+
+def font_scelto() -> str:
+    try:
+        v = (pagine._base_data() / "frasi_font.txt").read_text().strip().upper()
+        return v if v in FONT_FRASE else "A"
+    except OSError:
+        return "A"
+
+
+def imposta_font(lettera: str) -> None:
+    (pagine._base_data() / "frasi_font.txt").write_text(lettera.upper())
+
+
+def _font_frase(size: int, lettera: str | None = None):
+    nome, var, maiu = FONT_FRASE[lettera or font_scelto()][:3]
+    f = ImageFont.truetype(str(config.ROOT / "assets" / "fonts" / nome), size)
+    if var:
+        try:
+            f.set_variation_by_name(var)
+        except Exception:
+            pass
+    return f, maiu
+
+
+def sfondi_libreria() -> list[Path]:
+    """Gli sfondi con lo scheletro e il nero in alto mandati da Gabriele (14/12): zero costi, stile suo."""
+    d = config.ROOT / "assets" / "frasi_sfondi" / pagine.corrente()
+    return sorted(d.glob("*.jpg")) if d.exists() else []
+
+
+def _prossimo_sfondo() -> Path | None:
+    tutti = sfondi_libreria()
+    if not tutti:
+        return None
+    f = pagine._base_data() / "frasi_sfondi_usati.json"
+    import json
+    try:
+        usati = json.loads(f.read_text())
+    except Exception:
+        usati = []
+    liberi = [p for p in tutti if p.name not in usati] or tutti
+    scelto = random.choice(liberi)
+    usati = ([u for u in usati if u != scelto.name] + [scelto.name])[-max(1, len(tutti) - 2):]
+    try:
+        f.write_text(json.dumps(usati))
+    except OSError:
+        pass
+    return scelto
+
+
+def impagina_libreria(sfondo: Image.Image, testo: str, accento: tuple, lettera: str | None = None) -> Image.Image:
+    """Frase nel nero in alto dello sfondo (come gli sfondi di Gabriele), niente riquadri né sfocature."""
+    import numpy as np
+    sc = sfondo.convert("RGB")
+    sc = sc.resize((W, int(sc.height * W / sc.width)), Image.LANCZOS)
+    if sc.height >= H:
+        # sfondi 9:16: si inquadra la parte con il personaggio lasciando sopra ~40% di nero per la frase
+        gg = np.asarray(sc.convert("L")).astype(np.int16)
+        scure = np.percentile(gg, 99, axis=1) < 32
+        inizio = 0
+        while inizio < len(scure) and scure[inizio]:
+            inizio += 1
+        top = int(min(max(0, inizio - H * 0.40), sc.height - H))
+        img = sc.crop((0, top, W, top + H))
+    else:
+        img = sc.resize((W, H), Image.LANCZOS)
+    g = np.asarray(img.convert("L")).astype(np.int16)
+    righe_scure = np.percentile(g, 99, axis=1) < 32
+    nero = 0
+    while nero < H and righe_scure[nero]:
+        nero += 1
+    nero = max(int(H * 0.25), min(nero, int(H * 0.55)))
+    d = ImageDraw.Draw(img)
+    testo = testo.strip()
+    if "[[" not in testo and len(testo.split()) > 3:
+        testo = re.sub(r"(\S+\s+\S+)\s*$", r"[[\1]]", testo)
+    _, maiu = _font_frase(40, lettera)
+    if maiu:
+        testo = testo.upper()
+    paragrafi = [p for p in re.split(r"\n\s*\n|\n", testo) if p.strip()]
+    m = int(W * 0.09)
+    area_top, area_bot = int(H * 0.06), nero - int(H * 0.05)
+    size = FONT_FRASE[lettera or font_scelto()][4]
+    while True:
+        f, _ = _font_frase(size, lettera)
+        blocchi = [_righe(d, p, f, W - 2 * m) for p in paragrafi]
+        alto = sum(len(b) for b in blocchi) * int(size * 1.15) + (len(blocchi) - 1) * int(size * 0.35)
+        if alto <= area_bot - area_top or size <= 44:
+            break
+        size -= 3
+    y = area_top + max(0, (area_bot - area_top - alto) // 2)
+    for b in blocchi:
+        for riga in b:
+            lw = d.textlength(" ".join(x for x, _ in riga), font=f)
+            x = (W - lw) / 2
+            for kk, (parola, ros) in enumerate(riga):
+                t = parola + (" " if kk < len(riga) - 1 else "")
+                d.text((x, y), t, font=f, fill=accento if ros else (245, 238, 228))
+                x += d.textlength(t, font=f)
+            y += int(size * 1.15)
+        y += int(size * 0.35)
+    img.info["box_testo"] = (0, 0, W, nero)
+    return img
+
+
 def crea(testo: str, jdir: Path, stile: str = "elegante") -> Path | None:
     """La slide-frase finita (con il marchio della pagina), oppure None se la pagina non ha un personaggio."""
     from .cta_illustrata import personaggio_pagina
     from . import images
+    if not testo.strip():
+        return None
+    pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"accento": "#E5605A"}
+    acc = pal["accento"].lstrip("#")
+    accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
+    sf = _prossimo_sfondo() if stile != "reel" else None
+    if sf is not None:                      # sfondi di Gabriele: niente immagine da generare (costo zero)
+        img = impagina_libreria(Image.open(sf), testo, accento)
+        try:
+            box = img.info.get("box_testo")
+            img = images.add_brand_mark(img, writer.load_brand(), avoid=[box] if box else None)
+        except Exception:
+            log.exception("Marchio non messo sulla frase")
+        out = jdir / "frase.jpg"
+        img.save(out, "JPEG", quality=95, subsampling=0)
+        return out
     pers = personaggio_pagina()
-    if pers is None or not testo.strip():
+    if pers is None:
         return None
     scena = None
     for _ in range(2):
