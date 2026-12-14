@@ -636,9 +636,26 @@ def add_brand_mark(img: Image.Image, brand: dict, avoid: list | None = None,
                 nuove = _scritte_nuove(img, originale)
             except Exception as e:
                 log.debug("Controllo scritte nuove non riuscito: %s", e)
+        import numpy as _np
+        _g = _np.asarray(img.convert("L")).astype(_np.int16)
+
+        def pulito(r):
+            # 14/12 (Gabriele: "il logo non deve essere tagliato dall'immagine"): niente bordi di foto, cornici o
+            # linee che passano sotto il marchio. Si guardano i salti netti di luminosità nella zona.
+            z = _g[max(0, r[1]):min(H, r[3]), max(0, r[0]):min(W, r[2])]
+            if z.shape[0] < 3 or z.shape[1] < 3:
+                return False
+            dx = _np.abs(_np.diff(z, axis=1)) > 45
+            dy = _np.abs(_np.diff(z, axis=0)) > 45
+            if (dy.mean(axis=1) > 0.35).any() or (dx.mean(axis=0) > 0.35).any():   # una linea attraversa la zona
+                return False
+            return True
+
         def free(yy):
             r = (ax - 8, yy - 8, ax + total_w + 8, yy + d + 8)
             if any(not (r[2] < b[0] or r[0] > b[2] or r[3] < b[1] or r[1] > b[3]) for b in (avoid or [])):
+                return False
+            if not pulito(r):
                 return False
             if nuove is not None:
                 # 27/11 (Gabriele, post 189: "il logo è sovrapposto"): OpenAI aveva alzato il titolo italiano
@@ -656,11 +673,22 @@ def add_brand_mark(img: Image.Image, brand: dict, avoid: list | None = None,
                 x, y = ax, yy
                 break
         else:
+            trovato = False
             if sopra:
                 for yy in range(ay, H - d - 6, 4):
                     if free(yy):
                         x, y = ax, yy
+                        trovato = True
                         break
+            if not trovato:
+                # nessun punto pulito in quella colonna: si prova anche dall'altra parte, poi l'angolo libero
+                for yy in (range(ay, H - d - 6, 4) if sopra else range(ay, margin // 2 - 1, -4)):
+                    if free(yy):
+                        x, y = ax, yy
+                        trovato = True
+                        break
+            if not trovato:
+                log.info("Marchio: nessun punto pulito vicino al watermark, uso l'angolo più libero")
 
     if logo:
         layer.alpha_composite(logo, (x, y))
