@@ -43,6 +43,7 @@ class SourcePost:
     musica: str = ""               # brano usato nel post originale ("Artista – Titolo"), se Instagram lo indica
     salvataggi: int | None = None  # se lo scraper li riporta (Instagram li mostra su molti post)
     condivisioni: int | None = None
+    figli: int = 0                 # slide che Instagram dichiara nel carosello (childPosts), 0 se non lo dice
 
     @property
     def is_video(self) -> bool:
@@ -116,13 +117,18 @@ def _parse_item(url: str, it: dict) -> SourcePost:
         _CHIAVI_VISTE.add(numerici)
         log.info("Campi numerici dello scraper: %s", ", ".join(numerici))
     images: list[str] = []
-    for child in it.get("childPosts") or []:
-        if (child.get("type") or "").lower() != "video":
-            images.append(child.get("displayUrl") or child.get("imageUrl") or child.get("url") or "")
-    if not images:
+    figli = it.get("childPosts") or []
+    for child in figli:
+        # 14/12: anche una slide video dentro un carosello conta: se ne usa il fotogramma di copertina,
+        # altrimenti il carosello arrivava con slide mancanti
+        images.append(child.get("displayUrl") or child.get("imageUrl") or child.get("url") or "")
+    images = [u for u in images if u]
+    if len(images) <= 1 and it.get("images"):
         images = list(it.get("images") or [])
     if not images and it.get("displayUrl"):
         images = [it["displayUrl"]]
+    log.info("Post %s: tipo %s, %d slide dichiarate, %d immagini lette", url, it.get("type"), len(figli),
+             len(_dedupe(images)))
     return SourcePost(
         url=url,
         owner=(it.get("ownerUsername") or "").lower(),
@@ -135,6 +141,7 @@ def _parse_item(url: str, it: dict) -> SourcePost:
         musica=_music(it),
         salvataggi=_conteggio(it, ("save",)),
         condivisioni=_conteggio(it, ("share", "reshare", "repost")),
+        figli=len(figli),
     )
 
 
@@ -242,6 +249,24 @@ def fetch_post(url: str) -> SourcePost:
             raise e
         raise InstagramError("Non riesco a leggere il post: è pubblico e il link è giusto?")
     post = _parse_item(url, items[0])
+    # 14/12 (carosello arrivato con 2 slide): se è un carosello ma è arrivata una sola immagine, Instagram ha dato
+    # dati a metà. Riprovo con l'accesso; se ancora a metà, non faccio un post monco: va in coda e si riprova.
+    if (post.kind or "").lower() == "sidecar" and len(post.image_urls) <= 1:
+        log.warning("Carosello %s arrivato con %d immagini su %s: riprovo", url, len(post.image_urls), post.figli or "?")
+        if config.INSTAGRAM_COOKIES:
+            try:
+                altri = [i for i in _run_login_actor([url], 1) if not i.get("error")]
+                if altri:
+                    p2 = _parse_item(url, altri[0])
+                    if len(p2.image_urls) > len(post.image_urls):
+                        post = p2
+            except Exception as e:
+                log.warning("Lettura con accesso fallita: %s", e)
+        if len(post.image_urls) <= 1:
+            e = InstagramError("Instagram mi ha dato solo la prima slide di questo carosello, non tutte. "
+                               "Non faccio un post a metà.")
+            e.bloccato = True
+            raise e
     if not post.owner:
         raise InstagramError("Non riesco a capire di quale pagina è il post.")
     if not post.image_urls:
