@@ -121,6 +121,42 @@ def segna(path: str, pubblicato: bool) -> None:
     schede(forza=True)
 
 
+def modifica_slide(path: str, azione: str, k: int, dopo: int = -1, files: list | None = None) -> dict:
+    """Gabriele 14/12: modificare un post dall'archivio: togliere una slide, spostarla, aggiungerne."""
+    if not path.startswith("archivio/") or not path.endswith(".json"):
+        raise ValueError("post sconosciuto")
+    url = f"{API}/repos/{REPO}/contents/{path}"
+    r = http.get(url, headers=_gh(), params={"ref": RAMO})
+    r.raise_for_status()
+    dati = json.loads(base64.b64decode(r.json()["content"]))
+    sl = list(dati.get("slide") or [])
+    if azione == "togli":
+        if len(sl) <= 1:
+            raise ValueError("un post deve avere almeno una slide")
+        sl.pop(k)
+    elif azione in ("su", "giu"):
+        j = k - 1 if azione == "su" else k + 1
+        if 0 <= k < len(sl) and 0 <= j < len(sl):
+            sl[k], sl[j] = sl[j], sl[k]
+    elif azione == "aggiungi":
+        imgs = [f for f in (files or []) if f[1]]
+        if not imgs:
+            raise ValueError("nessuna immagine")
+        chat = _deposito()
+        nuove = [su_telegram(chat, nome, dat) for _, nome, dat in imgs]
+        pos = 0 if dopo == -2 else (len(sl) if dopo < 0 or dopo >= len(sl) else dopo + 1)
+        sl[pos:pos] = nuove
+    else:
+        raise ValueError("azione sconosciuta")
+    dati["slide"] = sl
+    dati["modificato_a_mano"] = True
+    http.put(url, headers=_gh(), json={
+        "message": f"Archivio: {path} slide ({azione})", "branch": RAMO, "sha": r.json()["sha"],
+        "content": base64.b64encode(json.dumps(dati, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    schede(forza=True)
+    return dati
+
+
 def _deposito() -> int:
     r = http.get(f"{API}/repos/{REPO}/contents/_config/deposito.json", headers=_gh(), params={"ref": RAMO})
     if r.status_code != 200:
@@ -558,6 +594,18 @@ class H(BaseHTTPRequestHandler):
             try:
                 campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)
                 return self._json({"ok": True, "path": aggiungi(campi, files)})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 400)
+        if u.path == "/api/slide":
+            try:
+                if "multipart" in (self.headers.get("Content-Type") or ""):
+                    campi, files = leggi_form(self.headers.get("Content-Type", ""), corpo)
+                else:
+                    campi, files = json.loads(corpo or b"{}"), []
+                d = modifica_slide(str(campi.get("path", "")), str(campi.get("azione", "")),
+                                   int(campi.get("k") or 0),
+                                   int(campi["dopo"]) if str(campi.get("dopo", "")).strip() not in ("", "None") else -1, files)
+                return self._json({"ok": True, "slide": d.get("slide")})
             except Exception as e:
                 return self._json({"errore": str(e)[:200]}, 400)
         if u.path == "/api/pubblicato":

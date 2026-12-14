@@ -29,12 +29,22 @@ header.top .count{color:var(--muted);font-size:13px}
 .page-btn .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--display);color:#fff}
 .page-btn[aria-pressed="true"]{border-color:var(--fg)}
 .filters{display:flex;gap:6px;margin:14px 0 12px}
-.sez{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.sez{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
 .sez button{border:0;background:transparent;color:var(--muted);font:600 15px var(--display);letter-spacing:1px;text-transform:uppercase;padding:11px 4px;border-radius:11px;cursor:pointer}
 .sez button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .sez b{margin-left:6px;font:700 11px var(--text);vertical-align:2px;color:var(--todo)}
 .sez button[aria-pressed="true"] b{color:var(--bg);opacity:.7}
 [hidden]{display:none!important}
+.ed{display:grid;gap:10px;padding:14px 16px 18px}
+.ed-row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface)}
+.ed-row img{width:64px;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}
+.ed-row b{font:600 14px var(--text)}
+.ed-act{display:flex;gap:6px}
+.ed-act button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:9px;min-width:40px;height:40px;font:600 15px var(--text);cursor:pointer}
+.ed-act button.del{color:#e07a6a;border-color:#e07a6a55}
+.ed-act button.del.sure{background:#e07a6a;color:#fff}
+.ed-act button:disabled{opacity:.35;cursor:default}
+.ed select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 .sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .sub button{text-align:left;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;min-width:0}
 .sub button b{font:600 14px var(--text);display:flex;justify-content:space-between;gap:6px}
@@ -165,6 +175,41 @@ function render(){
   const piu=document.getElementById("piu"); if(piu) piu.onclick=()=>{vecchiTutti=true;render()};
 }
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2200)}
+// Gabriele 14/12: modificare un post dall'archivio: togliere, spostare o aggiungere slide
+function modificaSlide(path){
+  const x=POSTS.find(p=>p._path===path); if(!x) return; const sh=document.getElementById("sheet");
+  let busy=false;
+  const chiama=async(body,multipart)=>{if(busy)return;busy=true;try{
+      const r=await fetch("/api/slide",multipart?{method:"POST",body}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.errore||"errore");x.slide=j.slide;disegna();return true}
+    catch(e){toast("Non riuscito: "+e.message);return false}finally{busy=false}};
+  const disegna=()=>{const n=x.slide.length;
+    sh.innerHTML=`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Modifica slide">
+     <div class="sheet-head"><div class="who"><b>Modifica slide</b><span>${n} slide · le modifiche si salvano subito</span></div><button class="x" id="close" aria-label="Chiudi">✕</button></div>
+     <div class="ed">${x.slide.map((sl,k)=>`<div class="ed-row"><img src="/f/${encodeURIComponent(sl.anteprima||sl.file)}" alt=""><b>Slide ${k+1}</b>
+       <div class="ed-act"><button data-a="su" data-k="${k}" ${k?"":"disabled"} aria-label="Sposta su">↑</button><button data-a="giu" data-k="${k}" ${k<n-1?"":"disabled"} aria-label="Sposta giù">↓</button><button class="del" data-a="togli" data-k="${k}" ${n>1?"":"disabled"} aria-label="Togli">✕</button></div></div>`).join("")}
+       <label class="t" for="ed-dopo" style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:6px">Aggiungi slide</label>
+       <select id="ed-dopo">${x.slide.map((_,k)=>`<option value="${k}" ${k===n-1?"selected":""}>dopo la slide ${k+1}</option>`).join("")}<option value="-2">all'inizio</option></select>
+       <button class="btn" id="ed-add">+ Scegli le immagini da aggiungere</button><input type="file" id="ed-f" accept="image/*" multiple hidden>
+       <button class="btn primary" id="ed-ok">Fatto</button></div></div></div>`;
+    sh.hidden=false;
+    const fine=()=>{openPost(path)};
+    document.getElementById("close").onclick=fine; document.getElementById("ed-ok").onclick=fine;
+    document.getElementById("bg").onclick=e=>{if(e.target.id==="bg")fine()};
+    sh.querySelectorAll(".ed-act button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a,k=+b.dataset.k;
+      if(a==="togli"&&!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Sicuro?";b.style.minWidth="76px";
+        setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="✕";b.style.minWidth=""}},3000);return}
+      b.disabled=true;if(await chiama({path,azione:a,k}))toast(a==="togli"?"Slide tolta":"Slide spostata")});
+    const fi=document.getElementById("ed-f");
+    document.getElementById("ed-add").onclick=()=>fi.click();
+    fi.onchange=async()=>{if(!fi.files.length)return;const fd=new FormData();fd.append("path",path);fd.append("azione","aggiungi");
+      const d=+document.getElementById("ed-dopo").value;fd.append("dopo",String(d===-2?-1:d));
+      if(d===-2)fd.set("dopo","-2");
+      [...fi.files].forEach(f=>fd.append("file",f,f.name));toast("Carico…");
+      if(await chiama(fd,true))toast(fi.files.length>1?"Slide aggiunte":"Slide aggiunta")}};
+  disegna();
+}
+
 function openPost(path){
   const x=POSTS.find(p=>p._path===path); if(!x) return; const pg=P(x.pagina), sh=document.getElementById("sheet");
   sh.innerHTML=`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Post del ${dataIt(x.data)}">
@@ -175,6 +220,7 @@ function openPost(path){
      <button class="btn primary" id="all" disabled>Preparo le immagini…</button>
      <button class="btn" id="cp">${isRec(x)?"Copia nota":x.genere==="storie"?"Copia istruzioni":"Copia descrizione"}</button>
      ${x.canva?`<a class="btn wide" href="/f/${encodeURIComponent(x.canva)}?nome=Canva_${x.job}.pptx">File per Canva</a>`:""}
+     ${isRec(x)?"":`<button class="btn wide" id="mod">Modifica slide (aggiungi, togli, sposta)</button>`}
      <button class="btn pub wide" id="pub" aria-pressed="${!!x.pubblicato}">${isRec(x)?(x.pubblicato?"✓ Usata":"Segna come usata"):(x.pubblicato?"✓ Pubblicato":"Segna come pubblicato")}</button></div>
      <div class="cap-label"><span>${isRec(x)?"Nota":x.genere==="storie"?"Istruzioni (sticker)":"Descrizione"}</span>${x.genere!=="storie"&&ctaTxt(x.cta)?`<span class="cta-pill">${esc(ctaTxt(x.cta))}</span>`:""}</div>
      <div class="caption" id="cap">${esc(x.descrizione)}</div></div></div></div>`;
@@ -215,7 +261,8 @@ function openPost(path){
   car.addEventListener("scroll",()=>{const k=Math.round(car.scrollLeft/car.clientWidth);dots.forEach((d,j)=>d.classList.toggle("on",j===k))});
   car.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();car.scrollBy({left:(e.key==="ArrowRight"?1:-1)*car.clientWidth,behavior:"smooth"})}});
   const close=()=>{sh.hidden=true;sh.innerHTML=""};
-  document.getElementById("close").onclick=close; document.getElementById("bg").onclick=e=>{if(e.target.id==="bg")close()};
+  document.getElementById("close").onclick=close;
+  const mb=document.getElementById("mod"); if(mb) mb.onclick=()=>modificaSlide(path); document.getElementById("bg").onclick=e=>{if(e.target.id==="bg")close()};
   document.getElementById("cp").onclick=()=>{navigator.clipboard.writeText(x.descrizione).then(()=>toast("Copiato")).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("cap"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Testo selezionato: copialo")})};
   document.getElementById("pub").onclick=async e=>{const b=e.currentTarget,nuovo=!x.pubblicato;b.disabled=true;
     try{const r=await fetch("/api/pubblicato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x._path,pubblicato:nuovo})});
