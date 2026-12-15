@@ -776,6 +776,38 @@ def da_libreria(post: dict, jdir: Path, books: list[Path], text: str) -> tuple[P
     return out, info
 
 
+def da_scena(post: dict, jdir: Path, text: str) -> tuple[Path, dict] | None:
+    """CTA "segui la pagina": una scena con lo scheletro (sfondi delle frasi), testo nel nero in alto. Costo zero."""
+    from . import frasi
+    scene = frasi.sfondi_libreria()
+    if not scene:
+        return None
+    src = scene[_turno("scena_segui", len(scene))]
+    img = Image.open(src).convert("RGB")
+    W, H = 1080, 1350
+    img = img.resize((W, round(img.height * W / img.width)), Image.LANCZOS)
+    if img.height >= H:
+        img = img.crop((0, img.height - H, W, img.height))       # ancorata in basso: lo scheletro resta intero
+    else:
+        img = img.resize((W, H), Image.LANCZOS)
+    from .pipeline import _colori_cta
+    _sf, col_testo, accento = _colori_cta(post)
+    lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    if lum(tuple(int(col_testo.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))) < 128:
+        col_testo = "#F4EAD2"
+    fin = _testo_sul_nero(img, text, _post_font(post), accento, col_testo)
+    if fin is None:
+        return None
+    out = jdir / "cta_illustrata.jpg"
+    fin.save(out, "JPEG", quality=95, subsampling=0)
+    img.save(jdir / "sfondo_cta_illustrata.jpg", "JPEG", quality=95)
+    log.info("CTA segui su scena: %s", src.name)
+    info = {"numero": 0, "testo": text.replace("[[", "").replace("]]", ""), "testo_originale": "",
+            "watermark_originale": "", "e_cta": True, "da_modificare": False, "_via": "cta-scena",
+            "_canva": {"tipo": "immagine"}}
+    return out, info
+
+
 def make(post: dict, originals: list[bytes], jdir: Path, intero: bool = False) -> tuple[Path, dict] | None:
     """`intero` (Gabriele 14/12): CTA approvata da mettere con lo scheletro parola per parola, mai accorciata."""
     cta = post.get("cta") or {}
@@ -788,12 +820,11 @@ def make(post: dict, originals: list[bytes], jdir: Path, intero: bool = False) -
     # 14/12, Gabriele: prima le immagini pronte (scheletro con il libro), a rotazione e a costo zero
     if text:
         from . import pagine
-        libri = books
-        if not libri and cta.get("tipo") != "manuale":
-            ids = SEGUI_LIBRI.get(pagine.corrente()) or []
-            libri = [_copertina(ids[_turno("segui", len(ids))])] if ids else []
-            libri = [b for b in libri if b.exists()]
-        pronta = da_libreria(post, jdir, libri, text) if libri else None
+        # Gabriele 15/12: dove NON vendiamo il manuale (segui la pagina) niente scheletro col libro: si usa una
+        # delle sue scene con lo scheletro (gli sfondi delle frasi), a rotazione
+        libri = books if cta.get("tipo") == "manuale" else []
+        pronta = da_libreria(post, jdir, libri, text) if libri else (
+            da_scena(post, jdir, text) if cta.get("tipo") != "manuale" else None)
         if pronta:
             return pronta
     if intero and text and (config.GEMINI_API_KEY or config.OPENAI_API_KEY):
