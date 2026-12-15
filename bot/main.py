@@ -1380,9 +1380,10 @@ def _coda_ig_scrivi(coda: list) -> None:
     _coda_ig_file().write_text(json.dumps(coda, ensure_ascii=False), encoding="utf-8")
 
 
-def _coda_ig_aggiungi(chat_id: int, user_id: int, msg_id: int, url: str, in_testa: bool = False) -> int:
+def _coda_ig_aggiungi(chat_id: int, user_id: int, msg_id: int, url: str, in_testa: bool = False,
+                      tentativi: int = 0) -> int:
     coda = [c for c in _coda_ig_leggi() if _chiave_link(c["url"]) != _chiave_link(url)]
-    voce = {"chat_id": chat_id, "user_id": user_id, "msg_id": msg_id, "url": url}
+    voce = {"chat_id": chat_id, "user_id": user_id, "msg_id": msg_id, "url": url, "tentativi": tentativi}
     coda = [voce] + coda if in_testa else coda + [voce]
     _coda_ig_scrivi(coda)
     return len(coda)
@@ -1397,22 +1398,43 @@ async def _svuota_coda_instagram(context: ContextTypes.DEFAULT_TYPE):
         return
     _coda_ig_in_corso = True
     fatti = 0
+    # 15/12: un post sempre chiuso (es. limite d'età, "This content is not available (MA)") restava primo in coda e
+    # bloccava tutti gli altri, riprovato ogni 30 minuti per sempre. Ora a ogni giro si prova OGNI link una volta;
+    # quelli ancora bloccati tornano in coda col conteggio, e dopo 6 tentativi (3 ore) si tolgono con un avviso.
     try:
-        while True:
-            coda = _coda_ig_leggi()
-            if not coda or _tetto_quasi_finito():
+        giro = _coda_ig_leggi()
+        _coda_ig_scrivi([])
+        ancora = []
+        for i, c in enumerate(giro):
+            if _tetto_quasi_finito():
+                ancora += giro[i:]
                 break
-            c = coda[0]
-            _coda_ig_scrivi(coda[1:])
             pagine.imposta(pagine.di_chat(c["chat_id"]))
             try:
                 esito = await _elabora_link(context.bot, c["chat_id"], c["user_id"], c["msg_id"], c["url"], da_coda=True)
             except Exception:
                 log.exception("Coda Instagram: link non fatto %s", c["url"])
                 esito = None
-            if esito == "bloccato":          # Instagram blocca ancora: il link torna primo e si riprova più tardi
-                break
+            if esito == "bloccato":
+                # _elabora_link l'ha rimesso in coda in testa: lo tolgo e lo gestisco qui col conteggio
+                _coda_ig_scrivi([x for x in _coda_ig_leggi() if _chiave_link(x["url"]) != _chiave_link(c["url"])])
+                t = int(c.get("tentativi") or 0) + 1
+                if t >= 6:
+                    log.warning("Coda Instagram: tolto dopo %d tentativi %s", t, c["url"])
+                    try:
+                        await context.bot.send_message(
+                            c["chat_id"], "Questo post Instagram non si lascia leggere neanche con l'accesso (di solito "
+                            "è un post con limite d'età o segnato come sensibile), quindi l'ho tolto dalla coda:\n"
+                            f"{c['url']}\n\nSe ti serve, scarica le slide e mandamele come foto: lo rifaccio da quelle.")
+                    except Exception:
+                        log.exception("Avviso coda Instagram non mandato")
+                else:
+                    ancora.append({**c, "tentativi": t})
+                continue
             fatti += 1
+        _coda_ig_scrivi(_coda_ig_leggi() + [c for c in ancora
+                                            if all(_chiave_link(c["url"]) != _chiave_link(x["url"])
+                                                   for x in _coda_ig_leggi())])
         if fatti:
             log.info("Coda Instagram: %d link fatti, %d ancora in attesa", fatti, len(_coda_ig_leggi()))
     finally:
