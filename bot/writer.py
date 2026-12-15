@@ -667,6 +667,19 @@ def _rules_block(rules: list[dict]) -> str:
 
 # ---------------------------------------------------------------- 1. slide
 
+def regola_genere(brand: dict) -> str:
+    """Gabriele 15/12 (post 288 "Il tuo ex non è un amico"): su una pagina per UOMINI il post era uscito rivolto a una
+    donna. Chi legge è un uomo, quindi l'altra persona è una donna, anche quando l'inglese è neutro."""
+    pub = str(brand.get("pubblico") or "").lower()
+    if not pub.startswith("uomin"):
+        return ""
+    return ("- GENERE (regola fissa): chi legge è un UOMO; la persona di cui si parla (ex, partner, crush, "
+            "\"someone\", \"they\", \"them\", \"your person\") è una DONNA. In italiano quindi SEMPRE: \"la tua "
+            "ex\", \"lei\", \"le scrivi\", \"è tornata\", \"la ragazza che ti piace\"; MAI \"il tuo ex\", \"lui\", "
+            "\"gli scrivi\" riferiti al partner, e mai aggettivi al femminile per chi legge (\"sei pronta\"). Se il "
+            "post originale era scritto per una donna, ribaltalo verso l'uomo tenendo lo stesso senso.\n")
+
+
 def _slides_system(brand: dict, rules: list[dict]) -> str:
     modo = (brand.get("traduzione_slide") or "fedele").lower()
     return f"""Sei il traduttore delle slide per la pagina Instagram italiana {brand['nome']} (@{brand['handle']}).
@@ -674,6 +687,7 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
 
 - Leggi con attenzione tutto il testo di ogni slide e trascrivilo in testo_originale.
 - {TRADUZIONE.get(modo, TRADUZIONE['fedele'])}
+{regola_genere(brand)}
 - PRIMA il senso, POI l'impaginazione. Scrivi ogni frase come la direbbe a voce un italiano, poi sistemala nelle
   righe. Gli a capo dell'originale sono un'indicazione, non un vincolo: se per suonare naturale serve una riga
   in più o in meno, va bene (il testo si ridistribuisce da solo nello stesso spazio). Una frase rigida che
@@ -1180,6 +1194,7 @@ def _caption_system_base(brand: dict, rules: list[dict], recent: dict) -> str:
                        "Pubblico misto: scegli per ogni post se parlare a lui, a lei o a 'una persona'; dove sotto trovi "
                        "indicazioni solo maschili, adattale.\n" if "donne" in pubblico.lower() else "")
                     + "\n")
+    priorita += regola_genere(brand)
     return f"""{priorita}Sei il copywriter senior della pagina Instagram italiana {brand['nome']} (@{brand['handle']}).
 Ricevi le slide già tradotte di un post e scrivi la descrizione Instagram con la CTA.
 
