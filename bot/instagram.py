@@ -5,6 +5,7 @@ import os
 
 import logging
 import re
+import urllib.parse
 from dataclasses import dataclass, field
 
 import httpx
@@ -50,8 +51,54 @@ class SourcePost:
         return self.kind.lower() == "video"
 
 
+SHARE_RE = re.compile(r"https?://(?:www\.|m\.)?instagram\.com/share/(?:(?:p|reel|reels)/)?([A-Za-z0-9_-]+)/?",
+                      re.IGNORECASE)
+
+
+def _risolvi_share(url: str) -> str | None:
+    """16/12: i link "Condividi" nuovi (instagram.com/share/XXXX) non contengono il codice del post: Instagram
+    reindirizza a /p/CODICE/ o /reel/CODICE/. Si segue il reindirizzamento (senza scaricare la pagina)."""
+    import urllib.request
+    import urllib.error
+
+    class _Stop(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    op = urllib.request.build_opener(_Stop)
+    cur = url
+    for _ in range(4):
+        req = urllib.request.Request(cur, method="GET", headers={
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
+                          "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"})
+        try:
+            r = op.open(req, timeout=10)
+            body = r.read(200_000).decode("utf-8", "ignore")
+            m = POST_RE.search(body) or re.search(r'instagram\.com\\?/(p|reel|tv)\\?/([A-Za-z0-9_-]+)', body)
+            if m:
+                return f"https://www.instagram.com/{m.group(1)}/{m.group(2)}/"
+            return None
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location") if e.code in (301, 302, 303, 307, 308) else None
+            if not loc:
+                return None
+            cur = urllib.parse.urljoin(cur, loc)
+            if POST_RE.search(cur):
+                return cur
+        except Exception:
+            log.exception("Link di condivisione non risolto: %s", url)
+            return None
+    return None
+
+
 def find_post_url(text: str) -> str | None:
     m = POST_RE.search(text or "")
+    if not m:
+        sh = SHARE_RE.search(text or "")
+        if sh:
+            vero = _risolvi_share(sh.group(0))
+            log.info("Link di condivisione %s -> %s", sh.group(0), vero)
+            m = POST_RE.search(vero or "")
     if not m:
         return None
     kind = "reel" if m.group(1).lower() in ("reel", "reels") else m.group(1).lower()
