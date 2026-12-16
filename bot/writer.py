@@ -688,6 +688,12 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
 - Leggi con attenzione tutto il testo di ogni slide e trascrivilo in testo_originale.
 - {TRADUZIONE.get(modo, TRADUZIONE['fedele'])}
 {regola_genere(brand)}
+- ITALIANO VERO, MAI CALCHI (Gabriele 16/12: "6 trucchi di tocco che la fonderanno" non ha senso in italiano).
+  Ogni frase deve essere una frase che un ragazzo italiano direbbe o leggerebbe su Instagram. Le espressioni
+  inglesi si rendono col loro equivalente italiano, non parola per parola: "touching hacks that will melt her" ->
+  "modi di toccarla che la eccitano"; "she'll melt" -> "si scioglie"; "game changer" -> "cambia tutto"; "red flag"
+  -> "campanello d'allarme". Se una parola italiana suona strana o inventata ("fonderanno", "tocco hack"), cambiala.
+  Punteggiatura: mai doppia (".!", "!.", "?.").
 - PRIMA il senso, POI l'impaginazione. Scrivi ogni frase come la direbbe a voce un italiano, poi sistemala nelle
   righe. Gli a capo dell'originale sono un'indicazione, non un vincolo: se per suonare naturale serve una riga
   in più o in meno, va bene (il testo si ridistribuisce da solo nello stesso spazio). Una frase rigida che
@@ -794,10 +800,9 @@ def cta_che_vende() -> str:
     cambia solo l'aggancio: "quelle che ti avevo mandato funzionavano bene, poi hai iniziato a cambiarle. Male." """
     if any((v or {}).get("modelli") for v in load_cta_models().values() if isinstance(v, dict)):
         return ("SLIDE CTA FINALE CON IL MANUALE: parti SEMPRE da uno dei MODELLI CTA SCRITTI DA GABRIELE per quel "
-                "manuale, il più vicino al post, e copialo IDENTICO (presentazione del manuale, leva, chiusura con la "
-                "parola da commentare o il link). Cambia SOLO l'aggancio iniziale, 1-2 frasi che prendono il dolore "
-                "preciso di questo post e lo portano dentro il modello. Non accorciarlo, non 'migliorarlo', non "
-                "riformularlo: quelle CTA funzionano così come sono.")
+                "manuale, il più vicino al post, e copialo IDENTICO dalla prima all'ultima parola, compresa la prima "
+                "riga. Non cambiare l'aggancio, non accorciarlo, non 'migliorarlo', non riformularlo, non "
+                "adattarlo al post (Gabriele 16/12: le CTA sono già pronte, non si adatta niente).")
     from . import pagine
     brand = load_brand()
     slug = pagine.corrente()
@@ -1598,14 +1603,8 @@ def pick_cta_slide_text(proposed: str, cta: dict) -> str:
         if not dice(p):
             con_titolo = [t for _, t in scored if dice(norm(t))]
             return con_titolo[0] if con_titolo else scored[0][1]
-    if p and scored[0][0] >= 0.35:
-        return proposed                  # è una delle nostre, con l'aggancio riscritto per questo post
-    # stessa chiusura (es. stessa parola da commentare tra virgolette): è comunque la nostra CTA adattata
-    import re as _re
-    for t in pool:
-        keys = _re.findall(r'["“”«»]([^"“”«»]{2,30})["“”«»]', t["testo"])
-        if keys and all(k.lower() in p for k in keys):
-            return proposed
+    # Gabriele 16/12: "abbiamo già le call to action pronte, non dobbiamo adattare niente", su tutte le pagine.
+    # Si usa SEMPRE una delle nostre CTA parola per parola (la più vicina a quella proposta), mai una riscritta.
     return scored[0][1] if p else pool[0]["testo"]
 
 
@@ -1627,9 +1626,20 @@ def align_description_cta(desc: str, slide_text: str) -> str:
     return desc.rstrip() + "\n\n" + line
 
 
+_PUNT_DOPPIA = re.compile(r"\.\s*([!?])|([!?])\s*\.(?!\.)")
+
+
+def pulisci_punteggiatura(t: str) -> str:
+    """".!" -> "!", "!." -> "!", "?." -> "?" (non tocca i puntini di sospensione)."""
+    return _PUNT_DOPPIA.sub(lambda m: m.group(1) or m.group(2), t or "")
+
+
 def create_post(caption: str, owner: str, images: list[bytes], brand: dict,
                 rules: list[dict], recent: dict) -> dict:
     slides_out = translate_slides(caption, owner, images, brand, rules)
+    for _s in slides_out.get("slides") or []:
+        if _s.get("testo"):
+            _s["testo"] = pulisci_punteggiatura(_s["testo"])
     cap = write_caption(slides_out, caption, brand, rules, recent)
     if not brand.get("manuali") and isinstance(cap.get("cta"), dict):   # pagina senza manuali: sempre "segui"
         cap["cta"] = {**cap["cta"], "tipo": "segui", "manuale": ""}
