@@ -1139,6 +1139,32 @@ def _fill_like_background(sub: np.ndarray, m: np.ndarray, ink: np.ndarray, bg: t
     sub[:] = np.round(out).astype(sub.dtype)
 
 
+def _testo_oltre(img: Image.Image, box, bg: tuple, colore, exclude: list | None = None) -> bool:
+    """True se appena fuori dal riquadro (sopra, sotto, ai lati) ci sono ancora lettere del colore del testo,
+    ben staccate dallo sfondo: vuol dire che il testo originale continua dove la pulizia locale non arriva."""
+    h = str(colore or "").lstrip("#")
+    if len(h) != 6:
+        return False
+    tc = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.int16)
+    W, H = img.size
+    x0, y0, x1, y1 = [int(v) for v in box]
+    bh, bw = max(1, y1 - y0), max(1, x1 - x0)
+    fasce = [(x0, max(0, y0 - int(bh * 0.35)), x1, y0), (x0, y1, x1, min(H, y1 + int(bh * 0.35))),
+             (max(0, x0 - int(bw * 0.12)), y0, x0, y1), (x1, y0, min(W, x1 + int(bw * 0.12)), y1)]
+    a_all = np.asarray(img.convert("RGB")).astype(np.int16)
+    for fx0, fy0, fx1, fy1 in fasce:
+        if fx1 - fx0 < 8 or fy1 - fy0 < 8:
+            continue
+        a = a_all[fy0:fy1, fx0:fx1]
+        m = (np.abs(a - tc).max(axis=2) < 45) & (np.abs(a - np.array(bg)).max(axis=2) > 90)
+        for ex in exclude or []:
+            m[max(0, ex[1] - fy0):max(0, ex[3] - fy0), max(0, ex[0] - fx0):max(0, ex[2] - fx0)] = False
+        righe = (m.mean(axis=1) > 0.06).sum()
+        if m.mean() > 0.02 and righe >= 4:
+            return True
+    return False
+
+
 def expand_to_ink(img: Image.Image, box: tuple[int, int, int, int], bg: tuple,
                   exclude: list | None = None) -> tuple[int, int, int, int]:
     """Le misure di Claude a volte tagliano una riga o la fine di una parola (es. "about." sotto il blocco):
@@ -1581,6 +1607,11 @@ def try_local_clean(original: Image.Image, blocks: list[dict]):
             return None
         others_now = [b for j, b in enumerate(all_boxes) if j != i]
         all_boxes[i] = expand_to_ink(img, found[0], found[1], others_now)
+        if _testo_oltre(img, all_boxes[i], found[1], blocks[i].get("colore"), others_now):
+            # 16/12 (cover "6 TOUCHING HACKS": metà titolo restava sulla foto): il testo esce dal riquadro su una
+            # zona non uniforme, dove il codice non può cancellarlo bene -> pulizia con l'immagine (AI)
+            log.info("Pulizia col codice scartata: il testo originale continua sulla foto fuori dal riquadro")
+            return None
         bgs.append(found[1])
     boxes = []
     for i, (box, bg) in enumerate(zip(all_boxes, bgs)):
