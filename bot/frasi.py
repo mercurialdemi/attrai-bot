@@ -470,7 +470,7 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
     suo sfondo con lo scheletro. Formato post 4:5: la copertina deve leggersi tutta anche nell'anteprima del profilo
     (griglia 3:4 al centro), quindi il cartiglio sta dentro la zona sicura e il testo è grande."""
     import numpy as np
-    WS, HS = 1080, 1350
+    WS, HS = 1080, 1440   # 16/12: 3:4, il formato che Instagram usa ora per i post (non taglia più ai lati)
     testo, firma = prepara_citazione(testo)
     size = 64
     while size > 44 and _misura_cartiglio(testo, WS, size, firma) > HS * 0.40:
