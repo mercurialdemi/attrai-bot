@@ -708,7 +708,10 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
   (segui @..., link in bio, nome della pagina), sostituiscilo con il nostro equivalente per {brand['nome']}.
   Ma UNA SOLA CTA PER POST (Gabriele 29/11): la CTA è solo l'ultima slide, che aggiungiamo noi. Un invito a
   metà carosello o in fondo a una slide di contenuto (segui, salva, condividi, link in bio, commenta) si TOGLIE
-  invece di tradurlo; una slide che è solo una CTA va segnata e_cta.
+  invece di tradurlo; una slide che è solo una CTA va segnata e_cta. Lo stesso per la pubblicità del PRODOTTO
+  della pagina di origine dentro le slide ("The complete male frame -> in my book, link in bio", "full guide in my
+  ebook", "my course"): quel libro non è nostro e non esiste per noi, quindi quella riga si TOGLIE (testo vuoto
+  nel suo blocco), mai tradotta (Gabriele 16/12: "il nostro libro non si chiama il frame completo").
 - Niente asterischi (salvo la censura), niente trattini lunghi, niente emoji nel testo delle slide.
 - Niente volgarità gratuite o parole che suonano basse ('cesso', 'sfigato', 'sbruffone' come insulto facile):
   usa parole forti ma pulite ('uno qualunque', 'il primo che passa', 'uno che si vende meglio di te').
@@ -1629,6 +1632,27 @@ def align_description_cta(desc: str, slide_text: str) -> str:
 _PUNT_DOPPIA = re.compile(r"\.\s*([!?])|([!?])\s*\.(?!\.)")
 
 
+_PROMO_ORIGINE = re.compile(
+    r"(link\s+(in|nella)\s+bio|nel\s+mio\s+(libro|ebook|e-book|corso|manuale|programma)|nella\s+mia\s+guida|"
+    r"\bmy\s+(book|ebook|course|guide)\b|link\s+in\s+bio|in\s+bio\b)", re.IGNORECASE)
+
+
+def togli_promo_origine(slides: list[dict]) -> None:
+    """Le righe che pubblicizzano il prodotto della pagina di origine dentro le slide di contenuto (non la CTA
+    finale) si tolgono dal testo e dai blocchi (il blocco resta vuoto: il testo originale viene cancellato)."""
+    for s_ in slides:
+        if s_.get("e_cta"):
+            continue
+        t = s_.get("testo") or ""
+        righe = [r for r in t.split("\n") if not _PROMO_ORIGINE.search(r)]
+        if len(righe) != len(t.split("\n")) and any(r.strip() for r in righe):
+            log.info("Slide %s: tolta la pubblicità della pagina di origine", s_.get("numero"))
+            s_["testo"] = "\n".join(righe).strip()
+        for b in s_.get("blocchi") or []:
+            if _PROMO_ORIGINE.search(b.get("testo") or "") and len((b.get("testo") or "").split()) <= 18:
+                b["testo"] = ""
+
+
 def pulisci_punteggiatura(t: str) -> str:
     """".!" -> "!", "!." -> "!", "?." -> "?" (non tocca i puntini di sospensione)."""
     return _PUNT_DOPPIA.sub(lambda m: m.group(1) or m.group(2), t or "")
@@ -1640,6 +1664,7 @@ def create_post(caption: str, owner: str, images: list[bytes], brand: dict,
     for _s in slides_out.get("slides") or []:
         if _s.get("testo"):
             _s["testo"] = pulisci_punteggiatura(_s["testo"])
+    togli_promo_origine(slides_out.get("slides") or [])
     cap = write_caption(slides_out, caption, brand, rules, recent)
     if not brand.get("manuali") and isinstance(cap.get("cta"), dict):   # pagina senza manuali: sempre "segui"
         cap["cta"] = {**cap["cta"], "tipo": "segui", "manuale": ""}
