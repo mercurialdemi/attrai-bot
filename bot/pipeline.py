@@ -601,6 +601,51 @@ def _rifai_cta_una(post: dict, jdir: Path, ref_path: Path):
     return styled
 
 
+def _cta_pronte(post: dict, jdir: Path):
+    """Gabriele 16/12 ("CTA definitive"): per i manuali che hanno le CTA già fatte in immagine (1 o 2 slide), il bot
+    usa quelle, a rotazione e senza ripetere finché non sono uscite tutte. Niente testo generato, niente grafica
+    rifatta: sono definitive. File: assets/cta_pronte/<pagina>/<manuale>/NN_1.jpg (+ NN_2.jpg se sono due slide)."""
+    import json
+    import shutil
+    from . import pagine
+    cta = post.get("cta") or {}
+    if cta.get("tipo") != "manuale" or not cta.get("manuale"):
+        return None
+    d = config.ROOT / "assets" / "cta_pronte" / pagine.corrente() / str(cta["manuale"])
+    if not d.exists():
+        return None
+    gruppi = sorted({f.name.split("_")[0] for f in d.glob("*_1.jpg")})
+    if not gruppi:
+        return None
+    st_f = pagine._base_data() / "cta_pronte_usate.json"
+    try:
+        st = json.loads(st_f.read_text())
+    except Exception:
+        st = {}
+    chiave = str(cta["manuale"])
+    usati = [g for g in st.get(chiave, []) if g in gruppi]
+    liberi = [g for g in gruppi if g not in usati] or gruppi
+    if len(liberi) == len(gruppi):
+        usati = []
+    import random
+    g = random.choice(liberi)
+    st[chiave] = usati + [g]
+    try:
+        st_f.write_text(json.dumps(st))
+    except OSError:
+        pass
+    out = []
+    for f in sorted(d.glob(f"{g}_*.jpg")):
+        t = jdir / f"cta_pronta_{f.name}"
+        shutil.copyfile(f, t)
+        out.append((t, {"numero": 0, "testo": f"(CTA pronta {chiave} {g})", "testo_originale": "",
+                        "watermark_originale": "", "e_cta": True, "da_modificare": False, "_via": "cta-pronta",
+                        "_canva": {"tipo": "immagine"}}))
+    import logging
+    logging.getLogger(__name__).info("CTA pronta: %s/%s gruppo %s (%d slide)", pagine.corrente(), chiave, g, len(out))
+    return (out[0], out[1] if len(out) > 1 else None) if out else None
+
+
 def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path):
     """In fondo al carosello va sempre la nostra slide CTA: sostituisce la CTA della pagina di origine
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""
@@ -650,7 +695,7 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
         parti = parti_cta(post.get("_testo_cta_finale") or "")
         plain = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
         extra = None
-        scheletro = _cta_con_scheletro(post, parti, jdir, paths)
+        scheletro = _cta_pronte(post, jdir) or _cta_con_scheletro(post, parti, jdir, paths)
         if scheletro:
             styled, extra = scheletro
         try:
