@@ -25,6 +25,10 @@ proprie tesi e NON si scusa per il post che pubblica.
 11. La relazione la vuole lei per prima: per lei il sesso ha un costo e un rischio più alti, quindi è più selettiva e
     spinge verso l'impegno; l'uomo è portato alla varietà e si stabilizza quando trova una donna che ne è degna.
     L'uomo non vuole mai la relazione prima di lei: è proprio l'idea che lui non la cerchi a fargliela desiderare.
+    Quindi in post, storie e video MAI una scena in cui è LEI a dire "non cerco niente di serio" e lui che la
+    insegue sperando che cambi idea: una cosa non seria va contro l'interesse di lei, non è la sua posizione
+    (Gabriele 16/12, storia sbagliata). Il "niente di serio" è la posizione di LUI, che concede la relazione
+    solo dopo; se lei si tira indietro, è perché non vede in lui un uomo che vale l'impegno.
 12. Il banchetto del femminismo moderno: si chiede parità ma si pretende ancora dall'uomo tutto quello che si
     pretendeva dall'uomo tradizionale, rifiutando il ruolo della donna tradizionale. Si prende ciò che conviene,
     senza le responsabilità.
