@@ -208,6 +208,11 @@ def _run_login_actor(targets: list[str], limit: int = 30, newer_than: str | None
         "dataDetailLevel": "detailedData",
         "latestCommentsLimit": 0,
         "cookies": _cookie_header(),
+        # 16/12, Gabriele: la sessione è italiana, quindi si legge da connessioni italiane. Prima l'attore usava il
+        # suo predefinito (Stati Uniti) e Instagram, vedendo il suo account saltare in America a ogni tentativo,
+        # rifiutava i post con limite d'età o sensibili.
+        "proxyConfiguration": {"useApifyProxy": True, "apifyProxyGroups": ["RESIDENTIAL"],
+                               "apifyProxyCountry": config.PROXY_PAESE},
     }
     if newer_than:
         run_input["onlyPostsNewerThan"] = newer_than
