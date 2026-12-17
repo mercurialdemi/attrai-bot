@@ -607,7 +607,29 @@ def _rifai_cta_una(post: dict, jdir: Path, ref_path: Path):
     return styled
 
 
-def _cta_pronte(post: dict, jdir: Path):
+def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
+    """Gabriele 17/12 ("la CTA occupa troppo spazio"): alcune CTA pronte sono 9:16 o 4:5 mentre il carosello è 3:4.
+    Si porta la CTA alle stesse misure delle altre slide del post, senza tagliare niente: l'immagine intera al
+    centro e lo spazio che resta riempito con la stessa immagine sfocata e scurita."""
+    import shutil
+    from PIL import Image, ImageFilter
+    im = Image.open(src).convert("RGB")
+    if not rif or abs(im.width / im.height - rif[0] / rif[1]) < 0.02:
+        shutil.copyfile(src, dst)
+        return
+    W, H = rif
+    s = max(W / im.width, H / im.height)
+    fondo = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    fondo = fondo.crop(((fondo.width - W) // 2, (fondo.height - H) // 2, (fondo.width - W) // 2 + W,
+                        (fondo.height - H) // 2 + H)).filter(ImageFilter.GaussianBlur(28))
+    fondo = Image.blend(fondo, Image.new("RGB", (W, H), (0, 0, 0)), 0.45)
+    k = min(W / im.width, H / im.height)
+    fg = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    fondo.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
+    fondo.save(dst, "JPEG", quality=93)
+
+
+def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
     """Gabriele 16/12 ("CTA definitive"): per i manuali che hanno le CTA già fatte in immagine (1 o 2 slide), il bot
     usa quelle, a rotazione e senza ripetere finché non sono uscite tutte. Niente testo generato, niente grafica
     rifatta: sono definitive. File: assets/cta_pronte/<pagina>/<manuale>/NN_1.jpg (+ NN_2.jpg se sono due slide)."""
@@ -654,7 +676,7 @@ def _cta_pronte(post: dict, jdir: Path):
     out = []
     for f in sorted(d.glob(f"{g}_*.jpg")):
         t = jdir / f"cta_pronta_{f.name}"
-        shutil.copyfile(f, t)
+        _adatta_formato(f, t, rif)
         out.append((t, {"numero": 0, "testo": f"(CTA pronta {chiave} {g})", "testo_originale": "",
                         "watermark_originale": "", "e_cta": True, "da_modificare": False, "_via": "cta-pronta",
                         "_canva": {"tipo": "immagine"}}))
@@ -712,7 +734,14 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
         parti = parti_cta(post.get("_testo_cta_finale") or "")
         plain = any(sl.get("_via") == "testo-su-sfondo-uniforme" for sl in post.get("slides", []))
         extra = None
-        scheletro = _cta_pronte(post, jdir) or _cta_con_scheletro(post, parti, jdir, paths)
+        rif = None
+        try:
+            from PIL import Image as _I
+            with _I.open(paths[0]) as _p:
+                rif = _p.size
+        except Exception:
+            pass
+        scheletro = _cta_pronte(post, jdir, rif) or _cta_con_scheletro(post, parti, jdir, paths)
         if scheletro:
             styled, extra = scheletro
         try:
