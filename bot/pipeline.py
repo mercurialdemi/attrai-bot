@@ -81,7 +81,8 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
     async def progress(n, tot):
         await status(f"Preparo le slide: {n} di {tot} fatte…")
     paths, failed = await images.render_all(post, originals, brand, jdir, progress=progress)
-    paths, failed = apply_cta_slide(post, paths, failed, jdir)
+    if len(originals) > 1:      # post singolo: mai una CTA in più (Gabriele 17/12)
+        paths, failed = apply_cta_slide(post, paths, failed, jdir)
     post["_fallite"] = failed
     return post, paths, failed
 

@@ -704,6 +704,10 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
   quella letterale: "I ran into my ex tonight." -> "Stasera ho visto il mio ex."; "You moved on that fast?" ->
   "Hai già voltato pagina?"; "I just stopped begging" -> "Ho solo smesso di elemosinare".
 - Stesso numero di slide e stesso ordine.
+- MAI AGGIUNGERE FRASI (Gabriele 17/12: una frase di 10 parole era diventata un testo di 60). Il testo di una
+  slide è SOLO quello scritto sulla slide: niente frasi prese dalla descrizione del post, niente spiegazioni,
+  niente seconde e terze frasi "di rinforzo". Una frase secca resta una frase secca. Conta le parole: l'italiano
+  ha al massimo le parole dell'originale più un quinto (10 parole -> massimo 12-13).
 - Unica eccezione alla fedeltà: se una slide contiene una CTA o un riferimento alla pagina di origine
   (segui @..., link in bio, nome della pagina), sostituiscilo con il nostro equivalente per {brand['nome']}.
   Ma UNA SOLA CTA PER POST (Gabriele 29/11): la CTA è solo l'ultima slide, che aggiungiamo noi. Un invito a
@@ -876,6 +880,10 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
     except Exception as e:
         log.warning("Rilettura delle slide non riuscita, tengo la prima versione: %s", e)
     out["slides"] = out.get("slides", [])[:len(images)]
+    try:
+        riporta_lunghezza(out["slides"], brand)
+    except Exception as e:
+        log.warning("Controllo lunghezza slide non riuscito: %s", e)
     ours = {brand["handle"].lower(), brand["nome"].lower().replace(" ", "")}
     own_post = (owner or "").lower() in ours
     for s in out["slides"]:
@@ -890,6 +898,71 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
             s["da_modificare"] = False         # post della nostra pagina: le slide restano com'erano
         s.setdefault("da_modificare", True)
     return out
+
+
+def _parole(t: str) -> int:
+    return len(re.findall(r"\w+", (t or "").replace("[[", "").replace("]]", "").replace("{{", "").replace("}}", "")))
+
+
+def slide_gonfiate(slides: list[dict]) -> list[int]:
+    """Indici delle slide il cui italiano è molto più lungo dell'originale (frasi aggiunte)."""
+    out = []
+    for i, sl in enumerate(slides):
+        orig = _parole(sl.get("testo_originale", ""))
+        if not orig or sl.get("e_cta"):
+            continue
+        testi = [b.get("testo", "") for b in sl.get("blocchi") or []] or [sl.get("testo", "")]
+        it = sum(_parole(t) for t in testi)
+        if it > orig * 1.3 + 3:
+            out.append(i)
+    return out
+
+
+ACCORCIA_TOOL = {
+    "name": "slide_riportata",
+    "description": "La traduzione italiana riportata alla lunghezza dell'originale.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "blocchi": {"type": "array", "items": {"type": "string"},
+                        "description": "Il testo italiano di ogni blocco, stesso numero e ordine dei blocchi ricevuti, "
+                                       "con gli stessi [[ ]] e {{ }} sulle parole che hanno lo stesso ruolo."},
+        },
+        "required": ["blocchi"],
+    },
+}
+
+
+def riporta_lunghezza(slides: list[dict], brand: dict) -> None:
+    """Gabriele 17/12: 'se il testo ha 10 parole tu non me lo mandi di 50'. Ogni slide gonfiata viene ritradotta
+    tenendo SOLO quello che c'è scritto sull'originale, con al massimo un quinto di parole in più."""
+    for i in slide_gonfiate(slides):
+        sl = slides[i]
+        orig = (sl.get("testo_originale") or "").strip()
+        blocchi = sl.get("blocchi") or []
+        testi = [b.get("testo", "") for b in blocchi] or [sl.get("testo", "")]
+        limite = int(_parole(orig) * 1.2) + 2
+        log.info("Slide %d gonfiata (%d parole su %d originali): la riporto alla lunghezza giusta",
+                 i + 1, sum(_parole(t) for t in testi), _parole(orig))
+        system = ("Sei il traduttore di " + brand["nome"] + ". Ti do il testo ORIGINALE di una slide e una traduzione "
+                  "italiana sbagliata perché ha aggiunto frasi che sull'originale non ci sono. Riscrivi la traduzione "
+                  "dicendo SOLO quello che dice l'originale, in italiano parlato e naturale, tono maschile, crudo e "
+                  f"diretto. Al massimo {limite} parole in tutto. Niente frasi aggiunte, niente spiegazioni. "
+                  f"Restituisci {len(testi)} blocchi, uno per ogni blocco ricevuto, nello stesso ordine "
+                  "(un titoletto come 'Man to man:' resta un titoletto corto). Un blocco che contiene solo frasi "
+                  "aggiunte, che sull'originale non ci sono, va restituito vuoto: \"\".")
+        content = [{"type": "text", "text": "ORIGINALE:\n<<<\n" + orig + "\n>>>\n\nTRADUZIONE DA RIPORTARE ALLA "
+                    "LUNGHEZZA GIUSTA (blocchi):\n" + "\n".join(f"{k + 1}. {t}" for k, t in enumerate(testi))}]
+        out = _tool_call(system, content, ACCORCIA_TOOL, model=modello_testo(config.CHECK_MODEL), max_tokens=1500)
+        nuovi = [clean_text(t) for t in out.get("blocchi") or []]
+        if len(nuovi) != len(testi) or sum(_parole(t) for t in nuovi) > limite + 3:
+            log.warning("Slide %d: la versione corta non torna, tengo la prima", i + 1)
+            continue
+        if blocchi:
+            for b, t in zip(blocchi, nuovi):
+                b["testo"] = t
+        else:
+            sl["testo"] = nuovi[0]
 
 
 POLISH_TOOL = {
