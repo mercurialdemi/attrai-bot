@@ -331,8 +331,21 @@ def _system(brand: dict, rules: list[dict]) -> str:
             + "\n".join(f"- {r['text']}" for r in rules))
 
 
+def scegli_formato(tema: str, tipo: str | None) -> tuple[str, str]:
+    """Gabriele 17/12: storie in più formati. "monocolore" (tinta unita, titolo grande, avatar) e "classico"
+    (foto della pagina con i riquadri) a turno; si può chiedere col tema ("monocolore ...", "classico ...")."""
+    m = re.match(r"\s*(monocolore|mono|tinta unita|classic[oa])\b[\s:,-]*", tema or "", re.I)
+    if m:
+        return ("classico" if m.group(1).lower().startswith("classic") else "monocolore"), tema[m.end():]
+    if tipo == "domande":
+        return "classico", tema
+    ultimo = next((x.get("formato") for x in reversed(_storico()) if x.get("formato")), "classico")
+    return ("classico" if ultimo == "monocolore" else "monocolore"), tema
+
+
 def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
     chiesta, tema = struttura_chiesta(tema)
+    formato, tema = scegli_formato(tema, tipo)
     if tipo is None:
         tipo = "didattica"
     if tipo in ("vendita", "lancio") and not brand.get("manuali"):
@@ -351,6 +364,9 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
                     "la domanda che non farebbero a nessuno (la metà alta resta libera per lo sticker DOMANDA). "
                     "Scrivi anche sticker_testo, breve (es. 'Chiedimi tutto su [tema]')."),
     }[tipo]
+    if formato == "monocolore":
+        from . import storie_mono
+        richiesta += "\n" + storie_mono.ISTRUZIONI
     out = writer._tool_call(_system(brand, rules),
                             [{"type": "text", "text": f"Tema: {tema}\n{richiesta}\nScrivi con lo strumento serie_storie."}],
                             STORIE_TOOL, model=config.STORIE_MODEL, max_tokens=4000, cache_ora=True)
@@ -369,6 +385,7 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
                              f"slide {lunghe} superano 30 parole. Accorciale: una sola idea per slide, massimo 30 "
                              "parole, stesso senso, stessa offerta.")
     out["tipo"] = tipo
+    out["formato"] = formato
     out["struttura"] = struttura or ""
     out["cta"] = cta
     out["slides"] = (out.get("slides") or [])[:1 if tipo == "domande" else 4]
@@ -757,7 +774,40 @@ def _manuale_citato(serie: dict, brand: dict) -> str | None:
     return None
 
 
+def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[Path], Path | None]:
+    """Formato monocolore: avatar sempre sull'ultima slide e, una serie su due, anche sulla prima
+    (Gabriele 17/12: "non in tutte le slide, magari nella prima e nell'ultima o solo nell'ultima")."""
+    from . import storie_mono
+    jdir.mkdir(parents=True, exist_ok=True)
+    pal = storie_mono.scegli_palette(slug)
+    tutte = serie.get("slides") or []
+    av = storie_mono.avatar_file(slug)
+    sticker1 = serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo"))
+    anche_prima = random.random() < 0.5 and not sticker1
+    paths, slides = [], []
+    for i, sl in enumerate(tutte, 1):
+        con_av = av if (i == len(tutte) or (i == 1 and anche_prima)) else None
+        img = storie_mono.disegna(sl.get("blocchi") or [], slug, pal, avatar=con_av, sticker=(i == 1 and sticker1))
+        p = jdir / f"{nome}_{i:02d}.jpg"
+        img.save(p, quality=95)
+        paths.append(p)
+        slides.append({"_canva": {"tipo": "immagine"}})
+    serie["sfondo_file"] = "monocolore"
+    canva_path = None
+    try:
+        from . import canva
+        canva_path = canva.build({"slides": slides}, paths, jdir / f"{nome.capitalize()}_{slug}.pptx")
+    except Exception as e:
+        log.warning("File Canva delle storie non creato: %s", e)
+    return paths, canva_path
+
+
 def _disegna_serie(serie: dict, brand: dict, slug: str, jdir: Path, nome: str) -> tuple[list[Path], Path | None]:
+    if serie.get("formato") == "monocolore":
+        try:
+            return _disegna_mono(serie, slug, jdir, nome)
+        except Exception:
+            log.exception("Storie monocolore non riuscite: uso il formato classico")
     foto = scegli_sfondo(slug, serie.get("sfondo") or "sicura")
     base = _base(slug, foto)
     serie["sfondo_file"] = foto.name if foto else ""
@@ -819,6 +869,7 @@ def crea(brand: dict, slug: str, tema: str, tipo: str | None, rules: list[dict],
     paths, canva_path = _disegna_serie(serie, brand, slug, jdir, "storia")
     serie["tema"] = struttura_chiesta(tema)[1]
     _ricorda({"tipo": serie.get("tipo"), "tema": serie["tema"], "sfondo_file": serie.get("sfondo_file"),
+              "formato": serie.get("formato", "classico"),
               "struttura": serie.get("struttura", ""), "cta": serie.get("cta", ""),
               "quando": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     return serie, paths, canva_path
