@@ -677,6 +677,14 @@ def _rules_block(rules: list[dict]) -> str:
 
 # ---------------------------------------------------------------- 1. slide
 
+REGOLA_BATTUTE = (
+    "- BATTUTE DI DIALOGHI E FUMETTI (Gabriele 17/12: la ragazza diceva 'Ero davvero così tossico?'): ogni battuta "
+    "si accorda con CHI LA DICE, che vedi nell'immagine (la nuvoletta parte da lui o da lei). Se parla una DONNA "
+    "aggettivi e participi su di lei sono al femminile ('Ero davvero così tossica?', 'Sono stanca', 'Me ne sono "
+    "andata'); se parla un UOMO al maschile. Allo stesso modo chi riceve la battuta ('Sei stata tu' detto a lei). "
+    "La regola sul lettore uomo NON cambia il genere dei personaggi che parlano.\n")
+
+
 def regola_genere(brand: dict) -> str:
     """Gabriele 15/12 (post 288 "Il tuo ex non è un amico"): su una pagina per UOMINI il post era uscito rivolto a una
     donna. Chi legge è un uomo, quindi l'altra persona è una donna, anche quando l'inglese è neutro."""
@@ -687,7 +695,8 @@ def regola_genere(brand: dict) -> str:
             "\"someone\", \"they\", \"them\", \"your person\") è una DONNA. In italiano quindi SEMPRE: \"la tua "
             "ex\", \"lei\", \"le scrivi\", \"è tornata\", \"la ragazza che ti piace\"; MAI \"il tuo ex\", \"lui\", "
             "\"gli scrivi\" riferiti al partner, e mai aggettivi al femminile per chi legge (\"sei pronta\"). Se il "
-            "post originale era scritto per una donna, ribaltalo verso l'uomo tenendo lo stesso senso.\n")
+            "post originale era scritto per una donna, ribaltalo verso l'uomo tenendo lo stesso senso. Questo vale "
+            "per il testo rivolto al lettore, NON per le battute dei personaggi nei dialoghi (vedi sotto).\n")
 
 
 def _slides_system(brand: dict, rules: list[dict]) -> str:
@@ -697,8 +706,7 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
 
 - Leggi con attenzione tutto il testo di ogni slide e trascrivilo in testo_originale.
 - {TRADUZIONE.get(modo, TRADUZIONE['fedele'])}
-{regola_genere(brand)}
-- ITALIANO VERO, MAI CALCHI (Gabriele 16/12: "6 trucchi di tocco che la fonderanno" non ha senso in italiano).
+{regola_genere(brand)}{REGOLA_BATTUTE}- ITALIANO VERO, MAI CALCHI (Gabriele 16/12: "6 trucchi di tocco che la fonderanno" non ha senso in italiano).
   Ogni frase deve essere una frase che un ragazzo italiano direbbe o leggerebbe su Instagram. Le espressioni
   inglesi si rendono col loro equivalente italiano, non parola per parola: "touching hacks that will melt her" ->
   "modi di toccarla che la eccitano"; "she'll melt" -> "si scioglie"; "game changer" -> "cambia tutto"; "red flag"
@@ -1019,6 +1027,8 @@ def polish_slides(out: dict) -> dict:
     system = (f"Sei il copywriter italiano che scrive i caroselli di {_b['nome']} "
               f"({' '.join(str(_b.get('posizionamento', '')).split())} Tono: {' '.join(_b.get('tono', []))}). Ricevi un carosello tradotto dall'inglese: il tuo lavoro è "
               "farlo sembrare SCRITTO in italiano, non tradotto. Il lettore non deve mai percepire l'inglese sotto.\n"
+              + "- Nelle slide con fumetto (campo fumetto=true) NON cambiare mai il genere di aggettivi e participi "
+              "delle battute: chi le ha tradotte ha visto nell'immagine se parla un uomo o una donna, tu no.\n"
               "COME LAVORI\n"
               "- Leggi tutte le slide di fila come un unico discorso: ogni slide deve agganciarsi alla precedente.\n"
               "FILO NARRATIVO (Gabriele 03/12: 'le slide devono collegarsi tra loro, fluide, italiano scorrevole')\n"
