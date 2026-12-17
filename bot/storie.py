@@ -788,20 +788,21 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
     av = storie_mono.avatar_file(slug)
     sticker1 = serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo"))
     anche_prima = random.random() < 0.5 and not sticker1
-    paths, slides = [], []
+    paths, slides, per_canva = [], [], []
     for i, sl in enumerate(tutte, 1):
         con_av = av if (i == len(tutte) or (i == 1 and anche_prima)) else None
+        els: list = []
         img = storie_mono.disegna(sl.get("blocchi") or [], slug, pal, avatar=con_av, sticker=(i == 1 and sticker1),
-                                  layout=layout)
+                                  layout=layout, elementi=els)
+        per_canva.append((pal, els))
         p = jdir / f"{nome}_{i:02d}.jpg"
         img.save(p, quality=95)
         paths.append(p)
         slides.append({"_canva": {"tipo": "immagine"}})
     serie["sfondo_file"] = "monocolore"
     canva_path = None
-    try:
-        from . import canva
-        canva_path = canva.build({"slides": slides}, paths, jdir / f"{nome.capitalize()}_{slug}.pptx")
+    try:                                    # testi modificabili in Canva (Gabriele 17/12: "voglio il canva")
+        canva_path = storie_mono.canva(per_canva, jdir / f"{nome.capitalize()}_{slug}.pptx")
     except Exception as e:
         log.warning("File Canva delle storie non creato: %s", e)
     return paths, canva_path

@@ -129,7 +129,8 @@ LAYOUT = ["sinistra", "centro", "fascia"]
 
 
 def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None,
-            sticker: bool = False, layout: str = "sinistra", immagine: Path | None = None) -> Image.Image:
+            sticker: bool = False, layout: str = "sinistra", immagine: Path | None = None,
+            elementi: list | None = None) -> Image.Image:
     """layout: sinistra (come @convincimii), centro (righe centrate, avatar in basso al centro),
     fascia (titolo dentro una fascia piena del colore d'accento). immagine: copertina del libro al posto
     dell'avatar (in basso al centro, con ombra)."""
@@ -179,6 +180,8 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         ombra = ombra.filter(ImageFilter.GaussianBlur(22))
         img.paste((0, 0, 0), (0, 0), ombra)
         img.paste(cv, (x0, y0))
+        if elementi is not None:
+            elementi.append({"tipo": "img", "im": cv.copy(), "box": (x0, y0, w, h)})
     elif avatar and spazio_av >= H * 0.20:
         av = Image.open(avatar).convert("RGBA")
         av = av.crop(av.getbbox())
@@ -190,6 +193,8 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         av = av.resize((w, h), Image.LANCZOS)
         x = (W - w) // 2 if layout == "centro" else W - w + int(w * 0.06)
         img.paste(av, (x, H - h), av)
+        if elementi is not None:
+            elementi.append({"tipo": "img", "im": av.copy(), "box": (x, H - h, w, h)})
     elif not sticker:
         y = max(top, (BOTTOM_TESTO + TOP - alt) // 2 - 40)  # senza avatar: blocco centrato
     def x_riga(riga, fn):
@@ -204,6 +209,13 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         top_b = bb[1] - pad
         bot_b = y + (len(rt) - 1) * lh + (bb[3] - y) + pad
         d.rectangle((0, top_b, W, bot_b), fill=pal["accento"])
+        if elementi is not None:
+            elementi.append({"tipo": "rett", "box": (0, top_b, W, bot_b), "colore": pal["accento"]})
+    if elementi is not None and rt:
+        col_t = ({False: pal["bg"], True: (255, 255, 255)} if layout == "fascia"
+                 else {False: pal["titolo"], True: pal["accento"]})
+        elementi.append({"tipo": "testo", "y": y, "righe": rt, "font": "Anton", "size": size, "passo": lh,
+                         "colori": col_t, "bold": False, "centro": layout == "centro"})
     for riga in rt:
         x = x_riga(riga, lambda ev: ft)
         for w, ev in riga:
@@ -217,6 +229,10 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
     if rt and rc:
         y += int(fs * 0.9) + (int(size * 0.35) if layout == "fascia" else 0)
     for b in rc:
+        if elementi is not None:
+            elementi.append({"tipo": "testo", "y": y, "righe": b, "font": "Playfair Display", "size": fs,
+                             "passo": int(fs * 1.34), "colori": {False: pal["testo"], True: pal["accento"]},
+                             "bold": True, "centro": layout == "centro"})
         for riga in b:
             x = x_riga(riga, lambda ev: ftb if ev else ftx)
             for w, ev in riga:
@@ -226,3 +242,55 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
             y += int(fs * 1.34)
         y += int(fs * 0.85)
     return img
+
+
+def canva(serie: list[tuple[dict, list]], out_path: Path) -> Path:
+    """File PowerPoint per Canva: sfondo a tinta unita, fascia, avatar/copertina come immagini e testi
+    MODIFICABILI (Anton per i titoli, Playfair Display per il testo, stessi colori e stesse righe).
+    serie: [(palette, elementi raccolti da disegna), ...]"""
+    import io
+    from pptx import Presentation
+    from pptx.dml.color import RGBColor
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.text import MSO_AUTO_SIZE, PP_ALIGN
+    from pptx.util import Emu, Pt
+    PX = 9525
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Emu(W * PX), Emu(H * PX)
+    for pal, els in serie:
+        s = prs.slides.add_slide(prs.slide_layouts[6])
+        s.background.fill.solid()
+        s.background.fill.fore_color.rgb = RGBColor(*pal["bg"])
+        for e in els:
+            if e["tipo"] == "rett":
+                x0, y0, x1, y1 = e["box"]
+                r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Emu(int(x0 * PX)), Emu(int(y0 * PX)),
+                                       Emu(int((x1 - x0) * PX)), Emu(int((y1 - y0) * PX)))
+                r.fill.solid(); r.fill.fore_color.rgb = RGBColor(*e["colore"]); r.line.fill.background()
+            elif e["tipo"] == "img":
+                buf = io.BytesIO(); e["im"].save(buf, "PNG"); buf.seek(0)
+                x, y, w, h = e["box"]
+                s.shapes.add_picture(buf, Emu(int(x * PX)), Emu(int(y * PX)), Emu(int(w * PX)), Emu(int(h * PX)))
+            else:
+                n = len(e["righe"])
+                alto = e["passo"] * n + e["size"] * 0.4
+                box = s.shapes.add_textbox(Emu(int((M - 4) * PX)), Emu(int(e["y"] * PX)),
+                                           Emu(int((W - 2 * M + 30) * PX)), Emu(int(alto * PX)))
+                tf = box.text_frame
+                tf.word_wrap = True
+                tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+                tf.auto_size = MSO_AUTO_SIZE.NONE
+                for i, riga in enumerate(e["righe"]):
+                    par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+                    par.alignment = PP_ALIGN.CENTER if e["centro"] else PP_ALIGN.LEFT
+                    par.line_spacing = Pt(e["passo"] * 0.75)
+                    for k, (w, ev) in enumerate(riga):
+                        run = par.add_run()
+                        run.text = w + (" " if k < len(riga) - 1 else "")
+                        f = run.font
+                        f.name = e["font"]
+                        f.size = Pt(e["size"] * 0.75)
+                        f.bold = bool(ev and e["bold"])
+                        f.color.rgb = RGBColor(*e["colori"][bool(ev)])
+    prs.save(out_path)
+    return out_path
