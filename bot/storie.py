@@ -812,7 +812,8 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
             per_canva.append((pal, els))
             continue
         img = storie_mono.disegna(sl.get("blocchi") or [], slug, pal, avatar=con_av, sticker=(i == 1 and sticker1),
-                                  layout=layout, elementi=els)
+                                  layout=layout, elementi=els,
+                                  box_sotto=(i == 1 and serie.get("tipo") == "domande"))
         per_canva.append((pal, els))
         p = jdir / f"{nome}_{i:02d}.jpg"
         img.save(p, quality=95)

@@ -131,7 +131,8 @@ LAYOUT = ["sinistra", "centro", "fascia"]
 
 def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None,
             sticker: bool = False, layout: str = "sinistra", immagine: Path | None = None,
-            elementi: list | None = None, base: Image.Image | None = None, limite_base: int = 0) -> Image.Image:
+            elementi: list | None = None, base: Image.Image | None = None, limite_base: int = 0,
+            box_sotto: bool = False) -> Image.Image:
     """layout: sinistra (come @convincimii), centro (righe centrate, avatar in basso al centro),
     fascia (titolo dentro una fascia piena del colore d'accento). immagine: copertina del libro al posto
     dell'avatar (in basso al centro, con ombra)."""
@@ -139,7 +140,10 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
     d = ImageDraw.Draw(img)
     larg = W - 2 * M
     titolo, corpo = _titolo_e_corpo(blocchi)
-    top = int(H * 0.36) if sticker else TOP              # lo sticker sondaggio sta nella parte alta
+    top = int(H * 0.36) if (sticker and not box_sotto) else TOP   # lo sticker sondaggio sta nella parte alta
+    # Gabriele 17/12: il BOX DOMANDE di Instagram va SOTTO il testo: si lascia libero uno spazio della sua misura
+    # (circa 1080x520 px, sticker grande e leggibile) tra il testo e l'avatar
+    riserva = 560 if box_sotto else 0
     fs = 62
     size = 170 if titolo and not corpo else 160
     while True:
@@ -161,9 +165,9 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         rc = [_a_capo(_parole(c), ftx, ftb, larg, d) for c in corpo]
         alt_corpo = sum(len(b) * int(fs * 1.34) for b in rc) + len(rc) * int(fs * 0.85)
         alt = len(rt) * lh + (int(fs * 1.3) if rt and rc else 0) + alt_corpo
-        spazio_av = H - (top + alt) - 40
-        limite = limite_base or (BOTTOM_TESTO if not avatar else H - int(H * 0.26))
-        serve_img = H * (0.30 if immagine else 0.28)
+        spazio_av = H - (top + alt) - 40 - riserva
+        limite = limite_base or ((BOTTOM_TESTO if not avatar else H - int(H * 0.26)) - riserva)
+        serve_img = H * (0.30 if immagine else 0.16 if box_sotto else 0.28)
         if (top + alt <= limite and (not (avatar or immagine) or spazio_av >= serve_img)) or size <= 96:
             break
         if fs > 52:            # prima si stringe il testo sotto: il titolo deve restare grande
@@ -185,7 +189,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         img.paste(cv, (x0, y0))
         if elementi is not None:
             elementi.append({"tipo": "img", "im": cv.copy(), "box": (x0, y0, w, h)})
-    elif avatar and spazio_av >= H * 0.20:
+    elif avatar and spazio_av >= H * (0.13 if box_sotto else 0.20):
         av = Image.open(avatar).convert("RGBA")
         av = av.crop(av.getbbox())
         h = int(min(H * 0.42, spazio_av))
