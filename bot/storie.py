@@ -337,8 +337,6 @@ def scegli_formato(tema: str, tipo: str | None) -> tuple[str, str]:
     m = re.match(r"\s*(monocolore|mono|tinta unita|classic[oa])\b[\s:,-]*", tema or "", re.I)
     if m:
         return ("classico" if m.group(1).lower().startswith("classic") else "monocolore"), tema[m.end():]
-    if tipo == "domande":
-        return "classico", tema
     ultimo = next((x.get("formato") for x in reversed(_storico()) if x.get("formato")), "classico")
     return ("classico" if ultimo == "monocolore" else "monocolore"), tema
 
@@ -786,7 +784,8 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
     serie["layout"] = layout
     tutte = serie.get("slides") or []
     av = storie_mono.avatar_file(slug)
-    sticker1 = serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo"))
+    # sticker in alto sulla prima slide: sondaggio del lancio, oppure il BOX DOMANDE (Gabriele 17/12)
+    sticker1 = serie.get("tipo") == "domande" or (serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo")))
     anche_prima = random.random() < 0.5 and not sticker1
     paths, slides, per_canva = [], [], []
     mid = None
