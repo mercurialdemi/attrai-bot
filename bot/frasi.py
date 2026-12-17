@@ -502,6 +502,64 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
 
 
 ULTIMO_SFONDO = ""     # nome dello sfondo usato dall'ultima crea(): si salva nel post per le correzioni
+NUOVA_OGNI_VOLTA = True   # Gabriele 17/12: per ogni post singolo una scena nuova col personaggio (circa 3 centesimi)
+
+SCENA_TOOL = {
+    "name": "scena_frase",
+    "description": "La scena da illustrare per la frase.",
+    "input_schema": {"type": "object", "properties": {
+        "scena": {"type": "string", "description": "Una riga in italiano che completa 'il personaggio ...': luogo, momento, "
+                                                   "cosa fa, postura e sguardo, ed eventualmente lei sullo sfondo."}},
+        "required": ["scena"]},
+}
+
+
+def scena_nuova(testo: str, jdir: Path) -> Path | None:
+    """Scena nuova col personaggio della pagina, pensata per QUESTA frase (situazione, emozione, dinamica), con la
+    metà alta scura per il cartiglio. Mai la stessa delle ultime 10. None se non riesce (si usa la libreria)."""
+    import json
+    from .cta_illustrata import personaggio_pagina
+    pers = personaggio_pagina()
+    if pers is None:
+        return None
+    f = pagine._base_data() / "frasi_scene_usate.json"
+    try:
+        recenti = json.loads(f.read_text())[-10:]
+    except Exception:
+        recenti = []
+    pulito = testo.replace("[[", "").replace("]]", "").replace("**", "")
+    try:
+        out = writer._tool_call(
+            "Sei l'art director di una pagina Instagram di psicologia maschile. Per una frase inventi la scena di "
+            "un'illustrazione con il personaggio della pagina: deve raccontare lo stesso senso della frase "
+            "(situazione, emozione, dinamica tra lui e lei), elegante e cinematografica, di notte o in penombra. "
+            "Concreta e visiva, una riga. Niente scritte, niente telefoni con testo leggibile. Il personaggio non fuma "
+            "a meno che la pagina sia AttraiSeduci.",
+            [{"type": "text", "text": f"Pagina: {pagine.corrente()}\nFrase:\n{pulito}\n\nScene già usate di recente "
+              "(non ripeterle):\n" + ("\n".join(recenti) or "(nessuna)")}],
+            SCENA_TOOL, model=writer.modello_testo(config.CHECK_MODEL), max_tokens=300)
+        descr = (out.get("scena") or "").strip().rstrip(".")
+    except Exception:
+        log.exception("Scena per la frase non pensata")
+        descr = ""
+    if not descr:
+        descr = random.choice(SCENE)
+    img = None
+    for _ in range(2):
+        img = _scena(pers, descr, "elegante")
+        if img is not None:
+            break
+    if img is None:
+        return None
+    jdir.mkdir(parents=True, exist_ok=True)
+    p = jdir / "scena_generata.jpg"
+    img.convert("RGB").save(p, "JPEG", quality=95)
+    try:
+        f.write_text(json.dumps((recenti + [descr])[-20:], ensure_ascii=False))
+    except OSError:
+        pass
+    log.info("Frase: scena nuova generata (%s)", descr[:80])
+    return p.resolve()
 
 
 def crea(testo: str, jdir: Path, stile: str = "elegante", sfondo: str = "") -> Path | None:
@@ -512,15 +570,23 @@ def crea(testo: str, jdir: Path, stile: str = "elegante", sfondo: str = "") -> P
     from . import images
     if not testo.strip():
         return None
+    jdir.mkdir(parents=True, exist_ok=True)
     pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"accento": "#E5605A"}
     acc = pal["accento"].lstrip("#")
     accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
     sf = None
     if sfondo and stile != "reel":
-        sf = next((p for p in sfondi_libreria() if p.name == sfondo), None)
+        sp = Path(sfondo)
+        if sp.is_absolute() and sp.exists():             # scena generata apposta per questo post: si riusa
+            sf = sp
+        else:
+            sf = next((p for p in sfondi_libreria() if p.name == sfondo), None)
+    if sf is None and stile != "reel" and NUOVA_OGNI_VOLTA:
+        # Gabriele 17/12: "i post singoli generati ogni volta nuovi in base al contesto, spendiamo quei 3 centesimi"
+        sf = scena_nuova(testo, jdir)
     if sf is None:
         sf = scegli_sfondo(testo) if stile != "reel" else None
-    ULTIMO_SFONDO = sf.name if sf is not None else ""
+    ULTIMO_SFONDO = ("" if sf is None else str(sf) if sf.name == "scena_generata.jpg" else sf.name)
     if sf is not None:                      # sfondi di Gabriele: niente immagine da generare (costo zero)
         if (font_scelto() or "M") == "M":    # come le sue citazioni: cartiglio e @pagina (niente logo sopra)
             img = impagina_cartiglio(Image.open(sf), testo)
