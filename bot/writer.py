@@ -519,6 +519,10 @@ def _tool_call_openai(system: str, content: list, tool: dict, model: str, max_to
                 log.warning("OpenAI %s: riprovo senza reasoning_effort (%s)", model, e)
                 extra = {}
                 continue
+            if model != config.OPENAI_TEXT_FALLBACK:      # 17/12: modello nuovo che rifiuta la richiesta
+                log.warning("OpenAI %s rifiuta la richiesta, uso %s: %s", model, config.OPENAI_TEXT_FALLBACK, e)
+                model = config.OPENAI_TEXT_FALLBACK
+                continue
             raise
         except (NotFoundError, PermissionDeniedError) as e:
             if model != config.OPENAI_TEXT_FALLBACK:

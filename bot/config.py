@@ -55,8 +55,12 @@ OPENAI_API_KEY = _env("OPENAI_API_KEY")
 # 13/12 (Gabriele: "far tradurre le slide a ChatGPT e la descrizione, che costa poco"): traduzione, rilettura e
 # descrizione passano a un modello OpenAI economico. TESTO_MOTORE=claude su Render riporta tutto su Claude.
 TESTO_MOTORE = (_env("TESTO_MOTORE", "") or ("openai" if OPENAI_API_KEY else "claude")).lower()
-OPENAI_TEXT_MODEL = _env("OPENAI_TEXT_MODEL", "gpt-5.4-mini")
-OPENAI_TEXT_FALLBACK = _env("OPENAI_TEXT_FALLBACK", "gpt-4.1-mini")
+# Gabriele 17/12 ("il testo deve essere più fluido", "altri modelli di ChatGPT che costano poco di più ma meno di
+# Claude"): GPT-6.1 Terra, 1 $/5 $ per milione di token contro 0,75/4,50 di gpt-5.4-mini, molto più bravo a
+# scrivere. Variabile nuova (OPENAI_MODELLO_TESTO) così la vecchia impostata su Render non lo blocca; se il
+# modello non è disponibile sull'account si torna da solo a gpt-5.4-mini.
+OPENAI_TEXT_MODEL = _env("OPENAI_MODELLO_TESTO", "gpt-6.1-terra")
+OPENAI_TEXT_FALLBACK = _env("OPENAI_MODELLO_RISERVA", "gpt-5.4-mini")
 OPENAI_TEXT_EFFORT = _env("OPENAI_TEXT_EFFORT", "low")   # ragionamento: low | medium | high
 OPENAI_IMAGE_MODEL = _env("OPENAI_IMAGE_MODEL", "gpt-image-2.5-sunburst")   # il migliore nelle modifiche e nel testo piccolo
 OPENAI_IMAGE_QUALITY = _env("OPENAI_IMAGE_QUALITY", "high")

@@ -18,6 +18,8 @@ PREZZI = {
     "haiku": (0.10, 0.125, 0.01, 0.50),
     # OpenAI testo (prezzi pubblici dic 2026): input, input (nessuna scrittura cache), cache letta, output
     "5.4-mini": (0.75, 0.75, 0.075, 4.50),
+    "6.1-terra": (1.00, 1.00, 0.10, 5.00),
+    "6.2-sol": (2.00, 2.00, 0.10, 10.00),
     "4.1-mini": (0.40, 0.40, 0.10, 1.60),
 }
 EURO_PER_DOLLARO = float(os.getenv("EURO_PER_DOLLARO", "0.92"))
