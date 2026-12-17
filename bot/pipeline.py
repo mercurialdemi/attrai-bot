@@ -608,12 +608,21 @@ def _cta_pronte(post: dict, jdir: Path):
     import json
     import shutil
     from . import pagine
-    cta = post.get("cta") or {}
-    if cta.get("tipo") != "manuale" or not cta.get("manuale"):
+    cta = dict(post.get("cta") or {})
+    base = config.ROOT / "assets" / "cta_pronte" / pagine.corrente()
+    if not base.exists():
         return None
-    d = config.ROOT / "assets" / "cta_pronte" / pagine.corrente() / str(cta["manuale"])
-    if not d.exists():
-        return None
+    # Gabriele 17/12: su ogni pagina che le ha, la CTA finale è SEMPRE una di queste immagini, anche quando il bot
+    # avrebbe messo "segui la pagina": si usa il manuale principale della pagina
+    if cta.get("tipo") != "manuale" or not cta.get("manuale") or not (base / str(cta["manuale"])).exists():
+        principale = {"attraiseduci": "attraiseduci", "amoreinfedele": "partner-narcisista",
+                      "ilpensatore": "dipendenza-emotiva",
+                      "resetrelazionale": "perche-lei-ti-ha-lasciato"}.get(pagine.corrente())
+        if not principale or not (base / principale).exists():
+            return None
+        cta = {"tipo": "manuale", "manuale": principale}
+        post["cta"] = {**(post.get("cta") or {}), **cta}
+    d = base / str(cta["manuale"])
     gruppi = sorted({f.name.split("_")[0] for f in d.glob("*_1.jpg")})
     if not gruppi:
         return None
