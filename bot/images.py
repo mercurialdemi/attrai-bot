@@ -656,6 +656,10 @@ def add_brand_mark(img: Image.Image, brand: dict, avoid: list | None = None,
             dy = _np.abs(_np.diff(z, axis=0)) > 45
             if (dy.mean(axis=1) > 0.35).any() or (dx.mean(axis=0) > 0.35).any():   # una linea attraversa la zona
                 return False
+            # 17/12 (Gabriele, post 306: logo in mezzo alla foto, sopra la coppia): mai sopra una foto piena di
+            # dettagli (persone, vestiti, capelli); va su una zona calma, altrimenti nell'angolo più libero
+            if float(z.std()) > 26 or (dx.mean() + dy.mean()) > 0.06:
+                return False
             return True
 
         def free(yy):

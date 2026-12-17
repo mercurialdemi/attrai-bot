@@ -714,7 +714,10 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
   Ogni frase deve essere una frase che un ragazzo italiano direbbe o leggerebbe su Instagram. Le espressioni
   inglesi si rendono col loro equivalente italiano, non parola per parola: "touching hacks that will melt her" ->
   "modi di toccarla che la eccitano"; "she'll melt" -> "si scioglie"; "game changer" -> "cambia tutto"; "red flag"
-  -> "campanello d'allarme". Se una parola italiana suona strana o inventata ("fonderanno", "tocco hack"), cambiala.
+  -> "campanello d'allarme"; "If you need convincing, go explore other options" -> "Se ti devo convincere, vai
+  pure a cercare altrove" (NON "Se devi essere convinto, va' a cercarti altre opzioni"); "I'm not running a
+  campaign for myself" -> "Non sono in campagna elettorale" (NON "non sto facendo campagna vendita per me").
+  Se una parola italiana suona strana o inventata ("fonderanno", "tocco hack", "campagna vendita"), cambiala.
   Punteggiatura: mai doppia (".!", "!.", "?.").
 - PRIMA il senso, POI l'impaginazione. Scrivi ogni frase come la direbbe a voce un italiano, poi sistemala nelle
   righe. Gli a capo dell'originale sono un'indicazione, non un vincolo: se per suonare naturale serve una riga
