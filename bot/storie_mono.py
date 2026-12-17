@@ -62,8 +62,9 @@ ISTRUZIONI_DOMANDE = (
     "BOX DOMANDE (Gabriele 17/12: 'l'enfasi va data alla domanda, non alla premessa'): il TITOLO grande è "
     "l'INVITO a scrivere la domanda, detto in modo diretto e preciso (es. 'Scrivimi la frase di lei **che non hai "
     "mai capito.**', 'Qual è il messaggio **che non sai come leggere?**'). Sotto, UNA sola frase breve (massimo "
-    "15-20 parole) con la premessa o la promessa ('Ti dico cosa significava davvero'). Mai la premessa come "
-    "titolo. Lo sticker domanda di Instagram va subito sotto il testo.")
+    "15-20 parole) con la promessa, scritta piana: 'Ti dico **cosa voleva dire davvero.**' Mai la premessa come "
+    "titolo. NIENTE frasi di esempio tra virgolette o tra parentesi (Gabriele 17/12: 'qua sono inutili'). Lo "
+    "sticker domanda di Instagram va subito sotto il testo.")
 
 
 def _font_titolo(size: int):
