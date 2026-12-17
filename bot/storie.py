@@ -378,12 +378,12 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
                          "dicendo che è un manuale scritto da noi (es. 'ho scritto un manuale che…'), poi il link.")
     if tipo == "lancio":
         lunghe = [i + 1 for i, sl in enumerate(out.get("slides") or [])
-                  if len(" ".join(sl.get("blocchi") or []).replace("**", "").split()) > 38]
+                  if len(" ".join(sl.get("blocchi") or []).replace("**", "").split()) > (60 if formato == "monocolore" else 38)]
         if lunghe:
             # Gabriele 10/12: storie di lancio con muri di testo non convertono
             out = _revisione(brand, rules, out, STORIE_TOOL, f"Tema: {tema}\n{richiesta}\nERRORE DA CORREGGERE: le "
-                             f"slide {lunghe} superano 30 parole. Accorciale: una sola idea per slide, massimo 30 "
-                             "parole, stesso senso, stessa offerta.")
+                             f"slide {lunghe} sono troppo lunghe. Accorciale: una sola idea per slide, massimo "
+                             f"{50 if formato == 'monocolore' else 30} parole, stesso senso, stessa offerta.")
     out["tipo"] = tipo
     out["formato"] = formato
     out["struttura"] = struttura or ""

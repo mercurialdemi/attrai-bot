@@ -18,7 +18,7 @@ from . import config
 W, H = 1080, 1920
 M = 92                       # margine laterale
 TOP = 330                    # sotto il nome della pagina e la barra delle storie
-BOTTOM_TESTO = H - 400       # sopra il campo "invia messaggio"
+BOTTOM_TESTO = H - 320       # sopra il campo "invia messaggio"
 
 # due palette per pagina: scura (fondo pieno) e chiara (crema, come l'esempio di Gabriele)
 PALETTE = {
@@ -50,11 +50,12 @@ PALETTE = {
 }
 
 ISTRUZIONI = (
-    "FORMATO MONOCOLORE (Gabriele 17/12): ogni slide ha al massimo 2 blocchi. Il PRIMO è un TITOLO secco di "
-    "massimo 7 parole (verrà scritto grande, in maiuscolo), con la parte da far risaltare tra **...** (di solito "
-    "la seconda metà: 'Non sei tu **a essere insicuro.**'). Il SECONDO blocco, facoltativo, è 1-2 frasi brevi "
-    "(massimo 25 parole) con le parole chiave tra **...**. Una slide può avere solo il titolo. Niente simboli "
-    "iniziali (^ ° § !) in questo formato.")
+    "FORMATO MONOCOLORE (Gabriele 17/12): il PRIMO blocco di ogni slide è un TITOLO secco di massimo 7 parole "
+    "(verrà scritto grande, in maiuscolo), con la parte da far risaltare tra **...** (di solito la seconda metà: "
+    "'Non sei tu **a essere insicuro.**'). Sotto, 2 o 3 blocchi brevi che lo sviluppano (Gabriele: 'troppo brevi'): "
+    "una scena concreta, il meccanismo, la conseguenza; in tutto 30-50 parole per slide, una frase o due per blocco, "
+    "con le parole chiave tra **...** (poche). La prima slide di un lancio, sopra cui va il sondaggio, sta sulle "
+    "20-25 parole. Niente simboli iniziali (^ ° § !) in questo formato.")
 
 
 def _font_titolo(size: int):
@@ -139,7 +140,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
     larg = W - 2 * M
     titolo, corpo = _titolo_e_corpo(blocchi)
     top = int(H * 0.36) if sticker else TOP              # lo sticker sondaggio sta nella parte alta
-    fs = 64
+    fs = 62
     size = 170 if titolo and not corpo else 160
     while True:
         ft = _font_titolo(size)
@@ -159,19 +160,21 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         ftx, ftb = _font_testo(fs), _font_testo(fs, True)
         rc = [_a_capo(_parole(c), ftx, ftb, larg, d) for c in corpo]
         alt_corpo = sum(len(b) * int(fs * 1.34) for b in rc) + len(rc) * int(fs * 0.85)
-        alt = len(rt) * lh + (int(fs * 0.9) if rt and rc else 0) + alt_corpo
+        alt = len(rt) * lh + (int(fs * 1.3) if rt and rc else 0) + alt_corpo
         spazio_av = H - (top + alt) - 40
         limite = BOTTOM_TESTO if not avatar else H - int(H * 0.26)
-        if (top + alt <= limite and (not avatar or spazio_av >= H * 0.28)) or size <= 96:
+        serve_img = H * (0.30 if immagine else 0.28)
+        if (top + alt <= limite and (not (avatar or immagine) or spazio_av >= serve_img)) or size <= 96:
             break
-        size -= 8
-        if size < 120 and fs > 48:
+        if fs > 52:            # prima si stringe il testo sotto: il titolo deve restare grande
             fs -= 4
+        else:
+            size -= 8
     y = top
     if immagine and spazio_av >= H * 0.20:
         from PIL import ImageFilter
         cv = Image.open(immagine).convert("RGB")
-        h = int(min(H * 0.36, spazio_av - 40))
+        h = int(min(H * 0.36, spazio_av - 190))      # la copertina finisce 150 px sopra il fondo
         w = int(cv.width * h / cv.height)
         cv = cv.resize((w, h), Image.LANCZOS)
         x0, y0 = (W - w) // 2, H - h - 150
@@ -227,7 +230,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
             x += d.textlength(w + " ", font=ft)
         y += lh
     if rt and rc:
-        y += int(fs * 0.9) + (int(size * 0.35) if layout == "fascia" else 0)
+        y += int(fs * 1.3) + (int(size * 0.35) if layout == "fascia" else 0)
     for b in rc:
         if elementi is not None:
             elementi.append({"tipo": "testo", "y": y, "righe": b, "font": "Playfair Display", "size": fs,
