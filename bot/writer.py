@@ -1637,6 +1637,32 @@ _PROMO_ORIGINE = re.compile(
     r"\bmy\s+(book|ebook|course|guide)\b|link\s+in\s+bio|in\s+bio\b)", re.IGNORECASE)
 
 
+def togli_firma_origine(slides: list[dict], owner: str) -> None:
+    """17/12 (post Manly Pinnacle): nome e @handle della pagina di origine erano finiti come testo in ogni slide.
+    Righe con l'handle o col nome della pagina (da sole o quasi) si tolgono dal testo e dai blocchi."""
+    o = (owner or "").strip().lstrip("@").lower()
+    if not o:
+        return
+    nomi = {o, o.replace("_", " "), o.replace("_", ""), o.replace(".", " ")}
+    def _firma(r: str) -> bool:
+        x = r.strip().lower().lstrip("@")
+        if not x:
+            return False
+        if any(n and n in x.replace("_", " ") or n in x for n in nomi) and len(x.split()) <= 4:
+            return True
+        return False
+    for s_ in slides:
+        t = s_.get("testo") or ""
+        righe = [r for r in t.split("\n") if not _firma(r)]
+        if len(righe) != len(t.split("\n")) and any(r.strip() for r in righe):
+            s_["testo"] = "\n".join(righe).strip()
+        for b in s_.get("blocchi") or []:
+            bt = b.get("testo") or ""
+            rb = [r for r in bt.split("\n") if not _firma(r)]
+            if len(rb) != len(bt.split("\n")):
+                b["testo"] = "\n".join(rb).strip()
+
+
 def togli_promo_origine(slides: list[dict]) -> None:
     """Le righe che pubblicizzano il prodotto della pagina di origine dentro le slide di contenuto (non la CTA
     finale) si tolgono dal testo e dai blocchi (il blocco resta vuoto: il testo originale viene cancellato)."""
@@ -1665,6 +1691,7 @@ def create_post(caption: str, owner: str, images: list[bytes], brand: dict,
         if _s.get("testo"):
             _s["testo"] = pulisci_punteggiatura(_s["testo"])
     togli_promo_origine(slides_out.get("slides") or [])
+    togli_firma_origine(slides_out.get("slides") or [], owner)
     cap = write_caption(slides_out, caption, brand, rules, recent)
     if not brand.get("manuali") and isinstance(cap.get("cta"), dict):   # pagina senza manuali: sempre "segui"
         cap["cta"] = {**cap["cta"], "tipo": "segui", "manuale": ""}

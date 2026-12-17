@@ -1607,7 +1607,8 @@ def try_local_clean(original: Image.Image, blocks: list[dict]):
             return None
         others_now = [b for j, b in enumerate(all_boxes) if j != i]
         all_boxes[i] = expand_to_ink(img, found[0], found[1], others_now)
-        if _testo_oltre(img, all_boxes[i], found[1], blocks[i].get("colore"), others_now):
+        if _testo_oltre(img, all_boxes[i], found[1], blocks[i].get("_colore_orig") or blocks[i].get("colore"),
+                        others_now):
             # 16/12 (cover "6 TOUCHING HACKS": metà titolo restava sulla foto): il testo esce dal riquadro su una
             # zona non uniforme, dove il codice non può cancellarlo bene -> pulizia con l'immagine (AI)
             log.info("Pulizia col codice scartata: il testo originale continua sulla foto fuori dal riquadro")

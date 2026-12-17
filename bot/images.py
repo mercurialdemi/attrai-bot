@@ -943,6 +943,7 @@ def _blocchi_brand(blocks: list[dict], cb: dict, fondo_pieno: bool) -> None:
     diventa rosso."""
     lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
     for b in blocks:
+        b.setdefault("_colore_orig", b.get("colore"))   # serve alla pulizia per riconoscere il testo originale
         h = str(b.get("colore") or "").lstrip("#")
         c = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else (255, 255, 255)
         if fondo_pieno or lum(c) > 150:

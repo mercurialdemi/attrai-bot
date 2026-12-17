@@ -787,7 +787,15 @@ def da_scena(post: dict, jdir: Path, text: str) -> tuple[Path, dict] | None:
     W, H = 1080, 1350
     img = img.resize((W, round(img.height * W / img.width)), Image.LANCZOS)
     if img.height >= H:
-        img = img.crop((0, img.height - H, W, img.height))       # ancorata in basso: lo scheletro resta intero
+        # 17/12: ancorata in basso il nero spariva e il testo finiva sulla testa dello scheletro: si tiene sopra
+        # abbastanza nero per il testo (fino al 42% dell'altezza), poi la scena
+        g = np.asarray(img.convert("L")).astype(np.int16)
+        scure = np.percentile(g, 99, axis=1) < 45
+        nero = 0
+        while nero < len(scure) and scure[nero]:
+            nero += 1
+        top = max(0, min(nero - int(H * 0.42), img.height - H))
+        img = img.crop((0, top, W, top + H))
     else:
         img = img.resize((W, H), Image.LANCZOS)
     from .pipeline import _colori_cta
