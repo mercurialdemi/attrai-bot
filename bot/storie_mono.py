@@ -27,6 +27,7 @@ PALETTE = {
         {"bg": (243, 241, 238), "titolo": (34, 30, 28), "accento": (190, 10, 25), "testo": (40, 36, 34)},
     ],
     "resetrelazionale": [
+        {"bg": (24, 16, 11), "titolo": (246, 236, 222), "accento": (236, 132, 52), "testo": (232, 220, 204)},
         {"bg": (92, 14, 22), "titolo": (250, 244, 236), "accento": (255, 196, 160), "testo": (240, 228, 220)},
         {"bg": (243, 241, 238), "titolo": (34, 30, 28), "accento": (150, 24, 36), "testo": (40, 36, 34)},
     ],
@@ -105,6 +106,7 @@ def _titolo_e_corpo(blocchi: list[str]) -> tuple[list[tuple[str, bool]], list[st
     primo = bl[0]
     if len(primo.replace("**", "").split()) > 12:          # niente titolo: solo corpo
         return [], bl
+    primo = primo.replace("«", "“").replace("»", "”")      # il font dei titoli non ha le virgolette basse
     par = [(w.upper(), ev) for w, ev in _parole(primo)]
     if par and not any(ev for _, ev in par):               # nessuna parte segnata: la seconda metà risalta
         k = max(1, len(par) // 2)
@@ -123,8 +125,14 @@ def avatar_file(slug: str) -> Path | None:
     return random.choice(fs) if fs else None
 
 
+LAYOUT = ["sinistra", "centro", "fascia"]
+
+
 def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None,
-            sticker: bool = False) -> Image.Image:
+            sticker: bool = False, layout: str = "sinistra", immagine: Path | None = None) -> Image.Image:
+    """layout: sinistra (come @convincimii), centro (righe centrate, avatar in basso al centro),
+    fascia (titolo dentro una fascia piena del colore d'accento). immagine: copertina del libro al posto
+    dell'avatar (in basso al centro, con ombra)."""
     img = Image.new("RGB", (W, H), pal["bg"])
     d = ImageDraw.Draw(img)
     larg = W - 2 * M
@@ -159,7 +167,19 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         if size < 120 and fs > 48:
             fs -= 4
     y = top
-    if avatar and spazio_av >= H * 0.20:
+    if immagine and spazio_av >= H * 0.20:
+        from PIL import ImageFilter
+        cv = Image.open(immagine).convert("RGB")
+        h = int(min(H * 0.36, spazio_av - 40))
+        w = int(cv.width * h / cv.height)
+        cv = cv.resize((w, h), Image.LANCZOS)
+        x0, y0 = (W - w) // 2, H - h - 150
+        ombra = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(ombra).rectangle((x0 + 14, y0 + 22, x0 + w + 14, y0 + h + 22), fill=150)
+        ombra = ombra.filter(ImageFilter.GaussianBlur(22))
+        img.paste((0, 0, 0), (0, 0), ombra)
+        img.paste(cv, (x0, y0))
+    elif avatar and spazio_av >= H * 0.20:
         av = Image.open(avatar).convert("RGBA")
         av = av.crop(av.getbbox())
         h = int(min(H * 0.42, spazio_av))
@@ -168,20 +188,37 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
             w = int(W * 0.9)
             h = int(av.height * w / av.width)
         av = av.resize((w, h), Image.LANCZOS)
-        img.paste(av, (W - w + int(w * 0.06), H - h), av)
+        x = (W - w) // 2 if layout == "centro" else W - w + int(w * 0.06)
+        img.paste(av, (x, H - h), av)
     elif not sticker:
         y = max(top, (BOTTOM_TESTO + TOP - alt) // 2 - 40)  # senza avatar: blocco centrato
+    def x_riga(riga, fn):
+        if layout != "centro":
+            return M
+        lw = sum(d.textlength(w, font=fn(ev)) for w, ev in riga) + d.textlength(" ", font=fn(False)) * (len(riga) - 1)
+        return int((W - lw) / 2)
+
+    if layout == "fascia" and rt:
+        pad = int(size * 0.24)
+        bb = d.textbbox((M, y), "ÀQ", font=ft)          # dove cadono davvero le lettere rispetto a y
+        top_b = bb[1] - pad
+        bot_b = y + (len(rt) - 1) * lh + (bb[3] - y) + pad
+        d.rectangle((0, top_b, W, bot_b), fill=pal["accento"])
     for riga in rt:
-        x = M
+        x = x_riga(riga, lambda ev: ft)
         for w, ev in riga:
-            d.text((x, y), w, font=ft, fill=pal["accento"] if ev else pal["titolo"])
+            if layout == "fascia":
+                col = pal["bg"] if not ev else (255, 255, 255)
+            else:
+                col = pal["accento"] if ev else pal["titolo"]
+            d.text((x, y), w, font=ft, fill=col)
             x += d.textlength(w + " ", font=ft)
         y += lh
     if rt and rc:
-        y += int(fs * 0.9)
+        y += int(fs * 0.9) + (int(size * 0.35) if layout == "fascia" else 0)
     for b in rc:
         for riga in b:
-            x = M
+            x = x_riga(riga, lambda ev: ftb if ev else ftx)
             for w, ev in riga:
                 f = ftb if ev else ftx
                 d.text((x, y), w, font=f, fill=pal["accento"] if ev else pal["testo"])

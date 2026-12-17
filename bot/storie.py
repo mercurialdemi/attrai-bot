@@ -780,6 +780,10 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
     from . import storie_mono
     jdir.mkdir(parents=True, exist_ok=True)
     pal = storie_mono.scegli_palette(slug)
+    # Gabriele 17/12: "più format per le storie": impaginazione a turno (sinistra, centro, fascia)
+    ultimo = next((x.get("layout") for x in reversed(_storico()) if x.get("layout")), "")
+    layout = serie.get("layout") or random.choice([l for l in storie_mono.LAYOUT if l != ultimo])
+    serie["layout"] = layout
     tutte = serie.get("slides") or []
     av = storie_mono.avatar_file(slug)
     sticker1 = serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo"))
@@ -787,7 +791,8 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
     paths, slides = [], []
     for i, sl in enumerate(tutte, 1):
         con_av = av if (i == len(tutte) or (i == 1 and anche_prima)) else None
-        img = storie_mono.disegna(sl.get("blocchi") or [], slug, pal, avatar=con_av, sticker=(i == 1 and sticker1))
+        img = storie_mono.disegna(sl.get("blocchi") or [], slug, pal, avatar=con_av, sticker=(i == 1 and sticker1),
+                                  layout=layout)
         p = jdir / f"{nome}_{i:02d}.jpg"
         img.save(p, quality=95)
         paths.append(p)
@@ -869,7 +874,7 @@ def crea(brand: dict, slug: str, tema: str, tipo: str | None, rules: list[dict],
     paths, canva_path = _disegna_serie(serie, brand, slug, jdir, "storia")
     serie["tema"] = struttura_chiesta(tema)[1]
     _ricorda({"tipo": serie.get("tipo"), "tema": serie["tema"], "sfondo_file": serie.get("sfondo_file"),
-              "formato": serie.get("formato", "classico"),
+              "formato": serie.get("formato", "classico"), "layout": serie.get("layout", ""),
               "struttura": serie.get("struttura", ""), "cta": serie.get("cta", ""),
               "quando": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     return serie, paths, canva_path
