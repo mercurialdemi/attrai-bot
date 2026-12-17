@@ -36,6 +36,8 @@ def _scena(personaggio: Image.Image, scena: str, stile: str = "elegante") -> Ima
     from .images import _openai_edit
     from .cta_illustrata import _descrizione_personaggio
     desc, scheletro = _descrizione_personaggio()
+    if pagine.corrente() != "attraiseduci":      # Gabriele 17/12: il sigaro ce l'ha solo l'avatar di AttraiSeduci
+        scena = scena.replace(", il fumo del sigaro che sale", "")
     chi = ("uno scheletro elegante in completo scuro gessato, camicia bianca, cravatta e rosa rossa, cappello NERO "
            "con fascia ROSSA, con il suo atteggiamento sicuro e un po' beffardo" if scheletro else desc)
     if stile == "reel":

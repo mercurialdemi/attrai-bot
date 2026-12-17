@@ -29,7 +29,8 @@ perche-lei-ti-ha-lasciato:
   pagina: resetrelazionale
   altre_pagine: [attraiseduci]   # Gabriele 13/12: anche su AttraiSeduci (solo post di rottura, copertina sua). Lì parte SPENTO: si accende con /manuali attiva perche-lei-ti-ha-lasciato nella chat di AttraiSeduci
   stato: in_arrivo
-  attivo_dal: "2026-12-20"   # lancio: dal 20/12 il bot lo vende da solo (29,99 -> 14,99 prime 30 copie)
+  # Gabriele 17/12: "ancora non è uscito, non puoi farmi le CTA su quello": niente accensione automatica,
+  # si accende solo a mano con /manuali attiva perche-lei-ti-ha-lasciato quando esce (29,99 -> 14,99 prime 30 copie)
   nome: Perché lei ti ha lasciato (e cosa fare adesso)
   titoli: ["Perché lei ti ha lasciato"]
   dolori: >-

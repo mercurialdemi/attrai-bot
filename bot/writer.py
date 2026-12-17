@@ -329,9 +329,18 @@ def load_cta_models() -> dict:
     """CTA modello scritte da Gabriele, per manuale: {id_manuale: {"parola": ..., "modelli": [...]}}."""
     p = config.BRAND_FILE.with_name(config.BRAND_FILE.stem + "_cta.yaml")
     try:
-        return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        mods = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         return {}
+    # Gabriele 17/12: un manuale non ancora uscito (in arrivo nel catalogo) non ha CTA, né in testo né in immagine
+    spenti = {mid for mid, m in catalogo_manuali().items() if not m.get("attivo")}
+    return {k: v for k, v in mods.items() if k not in spenti}
+
+
+def manuale_uscito(mid: str) -> bool:
+    """False per i manuali del catalogo comune non ancora attivati su questa pagina (es. perche-lei-ti-ha-lasciato)."""
+    m = catalogo_manuali().get(mid)
+    return True if m is None else bool(m.get("attivo"))
 
 
 def _cta_study_block(style: dict) -> str:

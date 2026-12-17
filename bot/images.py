@@ -387,6 +387,13 @@ def _openai_edit(original: Image.Image, prompt: str, extra: list | None = None) 
     """Stessa cosa di Gemini con il modello immagini di OpenAI: riceve la slide e il prompt, restituisce la slide nuova.
     `extra`: altre immagini di riferimento dopo la prima (es. il nostro personaggio, lo scheletro)."""
     global _oclient
+    try:                                   # Gabriele 17/12: il sigaro ce l'ha solo l'avatar di AttraiSeduci
+        from . import pagine
+        if pagine.corrente() != "attraiseduci" and re.search(r"personaggio|character|skeleton|scheletro", prompt, re.I):
+            prompt = (re.sub(r",?\s*(il fumo del sigaro che sale|cigar smoke rising|sigaro|cigar)", "", prompt)
+                      + " Il personaggio NON fuma: niente sigaro, niente sigaretta, niente fumo in mano o in bocca.")
+    except Exception:
+        pass
     import base64
     from openai import OpenAI
     if _oclient is None:

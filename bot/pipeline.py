@@ -620,11 +620,13 @@ def _cta_pronte(post: dict, jdir: Path):
         return None
     # Gabriele 17/12: su ogni pagina che le ha, la CTA finale è SEMPRE una di queste immagini, anche quando il bot
     # avrebbe messo "segui la pagina": si usa il manuale principale della pagina
+    if cta.get("manuale") and not writer.manuale_uscito(str(cta["manuale"])):
+        cta = {"tipo": "segui", "manuale": ""}          # Gabriele 17/12: libro non ancora uscito, niente CTA su quello
     if cta.get("tipo") != "manuale" or not cta.get("manuale") or not (base / str(cta["manuale"])).exists():
         principale = {"attraiseduci": "attraiseduci", "amoreinfedele": "partner-narcisista",
                       "ilpensatore": "dipendenza-emotiva",
                       "resetrelazionale": "perche-lei-ti-ha-lasciato"}.get(pagine.corrente())
-        if not principale or not (base / principale).exists():
+        if not principale or not (base / principale).exists() or not writer.manuale_uscito(principale):
             return None
         cta = {"tipo": "manuale", "manuale": principale}
         post["cta"] = {**(post.get("cta") or {}), **cta}
