@@ -647,7 +647,9 @@ def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
     if cta.get("tipo") != "manuale" or not cta.get("manuale") or not (base / str(cta["manuale"])).exists():
         principale = {"attraiseduci": "attraiseduci", "amoreinfedele": "partner-narcisista",
                       "ilpensatore": "dipendenza-emotiva",
-                      "resetrelazionale": "perche-lei-ti-ha-lasciato"}.get(pagine.corrente())
+                      "resetrelazionale": "perche-lei-ti-ha-lasciato",
+                      # Gabriele 17/12: su Potere Sociale le CTA del bundle che abbiamo già
+                      "poteresociale": "bundle-attrazione-potere"}.get(pagine.corrente())
         if not principale or not (base / principale).exists() or not writer.manuale_uscito(principale):
             return None
         cta = {"tipo": "manuale", "manuale": principale}
