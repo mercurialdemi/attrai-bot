@@ -312,7 +312,7 @@ def storia_libro(blocchi: list[str], slug: str, mid: str, pal: dict, elementi: l
     d = config.ROOT / "assets" / "cta_libri" / slug
     fs = sorted(d.glob(f"libro{len(covers)}_*.png")) if d.exists() else []
     if not fs:
-        return None
+        return _storia_da_cta_pronta(slug, mid, elementi)
     img = Image.open(random.choice(fs)).convert("RGB")
     quads, _ = ci._green_quads(img, len(covers))
     if len(quads) != len(covers):
@@ -329,3 +329,25 @@ def storia_libro(blocchi: list[str], slug: str, mid: str, pal: dict, elementi: l
     pal2 = {**pal, "bg": fondo}
     bl = [b for b in blocchi if (b or "").strip()][:2]          # titolo e una frase: il resto lo dice l'immagine
     return disegna(bl, slug, pal2, base=st, limite_base=y + int(fg.height * 0.30), elementi=elementi)
+
+
+def _storia_da_cta_pronta(slug: str, mid: str, elementi: list | None = None) -> Image.Image | None:
+    """Gabriele 17/12 ("ti ho già mandato le foto con i manuali già impaginati"): sulle pagine senza le immagini
+    col libro verde, l'ultima storia di vendita è la seconda slide di una CTA pronta (l'avatar col manuale vero,
+    già impaginata), messa intera nella storia con lo sfondo sfocato e lo spazio sotto per lo sticker link."""
+    from PIL import ImageFilter
+    d = config.ROOT / "assets" / "cta_pronte" / slug / mid
+    fs = sorted(d.glob("*_2.jpg")) if d.exists() else []
+    if not fs:
+        return None
+    im = Image.open(random.choice(fs)).convert("RGB")
+    fg = im.resize((W, int(im.height * W / im.width)), Image.LANCZOS)
+    s = max(W / im.width, H / im.height)
+    fondo = im.resize((int(im.width * s) + 1, int(im.height * s) + 1), Image.LANCZOS)
+    fondo = fondo.crop(((fondo.width - W) // 2, 0, (fondo.width - W) // 2 + W, H)).filter(ImageFilter.GaussianBlur(30))
+    fondo = Image.blend(fondo, Image.new("RGB", (W, H), (0, 0, 0)), 0.5)
+    y = max(TOP - 60, H - 380 - fg.height)              # sotto restano ~380 px per lo sticker link
+    fondo.paste(fg, (0, y))
+    if elementi is not None:
+        elementi.append({"tipo": "img", "im": fondo.copy(), "box": (0, 0, W, H)})
+    return fondo
