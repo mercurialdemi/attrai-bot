@@ -131,11 +131,11 @@ LAYOUT = ["sinistra", "centro", "fascia"]
 
 def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None,
             sticker: bool = False, layout: str = "sinistra", immagine: Path | None = None,
-            elementi: list | None = None) -> Image.Image:
+            elementi: list | None = None, base: Image.Image | None = None, limite_base: int = 0) -> Image.Image:
     """layout: sinistra (come @convincimii), centro (righe centrate, avatar in basso al centro),
     fascia (titolo dentro una fascia piena del colore d'accento). immagine: copertina del libro al posto
     dell'avatar (in basso al centro, con ombra)."""
-    img = Image.new("RGB", (W, H), pal["bg"])
+    img = base.copy() if base is not None else Image.new("RGB", (W, H), pal["bg"])
     d = ImageDraw.Draw(img)
     larg = W - 2 * M
     titolo, corpo = _titolo_e_corpo(blocchi)
@@ -162,7 +162,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         alt_corpo = sum(len(b) * int(fs * 1.34) for b in rc) + len(rc) * int(fs * 0.85)
         alt = len(rt) * lh + (int(fs * 1.3) if rt and rc else 0) + alt_corpo
         spazio_av = H - (top + alt) - 40
-        limite = BOTTOM_TESTO if not avatar else H - int(H * 0.26)
+        limite = limite_base or (BOTTOM_TESTO if not avatar else H - int(H * 0.26))
         serve_img = H * (0.30 if immagine else 0.28)
         if (top + alt <= limite and (not (avatar or immagine) or spazio_av >= serve_img)) or size <= 96:
             break
@@ -198,7 +198,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         img.paste(av, (x, H - h), av)
         if elementi is not None:
             elementi.append({"tipo": "img", "im": av.copy(), "box": (x, H - h, w, h)})
-    elif not sticker:
+    elif not sticker and base is None:
         y = max(top, (BOTTOM_TESTO + TOP - alt) // 2 - 40)  # senza avatar: blocco centrato
     def x_riga(riga, fn):
         if layout != "centro":
@@ -297,3 +297,31 @@ def canva(serie: list[tuple[dict, list]], out_path: Path) -> Path:
                         f.color.rgb = RGBColor(*e["colori"][bool(ev)])
     prs.save(out_path)
     return out_path
+
+
+def storia_libro(blocchi: list[str], slug: str, mid: str, pal: dict, elementi: list | None = None) -> Image.Image | None:
+    """Gabriele 17/12 (esempio del giullare col tablet): ultima storia di vendita a tutto schermo col nostro avatar
+    che mostra il libro. Immagini con il libro verde (assets/cta_libri/<pagina>/libroN_*.png), copertina incollata
+    sul verde; sopra il titolo grande e una frase; sotto lo spazio per lo sticker link. None se la pagina non le ha."""
+    from . import cta_illustrata as ci
+    covers = ci.BOOKS.get(mid, [mid])
+    d = config.ROOT / "assets" / "cta_libri" / slug
+    fs = sorted(d.glob(f"libro{len(covers)}_*.png")) if d.exists() else []
+    if not fs:
+        return None
+    img = Image.open(random.choice(fs)).convert("RGB")
+    quads, _ = ci._green_quads(img, len(covers))
+    if len(quads) != len(covers):
+        return None
+    img = ci._incolla_chroma(img, quads, [ci._copertina(c) for c in covers])
+    fg = img.resize((W, int(img.height * W / img.width)), Image.LANCZOS)
+    fondo = fg.resize((1, 1), box=(0, 0, W, 20)).getpixel((0, 0))       # lo stesso nero della parte alta
+    st = Image.new("RGB", (W, H), fondo)
+    y = H - 300 - fg.height
+    st.paste(fg, (0, y))
+    st.paste(Image.new("RGB", (W, 160), fondo), (0, H - 460), Image.linear_gradient("L").resize((W, 160)))
+    if elementi is not None:
+        elementi.append({"tipo": "img", "im": st.copy(), "box": (0, 0, W, H)})
+    pal2 = {**pal, "bg": fondo}
+    bl = [b for b in blocchi if (b or "").strip()][:2]          # titolo e una frase: il resto lo dice l'immagine
+    return disegna(bl, slug, pal2, base=st, limite_base=y + int(fg.height * 0.30), elementi=elementi)

@@ -40,7 +40,25 @@ def _ramo(http: httpx.Client) -> None:
               json={"ref": f"refs/heads/{RAMO}", "sha": main["object"]["sha"]}).raise_for_status()
 
 
+_SCRITTURA = threading.Lock()
+
+
 def scrivi(http: httpx.Client, path: str, data: dict, messaggio: str) -> None:
+    """Gabriele 17/12: 10 recensioni mandate insieme, 9 perse per '409 Conflict' (GitHub rifiuta due commit nello
+    stesso istante sullo stesso ramo). Ora si scrive una cosa alla volta e, se GitHub dice conflitto, si riprova."""
+    import time
+    with _SCRITTURA:
+        for tentativo in range(6):
+            try:
+                _scrivi(http, path, data, messaggio)
+                return
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code not in (409, 422, 500, 502, 503) or tentativo == 5:
+                    raise
+                time.sleep(1.5 * (tentativo + 1))
+
+
+def _scrivi(http: httpx.Client, path: str, data: dict, messaggio: str) -> None:
     url = f"{API}/repos/{config.GITHUB_REPO}/contents/{path}"
     r = http.get(url, headers=_h(), params={"ref": RAMO})
     body = {"message": messaggio, "branch": RAMO,

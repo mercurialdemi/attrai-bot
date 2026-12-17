@@ -223,9 +223,15 @@ def _salva_scheda(pagina: str, genere: str, categoria: str, campi: dict, slide: 
         scheda["fonte"] = "recensione"
         scheda["titolo"] = scheda["titolo"] or "Recensione"
     path = f"archivio/{pagina}/m{ora}.json"
-    http.put(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), json={
-        "message": f"Archivio: {pagina} {genere} aggiunto a mano", "branch": RAMO,
-        "content": base64.b64encode(json.dumps(scheda, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    for tentativo in range(6):        # 17/12: se il bot scrive nello stesso istante GitHub dà 409: si riprova
+        r = http.put(f"{API}/repos/{REPO}/contents/{path}", headers=_gh(), json={
+            "message": f"Archivio: {pagina} {genere} aggiunto a mano", "branch": RAMO,
+            "content": base64.b64encode(json.dumps(scheda, ensure_ascii=False, indent=1).encode()).decode()})
+        if r.status_code in (409, 422, 500, 502, 503) and tentativo < 5:
+            time.sleep(1.5 * (tentativo + 1))
+            continue
+        r.raise_for_status()
+        break
     return path
 
 

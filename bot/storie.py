@@ -789,9 +789,29 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
     sticker1 = serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo"))
     anche_prima = random.random() < 0.5 and not sticker1
     paths, slides, per_canva = [], [], []
+    mid = None
+    if serie.get("tipo") in ("vendita", "lancio"):
+        try:
+            mid = _manuale_citato(serie, writer.load_brand())
+        except Exception:
+            mid = None
     for i, sl in enumerate(tutte, 1):
         con_av = av if (i == len(tutte) or (i == 1 and anche_prima)) else None
         els: list = []
+        img = None
+        if mid and i == len(tutte):          # Gabriele 17/12: ultima storia di vendita = avatar che mostra il libro
+            try:
+                img = storie_mono.storia_libro(sl.get("blocchi") or [], slug, mid, pal, elementi=els)
+            except Exception:
+                log.exception("Storia col libro non riuscita")
+                img, els = None, []
+        if img is not None:
+            p = jdir / f"{nome}_{i:02d}.jpg"
+            img.save(p, quality=95)
+            paths.append(p)
+            slides.append({"_canva": {"tipo": "immagine"}})
+            per_canva.append((pal, els))
+            continue
         img = storie_mono.disegna(sl.get("blocchi") or [], slug, pal, avatar=con_av, sticker=(i == 1 and sticker1),
                                   layout=layout, elementi=els)
         per_canva.append((pal, els))
