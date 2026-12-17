@@ -112,9 +112,10 @@ SLIDES_TOOL = {
             "formato": {"type": "string", "enum": ["carosello", "singolo"]},
             "natura": {"type": "string", "enum": ["didattico", "virale"],
                        "description": "didattico = INSEGNA qualcosa di concreto: spiega un meccanismo, un trucco, cosa fare o non fare, segnali da riconoscere, errori con la soluzione. Chi lo legge ne esce sapendo fare o capire qualcosa in più -> CTA al manuale. virale = punta sull'EMOZIONE più che sull'insegnamento: provoca, polarizza, tocca l'ego o l'orgoglio, fa sentire rabbia, rivalsa, riconoscimento o nostalgia (frasi d'impatto, verità scomode, scene e dialoghi che fanno dire 'è proprio così', confronti uomo/donna, meme, citazioni). Anche se tocca un tema serio, se non spiega come fare è virale -> CTA segui la pagina. Un carosello a ELENCO di comportamenti, momenti, segnali o abitudini concrete (es. 6 momenti che avvicinano un uomo e una donna, 5 segnali che) è didattico anche se il tono è emotivo. Nel dubbio: se non c'è un insegnamento pratico né un elenco di cose concrete, è virale."},
+            "frase_su_sfondo": {"type": "boolean", "description": "Solo per un post di UNA immagine. true = è una frase/citazione e l'immagine è solo uno sfondo (nero o tinta unita, foto generica o foto di una persona dietro la citazione): la frase si rimette sul nostro sfondo. false = l'immagine fa parte del messaggio: personaggi o figure che fanno una scena, dialogo tra due persone con le battute sopra, meme, vignetta, fumetto, illustrazione che racconta qualcosa. Per i caroselli: true."},
             "slides": {"type": "array", "items": _SLIDE_ITEM_TRAD},
         },
-        "required": ["concetto", "senso", "formato", "natura", "slides"],
+        "required": ["concetto", "senso", "formato", "natura", "frase_su_sfondo", "slides"],
     },
 }
 

@@ -58,7 +58,9 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
 
     # Gabriele 14/12: post singolo (una sola immagine con una frase) -> la frase va sulla scena con il nostro
     # personaggio (scheletro su AttraiSeduci, il personaggio della pagina sulle altre). Una slide sola, niente CTA.
-    if len(originals) == 1 and post["slides"]:
+    # Gabriele 17/12: se l'immagine fa parte del messaggio (personaggi, dialogo, meme) il post singolo resta
+    # sull'immagine originale con il testo tradotto sopra; lo scheletro solo per le frasi su sfondo semplice
+    if len(originals) == 1 and post["slides"] and post.get("frase_su_sfondo", True):
         testo = _testo_frase(post["slides"][0], src.owner)
         if testo and len(testo.replace("[[", "").replace("]]", "").split()) <= 60:
             await status("Post singolo: metto la frase sulla scena con il nostro personaggio…")
@@ -335,7 +337,10 @@ def _una_sola_cta(post: dict, paths: list[Path], failed: list[int], tieni: int):
     di origine rimaste a metà carosello), si tiene la nostra in posizione `tieni`."""
     slides = post["slides"]
     # solo le slide che sono SOLO una CTA (testo breve): una slide di contenuto con un invito in fondo resta
+    # Gabriele 17/12 ("non usa mai le CTA a 2 slide"): le NOSTRE slide CTA (pronte o fatte dal bot) non si toccano,
+    # si tolgono solo quelle rimaste dalla pagina di origine
     via = [i for i, sl in enumerate(slides) if sl.get("e_cta") and i != tieni and i < len(paths)
+           and not str(sl.get("_via") or "").startswith("cta") and not sl.get("_cta_nostra")
            and len((sl.get("testo_originale") or sl.get("testo") or "").strip()) < 160]
     if not via or len(slides) - len(via) < 2:
         return paths, failed
@@ -748,8 +753,10 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
                 info["numero"] = len(slides) + 1
                 slides.append(info)
                 paths = paths + [target]
+            info["_cta_nostra"] = True
             if extra:
                 t2, info2 = extra
+                info2["_cta_nostra"] = True
                 info2["numero"] = len(slides) + 1 if not (cta_idx and cta_idx[-1] >= len(slides) - 2) else info["numero"] + 1
                 pos = info["numero"]          # subito dopo la penultima
                 slides.insert(pos, info2)
