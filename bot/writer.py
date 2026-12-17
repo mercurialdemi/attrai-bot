@@ -109,13 +109,19 @@ SLIDES_TOOL = {
         "properties": {
             "concetto": {"type": "string", "description": "PRIMA di tradurre: il messaggio di tutto il carosello in 3-5 frasi, come lo spiegheresti a voce a un amico italiano, e il registro (provocatorio, ironico, motivazionale...)."},
             "senso": {"type": "string", "description": "1-2 frasi: di cosa parla il post e perché funziona."},
+            "modi_di_dire": {"type": "array", "description": "PRIMA di tradurre (Gabriele 17/12: 'molti post sono fatti con queste frasette fatte che si traducono male'): ogni frase fatta, modo di dire, slang, battuta o espressione idiomatica inglese del post. Per ognuna: il senso vero e come lo direbbe a voce un ragazzo italiano. Le slide usano QUESTA resa, mai il calco. Lista vuota se non ce ne sono.",
+                             "items": {"type": "object", "properties": {
+                                 "inglese": {"type": "string"},
+                                 "senso": {"type": "string", "description": "cosa vuol dire davvero, in parole semplici"},
+                                 "italiano": {"type": "string", "description": "come lo dice un italiano (es. 'If you need convincing' -> 'Se ti devo convincere'; 'She's not the one' -> 'Non è quella giusta'; 'Know your worth' -> 'Sappi quanto vali')"}},
+                                 "required": ["inglese", "senso", "italiano"]}},
             "formato": {"type": "string", "enum": ["carosello", "singolo"]},
             "natura": {"type": "string", "enum": ["didattico", "virale"],
                        "description": "didattico = INSEGNA qualcosa di concreto: spiega un meccanismo, un trucco, cosa fare o non fare, segnali da riconoscere, errori con la soluzione. Chi lo legge ne esce sapendo fare o capire qualcosa in più -> CTA al manuale. virale = punta sull'EMOZIONE più che sull'insegnamento: provoca, polarizza, tocca l'ego o l'orgoglio, fa sentire rabbia, rivalsa, riconoscimento o nostalgia (frasi d'impatto, verità scomode, scene e dialoghi che fanno dire 'è proprio così', confronti uomo/donna, meme, citazioni). Anche se tocca un tema serio, se non spiega come fare è virale -> CTA segui la pagina. Un carosello a ELENCO di comportamenti, momenti, segnali o abitudini concrete (es. 6 momenti che avvicinano un uomo e una donna, 5 segnali che) è didattico anche se il tono è emotivo. Nel dubbio: se non c'è un insegnamento pratico né un elenco di cose concrete, è virale."},
             "frase_su_sfondo": {"type": "boolean", "description": "Solo per un post di UNA immagine. true = è una frase/citazione e l'immagine è solo uno sfondo (nero o tinta unita, foto generica o foto di una persona dietro la citazione): la frase si rimette sul nostro sfondo. false = l'immagine fa parte del messaggio: personaggi o figure che fanno una scena, dialogo tra due persone con le battute sopra, meme, vignetta, fumetto, illustrazione che racconta qualcosa. Per i caroselli: true."},
             "slides": {"type": "array", "items": _SLIDE_ITEM_TRAD},
         },
-        "required": ["concetto", "senso", "formato", "natura", "frase_su_sfondo", "slides"],
+        "required": ["concetto", "senso", "modi_di_dire", "formato", "natura", "frase_su_sfondo", "slides"],
     },
 }
 
@@ -1101,7 +1107,12 @@ def polish_slides(out: dict) -> dict:
                   + VISIONE_REGOLA + visione)
     content = [{"type": "text", "text": (
         f"Concetto del carosello: {out.get('concetto', '')}\n\n"
-        f"Slide (JSON):\n{json.dumps(items, ensure_ascii=False, indent=1)}\n\n"
+        + (("Modi di dire del post e come si dicono in italiano (controlla che le slide usino questa resa e non "
+            "il calco dall'inglese; se una frase suona tradotta, riscrivila):\n"
+            + "\n".join(f"- \"{m.get('inglese', '')}\" = {m.get('senso', '')} -> \"{m.get('italiano', '')}\""
+                        for m in (out.get("modi_di_dire") or []) if isinstance(m, dict)) + "\n\n")
+           if out.get("modi_di_dire") else "")
+        + f"Slide (JSON):\n{json.dumps(items, ensure_ascii=False, indent=1)}\n\n"
         "Restituisci tutte le slide ricevute con lo strumento slide_rilette.")}]
     res = _tool_call(system, content, POLISH_TOOL, model=modello_testo(config.CAPTION_MODEL), max_tokens=12000, cache_ora=True)
     by_num = {s["numero"]: s.get("blocchi") or [] for s in res.get("slides", []) if isinstance(s.get("numero"), int)}
