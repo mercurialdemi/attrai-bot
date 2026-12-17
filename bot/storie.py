@@ -365,6 +365,8 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
     if formato == "monocolore":
         from . import storie_mono
         richiesta += "\n" + storie_mono.ISTRUZIONI
+        if tipo == "domande":
+            richiesta += "\n" + storie_mono.ISTRUZIONI_DOMANDE
     out = writer._tool_call(_system(brand, rules),
                             [{"type": "text", "text": f"Tema: {tema}\n{richiesta}\nScrivi con lo strumento serie_storie."}],
                             STORIE_TOOL, model=config.STORIE_MODEL, max_tokens=4000, cache_ora=True)
