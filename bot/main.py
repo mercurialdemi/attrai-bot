@@ -1591,6 +1591,10 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
         else:
             new = await asyncio.to_thread(writer.revise_post, old, instruction, brand,
                                           storage.list_rules(), storage.recent_style())
+            for a, b in zip(old["slides"], new["slides"]):   # l'avatar resta sulla stessa persona anche dopo le correzioni
+                for k in ("_avatar_chi", "_avatar_qui"):
+                    if k in a and k not in b:
+                        b[k] = a[k]
             rev_full = list(new["slides"])          # anche la slide CTA finale, che sta dopo le originali
             new["slides"] = new["slides"][:len(originals)]
             changed = {n for n in _changed_slides(old, new)

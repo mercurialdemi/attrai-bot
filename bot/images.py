@@ -292,6 +292,8 @@ def _scheletro_al_posto_uomo(slide: dict, brand: dict) -> Image.Image | None:
     flag = {"uomo": "uomo_disegnato", "donna": "donna_disegnata"}.get(chi)
     if not (flag and slide.get(flag) and config.OPENAI_API_KEY):
         return None
+    if slide.get("_avatar_qui") is False:     # in questa slide la persona-avatar non c'è: nessuno diventa avatar
+        return None
     rel = str(brand.get("personaggio") or "").strip()
     try:
         return Image.open(config.ROOT / rel).convert("RGB") if rel else None
@@ -303,8 +305,21 @@ SCHELETRO_DESC = ("an elegant skeleton with a black hat with a red band, dark pi
                   "flower on the lapel; he stays clearly recognizable (skull face, black hat with red band, suit, red tie). His hat is BLACK with a red band, as in the reference.")
 
 
-def scambio_prompt(brand: dict) -> str:
+def scambio_prompt(brand: dict, persona: str = "") -> str:
     chi = _chi_sostituire(brand)
+    desc = str(brand.get("personaggio_descrizione") or "").strip() or SCHELETRO_DESC
+    if persona:
+        # Gabriele 18/12: in un dialogo A/B l'avatar resta sempre sullo stesso personaggio
+        pron = "her" if chi == "donna" else "his"
+        return (
+            f"\n4. CHARACTER SWAP: replace ONLY this one character (described in Italian): \"{persona}\" with the "
+            f"character of the SECOND reference image (the mascot of the page): {desc}. Every other person in the "
+            "illustration, including other men or women, stays EXACTLY as drawn. Keep "
+            f"{pron} pose, position, size, gestures, body language and the interaction with the other characters. "
+            "Draw the new character in the SAME art style, line work, shading and colors as this slide, clearly "
+            "recognizable as the reference character; exactly two arms and two hands. Everyone fully and elegantly "
+            "dressed; nothing suggestive."
+        )
     desc = str(brand.get("personaggio_descrizione") or "").strip() or SCHELETRO_DESC
     chi_en = "adult WOMAN" if chi == "donna" else "adult MAN"
     pron = "her" if chi == "donna" else "his"
@@ -973,7 +988,7 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
     rif_scheletro = _scheletro_al_posto_uomo(slide, brand)
     slide["_scheletro"] = rif_scheletro is not None
     if rif_scheletro is not None:
-        slide["_scambio_prompt"] = scambio_prompt(brand)
+        slide["_scambio_prompt"] = scambio_prompt(brand, slide.get("_avatar_chi") or "")
     if rif_scheletro is None and not slide.get("da_modificare", True) and not (slide.get("watermark_originale") or "").strip():
         # già in italiano e senza marchi di altre pagine: si consegna l'originale, nessun ritocco
         slide["_via"] = "originale"

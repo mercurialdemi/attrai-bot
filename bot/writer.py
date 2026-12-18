@@ -115,6 +115,11 @@ SLIDES_TOOL = {
                               "pubblico": {"type": "string", "enum": ["uomini", "donne", "tutti"], "description": "a chi si rivolge il post ('tu')"},
                               "ex_e_partner": {"type": "string", "description": "come si chiamano in italiano le persone di cui si parla, già concordate: es. 'my ex' detto da un uomo -> 'la mia ex'; detto da una donna -> 'il mio ex'; 'my partner' -> 'la mia ragazza' / 'il mio ragazzo'. Vuoto se non serve."}},
                           "required": ["voce", "pubblico", "ex_e_partner"]},
+            "avatar_su": {"type": "object", "description": "Solo per post DISEGNATI con personaggi (fumetti, dialoghi). Gabriele 18/12: 'se abbiamo A e B e B lo intendi come avatar, l'avatar resta SEMPRE sul personaggio B'. Scegli UNA sola persona del post che diventa il nostro avatar (sulle pagine maschili l'uomo; se ci sono due uomini, quello che rappresenta il nostro punto di vista: chi ha ragione, chi insegna, chi tiene il frame) e descrivila in modo che si riconosca in ogni slide (vestiti, capelli, lato, cosa dice). Resta lo stesso in TUTTO il carosello; gli altri personaggi restano come sono. chi vuoto e presente_in vuoto se non ci sono personaggi disegnati.",
+                          "properties": {
+                              "chi": {"type": "string", "description": "es. 'il ragazzo coi capelli castani e la felpa grigia, a destra, quello che risponde alla ragazza'"},
+                              "presente_in": {"type": "array", "items": {"type": "integer"}, "description": "numeri delle slide in cui compare QUELLA persona"}},
+                          "required": ["chi", "presente_in"]},
             "modi_di_dire": {"type": "array", "description": "PRIMA di tradurre (Gabriele 17/12: 'molti post sono fatti con queste frasette fatte che si traducono male'): ogni frase fatta, modo di dire, slang, battuta o espressione idiomatica inglese del post. Per ognuna: il senso vero e come lo direbbe a voce un ragazzo italiano. Le slide usano QUESTA resa, mai il calco. Lista vuota se non ce ne sono.",
                              "items": {"type": "object", "properties": {
                                  "inglese": {"type": "string"},
@@ -934,6 +939,13 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
     except Exception as e:
         log.warning("Rilettura delle slide non riuscita, tengo la prima versione: %s", e)
     out["slides"] = out.get("slides", [])[:len(images)]
+    av = out.get("avatar_su") if isinstance(out.get("avatar_su"), dict) else {}
+    if (av.get("chi") or "").strip():           # l'avatar sempre sulla stessa persona in tutto il carosello
+        dove = {int(n) for n in av.get("presente_in") or [] if str(n).isdigit() or isinstance(n, int)}
+        for s in out["slides"]:
+            s["_avatar_chi"] = av["chi"].strip()
+            if dove:
+                s["_avatar_qui"] = s.get("numero") in dove
     try:
         riporta_lunghezza(out["slides"], brand)
     except Exception as e:
