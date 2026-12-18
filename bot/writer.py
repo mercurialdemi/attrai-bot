@@ -500,6 +500,10 @@ class _UsoOpenAI:
         self.output_tokens = int(getattr(u, "completion_tokens", 0) or 0)
 
 
+# modelli OpenAI che vogliono reasoning_effort='none' per usare gli strumenti (si impara alla prima chiamata)
+_SENZA_RAGIONAMENTO = {"gpt-6.1-terra"}
+
+
 def _tool_call_openai(system: str, content: list, tool: dict, model: str, max_tokens: int) -> dict:
     """Stessa chiamata di _tool_call, ma su un modello OpenAI (funzione obbligatoria, risposta in JSON)."""
     global _oa_client
@@ -513,7 +517,7 @@ def _tool_call_openai(system: str, content: list, tool: dict, model: str, max_to
         [{"role": "user", "content": _openai_content(content)}]
     # 14/12: gpt-5.4-mini rifiuta reasoning_effort insieme agli strumenti (/v1/chat/completions): non si manda più,
     # così non c'è una chiamata a vuoto prima di ogni risposta
-    extra = {}
+    extra = {"reasoning_effort": "none"} if model in _SENZA_RAGIONAMENTO else {}
     max_out = max(max_tokens, 16000)
     for attempt in range(4):
         try:
@@ -521,13 +525,20 @@ def _tool_call_openai(system: str, content: list, tool: dict, model: str, max_to
                 model=model, messages=msgs, tools=[fn], max_completion_tokens=max_out,
                 tool_choice={"type": "function", "function": {"name": tool["name"]}}, **extra)
         except BadRequestError as e:
+            # 18/12: gpt-6.1-terra ragiona di default e rifiuta gli strumenti se non si dice reasoning_effort='none'
+            # (finora ogni chiamata ripiegava su gpt-5.4-mini). Si riprova sullo stesso modello con 'none'.
+            if "reasoning_effort" in str(e) and extra.get("reasoning_effort") != "none":
+                log.info("OpenAI %s: uso reasoning_effort='none' per poter usare gli strumenti", model)
+                extra = {"reasoning_effort": "none"}
+                _SENZA_RAGIONAMENTO.add(model)
+                continue
             if extra:   # modello senza ragionamento regolabile: riprova senza
                 log.warning("OpenAI %s: riprovo senza reasoning_effort (%s)", model, e)
                 extra = {}
                 continue
             if model != config.OPENAI_TEXT_FALLBACK:      # 17/12: modello nuovo che rifiuta la richiesta
                 log.warning("OpenAI %s rifiuta la richiesta, uso %s: %s", model, config.OPENAI_TEXT_FALLBACK, e)
-                model = config.OPENAI_TEXT_FALLBACK
+                model, extra = config.OPENAI_TEXT_FALLBACK, {}
                 continue
             raise
         except (NotFoundError, PermissionDeniedError) as e:
@@ -725,6 +736,12 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
   campaign for myself" -> "Non sono in campagna elettorale" (NON "non sto facendo campagna vendita per me").
   Se una parola italiana suona strana o inventata ("fonderanno", "tocco hack", "campagna vendita"), cambiala.
   Punteggiatura: mai doppia (".!", "!.", "?.").
+- CHI PARLA A CHI (Gabriele 18/12): se l'originale si rivolge a qualcuno ("Dear married men,", "To the guy
+  who...", "Ladies,"), l'italiano deve far capire SUBITO che è un messaggio diretto a lui: "Caro uomo sposato,"
+  / "A te che sei sposato:" / "A te che...", NON un'etichetta sospesa come "Uomini sposati,". E la frase deve
+  scorrere come in inglese: "the lady u think is better than ur wife is just good because she's not living
+  with you" -> "quella che ti sembra migliore di tua moglie lo è solo perché non vive con te" (NON "la donna che
+  credi migliore di tua moglie è solo tale perché...").
 - PRIMA il senso, POI l'impaginazione. Scrivi ogni frase come la direbbe a voce un italiano, poi sistemala nelle
   righe. Gli a capo dell'originale sono un'indicazione, non un vincolo: se per suonare naturale serve una riga
   in più o in meno, va bene (il testo si ridistribuisce da solo nello stesso spazio). Una frase rigida che
@@ -935,6 +952,13 @@ def _parole(t: str) -> int:
     return len(re.findall(r"\w+", (t or "").replace("[[", "").replace("]]", "").replace("{{", "").replace("}}", "")))
 
 
+def _frasi(t: str) -> int:
+    """Numero di frasi (punto, punto esclamativo o interrogativo seguiti da testo o a fine testo)."""
+    t = re.sub(r"\[\[|\]\]|\{\{|\}\}", "", t or "")
+    t = re.sub(r"(\.\.\.|…)", ",", t)
+    return len([f for f in re.split(r"[.!?]+", t) if _parole(f) >= 2])
+
+
 def slide_gonfiate(slides: list[dict]) -> list[int]:
     """Indici delle slide il cui italiano è molto più lungo dell'originale (frasi aggiunte)."""
     out = []
@@ -944,7 +968,9 @@ def slide_gonfiate(slides: list[dict]) -> list[int]:
             continue
         testi = [b.get("testo", "") for b in sl.get("blocchi") or []] or [sl.get("testo", "")]
         it = sum(_parole(t) for t in testi)
-        if it > orig * 1.3 + 3:
+        # Gabriele 18/12: "Dear married men, ..." (22 parole, 1 frase) era diventato 30 parole con una seconda
+        # frase inventata ("Da lontano tutto sembra più bello..."). Soglia più stretta e controllo sulle frasi.
+        if it > orig * 1.2 + 2 or (it > orig * 1.1 and _frasi(" ".join(testi)) > _frasi(sl.get("testo_originale", ""))):
             out.append(i)
     return out
 
