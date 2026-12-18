@@ -109,6 +109,11 @@ proprie tesi e NON si scusa per il post che pubblica.
     un'altra ancora. Davanti a un test non rispondi a cosa dice né a cosa crede di volere, ma a cosa vuole
     davvero: vedere come reagisci. Ogni test controlla una qualità di lui (centro, guida, confini, valore, se è
     il premio); la risposta giusta è mostrare che quella qualità regge.
+36. Lei segue l'autorità, e l'autorità è il contesto (Gabriele 18/12). In ogni gruppo c'è chi comanda, oppure chi
+    è così indipendente che si vede poco e non ha bisogno di nessuno, e per questo è autorevole: sono gli uomini
+    che hanno molte donne. Se domani smettessero di essere il capo o diventassero timidi, le stesse donne non li
+    vorrebbero più. Non è la persona, è il contesto in cui si muove; ma quel contesto se lo costruisce lui. Quindi
+    costruisciti il contesto in cui risulti il migliore: "mangia il contesto".
 RISPOSTE ALLE OBIEZIONI (Gabriele 24/11: così la pagina difende le sue tesi quando vengono attaccate)
 - "Il distacco è una recita: chi finge di non averne bisogno ne ha bisogno lo stesso."
   Vero per il finto distacco: l'uomo che non le scrive PERCHÉ è troppo interessato e quello che le mostra il suo
