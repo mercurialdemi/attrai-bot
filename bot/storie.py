@@ -112,8 +112,8 @@ def proponi_temi(brand: dict) -> list[dict]:
         slug = pagine.corrente()
         mix = ("\nMIX SEDUZIONE + POTERE (per il bundle AttraiSeduci + Potere Sociale): "
                + ("almeno 2 degli 8 temi" if slug == "poteresociale" else
-                  "almeno 2 degli 8 temi, e ALMENO 1 DEI TEMI DI VENDITA è per il bundle (Gabriele 20/11: le storie di "
-                  "vendita erano quasi sempre per il solo manuale di seduzione)")
+                  "almeno 3 degli 8 temi, e ALMENO 2 DEI TEMI DI VENDITA sono per il bundle (Gabriele 20/11 e 18/12: le "
+                  "storie di vendita erano quasi sempre per il solo manuale di seduzione, servono tante storie col bundle)")
                + " deve unire le due cose: come la posizione di un uomo nel gruppo, il rispetto che ottiene e il suo "
                "frame cambiano l'attrazione di lei (es. ignorato al tavolo mentre lei guarda; dice sempre sì agli "
                "amici e lei lo sente; un altro prende la parola e lei si gira verso di lui). Se è di vendita, il "
@@ -352,6 +352,17 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
     if struttura and tipo not in (strutture()[struttura].get("tipi") or [tipo]):
         tipo = (strutture()[struttura].get("tipi") or [tipo])[0]        # es. SCQA chiesta per la vendita: è didattica
     cta = modo_cta() if tipo == "vendita" else ""
+    bundle = False
+    if tipo == "vendita" and _ha_bundle(brand):
+        # Gabriele 18/12: "ci servono tante storie con la CTA al bundle, non le fa mai". Si chiede con la parola
+        # "bundle" nel tema; altrimenti una serie di vendita su due va al bundle (se non è già indicato un manuale).
+        if re.search(r"\bbundle\b", tema, re.I):
+            bundle = True
+        elif not re.match(r"\s*\[", tema):
+            ultime = [h for h in _storico() if h.get("tipo") == "vendita"][-1:]
+            bundle = not (ultime and ultime[0].get("manuale") == "bundle")
+        if bundle and not re.match(r"\s*\[", tema):
+            tema = "[bundle] " + tema
     richiesta = {
         "didattica": "Serie DIDATTICA: chiusura senza vendere.\n" + _testo_struttura(struttura),
         "vendita": ("Serie di VENDITA, col manuale più adatto al tema (se il tema indica il manuale tra parentesi "
@@ -386,11 +397,17 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
                              f"{50 if formato == 'monocolore' else 30} parole, stesso senso, stessa offerta.")
     out["tipo"] = tipo
     out["formato"] = formato
+    out["_bundle"] = bundle
     out["struttura"] = struttura or ""
     out["cta"] = cta
     out["slides"] = (out.get("slides") or [])[:1 if tipo == "domande" else 4]
     _pulisci(out, brand)
     return out
+
+
+def _ha_bundle(brand: dict) -> bool:
+    ids = " ".join(m.get("id") or "" for m in brand.get("manuali") or [])
+    return "bundle" in ids or ("potere" in ids and pagine.corrente() in ("attraiseduci", "poteresociale"))
 
 
 def _nomina_manuale(out: dict, brand: dict) -> bool:
@@ -899,6 +916,7 @@ def crea(brand: dict, slug: str, tema: str, tipo: str | None, rules: list[dict],
     _ricorda({"tipo": serie.get("tipo"), "tema": serie["tema"], "sfondo_file": serie.get("sfondo_file"),
               "formato": serie.get("formato", "classico"), "layout": serie.get("layout", ""),
               "struttura": serie.get("struttura", ""), "cta": serie.get("cta", ""),
+              "manuale": serie.get("_bundle") and "bundle" or "",
               "quando": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     return serie, paths, canva_path
 
