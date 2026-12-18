@@ -1,83 +1,71 @@
 {
  "giorno": "2026-12-18",
- "post_preparati": 11,
- "slide_totali": 103,
+ "post_preparati": 18,
+ "slide_totali": 117,
  "slide_fallite": 0,
  "lavorazione": {
   "frase-personaggio": {
-   "totali": 1,
+   "totali": 7,
    "fallite": 0
   },
   "openai-testo": {
-   "totali": 52,
-   "fallite": 0
-  },
-  "cta-monocolore": {
-   "totali": 3,
-   "fallite": 0
-  },
-  "blocchi-pulizia-codice": {
-   "totali": 11,
+   "totali": 89,
    "fallite": 0
   },
   "cta-illustrata": {
-   "totali": 6,
+   "totali": 5,
    "fallite": 0
   },
-  "blocchi-sfondo-pieno": {
-   "totali": 8,
-   "fallite": 0
-  },
-  "blocchi-ricostruzione-codice": {
-   "totali": 2,
+  "blocchi-pulizia-codice": {
+   "totali": 4,
    "fallite": 0
   },
   "testo-su-sfondo-uniforme": {
-   "totali": 16,
+   "totali": 6,
    "fallite": 0
   },
   "cta-pronta": {
-   "totali": 4,
+   "totali": 6,
    "fallite": 0
   }
  },
  "segnalazioni": [
   {
-   "job_id": 150,
-   "testo": "dovevi mantenere le scritte piccole come nell'originale e i personaggi intatti, o sostituendo il nostro avatar al posto del personaggio che spiega i concetti",
-   "quando": "2026-12-18T14:35:03+00:00"
+   "job_id": 98,
+   "testo": "quando vai a posizionare il nostro avatar di riferimento oltre che devi capire al posto di chi ha senso metterlo in base alle battute, scegli uno dei due personaggi e lo sostituisci solo lì. Hai sbagliato che lo hai messo ogni tanto al posto di tutti e due i personaggi e a volte solo di uno e poi cambi. Scegline uno giusto e attieniti a quello, così generi anche meno cose e costi meno",
+   "quando": "2026-12-18T14:47:13+00:00"
   }
  ],
  "post_con_problemi": [
   {
-   "job_id": 150,
-   "fonte": "https://www.instagram.com/p/DhCkx_YDy53/",
+   "job_id": 98,
+   "fonte": "https://www.instagram.com/p/DgrqYJQk5De/",
    "fallite": [],
    "slides": [
     {
      "numero": 1,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"Listen....\"\n\n\"Tell me something\nthat hits different\"\n\nAttitude Problem",
-     "testo": "\"Ascolta...\"\n\n\"Dimmi qualcosa che colpisca davvero\"",
+     "testo_originale": "Bro, she cheated\non me.\n\nWhat? Why? You\ntreated her so\nwell.",
+     "testo": "Amico, mi ha\ntradito.\n\nCosa? Perché?\nLa trattavi così bene.",
      "blocchi": [
       {
-       "x": 677,
-       "y": 190,
-       "w": 230,
-       "h": 38,
+       "x": 88,
+       "y": 391,
+       "w": 304,
+       "h": 66,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
        "allineamento": "center"
       },
       {
-       "x": 79,
-       "y": 453,
-       "w": 311,
-       "h": 68,
+       "x": 601,
+       "y": 385,
+       "w": 327,
+       "h": 103,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -87,18 +75,28 @@
     },
     {
      "numero": 2,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"Better to be a Wolf\neveryone hates, than a\nDonkey everyone rides.\"",
-     "testo": "\"Meglio essere un lupo che tutti odiano che un asino che tutti cavalcano.\"",
+     "testo_originale": "Exactly. I gave\nher everything.\n\nThen what went\nwrong?",
+     "testo": "Appunto. Le ho\ndato tutto.\n\nE allora cos'è\nandato storto?",
      "blocchi": [
       {
-       "x": 507,
-       "y": 94,
-       "w": 447,
-       "h": 122,
+       "x": 101,
+       "y": 391,
+       "w": 281,
+       "h": 70,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 604,
+       "y": 424,
+       "w": 308,
+       "h": 69,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -108,18 +106,28 @@
     },
     {
      "numero": 3,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"We romanticize the stars,\nbut forget the dark is what\nmade them visible.\"",
-     "testo": "\"Amiamo le stelle, ma dimentichiamo che è il buio a renderle visibili.\"",
+     "testo_originale": "I don't know.\nI was loyal, honest,\nand always there\nfor her.\n\nAnd she still\ncheated?",
+     "testo": "Non lo so.\nEro fedele, sincero\ne sempre presente.\n\nE ti ha tradito\nlo stesso?",
      "blocchi": [
       {
-       "x": 478,
-       "y": 102,
-       "w": 471,
-       "h": 116,
+       "x": 100,
+       "y": 307,
+       "w": 358,
+       "h": 140,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 646,
+       "y": 413,
+       "w": 232,
+       "h": 66,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -129,18 +137,28 @@
     },
     {
      "numero": 4,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"The people in the graveyard\nhad plans too.\nGo live your life.\nRight now. Today.\"",
-     "testo": "\"Anche chi è al cimitero aveva dei progetti. Vivi la tua vita. Subito. Oggi.\"",
+     "testo_originale": "Yeah. I even ignored\nthe red flags because\nI loved her.\n\nDid she at least\napologize?",
+     "testo": "Sì. Ho persino ignorato\ni campanelli d'allarme\nperché l'amavo.\n\nAlmeno ti ha\nchiesto scusa?",
      "blocchi": [
       {
-       "x": 474,
-       "y": 84,
-       "w": 483,
-       "h": 153,
+       "x": 91,
+       "y": 344,
+       "w": 393,
+       "h": 103,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 616,
+       "y": 413,
+       "w": 285,
+       "h": 71,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -150,18 +168,28 @@
     },
     {
      "numero": 5,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"Let them call you difficult.\nThe Ocean never apologized\nfor its depth.\"",
-     "testo": "\"Lascia che ti chiamino difficile. L'oceano non si è mai scusato per la sua profondità.\"",
+     "testo_originale": "She did, but only after\nI caught her.\n\nSo what now?",
+     "testo": "Sì, ma solo dopo\nche l'ho scoperta.\n\nE ora?",
      "blocchi": [
       {
-       "x": 480,
-       "y": 99,
-       "w": 477,
-       "h": 115,
+       "x": 65,
+       "y": 382,
+       "w": 419,
+       "h": 71,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 629,
+       "y": 448,
+       "w": 269,
+       "h": 30,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -171,18 +199,28 @@
     },
     {
      "numero": 6,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"People do not decide\ntheir futures, they decide\ntheir habits and their habits\ndecide their futures.\"",
-     "testo": "\"Le persone non decidono il loro futuro, decidono le loro abitudini. E sono le abitudini a decidere il futuro.\"",
+     "testo_originale": "I'm done, bro.\nI can't keep loving\nsomeone who doesn't\nrespect me.\n\n. . . .",
+     "testo": "È finita, amico.\nNon posso continuare ad amare\nchi non mi rispetta.\n\n...",
      "blocchi": [
       {
-       "x": 496,
-       "y": 81,
-       "w": 464,
-       "h": 150,
+       "x": 106,
+       "y": 311,
+       "w": 405,
+       "h": 142,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 733,
+       "y": 468,
+       "w": 72,
+       "h": 9,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -192,18 +230,28 @@
     },
     {
      "numero": 7,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"Don't let anyone who\nhasn't been in your shoes\ntell you how to tie\nyour laces.\"",
-     "testo": "\"Non lasciare che chi non ha vissuto quello che hai vissuto tu ti dica come affrontarlo.\"",
+     "testo_originale": ". . . .\n\nWhat's the biggest\nlesson you learned?",
+     "testo": "...\n\nQual è la lezione\npiù importante che hai imparato?",
      "blocchi": [
       {
-       "x": 496,
-       "y": 88,
-       "w": 444,
-       "h": 155,
+       "x": 169,
+       "y": 458,
+       "w": 71,
+       "h": 9,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 569,
+       "y": 418,
+       "w": 364,
+       "h": 71,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -213,18 +261,28 @@
     },
     {
      "numero": 8,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"Learn your place\nin people's life so you\ndon't overplay your part.\"",
-     "testo": "\"Impara quanto conti per gli altri, per non credere di contare di più.\"",
+     "testo_originale": "I guess girls don't like\nnice guys.\nThey take your loyalty\nfor granted.\n\n. . . .",
+     "testo": "Credo di averle dato tutto,\nma lei ha dato per scontata\nla mia fedeltà.\n\n...",
      "blocchi": [
       {
-       "x": 524,
-       "y": 94,
-       "w": 432,
-       "h": 108,
+       "x": 87,
+       "y": 312,
+       "w": 426,
+       "h": 145,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 752,
+       "y": 468,
+       "w": 72,
+       "h": 9,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -238,14 +296,24 @@
      "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"Sometimes we need hard days\nto know who is family,\nwho is a friend, who is a partner\nand who is a passenger\nin our lives.\"",
-     "testo": "\"A volte servono giorni difficili per capire chi fa parte della tua famiglia, chi è un amico, chi è la tua compagna e chi è solo di passaggio.\"",
+     "testo_originale": "Being a nice guy doesn't\nguarantee loyalty.\nNever lose your\nself-respect trying to\nkeep someone.\n\n. . . .",
+     "testo": "Essere una brava persona\nnon garantisce la fedeltà degli altri.\nNon perdere mai il rispetto\nper te stesso pur di\ntrattenere una donna.\n\n...",
      "blocchi": [
       {
-       "x": 478,
-       "y": 74,
-       "w": 486,
-       "h": 174,
+       "x": 107,
+       "y": 277,
+       "w": 449,
+       "h": 182,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 752,
+       "y": 468,
+       "w": 72,
+       "h": 9,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -255,18 +323,18 @@
     },
     {
      "numero": 10,
-     "via": "testo-su-sfondo-uniforme",
-     "tentativi": null,
+     "via": "openai-testo",
+     "tentativi": 1,
      "fallita": false,
      "problema": "",
-     "testo_originale": "\"Whoever abandoned you\nin the middle of the ocean\nhas no right to know\nwhat the sharks did to you\nor how you managed it\nto the shore.\"",
-     "testo": "\"Chi ti ha abbandonato in mezzo all'oceano non ha diritto di sapere cosa ti hanno fatto gli squali o come sei arrivato a riva.\"",
+     "testo_originale": "\"Be loyal, but never be blind.\"",
+     "testo": "«Sii fedele, ma non chiudere mai gli occhi.»",
      "blocchi": [
       {
-       "x": 525,
-       "y": 51,
-       "w": 419,
-       "h": 216,
+       "x": 168,
+       "y": 230,
+       "w": 660,
+       "h": 42,
        "carattere": "normale",
        "colore": "#FFFFFF",
        "colore_evidenziato": "",
@@ -276,29 +344,19 @@
     },
     {
      "numero": 11,
-     "via": "cta-pronta",
+     "via": "cta-illustrata",
      "tentativi": null,
      "fallita": false,
      "problema": "",
      "testo_originale": "",
-     "testo": "(CTA pronta bundle-attrazione-potere 01)",
-     "blocchi": []
-    },
-    {
-     "numero": 12,
-     "via": "cta-pronta",
-     "tentativi": null,
-     "fallita": false,
-     "problema": "",
-     "testo_originale": "",
-     "testo": "(CTA pronta bundle-attrazione-potere 01)",
+     "testo": "Se ti sei rivisto in questo post, segui @attraiseduci, ogni giorno parliamo di relazioni, seduzione e psicologia femminile.",
      "blocchi": []
     }
    ],
-   "concetto": "Un bambino chiede a una figura misteriosa di dirgli qualcosa che colpisca davvero. La figura risponde con una serie di riflessioni su dignità, difficoltà, abitudini e rapporti con gli altri. Il filo conduttore è non lasciarsi sfruttare, riconoscere chi ci è vicino e vivere senza rimandare. Il registro è aforistico, motivazionale e provocatorio.",
-   "descrizione": "Sei a cena con gli amici e qualcuno decide per tutti dove andare. Tu avresti un'altra idea, ma annuisci: non vuoi rovinare l'atmosfera. Poco dopo ti accorgi che, ancora una volta, hai lasciato scegliere agli altri anche per te.\n\nIl costo non è soltanto una serata che non volevi. Quando rinunci spesso a esprimere una preferenza, gli altri hanno meno occasioni di conoscerla e tu finisci per misurare ogni scelta sulla reazione che temi di provocare. Non serve che qualcuno ti imponga quel ruolo: può consolidarsi anche attraverso piccoli silenzi ripetuti.\n\nLa psicologa Elisabeth Noelle-Neumann ha descritto una dinamica simile nella sua teoria della spirale del silenzio: quando temi di essere isolato per la tua opinione, puoi trattenerti e lasciare che il consenso degli altri sembri più compatto di quanto sia. Non prova che ogni gruppo ti giudichi, ma aiuta a capire perché il timore del disaccordo possa diventare più influente del disaccordo stesso.\n\nProva a distinguere due domande: «Cosa voglio?» e «Come reagiranno?». La seconda conta, ma se arriva sempre per prima decide anche la risposta alla prima. Puoi iniziare con una preferenza semplice: «Io preferisco quest'altro posto». Senza imporla, senza ritirarla appena qualcuno propone altro.\n\nNon controlli la risposta del gruppo. Puoi però smettere di nascondere la tua posizione prima ancora di averla detta.\n\nIn quale situazione rinunci più spesso a esprimere ciò che vuoi?\n\nEssere accomodante non ti mette al riparo dal disaccordo: spesso lo rimanda, lasciandoti con decisioni prese da altri. Se il copione si ripete, paghi con tempo e scelte che non senti tue. In \"Potere Sociale\" trovi un modo per costruire una posizione più chiara senza recitare una parte. Commenta POTERE e te lo mando in privato.\n\n#confinipersonali #approvazione #poteresociale #psicologiasociale #autorevolezza",
+   "concetto": "Un uomo racconta a un amico di essere stato tradito nonostante fosse stato fedele e presente. Aveva ignorato i segnali d'allarme e lei si è scusata solo dopo essere stata scoperta. Lui conclude che essere una brava persona non garantisce la fedeltà altrui e che non bisogna perdere il rispetto per sé pur di trattenere una donna. Il registro è emotivo e riflessivo.",
+   "descrizione": "Dopo aver scoperto il tradimento, ti siedi sul bordo del letto e ripassi gli ultimi mesi. La domanda che ti tormenta è sempre la stessa: come hai fatto a non accorgertene?\n\nDa lì puoi arrivare a mettere sotto processo ogni tua scelta. Ti costa sonno e fiducia in te stesso, mentre cerchi nel passato un errore abbastanza grande da spiegare la scelta che lei ha fatto.\n\nLa psicologa Baruch Fischhoff ha studiato il bias del senno di poi: quando conosci già l'esito di una vicenda, tendi a considerarlo più prevedibile di quanto apparisse prima. Ora metti in fila episodi che, quando li vivevi, avevano anche altre spiegazioni. Non avevi davanti la stessa storia che vedi oggi.\n\nQuesto non assolve chi ha tradito e non ti impedisce di imparare. Ti aiuta a distinguere i fatti dalle conclusioni costruite dopo: un cambiamento che ti aveva fatto stare male merita attenzione; un dettaglio ambiguo, da solo, non è una prova.\n\nNon è colpa tua se ti sei fidato. Ma è tua la responsabilità di non trasformare quel dolore in una condanna contro te stesso o in un'indagine permanente sulla prossima donna.\n\nQuando qualcosa ti toglie serenità, mettilo in parole e osserva se nel tempo le risposte e i comportamenti sono coerenti. Se la fiducia si rompe, puoi decidere che cosa sei disposto ad accettare, senza pretendere da te una certezza impossibile sul passato.\n\nQuello che lei ha fatto appartiene alle sue scelte. Il modo in cui proteggerai te stesso, da oggi, appartiene alle tue.\n\nSei d'accordo con il post?\n\n#tradimento #fiduciatradita #confini #rottura #ripartire",
    "segnalazioni": [
-    "dovevi mantenere le scritte piccole come nell'originale e i personaggi intatti, o sostituendo il nostro avatar al posto del personaggio che spiega i concetti"
+    "quando vai a posizionare il nostro avatar di riferimento oltre che devi capire al posto di chi ha senso metterlo in base alle battute, scegli uno dei due personaggi e lo sostituisci solo lì. Hai sbagliato che lo hai messo ogni tanto al posto di tutti e due i personaggi e a volte solo di uno e poi cambi. Scegline uno giusto e attieniti a quello, così generi anche meno cose e costi meno"
    ]
   }
  ]
