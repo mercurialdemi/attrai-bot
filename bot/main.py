@@ -15,7 +15,7 @@ from telegram import Update
 from telegram.constants import ChatAction
 from telegram.ext import (Application, CommandHandler, ContextTypes, MessageHandler, TypeHandler, filters)
 
-from . import analysis, archivio, config, costi, crea, diagnostica, images, instagram, instagram_api, pagine, pipeline, report, storage, storie, writer
+from . import analysis, archivio, config, copertina_foto, costi, crea, diagnostica, images, instagram, instagram_api, pagine, pipeline, report, storage, storie, writer
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -1552,6 +1552,35 @@ async def process_revision(update: Update, context: ContextTypes.DEFAULT_TYPE, j
         extra_slides = old["slides"][n_orig:]
         extra_paths = job["slide_paths"][n_orig:]
 
+        # Gabriele 18/12: "rimandamela con sfondo diverso, sceglilo dalle foto per storie": la slide (la copertina,
+        # o quella a cui risponde) si rifà su una foto delle storie della pagina, impaginata come copertina da
+        # carosello (foto in alto, avatar e nome, titolo grande). Niente traduzione da rifare, costo zero.
+        if copertina_foto.chiede_foto_storie(instruction):
+            m_n = re.match(r"Slide (\d+) \(solo questa", instruction)
+            n = int(m_n.group(1)) if m_n else 1
+            if not 1 <= n <= len(job["slide_paths"]):
+                n = 1
+            await status.edit_text(f"Rifaccio la slide {n} su una foto delle storie…")
+            r = await asyncio.to_thread(copertina_foto.rifai, old["slides"][n - 1], job["slide_paths"][n - 1],
+                                        instruction, brand)
+            if not r:
+                await status.edit_text("Non ci sono foto delle storie per questa pagina: mandamele con didascalia "
+                                       "\"sfondo\".")
+                return
+            nuova, nome_foto = r
+            paths = list(job["slide_paths"])
+            paths[n - 1] = nuova
+            new = dict(old)
+            new["slides"] = [dict(x) for x in old["slides"]]
+            new["slides"][n - 1]["_foto_storie"] = nome_foto
+            storage.update_job(job["id"], new, paths)
+            await status.delete()
+            await pipeline.send_post(context.bot, chat_id, job["id"], new, [nuova], [], numbers=[n],
+                                     con_descrizione=False)
+            m = await pipeline.send_canva(context.bot, chat_id, job["id"], new, paths, [])
+            if m:
+                storage.link_message(chat_id, m.message_id, job["id"])
+            return
         rev_full = []
         if RETRY_RE.match(instruction):
             if not old_failed:

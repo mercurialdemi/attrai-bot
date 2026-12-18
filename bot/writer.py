@@ -109,6 +109,12 @@ SLIDES_TOOL = {
         "properties": {
             "concetto": {"type": "string", "description": "PRIMA di tradurre: il messaggio di tutto il carosello in 3-5 frasi, come lo spiegheresti a voce a un amico italiano, e il registro (provocatorio, ironico, motivazionale...)."},
             "senso": {"type": "string", "description": "1-2 frasi: di cosa parla il post e perché funziona."},
+            "chi_parla": {"type": "object", "description": "PRIMA di tradurre (Gabriele 18/12: 'un uomo dirà la mia ex, una donna dirà il mio ex'): dal significato del post capisci chi parla e a chi. Tutte le concordanze dell'italiano (la mia ex / il mio ex, stanco/stanca, sei pronto/pronta, lui/lei) seguono QUESTA analisi, anche nei titoli.",
+                          "properties": {
+                              "voce": {"type": "string", "enum": ["uomo", "donna", "narratore", "dialogo"], "description": "chi dice le frasi in prima persona ('io', 'my ex'): un uomo, una donna, una voce esterna, o un dialogo tra più persone"},
+                              "pubblico": {"type": "string", "enum": ["uomini", "donne", "tutti"], "description": "a chi si rivolge il post ('tu')"},
+                              "ex_e_partner": {"type": "string", "description": "come si chiamano in italiano le persone di cui si parla, già concordate: es. 'my ex' detto da un uomo -> 'la mia ex'; detto da una donna -> 'il mio ex'; 'my partner' -> 'la mia ragazza' / 'il mio ragazzo'. Vuoto se non serve."}},
+                          "required": ["voce", "pubblico", "ex_e_partner"]},
             "modi_di_dire": {"type": "array", "description": "PRIMA di tradurre (Gabriele 17/12: 'molti post sono fatti con queste frasette fatte che si traducono male'): ogni frase fatta, modo di dire, slang, battuta o espressione idiomatica inglese del post. Per ognuna: il senso vero e come lo direbbe a voce un ragazzo italiano. Le slide usano QUESTA resa, mai il calco. Lista vuota se non ce ne sono.",
                              "items": {"type": "object", "properties": {
                                  "inglese": {"type": "string"},
@@ -121,7 +127,7 @@ SLIDES_TOOL = {
             "frase_su_sfondo": {"type": "boolean", "description": "Solo per un post di UNA immagine. true = è una frase/citazione e l'immagine è solo uno sfondo (nero o tinta unita, foto generica o foto di una persona dietro la citazione): la frase si rimette sul nostro sfondo. false = l'immagine fa parte del messaggio: personaggi o figure che fanno una scena, dialogo tra due persone con le battute sopra, meme, vignetta, fumetto, illustrazione che racconta qualcosa. Per i caroselli: true."},
             "slides": {"type": "array", "items": _SLIDE_ITEM_TRAD},
         },
-        "required": ["concetto", "senso", "modi_di_dire", "formato", "natura", "frase_su_sfondo", "slides"],
+        "required": ["concetto", "senso", "chi_parla", "modi_di_dire", "formato", "natura", "frase_su_sfondo", "slides"],
     },
 }
 
@@ -1133,6 +1139,10 @@ def polish_slides(out: dict) -> dict:
                   + VISIONE_REGOLA + visione)
     content = [{"type": "text", "text": (
         f"Concetto del carosello: {out.get('concetto', '')}\n\n"
+        + (lambda c: ("CHI PARLA E A CHI (tutte le concordanze devono seguire questo, anche nei titoli; correggi "
+                      "ogni maschile/femminile sbagliato): voce = " + str(c.get("voce", "")) + ", pubblico = "
+                      + str(c.get("pubblico", "")) + (", " + c["ex_e_partner"] if c.get("ex_e_partner") else "")
+                      + "\n\n") if c else "")(out.get("chi_parla") if isinstance(out.get("chi_parla"), dict) else {})
         + (("Modi di dire del post e come si dicono in italiano (controlla che le slide usino questa resa e non "
             "il calco dall'inglese; se una frase suona tradotta, riscrivila):\n"
             + "\n".join(f"- \"{m.get('inglese', '')}\" = {m.get('senso', '')} -> \"{m.get('italiano', '')}\""

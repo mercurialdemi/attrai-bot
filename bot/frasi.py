@@ -50,7 +50,8 @@ def _scena(personaggio: Image.Image, scena: str, stile: str = "elegante") -> Ima
         prompt = ("Crea un'illustrazione verticale 4:5 nello stile di un dipinto a olio cinematografico e scuro, "
                   "elegante, neri profondi, rossi intensi e luce calda dorata. Il protagonista è il personaggio "
                   f"dell'immagine di riferimento: {chi}. Scena: il personaggio {scena}. Il personaggio sta nella metà "
-                  "BASSA dell'immagine, intero o a mezzo busto. La metà ALTA deve essere uno spazio scuro e calmo "
+                  "BASSA dell'immagine, intero o a mezzo busto, e la sua TESTA (cappello compreso) è sotto la metà "
+                  "dell'altezza: nella metà alta non c'è nessuna parte del personaggio. La metà ALTA deve essere uno spazio scuro e calmo "
                   "(cielo notturno, muro, penombra), senza figure né oggetti importanti, perché lì andrà una frase. "
                   "Nessuna scritta, nessuna lettera, nessun logo nell'immagine.")
     lato_h = 1088 if stile == "reel" else 1360
@@ -467,7 +468,40 @@ def _misura_cartiglio(testo: str, W_: int, size: int, firma: str = "") -> int:
         + (int(size * 1.05) if firma else 0)
 
 
-def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
+def _scena_sotto(sc: Image.Image, WS: int, HS: int, serve: int) -> Image.Image:
+    """La scena intera nella parte sotto il cartiglio (da y=serve in giù), con fondo sfocato e scuro e una
+    sfumatura morbida sul bordo alto, così non si vede lo stacco."""
+    from PIL import ImageEnhance
+    fondo = sc.resize((WS, HS), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))
+    fondo = ImageEnhance.Brightness(fondo).enhance(0.35)
+    alto = HS - serve
+    # larga quanto il post se così si vedono almeno due terzi della scena (si perde il fondo, la testa resta);
+    # altrimenti più stretta, ai lati la stessa scena sfocata
+    k = WS / sc.width
+    if alto < sc.height * k * 0.65:
+        k = alto / (sc.height * 0.65)
+    piccola = sc.resize((round(sc.width * k), round(sc.height * k)), Image.LANCZOS)
+    if piccola.width > WS:
+        x = (piccola.width - WS) // 2
+        piccola = piccola.crop((x, 0, x + WS, piccola.height))
+    if piccola.height > alto:
+        piccola = piccola.crop((0, 0, piccola.width, alto))
+    maschera = Image.new("L", piccola.size, 255)
+    sfuma = min(140, piccola.height // 5)
+    d = ImageDraw.Draw(maschera)
+    for i in range(sfuma):
+        d.line([(0, i), (piccola.width, i)], fill=int(255 * i / sfuma))
+    lati = min(90, piccola.width // 8) if piccola.width < WS else 0
+    if lati:
+        import numpy as np
+        m = np.asarray(maschera).astype(np.float32)
+        rampa = np.clip(np.arange(piccola.width) / lati, 0, 1) * np.clip((piccola.width - 1 - np.arange(piccola.width)) / lati, 0, 1)
+        maschera = Image.fromarray((m * rampa[None, :]).astype(np.uint8))
+    fondo.paste(piccola, ((WS - piccola.width) // 2, HS - piccola.height), maschera)
+    return fondo
+
+
+def impagina_cartiglio(sfondo: Image.Image, testo: str, testa: float | None = None) -> Image.Image:
     """14/12, Gabriele: le frasi come le sue citazioni (cartiglio crema, parole chiave rosse, @pagina in basso) sul
     suo sfondo con lo scheletro. Formato post 4:5: la copertina deve leggersi tutta anche nell'anteprima del profilo
     (griglia 3:4 al centro), quindi il cartiglio sta dentro la zona sicura e il testo è grande."""
@@ -486,6 +520,14 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str) -> Image.Image:
     while nero < len(scure) and scure[nero]:
         nero += 1
     serve = int(HS * 0.07) + h_box + int(HS * 0.05)        # nero da tenere sopra la scena
+    # testa: dove comincia la testa del personaggio (0 = in alto, 1 = in basso). Il cartiglio non la copre mai.
+    testa_px = int(testa * sc.height) if testa is not None else None
+    if nero < serve - int(HS * 0.04) or (testa_px is not None and testa_px < serve + 20):
+        # Gabriele 18/12 ("tagliata malissimo"): la scena generata non lascia abbastanza scuro in alto e il
+        # cartiglio copriva la testa dello scheletro. Allora la scena si rimpicciolisce e scende sotto il cartiglio,
+        # intera, e sopra e ai lati si riempie con la stessa scena sfocata e scurita.
+        sc = _scena_sotto(sc, WS, HS, serve)
+        nero = serve
     if sc.height >= HS:
         top = max(0, min(nero - serve, sc.height - HS))      # si taglia sopra il nero in più, poi il fondo della scena
         sc = sc.crop((0, top, WS, top + HS))
@@ -512,6 +554,48 @@ SCENA_TOOL = {
                                                    "cosa fa, postura e sguardo, ed eventualmente lei sullo sfondo."}},
         "required": ["scena"]},
 }
+
+
+TESTA_TOOL = {
+    "name": "posizione_personaggio",
+    "description": "Dove si trova il personaggio principale (l'avatar della pagina) nell'immagine.",
+    "input_schema": {"type": "object", "properties": {
+        "testa": {"type": "number", "description": "Altezza del punto più alto della testa (cappello compreso) del "
+                                                  "personaggio principale, da 0 (bordo alto) a 1 (bordo basso)."}},
+        "required": ["testa"]},
+}
+
+
+def trova_testa(p: Path) -> float | None:
+    """Gabriele 18/12: 'il bot deve capire che c'è un avatar'. Un modello economico guarda la scena e dice dove
+    comincia la testa del personaggio, così il cartiglio non la copre. Il risultato si salva accanto all'immagine."""
+    import json
+    try:
+        data = p.read_bytes()
+        out = writer._tool_call(
+            "Guardi un'illustrazione e indichi dove si trova la testa del personaggio principale (l'avatar della "
+            "pagina: per AttraiSeduci lo scheletro col cappello, per le altre pagine il loro personaggio).",
+            [writer._image_block(data, 768), {"type": "text", "text": "Dove comincia la testa del personaggio?"}],
+            TESTA_TOOL, model=writer.modello_testo(config.CHECK_MODEL), max_tokens=200)
+        t = float(out.get("testa"))
+        if not 0 <= t <= 1:
+            return None
+        p.with_suffix(".json").write_text(json.dumps({"testa": t}))
+        log.info("Frase: testa del personaggio a %.0f%% dell'altezza", t * 100)
+        return t
+    except Exception as e:
+        log.warning("Posizione del personaggio non trovata: %s", e)
+        return None
+
+
+def _testa_personaggio(sf: Path) -> float | None:
+    import json
+    if sf.name != "scena_generata.jpg":
+        return None
+    try:
+        return float(json.loads(sf.with_suffix(".json").read_text())["testa"])
+    except Exception:
+        return trova_testa(sf)
 
 
 def scena_nuova(testo: str, jdir: Path) -> Path | None:
@@ -589,7 +673,7 @@ def crea(testo: str, jdir: Path, stile: str = "elegante", sfondo: str = "") -> P
     ULTIMO_SFONDO = ("" if sf is None else str(sf) if sf.name == "scena_generata.jpg" else sf.name)
     if sf is not None:                      # sfondi di Gabriele: niente immagine da generare (costo zero)
         if (font_scelto() or "M") == "M":    # come le sue citazioni: cartiglio e @pagina (niente logo sopra)
-            img = impagina_cartiglio(Image.open(sf), testo)
+            img = impagina_cartiglio(Image.open(sf), testo, testa=_testa_personaggio(sf))
         else:
             img = impagina_libreria(Image.open(sf), testo, accento)
             try:
