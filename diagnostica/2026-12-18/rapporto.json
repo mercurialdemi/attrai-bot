@@ -1,42 +1,305 @@
 {
  "giorno": "2026-12-18",
- "post_preparati": 13,
- "slide_totali": 65,
+ "post_preparati": 11,
+ "slide_totali": 103,
  "slide_fallite": 0,
  "lavorazione": {
-  "blocchi-ricostruzione-codice": {
+  "frase-personaggio": {
    "totali": 1,
-   "fallite": 0
-  },
-  "blocchi-sfondo-pieno": {
-   "totali": 14,
-   "fallite": 0
-  },
-  "cta-pronta": {
-   "totali": 7,
    "fallite": 0
   },
   "openai-testo": {
-   "totali": 22,
+   "totali": 52,
    "fallite": 0
   },
-  "testo-su-sfondo-uniforme": {
-   "totali": 13,
+  "cta-monocolore": {
+   "totali": 3,
    "fallite": 0
   },
-  "cta-scena": {
+  "blocchi-pulizia-codice": {
+   "totali": 11,
+   "fallite": 0
+  },
+  "cta-illustrata": {
+   "totali": 6,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 8,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
    "totali": 2,
    "fallite": 0
   },
-  "frase-personaggio": {
-   "totali": 5,
+  "testo-su-sfondo-uniforme": {
+   "totali": 16,
    "fallite": 0
   },
-  "foto-ripulita-codice": {
-   "totali": 1,
+  "cta-pronta": {
+   "totali": 4,
    "fallite": 0
   }
  },
- "segnalazioni": [],
- "post_con_problemi": []
+ "segnalazioni": [
+  {
+   "job_id": 150,
+   "testo": "dovevi mantenere le scritte piccole come nell'originale e i personaggi intatti, o sostituendo il nostro avatar al posto del personaggio che spiega i concetti",
+   "quando": "2026-12-18T14:35:03+00:00"
+  }
+ ],
+ "post_con_problemi": [
+  {
+   "job_id": 150,
+   "fonte": "https://www.instagram.com/p/DhCkx_YDy53/",
+   "fallite": [],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"Listen....\"\n\n\"Tell me something\nthat hits different\"\n\nAttitude Problem",
+     "testo": "\"Ascolta...\"\n\n\"Dimmi qualcosa che colpisca davvero\"",
+     "blocchi": [
+      {
+       "x": 677,
+       "y": 190,
+       "w": 230,
+       "h": 38,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 79,
+       "y": 453,
+       "w": 311,
+       "h": 68,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"Better to be a Wolf\neveryone hates, than a\nDonkey everyone rides.\"",
+     "testo": "\"Meglio essere un lupo che tutti odiano che un asino che tutti cavalcano.\"",
+     "blocchi": [
+      {
+       "x": 507,
+       "y": 94,
+       "w": 447,
+       "h": 122,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"We romanticize the stars,\nbut forget the dark is what\nmade them visible.\"",
+     "testo": "\"Amiamo le stelle, ma dimentichiamo che è il buio a renderle visibili.\"",
+     "blocchi": [
+      {
+       "x": 478,
+       "y": 102,
+       "w": 471,
+       "h": 116,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"The people in the graveyard\nhad plans too.\nGo live your life.\nRight now. Today.\"",
+     "testo": "\"Anche chi è al cimitero aveva dei progetti. Vivi la tua vita. Subito. Oggi.\"",
+     "blocchi": [
+      {
+       "x": 474,
+       "y": 84,
+       "w": 483,
+       "h": 153,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"Let them call you difficult.\nThe Ocean never apologized\nfor its depth.\"",
+     "testo": "\"Lascia che ti chiamino difficile. L'oceano non si è mai scusato per la sua profondità.\"",
+     "blocchi": [
+      {
+       "x": 480,
+       "y": 99,
+       "w": 477,
+       "h": 115,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"People do not decide\ntheir futures, they decide\ntheir habits and their habits\ndecide their futures.\"",
+     "testo": "\"Le persone non decidono il loro futuro, decidono le loro abitudini. E sono le abitudini a decidere il futuro.\"",
+     "blocchi": [
+      {
+       "x": 496,
+       "y": 81,
+       "w": 464,
+       "h": 150,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"Don't let anyone who\nhasn't been in your shoes\ntell you how to tie\nyour laces.\"",
+     "testo": "\"Non lasciare che chi non ha vissuto quello che hai vissuto tu ti dica come affrontarlo.\"",
+     "blocchi": [
+      {
+       "x": 496,
+       "y": 88,
+       "w": 444,
+       "h": 155,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"Learn your place\nin people's life so you\ndon't overplay your part.\"",
+     "testo": "\"Impara quanto conti per gli altri, per non credere di contare di più.\"",
+     "blocchi": [
+      {
+       "x": 524,
+       "y": 94,
+       "w": 432,
+       "h": 108,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"Sometimes we need hard days\nto know who is family,\nwho is a friend, who is a partner\nand who is a passenger\nin our lives.\"",
+     "testo": "\"A volte servono giorni difficili per capire chi fa parte della tua famiglia, chi è un amico, chi è la tua compagna e chi è solo di passaggio.\"",
+     "blocchi": [
+      {
+       "x": 478,
+       "y": 74,
+       "w": 486,
+       "h": 174,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 10,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "\"Whoever abandoned you\nin the middle of the ocean\nhas no right to know\nwhat the sharks did to you\nor how you managed it\nto the shore.\"",
+     "testo": "\"Chi ti ha abbandonato in mezzo all'oceano non ha diritto di sapere cosa ti hanno fatto gli squali o come sei arrivato a riva.\"",
+     "blocchi": [
+      {
+       "x": 525,
+       "y": 51,
+       "w": 419,
+       "h": 216,
+       "carattere": "normale",
+       "colore": "#FFFFFF",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 11,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta bundle-attrazione-potere 01)",
+     "blocchi": []
+    },
+    {
+     "numero": 12,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta bundle-attrazione-potere 01)",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Un bambino chiede a una figura misteriosa di dirgli qualcosa che colpisca davvero. La figura risponde con una serie di riflessioni su dignità, difficoltà, abitudini e rapporti con gli altri. Il filo conduttore è non lasciarsi sfruttare, riconoscere chi ci è vicino e vivere senza rimandare. Il registro è aforistico, motivazionale e provocatorio.",
+   "descrizione": "Sei a cena con gli amici e qualcuno decide per tutti dove andare. Tu avresti un'altra idea, ma annuisci: non vuoi rovinare l'atmosfera. Poco dopo ti accorgi che, ancora una volta, hai lasciato scegliere agli altri anche per te.\n\nIl costo non è soltanto una serata che non volevi. Quando rinunci spesso a esprimere una preferenza, gli altri hanno meno occasioni di conoscerla e tu finisci per misurare ogni scelta sulla reazione che temi di provocare. Non serve che qualcuno ti imponga quel ruolo: può consolidarsi anche attraverso piccoli silenzi ripetuti.\n\nLa psicologa Elisabeth Noelle-Neumann ha descritto una dinamica simile nella sua teoria della spirale del silenzio: quando temi di essere isolato per la tua opinione, puoi trattenerti e lasciare che il consenso degli altri sembri più compatto di quanto sia. Non prova che ogni gruppo ti giudichi, ma aiuta a capire perché il timore del disaccordo possa diventare più influente del disaccordo stesso.\n\nProva a distinguere due domande: «Cosa voglio?» e «Come reagiranno?». La seconda conta, ma se arriva sempre per prima decide anche la risposta alla prima. Puoi iniziare con una preferenza semplice: «Io preferisco quest'altro posto». Senza imporla, senza ritirarla appena qualcuno propone altro.\n\nNon controlli la risposta del gruppo. Puoi però smettere di nascondere la tua posizione prima ancora di averla detta.\n\nIn quale situazione rinunci più spesso a esprimere ciò che vuoi?\n\nEssere accomodante non ti mette al riparo dal disaccordo: spesso lo rimanda, lasciandoti con decisioni prese da altri. Se il copione si ripete, paghi con tempo e scelte che non senti tue. In \"Potere Sociale\" trovi un modo per costruire una posizione più chiara senza recitare una parte. Commenta POTERE e te lo mando in privato.\n\n#confinipersonali #approvazione #poteresociale #psicologiasociale #autorevolezza",
+   "segnalazioni": [
+    "dovevi mantenere le scritte piccole come nell'originale e i personaggi intatti, o sostituendo il nostro avatar al posto del personaggio che spiega i concetti"
+   ]
+  }
+ ]
 }
