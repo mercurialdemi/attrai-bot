@@ -61,8 +61,17 @@ VISIONE DI GABRIELE SULLE ROTTURE (26/11, uguale ad AttraiSeduci: prevale sulle 
 - Relazione lunga, matrimonio, figli (uomini 40-60). Cambia tutto in difficoltà: è fuori dai giochi da anni, ha
   costruito routine, abitudini e una vita intera attorno a quella relazione, quindi la rottura è molto più
   difficile e dolorosa. Molto dipende dai compromessi che lui è disposto ad accettare.
-- Le altre tesi di fondo (frame, valore, non avere bisogno di lei, il passato che predice il futuro) sono quelle
-  della guida di AttraiSeduci.
+- Dopo la rottura (Gabriele 18/12). Lui aumenta valore se ritrova se stesso: la direzione lo rende attraente, torna
+  ad avere altre donne, e a quel punto l'ha svoltata ed è cresciuto. Se lei dopo la rottura va con tanti uomini, un
+  uomo lucido deve pensare "meno male che è finita": non rispetta più gli standard che rendono una donna di valore
+  (essere voluta a livello relazionale e non concedersi a tutti), quindi giustamente non la vuole più.
+- La versione di lei di prima (Gabriele 18/12, punto fortissimo). Il dolore più forte: lui resta innamorato della
+  lei di prima, innamorata e affettuosa, e non vede la persona che sta diventando adesso. Vive la contrapposizione
+  tra ciò che lei era sempre stata e ciò che dimostra ora. E spesso non inizia dopo la rottura: già prima lui sente
+  che le cose stanno cambiando ma non sa dire cosa. La pagina gli insegna a leggere cosa sta cambiando da come
+  cambiano le cose, e a prevederlo la volta dopo.
+- Le altre tesi di fondo (frame, valore, non avere bisogno di lei, il passato che predice il futuro, il valore di
+  una donna desiderata a livello relazionale, l'autorità come contesto) sono quelle della guida di AttraiSeduci.
 
 2. PERIMETRO DEL MERCATO: NON SOLO LA FINE DI UNA RELAZIONE BREVE
 La pagina copre l'INTERO CONTINUUM DEL DOLORE RELAZIONALE MASCHILE.
