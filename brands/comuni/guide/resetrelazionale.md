@@ -69,7 +69,9 @@ VISIONE DI GABRIELE SULLE ROTTURE (26/11, uguale ad AttraiSeduci: prevale sulle 
   lei di prima, innamorata e affettuosa, e non vede la persona che sta diventando adesso. Vive la contrapposizione
   tra ciò che lei era sempre stata e ciò che dimostra ora. E spesso non inizia dopo la rottura: già prima lui sente
   che le cose stanno cambiando ma non sa dire cosa. La pagina gli insegna a leggere cosa sta cambiando da come
-  cambiano le cose, e a prevederlo la volta dopo.
+  cambiano le cose, e a prevederlo la volta dopo. Il meccanismo: lui guarda la discrepanza tra ciò che lei era e
+  ciò che sta diventando, e in quella fascia di tempo sta male senza capire bene perché; intanto continua a fidarsi
+  di lei, perché si fida della versione di prima. Post e CTA partono da questa sensazione che non sa spiegarsi.
 - Le altre tesi di fondo (frame, valore, non avere bisogno di lei, il passato che predice il futuro, il valore di
   una donna desiderata a livello relazionale, l'autorità come contesto) sono quelle della guida di AttraiSeduci.
 

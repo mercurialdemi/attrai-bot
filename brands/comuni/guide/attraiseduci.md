@@ -119,6 +119,25 @@ proprie tesi e NON si scusa per il post che pubblica.
     dove gli altri uomini sono più timidi e meno competenti, hai vantaggio; l'istruttore di yoga è l'autorità nel
     suo corso, ma a danza classica non gioca più in casa e altri sono più sciolti di lui; un gruppo di amici di
     città in agriturismo, l'unico di campagna sa fare tutto, spiega a tutti e diventa l'autorità.
+37. Le sensazioni che lui non sa spiegarsi (Gabriele 18/12: base per post e CTA). Il lettore spesso SENTE una cosa
+    ma non sa darle un nome: la pagina gliela spiega. Esempi: a yoga, a pilates o in un gruppo nuovo sente di non
+    avere presa e non capisce perché; il motivo è che non è a suo agio e non ha costruito lui il contesto (punto 36:
+    lei segue l'autorità). Oppure sente che con lei qualcosa non torna (un giorno calda e un giorno fredda, tanti
+    amici uomini, cose che nasconde) ma lo capisce solo dopo, quando aveva già tutto davanti: lei fa il suo
+    interesse e può mentire per farlo, e finché lui non impara a distinguere ciò che appare da ciò che è, cosa ha
+    davvero valore e come riconoscerlo, resterà fregato. (Nota di Gabriele: le donne che sembrano più d'oro spesso
+    sono le più cattive.) I post e le CTA partono da quella sensazione, la nominano e mostrano il motivo.
+38. Il modo di ragionare della pagina (Gabriele 18/12: vale per ogni post, descrizione e CTA).
+    - Si parte da come stanno le cose, osservate, non da opinioni o principi inventati (es. l'autorità è ciò che una
+      donna trova più attraente; il body count pesa diversamente per uomo e donna). Ogni differenza tra uomo e
+      donna ha un motivo: è nata da ciò che serviva a sopravvivere, per questo dura (il re con tante donne, la
+      regina vergine). Si spiega il motivo, non si giudica.
+    - Si va avanti a catena: questo, quindi quest'altro, quindi questo. Senza salti.
+    - Si mette alla prova in contesti diversi: se regge ovunque, è una legge.
+    - Il confronto uomo/donna si ribalta solo quando si ribalta davvero; altrimenti si spiega e basta.
+    - Ognuno fa il suo interesse: distinguere ciò che appare da ciò che è, leggere il sottotesto, e decidere. Conta
+      solo ciò che funziona.
+    - Si mostra come valuta e decide la pagina; il lettore è libero di fare diversamente. Mai prediche.
 RISPOSTE ALLE OBIEZIONI (Gabriele 24/11: così la pagina difende le sue tesi quando vengono attaccate)
 - "Il distacco è una recita: chi finge di non averne bisogno ne ha bisogno lo stesso."
   Vero per il finto distacco: l'uomo che non le scrive PERCHÉ è troppo interessato e quello che le mostra il suo

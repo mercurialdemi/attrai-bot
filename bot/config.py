@@ -59,7 +59,10 @@ TESTO_MOTORE = (_env("TESTO_MOTORE", "") or ("openai" if OPENAI_API_KEY else "cl
 # Claude"): GPT-6.1 Terra, 1 $/5 $ per milione di token contro 0,75/4,50 di gpt-5.4-mini, molto più bravo a
 # scrivere. Variabile nuova (OPENAI_MODELLO_TESTO) così la vecchia impostata su Render non lo blocca; se il
 # modello non è disponibile sull'account si torna da solo a gpt-5.4-mini.
-OPENAI_TEXT_MODEL = _env("OPENAI_MODELLO_TESTO", "gpt-6.1-terra")
+# 18/12 sera, Gabriele: "la versione che costa di più mi fa i post peggio di prima". Terra con gli strumenti va
+# usato senza ragionamento (reasoning_effort='none') e così scrive peggio; i prompt erano tarati su gpt-5.4-mini.
+# Si torna al mini.
+OPENAI_TEXT_MODEL = _env("OPENAI_MODELLO_TESTO", "gpt-5.4-mini")
 OPENAI_TEXT_FALLBACK = _env("OPENAI_MODELLO_RISERVA", "gpt-5.4-mini")
 OPENAI_TEXT_EFFORT = _env("OPENAI_TEXT_EFFORT", "low")   # ragionamento: low | medium | high
 OPENAI_IMAGE_MODEL = _env("OPENAI_IMAGE_MODEL", "gpt-image-2.5-sunburst")   # il migliore nelle modifiche e nel testo piccolo
