@@ -113,7 +113,12 @@ proprie tesi e NON si scusa per il post che pubblica.
     è così indipendente che si vede poco e non ha bisogno di nessuno, e per questo è autorevole: sono gli uomini
     che hanno molte donne. Se domani smettessero di essere il capo o diventassero timidi, le stesse donne non li
     vorrebbero più. Non è la persona, è il contesto in cui si muove; ma quel contesto se lo costruisce lui. Quindi
-    costruisciti il contesto in cui risulti il migliore: "mangia il contesto".
+    costruisciti il contesto in cui risulti il migliore. L'autorità nasce da quanto sei a tuo agio in un ambiente
+    e da quanto dimostri di saperne di più degli altri (non sottometterli in senso negativo): sei quello che sa
+    prendere più decisioni, e questo rende attraente. Esempi di Gabriele: tra tante belle ragazze, in un contesto
+    dove gli altri uomini sono più timidi e meno competenti, hai vantaggio; l'istruttore di yoga è l'autorità nel
+    suo corso, ma a danza classica non gioca più in casa e altri sono più sciolti di lui; un gruppo di amici di
+    città in agriturismo, l'unico di campagna sa fare tutto, spiega a tutti e diventa l'autorità.
 RISPOSTE ALLE OBIEZIONI (Gabriele 24/11: così la pagina difende le sue tesi quando vengono attaccate)
 - "Il distacco è una recita: chi finge di non averne bisogno ne ha bisogno lo stesso."
   Vero per il finto distacco: l'uomo che non le scrive PERCHÉ è troppo interessato e quello che le mostra il suo
