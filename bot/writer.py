@@ -1560,8 +1560,8 @@ def _cta_da_natura(slides_out: dict) -> str:
         # Gabriele 19/12: "troppe CTA a seguire sui post didattici, che poi non vendono". Su un post didattico la
         # CTA è al manuale, sempre (il più vicino al tema); il bilanciamento vale solo per i virali.
         return ("\n\nCTA OBBLIGATORIA: questo post è DIDATTICO -> cta tipo='manuale', col manuale della pagina più "
-                "vicino al tema. La descrizione chiude con UNA sola CTA, quella al manuale: niente 'segui la pagina', "
-                "niente 'Sei d'accordo con il post?'.")
+                "vicino al tema. La descrizione chiude con la CTA al manuale (niente 'segui la pagina'); la riga "
+                "'Sei d'accordo con il post?' la aggiunge il bot dopo.")
     return ("\n\nSCELTA DELLA CTA (questo post è stato classificato " + natura.upper() + "): " + quota + soglia +
             "Scegli tipo='manuale' ogni volta che il post dà valore, insegna qualcosa, tocca un dolore, un errore o "
             "una dinamica che un nostro manuale spiega, didattico o virale che sia: è la scelta normale. Scegli "
@@ -1650,9 +1650,10 @@ _VENDI_RE = re.compile(r"[^.!?\n]*(?:link in bio|commenta [\"“«]|te lo (?:man
 
 
 def pulisci_cta_descrizione(desc: str, cta: dict | None) -> str:
-    """Gabriele 19/12: "mi stai mettendo troppe call to action". Nella descrizione resta UNA sola chiamata finale,
-    coerente col tipo di CTA: manuale -> solo la CTA al manuale (niente 'segui la pagina', niente 'Sei d'accordo');
-    segui -> niente vendita e niente 'seguici', solo 'Sei d'accordo con il post?'. Gli hashtag una volta, in fondo."""
+    """Gabriele 19/12: la descrizione chiude con la sua CTA e POI con "Sei d'accordo con il post?".
+    manuale -> la CTA al manuale (niente 'segui la pagina') + "Sei d'accordo con il post?";
+    segui   -> "segui la pagina" (niente vendita) + "Sei d'accordo con il post?".
+    La domanda una volta sola, gli hashtag una volta sola, in fondo. Nelle slide la CTA resta quella a vendere."""
     if not desc:
         return desc
     tipo = (cta or {}).get("tipo")
@@ -1664,15 +1665,22 @@ def pulisci_cta_descrizione(desc: str, cta: dict | None) -> str:
         righe.pop()
     corpo = "\n".join(r for r in righe if not r.strip().startswith("#"))      # hashtag in mezzo: via
     corpo = _DOMANDA_RE.sub("\n", corpo)
-    corpo = _SEGUI_RE.sub("", corpo)
-    if tipo != "manuale":
+    if tipo == "manuale":
+        corpo = _SEGUI_RE.sub("", corpo)
+        if not _VENDI_RE.search(corpo) and str((cta or {}).get("frase") or "").strip():
+            corpo = corpo.rstrip() + "\n\n" + str(cta["frase"]).strip()   # CTA al manuale mancante
+    else:
         corpo = _VENDI_RE.sub("", corpo)
+        if not _SEGUI_RE.search(corpo):
+            try:
+                h = (load_brand().get("handle") or "").lstrip("@")
+            except Exception:
+                h = ""
+            corpo = corpo.rstrip() + "\n\n" + (f"Segui @{h} per altri contenuti come questo." if h
+                                                 else "Segui la pagina per altri contenuti come questo.")
     corpo = re.sub(r"[ \t]+\n", "\n", corpo)
     corpo = re.sub(r"\n{3,}", "\n\n", corpo).strip()
-    if tipo != "manuale":
-        corpo += "\n\nSei d'accordo con il post?"
-    elif not _VENDI_RE.search(corpo) and str((cta or {}).get("frase") or "").strip():
-        corpo += "\n\n" + str(cta["frase"]).strip()          # CTA al manuale mancante: si mette quella scelta
+    corpo += "\n\nSei d'accordo con il post?"
     coda = " ".join(dict.fromkeys(" ".join(tag).split())) if tag else ""
     return corpo + (("\n\n" + coda) if coda else "")
 
