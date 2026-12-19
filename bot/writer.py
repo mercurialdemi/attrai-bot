@@ -1551,6 +1551,17 @@ def _cta_da_natura(slides_out: dict) -> str:
             soglia = ("PAREGGIA: i post pronti sono quasi tutti al manuale. Questa volta scegli tipo='segui', "
                       "a meno che il post apra un dolore fortissimo e precisissimo di un nostro manuale. ")
     natura = slides_out.get("natura") or "?"
+    try:
+        from . import pagine
+        pronte = (config.ROOT / "assets" / "cta_pronte" / pagine.corrente()).exists()
+    except Exception:
+        pronte = False
+    if pronte and natura == "didattico":
+        # Gabriele 19/12: "troppe CTA a seguire sui post didattici, che poi non vendono". Su un post didattico la
+        # CTA è al manuale, sempre (il più vicino al tema); il bilanciamento vale solo per i virali.
+        return ("\n\nCTA OBBLIGATORIA: questo post è DIDATTICO -> cta tipo='manuale', col manuale della pagina più "
+                "vicino al tema. La descrizione chiude con UNA sola CTA, quella al manuale: niente 'segui la pagina', "
+                "niente 'Sei d'accordo con il post?'.")
     return ("\n\nSCELTA DELLA CTA (questo post è stato classificato " + natura.upper() + "): " + quota + soglia +
             "Scegli tipo='manuale' ogni volta che il post dà valore, insegna qualcosa, tocca un dolore, un errore o "
             "una dinamica che un nostro manuale spiega, didattico o virale che sia: è la scelta normale. Scegli "
@@ -1631,6 +1642,39 @@ RITOCCO_TOOL = {
     "description": "Restituisce la descrizione con le sole frasi indicate riscritte.",
     "input_schema": {"type": "object", "properties": {"descrizione": {"type": "string"}}, "required": ["descrizione"]},
 }
+
+
+_DOMANDA_RE = re.compile(r"\s*Sei d['’]accordo co(?:n il|l) post\?\s*", re.I)
+_SEGUI_RE = re.compile(r"[^.!?\n]*(?:\bsegui(?:ci)? (?:la pagina|su @|@)|\bseguici\b|qui (?:ogni giorno )?parliamo)[^.!?\n]*[.!?]?", re.I)
+_VENDI_RE = re.compile(r"[^.!?\n]*(?:link in bio|commenta [\"“«]|te lo (?:mando|invio) in (?:dm|privato)|ho scritto (?:un|il) (?:manuale|libro))[^.!?\n]*[.!?]?", re.I)
+
+
+def pulisci_cta_descrizione(desc: str, cta: dict | None) -> str:
+    """Gabriele 19/12: "mi stai mettendo troppe call to action". Nella descrizione resta UNA sola chiamata finale,
+    coerente col tipo di CTA: manuale -> solo la CTA al manuale (niente 'segui la pagina', niente 'Sei d'accordo');
+    segui -> niente vendita e niente 'seguici', solo 'Sei d'accordo con il post?'. Gli hashtag una volta, in fondo."""
+    if not desc:
+        return desc
+    tipo = (cta or {}).get("tipo")
+    righe = desc.rstrip().split("\n")
+    tag = []
+    while righe and (not righe[-1].strip() or righe[-1].strip().startswith("#")):
+        if righe[-1].strip():
+            tag.insert(0, righe[-1].strip())
+        righe.pop()
+    corpo = "\n".join(r for r in righe if not r.strip().startswith("#"))      # hashtag in mezzo: via
+    corpo = _DOMANDA_RE.sub("\n", corpo)
+    corpo = _SEGUI_RE.sub("", corpo)
+    if tipo != "manuale":
+        corpo = _VENDI_RE.sub("", corpo)
+    corpo = re.sub(r"[ \t]+\n", "\n", corpo)
+    corpo = re.sub(r"\n{3,}", "\n\n", corpo).strip()
+    if tipo != "manuale":
+        corpo += "\n\nSei d'accordo con il post?"
+    elif not _VENDI_RE.search(corpo) and str((cta or {}).get("frase") or "").strip():
+        corpo += "\n\n" + str(cta["frase"]).strip()          # CTA al manuale mancante: si mette quella scelta
+    coda = " ".join(dict.fromkeys(" ".join(tag).split())) if tag else ""
+    return corpo + (("\n\n" + coda) if coda else "")
 
 
 def chiudi_con_domanda(desc: str) -> str:
@@ -1859,6 +1903,8 @@ def create_post(caption: str, owner: str, images: list[bytes], brand: dict,
         if cap["cta"].get("tipo") == "manuale":                        # post singolo: mai il manuale
             log.info("CTA al manuale su post singolo: corretta in segui")
             cap["cta"] = {**cap["cta"], "tipo": "segui", "manuale": ""}
+    if cap.get("descrizione"):
+        cap["descrizione"] = pulisci_cta_descrizione(cap["descrizione"], cap.get("cta"))
     apply_cta_texts(slides_out, cap.pop("slide_cta", None) or [])
     slides_out["_formato_post"] = cap.pop("formato_post", "")
     slides_out["_testo_cta_finale"] = quote_titles(pick_cta_slide_text(clean_text(cap.pop("testo_slide_finale", "") or ""),
