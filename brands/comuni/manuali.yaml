@@ -31,7 +31,9 @@ perche-lei-ti-ha-lasciato:
   stato: in_arrivo
   # Gabriele 17/12: niente CTA finché non esce; uscita decisa il 17/12: martedì 23/12 (29,99 -> 14,99 prime 30
   # copie, senza bonus). Su Reset si accende da solo quel giorno; su AttraiSeduci resta spento (/manuali attiva)
-  attivo_dal: "2026-12-23"
+  # 18/12 sera Gabriele: data d'uscita NON confermata ("non te lo confermo"): niente accensione automatica.
+  # Si accende a mano con /manuali attiva perche-lei-ti-ha-lasciato quando decide la data.
+  # attivo_dal: "2026-12-23"
   nome: Perché lei ti ha lasciato (e cosa fare adesso)
   titoli: ["Perché lei ti ha lasciato"]
   dolori: >-
