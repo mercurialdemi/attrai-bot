@@ -341,6 +341,21 @@ def scegli_formato(tema: str, tipo: str | None) -> tuple[str, str]:
     return ("classico" if ultimo == "monocolore" else "monocolore"), tema
 
 
+# Gabriele 19/12: "mi piace proprio come struttura, in generale la struttura con cui hai costruito la storia".
+STRUTTURA_PUNTO_CIECO = (
+    "STRUTTURA DELLA SERIE (Gabriele 19/12, vale per tutte le serie):\n"
+    "1. HOOK: un titolone breve che nomina il problema e il PUNTO CIECO (c'è un motivo che il lettore non vede), più "
+    "una riga sotto. Deve fermare chi scorre: niente scene vaghe, niente frasi che non dicono di cosa si parla.\n"
+    "2. IL TEMA: in una o due frasi, di cosa parliamo e perché conta (es. cosa succede davvero quando una donna ti "
+    "lascia).\n"
+    "3. RICONOSCIMENTO E PICCO: la situazione concreta in cui il lettore si rivede, e la domanda che non riesce a "
+    "risolversi ('ma cosa ho sbagliato, se le davo tutto?'). Si crea tensione PRIMA di dare la risposta.\n"
+    "4. LA SPIEGAZIONE: il meccanismo vero, spiegato abbastanza da valere qualcosa (didattica, non uno slogan).\n"
+    "5. IL PONTE: la sensazione che il lettore ha già e non sa spiegarsi ('dentro di te lo senti che ti sfugge "
+    "qualcosa') e il passo successivo: il giorno dopo, o il manuale che dà il come.\n"
+    "Con meno slide si accorpano i passi (2 con 3, 4 con 5), ma l'ordine resta questo.")
+
+
 def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
     chiesta, tema = struttura_chiesta(tema)
     formato, tema = scegli_formato(tema, tipo)
@@ -378,6 +393,8 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
         richiesta += "\n" + storie_mono.ISTRUZIONI
         if tipo == "domande":
             richiesta += "\n" + storie_mono.ISTRUZIONI_DOMANDE
+    if tipo != "domande":
+        richiesta += "\n" + STRUTTURA_PUNTO_CIECO
     out = writer._tool_call(_system(brand, rules),
                             [{"type": "text", "text": f"Tema: {tema}\n{richiesta}\nScrivi con lo strumento serie_storie."}],
                             STORIE_TOOL, model=config.STORIE_MODEL, max_tokens=4000, cache_ora=True)
