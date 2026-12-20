@@ -290,4 +290,11 @@ REGOLE PER DESCRIZIONI E CTA DI ATTRAISEDUCI (19/11, Gabriele: "peggiorano invec
     La catena: conosci il tuo valore -> non hai bisogno di lei -> le lasci tutta la libertà -> lei si mostra per
     ciò che è (anche se cerca di sembrare brava ai tuoi occhi: tu guardi ciò che è davvero) -> puoi scegliere. Se da
     10 donne non vuoi e non chiedi niente, ti mostrano chi sono, e così riconosci una brava donna.
+41. Si fa solo ciò che funziona (Gabriele 20/12). Accettare vuol dire non crearsi aspettative e lasciare che le
+    cose si mostrino per ciò che sono. Non si parla di etica, di "dovrebbe" o "potrebbe": si guarda cosa succede nel
+    mondo reale. La serenata sotto casa dopo la rottura: puoi farla, ma su 100 quante tornano insieme? Zero, una:
+    non funziona. Un periodo di distacco in cui ti ritrovi: funziona, quindi si fa. "Lei dovrebbe volere la mia
+    presenza, non la mia assenza" è un'idiozia: la presenza non si apprezza se non c'è stata un'assenza. Il lettore
+    è libero di provare a modo suo, ma deve osservare quando quello che crede funzioni non funziona. Concetti
+    semplici, detti in modo che si capiscano subito.
 
