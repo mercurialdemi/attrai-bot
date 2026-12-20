@@ -1254,14 +1254,32 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
             log.warning("Immagine sostitutiva non riuscita: %s", e)
             sost = None
         if sost is not None:
-            base, via = sost
-            W_, H_ = base.size
-            areas = [textslide.estendi_su_testo(orig_fit, textslide.block_box(b, W_, H_),
-                                                [c for c in (textslide._hex(b.get("colore")),) if c])
-                     for b in blocks0]
-            base = textslide.dark_fade(base, orig_fit, areas)
-            placements = []
-            img = textslide.render_blocks(base, orig_fit, blocks0, placements)
+            base0, via = sost
+            W_, H_ = base0.size
+            areas0 = [textslide.estendi_su_testo(orig_fit, textslide.block_box(b, W_, H_),
+                                                 [c for c in (textslide._hex(b.get("colore")),) if c])
+                      for b in blocks0]
+            # Gabriele 20/12 (copertina "8 TYPES OF WOMEN"): qui la slide usciva senza controllo e coi pezzi del
+            # titolo inglese rimasti sopra. Adesso si controlla; se restano residui, la fascia scura sale fino a
+            # coprirli (anche le righe dell'originale misurate male) e si ricontrolla.
+            img, base = None, base0
+            for k, extra in enumerate((0.0, 0.10, 0.15)):
+                areas = [(a[0], max(0, int(a[1] - H_ * extra)), a[2], a[3]) for a in areas0]
+                if extra:
+                    areas = [(0, min(a[1] for a in areas), W_, max(a[3] for a in areas))]
+                base = textslide.dark_fade(base0, orig_fit, areas)
+                placements = []
+                img = textslide.render_blocks(base, orig_fit, blocks0, placements)
+                if not config.SLIDE_CHECK:
+                    break
+                ok_s, prob_s = writer.check_slide(_jpeg(img), testo, slide.get("watermark_originale", ""),
+                                                  original_jpeg)
+                if ok_s:
+                    break
+                log.info("Slide %s (%s) scartata al controllo, fascia più alta (%d): %s",
+                         slide.get("numero"), via, k + 1, prob_s)
+            else:
+                return img, False, f"immagine rifiutata dai filtri e residui del testo originale: {prob_s}"
             slide["_canva"] = {"tipo": "testo", "righe": placements}
             slide["_via"] = via
             slide["_sfondo"] = (add_brand_mark(base, brand, _avoid_boxes(slide, *base.size), None, slide.get('_wm_alto'))
