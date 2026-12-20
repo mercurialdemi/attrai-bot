@@ -226,3 +226,6 @@ possa metterlo in pratica da solo. Gli fai vedere il punto cieco e il perché (c
 mai il come (passi, cosa fare, cosa scrivere, cosa evitare in pratica). Deve capire che c'è una risposta e che
 noi la conosciamo; il come sta nel manuale o nel percorso.
 
+LUNGHEZZA E AUTONOMIA (Gabriele 20/12): ogni serie ha 3 o 4 slide, mai di più. E ogni serie è a sé: si capisce
+da sola, senza "domani ti spiego", "come ti dicevo ieri" o rimandi ad altre serie.
+
