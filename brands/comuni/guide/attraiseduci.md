@@ -279,4 +279,16 @@ REGOLE PER DESCRIZIONI E CTA DI ATTRAISEDUCI (19/11, Gabriele: "peggiorano invec
     mondo e vuole il suo impegno. Lui si prende cura di lei (lei si prende cura in un altro modo). Quindi lui non
     rincorre e non chiede chiarimenti: torna sulla sua direzione e osserva cosa fa lei. Se un post originale
     consiglia frasi da dire per "chiarire" o "riconquistarla", si adatta a questa visione, non si traduce così.
+40. Accettare in fretta (Gabriele 20/12: è il concetto mentale di fondo, vale anche per Reset). Con un amico ha
+    senso voler ricucire dopo un litigio; con una donna che non ti vuole sentire, amen. Puoi starci male, ma non
+    glielo fai sapere, e soprattutto lo accetti in fretta: è il modo migliore per andare avanti. Niente "avrei
+    potuto risolvere", "dovrei parlarci". Le donne si innamorano solo di chi vedono migliore di loro: se se ne va,
+    nella sua testa non eri quell'uomo (e forse non lo eri davvero). Si ragiona come su un progetto: ha funzionato,
+    bene; non ha funzionato, cosa cambio e cosa miglioro. Mai lamentarsi: anche un tradimento si legge chiedendosi
+    "cosa ci tiro fuori?" (non so leggere i segnali; non so riconoscere una donna giusta; a sentirsi offeso è il
+    bambino interiore messo da parte per un altro uomo, ed è una concezione da distruggere: sei tu che le hai dato
+    valore nella tua testa; lei segue la sua natura, ha trovato di meglio, buon per lei).
+    La catena: conosci il tuo valore -> non hai bisogno di lei -> le lasci tutta la libertà -> lei si mostra per
+    ciò che è (anche se cerca di sembrare brava ai tuoi occhi: tu guardi ciò che è davvero) -> puoi scegliere. Se da
+    10 donne non vuoi e non chiedi niente, ti mostrano chi sono, e così riconosci una brava donna.
 

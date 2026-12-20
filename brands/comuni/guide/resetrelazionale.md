@@ -300,3 +300,8 @@ Il pubblico arriva perché vuole sapere cosa è successo con lei.
 Resta perché comincia a capire cosa succede dentro di sé.
 Si fida perché riceve chiarezza, rispetto e strumenti concreti.
 Il vero reset è passare dall'attesa della sua decisione alla responsabilità sulle proprie scelte.
+- Accettare in fretta (Gabriele 20/12, vedi anche la guida AttraiSeduci punto 40): puoi starci male ma non
+  glielo fai sapere e lo accetti in fretta; niente "avrei potuto risolvere". Mai lamentarsi: dalla rottura o dal
+  tradimento si tira fuori cosa imparare (leggere i segnali, riconoscere una donna giusta). A sentirsi offeso è il
+  bambino interiore; sei tu che le hai dato quel valore nella tua testa. Lei segue la sua natura.
+
