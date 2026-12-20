@@ -1143,8 +1143,11 @@ def polish_slides(out: dict) -> dict:
               "- Se una frase suona già scritta da un italiano, lasciala com'è; se ha anche solo un'ombra di "
               "traduzione, riscrivila."
               + (f"\nVOCE DELLA PAGINA (dai post migliori):\n{guida[:2500]}" if guida else ""))
-    visione = visione_pagina(_b)
-    if visione:   # Gabriele 27/11: anche le slide seguono il suo pensiero, non solo descrizione e CTA
+    # Gabriele 20/12: "non voglio che il bot adatti i post tradotti alla mia visione, sennò esce una cosa
+    # bruttissima": la traduzione segue il filone del post originale, in italiano fluido. La visione resta per i
+    # post originali, le storie e le descrizioni.
+    visione = ""
+    if visione:
         system = (system.replace("- Stesse idee, stesso ordine, nessuna idea aggiunta o tolta.",
                                  "- Stesse idee, stesso ordine, nessuna idea aggiunta o tolta, TRANNE quando un'idea va "
                                  "contro la visione qui sotto: allora la ribalti nella sua direzione.")

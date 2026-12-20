@@ -277,8 +277,7 @@ REGOLE PER DESCRIZIONI E CTA DI ATTRAISEDUCI (19/11, Gabriele: "peggiorano invec
     la risposta te l'ha già data: non sei più una sua priorità. I ruoli non sono simmetrici: lui non la insegue
     perché il suo ruolo è avere una direzione, costruire, essere attraente e importante; lei vuole entrare nel suo
     mondo e vuole il suo impegno. Lui si prende cura di lei (lei si prende cura in un altro modo). Quindi lui non
-    rincorre e non chiede chiarimenti: torna sulla sua direzione e osserva cosa fa lei. Se un post originale
-    consiglia frasi da dire per "chiarire" o "riconquistarla", si adatta a questa visione, non si traduce così.
+    rincorre e non chiede chiarimenti: torna sulla sua direzione e osserva cosa fa lei.
 40. Accettare in fretta (Gabriele 20/12: è il concetto mentale di fondo, vale anche per Reset). Con un amico ha
     senso voler ricucire dopo un litigio; con una donna che non ti vuole sentire, amen. Puoi starci male, ma non
     glielo fai sapere, e soprattutto lo accetti in fretta: è il modo migliore per andare avanti. Niente "avrei
