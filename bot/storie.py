@@ -331,14 +331,20 @@ def _system(brand: dict, rules: list[dict]) -> str:
             + "\n".join(f"- {r['text']}" for r in rules))
 
 
+# Gabriele 20/12: "un formato per tipo" + "più formati grafici". Si può sempre forzare scrivendolo nel tema.
+FORMATO_PER_TIPO = {"didattica": "copertina", "vendita": "classico", "lancio": "monocolore",
+                    "domande": "monocolore"}
+
+
 def scegli_formato(tema: str, tipo: str | None) -> tuple[str, str]:
-    """Gabriele 17/12: storie in più formati. "monocolore" (tinta unita, titolo grande, avatar) e "classico"
-    (foto della pagina con i riquadri) a turno; si può chiedere col tema ("monocolore ...", "classico ...")."""
-    m = re.match(r"\s*(monocolore|mono|tinta unita|classic[oa])\b[\s:,-]*", tema or "", re.I)
+    """Il formato grafico è fisso per tipo di serie (FORMATO_PER_TIPO); "monocolore ...", "classico ...",
+    "copertina ..." all'inizio del tema lo forzano."""
+    m = re.match(r"\s*(monocolore|mono|tinta unita|classic[oa]|copertina)\b[\s:,-]*", tema or "", re.I)
     if m:
-        return ("classico" if m.group(1).lower().startswith("classic") else "monocolore"), tema[m.end():]
-    ultimo = next((x.get("formato") for x in reversed(_storico()) if x.get("formato")), "classico")
-    return ("classico" if ultimo == "monocolore" else "monocolore"), tema
+        k = m.group(1).lower()
+        f = "classico" if k.startswith("classic") else ("copertina" if k == "copertina" else "monocolore")
+        return f, tema[m.end():]
+    return FORMATO_PER_TIPO.get(tipo or "didattica", "monocolore"), tema
 
 
 def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
@@ -373,9 +379,12 @@ def scrivi(brand: dict, tema: str, tipo: str | None, rules: list[dict]) -> dict:
                     "la domanda che non farebbero a nessuno (la metà alta resta libera per lo sticker DOMANDA). "
                     "Scrivi anche sticker_testo, breve (es. 'Chiedimi tutto su [tema]')."),
     }[tipo]
-    if formato == "monocolore":
+    if formato in ("monocolore", "copertina"):
         from . import storie_mono
         richiesta += "\n" + storie_mono.ISTRUZIONI
+        if formato == "copertina":
+            richiesta += ("\nFORMATO COPERTINA: il testo sta nella metà BASSA della storia (sopra c'è la foto): "
+                          "titolo di massimo 6 parole e 25-40 parole in tutto per slide.")
         if tipo == "domande":
             richiesta += "\n" + storie_mono.ISTRUZIONI_DOMANDE
     out = writer._tool_call(_system(brand, rules),
@@ -805,7 +814,7 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
     av = storie_mono.avatar_file(slug)
     # sticker in alto sulla prima slide: sondaggio del lancio, oppure il BOX DOMANDE (Gabriele 17/12)
     sticker1 = serie.get("tipo") == "domande" or (serie.get("tipo") == "lancio" and bool(serie.get("sticker_testo")))
-    anche_prima = random.random() < 0.5 and not sticker1
+    anche_prima = False                     # Gabriele 20/12: l'avatar solo sull'ultima slide
     paths, slides, per_canva = [], [], []
     mid = None
     if serie.get("tipo") in ("vendita", "lancio"):
@@ -853,7 +862,14 @@ def _disegna_serie(serie: dict, brand: dict, slug: str, jdir: Path, nome: str) -
             return _disegna_mono(serie, slug, jdir, nome)
         except Exception:
             log.exception("Storie monocolore non riuscite: uso il formato classico")
-    foto = scegli_sfondo(slug, serie.get("sfondo") or "sicura")
+    if serie.get("formato") == "copertina":
+        try:
+            return _disegna_copertina(serie, slug, jdir, nome)
+        except Exception:
+            log.exception("Storie copertina non riuscite: uso il formato classico")
+    # Gabriele 20/12: sfondi senza persone (libreria fissa della pagina), l'avatar solo sull'ultima slide
+    from . import sfondi_vuoti
+    foto = sfondi_vuoti.scegli(slug, [h.get("sfondo_file") for h in _storico()[-10:]])
     base = _base(slug, foto)
     serie["sfondo_file"] = foto.name if foto else ""
     jdir.mkdir(parents=True, exist_ok=True)
@@ -877,6 +893,8 @@ def _disegna_serie(serie: dict, brand: dict, slug: str, jdir: Path, nome: str) -
                     TOP_SAFE = fine + 30
             except Exception as e:
                 log.warning("Mockup del manuale non riuscito: %s", e)
+        if i == len(tutte):
+            base_i = _con_avatar(base_i, slug)
         img, sf = disegna(s.get("blocchi") or [], i == 1, brand, base_i, pl,
                           domanda=(serie.get("domanda") or "").strip() if serie.get("_mostra_domanda") else "",
                           sticker=i == 1 and (serie.get("tipo") == "domande"
@@ -892,6 +910,48 @@ def _disegna_serie(serie: dict, brand: dict, slug: str, jdir: Path, nome: str) -
     try:
         from . import canva
         canva_path = canva.build({"slides": slides}, paths, jdir / f"{nome.capitalize()}_{slug}.pptx")
+    except Exception as e:
+        log.warning("File Canva delle storie non creato: %s", e)
+    return paths, canva_path
+
+
+def _con_avatar(base: Image.Image, slug: str) -> Image.Image:
+    """L'avatar della pagina in basso a destra (ultima slide del formato classico)."""
+    from . import storie_mono
+    av = storie_mono.avatar_file(slug)
+    if not av:
+        return base
+    im = base.copy()
+    a = Image.open(av).convert("RGBA")
+    h = int(H * 0.36)
+    a = a.resize((round(a.width * h / a.height), h), Image.LANCZOS)
+    im.paste(a, (W - a.width + int(a.width * 0.08), H - h - 230), a)
+    return im
+
+
+def _disegna_copertina(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[Path], Path | None]:
+    from . import sfondi_vuoti, storie_copertina, storie_mono
+    jdir.mkdir(parents=True, exist_ok=True)
+    pal = storie_mono.scegli_palette(slug, 0)
+    usati = [h.get("sfondo_file") for h in _storico()[-10:]]
+    foto = sfondi_vuoti.scegli(slug, usati)
+    serie["sfondo_file"] = foto.name if foto else ""
+    tutte = serie.get("slides") or []
+    paths = []
+    for i, sl in enumerate(tutte, 1):
+        if i > 1 and i == len(tutte) - 1 and len(tutte) >= 4:     # a metà serie cambia sfondo, per varietà
+            altro = sfondi_vuoti.scegli(slug, usati + [serie["sfondo_file"]])
+            foto = altro or foto
+        img = storie_copertina.disegna(sl.get("blocchi") or [], slug, pal, foto,
+                                       avatar=storie_mono.avatar_file(slug) if i == len(tutte) else None)
+        p = jdir / f"{nome}_{i:02d}.jpg"
+        img.save(p, quality=95)
+        paths.append(p)
+    canva_path = None
+    try:
+        from . import canva
+        canva_path = canva.build({"slides": [{"_canva": {"tipo": "immagine"}} for _ in paths]}, paths,
+                                 jdir / f"{nome.capitalize()}_{slug}.pptx")
     except Exception as e:
         log.warning("File Canva delle storie non creato: %s", e)
     return paths, canva_path

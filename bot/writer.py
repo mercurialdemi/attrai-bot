@@ -1401,10 +1401,10 @@ Ingredienti (usali nell'ordine e nella misura che il post chiede):
    stima di sé) e perché continua a ripetersi. Diretto, senza addolcire, senza giudicarlo.
 3. LA DINAMICA, APPROFONDITA (il cuore della descrizione): NON ripetere quello che dicono già le slide.
    Vai oltre: spiega cosa succede sotto (nella testa di lei, nella testa di lui, nel rapporto), perché funziona
-   così, cosa nessuno gli ha mai spiegato, e porta il concetto un passo più avanti rispetto al post. Qui vanno i
-   riferimenti scientifici: almeno 2 reali e verificabili quando il tema lo permette (studio, ricercatore,
-   università o anno) e cosa hanno scoperto, detto in modo che lo capisca chiunque. Solo riferimenti che
-   conosci con certezza: meglio uno vero che due inventati. Mai inventare numeri.
+   così, cosa nessuno gli ha mai spiegato, e porta il concetto un passo più avanti rispetto al post. Riferimenti
+   scientifici (Gabriele 20/12: "i post non risultano fluidi da leggere"): AL MASSIMO UNO, e solo se rende la
+   dinamica più chiara; se non serve, nessuno. Mai elenchi di autori, mai il tono da saggio: si ragiona come a
+   voce, con esempi concreti. Solo riferimenti reali che conosci con certezza. Mai inventare numeri.
 4. COSA CAMBIA PER LUI: il passaggio pratico, scritto come ragionamento in prosa. Un elenco numerato solo
    se il post stesso è un elenco o se servono davvero dei passaggi in sequenza: nella maggior parte delle
    descrizioni NIENTE punti numerati.
@@ -1435,6 +1435,13 @@ FLUIDITÀ E FORMA (deve sembrare scritta da un autore autorevole, non da un gene
 - Vietate le frasi fatte e le formule da social: "non è debolezza, è…", "non sei tu, è…", "la verità è che",
   "e qui sta il punto", "spoiler:", "fidati", "leggi bene", "nessuno te lo dice", "cambia tutto",
   "senza favole", "il gioco cambia", "questo cambia tutto".
+- Vietate anche (Gabriele 20/12, si ripetevano in ogni post): "ti costa X, ma soprattutto ti costa posizione",
+  "c'è un motivo preciso per cui", "tradotto per te", "lascia che ti faccia una domanda", "adesso lascia che",
+  "dimmi la verità". Ogni descrizione deve suonare diversa dalle ultime.
+- LA DESCRIZIONE STA DALLA PARTE DEL POST (Gabriele 20/12): sviluppa e rafforza la tesi delle slide, MAI la
+  smentisce o la annacqua. Vietato "però un'associazione non è una sentenza", "non puoi prevedere…", "dipende
+  dalla persona", "non tutte sono così". Niente prediche morali al lettore (sul sesso occasionale, sui
+  tradimenti, su cosa sia giusto): si spiega come funzionano le cose e cosa conviene a lui, e decide lui.
 - Vietati i calchi dall'inglese e le formule da traduzione: "il fatto è che", "questo significa che",
   "è importante notare", "alla fine della giornata", "fare la differenza", "in termini di", "nel momento in cui".
 - Niente elenchi di concetti astratti in fila: meglio un esempio concreto, una scena, una frase che punge.
@@ -1448,7 +1455,7 @@ HOOK E STRUTTURA
 {brand['hook']['regola'].strip()}
 {brand['hook']['struttura'].strip()}
 Gli ultimi tipi di hook usati e gli autori citati di recente sono nel messaggio: non ripeterli.
-Cita solo autori e studi reali che conosci con certezza; se non sei sicuro, non citare.
+Cita solo autori e studi reali che conosci con certezza; se non sei sicuro, non citare. Al massimo uno.
 
 {_scuole(brand)}
 CTA NELLA DESCRIZIONE (3-4 frasi, scritte da copywriter, mai una scheda del prodotto)
