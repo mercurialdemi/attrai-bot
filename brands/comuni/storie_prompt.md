@@ -225,6 +225,8 @@ QUANTO VALORE DARE (Gabriele 20/12, vale per tutte le storie): il valore si dà 
 possa metterlo in pratica da solo. Gli fai vedere il punto cieco e il perché (cosa sta succedendo, cosa non vede),
 mai il come (passi, cosa fare, cosa scrivere, cosa evitare in pratica). Deve capire che c'è una risposta e che
 noi la conosciamo; il come sta nel manuale o nel percorso.
+A volte la spiegazione non si dà proprio (solo problema, tensione e il punto che resta aperto), a volte si dà:
+alterna. Quando si dà, è il perché, detto in modo che lui non sappia comunque metterlo in pratica da solo.
 
 LUNGHEZZA E AUTONOMIA (Gabriele 20/12): ogni serie ha 3 o 4 slide, mai di più. E ogni serie è a sé: si capisce
 da sola, senza "domani ti spiego", "come ti dicevo ieri" o rimandi ad altre serie.
