@@ -220,3 +220,9 @@ SFONDO
   elegante = distaccata, fredda (distacco, potere, indifferenza);
   primo_piano = ravvicinata, intima (attrazione, bacio, il momento giusto);
   complice = ride, sembra complice o amica (friendzone).
+
+QUANTO VALORE DARE (Gabriele 20/12, vale per tutte le storie): il valore si dà sempre in modo che il lettore NON
+possa metterlo in pratica da solo. Gli fai vedere il punto cieco e il perché (cosa sta succedendo, cosa non vede),
+mai il come (passi, cosa fare, cosa scrivere, cosa evitare in pratica). Deve capire che c'è una risposta e che
+noi la conosciamo; il come sta nel manuale o nel percorso.
+
