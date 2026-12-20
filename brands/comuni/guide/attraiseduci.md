@@ -272,3 +272,11 @@ REGOLE PER DESCRIZIONI E CTA DI ATTRAISEDUCI (19/11, Gabriele: "peggiorano invec
   "Nel 19xx/20xx…", e mai usarlo per ammorbidire la tesi del post.
 - 1000-1500 caratteri prima della CTA. Paragrafi corti. Una sola chiusura forte.
 - CTA della descrizione: mai iniziare con "Se ti sei riconosciuto", "Se anche tu", "Se ti sei rivisto".
+39. Quando lei perde interesse (Gabriele 20/12). Non si chiedono spiegazioni ("se i tuoi sentimenti sono cambiati
+    fammelo sapere", "preferisco la verità al dubbio"): vuol dire prenderla troppo sul serio. Se non ti cerca più,
+    la risposta te l'ha già data: non sei più una sua priorità. I ruoli non sono simmetrici: lui non la insegue
+    perché il suo ruolo è avere una direzione, costruire, essere attraente e importante; lei vuole entrare nel suo
+    mondo e vuole il suo impegno. Lui si prende cura di lei (lei si prende cura in un altro modo). Quindi lui non
+    rincorre e non chiede chiarimenti: torna sulla sua direzione e osserva cosa fa lei. Se un post originale
+    consiglia frasi da dire per "chiarire" o "riconquistarla", si adatta a questa visione, non si traduce così.
+
