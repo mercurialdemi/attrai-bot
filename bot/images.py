@@ -1262,10 +1262,18 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
             # Gabriele 20/12 (copertina "8 TYPES OF WOMEN"): qui la slide usciva senza controllo e coi pezzi del
             # titolo inglese rimasti sopra. Adesso si controlla; se restano residui, la fascia scura sale fino a
             # coprirli (anche le righe dell'originale misurate male) e si ricontrolla.
+            # 21/12 (post 320, "13 SIGNS SHE'S HORNY"): Claude aveva misurato solo la prima riga e restavano la
+            # seconda riga e @theconfidentmove SOTTO il titolo; la fascia saliva verso il viso (foto tagliata sotto
+            # il mento) senza mai scendere. Ora la fascia copre anche il marchio dell'altra pagina che sta sotto il
+            # testo, e ai tentativi successivi scende prima di salire.
+            top0 = min(a[1] for a in areas0)
+            marchi_sotto = [m for m in ([textslide.wm_box(slide, W_, H_)] + textslide.other_marks(slide, W_, H_))
+                            if m and m[1] >= top0]
+            areas0 = areas0 + marchi_sotto
             img, base = None, base0
-            for k, extra in enumerate((0.0, 0.10, 0.15)):
-                areas = [(a[0], max(0, int(a[1] - H_ * extra)), a[2], a[3]) for a in areas0]
-                if extra:
+            for k, (su, giu) in enumerate(((0.0, 0.0), (0.0, 0.12), (0.10, 0.12), (0.15, 0.15))):
+                areas = [(a[0], max(0, int(a[1] - H_ * su)), a[2], min(H_, int(a[3] + H_ * giu))) for a in areas0]
+                if su or giu:
                     areas = [(0, min(a[1] for a in areas), W_, max(a[3] for a in areas))]
                 base = textslide.dark_fade(base0, orig_fit, areas)
                 placements = []

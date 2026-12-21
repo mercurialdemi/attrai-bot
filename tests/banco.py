@@ -19,6 +19,7 @@ from bot import config, images, writer
 
 config.SLIDE_CHECK = False
 images._gemini_edit = lambda *a, **k: None          # niente Gemini: deve funzionare tutto col codice
+_check_vero = writer.check_slide
 B = Path(__file__).parent / "banco"
 NONE = {"x": 0, "y": 0, "w": 0, "h": 0}
 
@@ -183,7 +184,36 @@ CASI = {
         dict(testo=writer.clean_text("Tante relazioni stanno in piedi solo perché lui ingoia in silenzio un mucchio di stron*a*e."), x=90, y=437, w=791, h=139, colore="#FFFFFF", allineamento="left", carattere=S, peso="regular"),
         dict(testo="Dimmi che sbaglio.", x=90, y=635, w=374, h=51, colore="#FFFFFF", allineamento="left", carattere=S, peso="regular")],
         "in alto: avatar e nome Ryan Unhinged @ryan_unhinged"),
+    # post 320 (21/12): copertina con foto; Claude ha misurato solo la prima riga ("13 SIGNS SHE'S"), restavano
+    # "HORNY" e @theconfidentmove sotto. OpenAI rifiuta la foto: la fascia scura saliva verso il viso (foto
+    # tagliata sotto il mento) invece di scendere sui residui, e la slide usciva non riuscita
+    "cover_horny_320.jpg": ("foto", "13 SIGNS SHE\u2019S\nHORNY\n@theconfidentmove", [
+        dict(testo="13 segnali che lei è arrapata", x=234, y=631, w=428, h=96, colore="#F4EAD2", allineamento="center", carattere=T)],
+        "@theconfidentmove in basso al centro"),
 }
+
+# Slide che OpenAI rifiuta (foto sensuale): niente immagine dal modello e un controllo finto al posto di Claude,
+# che boccia la slide se nelle zone del vecchio testo (per mille) restano lettere bianche o grigie, anche sbiadite
+RIFIUTATE = {
+    "cover_horny_320.jpg": [(370, 743, 640, 787), (361, 817, 639, 838)],
+}
+
+
+def _controllo_residui(zone):
+    def check(jpeg, *a, **k):
+        im = np.asarray(Image.open(io.BytesIO(jpeg)).convert("RGB")).astype(int)
+        H, W = im.shape[:2]
+        for x0, y0, x1, y1 in zone:
+            z = im[int(y0 / 1000 * H):int(y1 / 1000 * H), int(x0 / 1000 * W):int(x1 / 1000 * W)]
+            chiaro = (z.min(axis=2) > 100) & (z.max(axis=2) - z.min(axis=2) < 60)   # bianco/grigio, non il giallo
+            if chiaro.mean() > 0.01:
+                return False, f"residui del testo originale in {(x0, y0, x1, y1)}"
+        return True, ""
+    return check
+
+
+def _rifiuta(*a, **k):
+    raise RuntimeError("moderation: immagine rifiutata (finto)")
 
 
 def main(out_dir: str, salva: bool = False):
@@ -200,11 +230,19 @@ def main(out_dir: str, salva: bool = False):
               "watermark_riquadro": (marchio[1:] or [NONE])[0], "blocchi": [dict(x) for x in blocks]}
         if not marchio and images.trova_firme([sl], [b.getvalue()]):
             sl["_metti_logo"] = True      # firma di un'altra pagina trovata dal codice: va il nostro logo
+        rif = name in RIFIUTATE
+        config.SLIDE_CHECK = rif
+        writer.check_slide = _controllo_residui(RIFIUTATE[name]) if rif else _check_vero
+        images._gemini_edit = _rifiuta if rif else (lambda *a, **k: None)
         try:
             img, ok, pr = images.render_slide(b.getvalue(), sl, brand, "codice")
         except Exception as e:
             report.append(f"ERRORE {name}: {e}")
             continue
+        finally:
+            config.SLIDE_CHECK = False
+            writer.check_slide = _check_vero
+            images._gemini_edit = lambda *a, **k: None
         img.save(out / name)
         stato = "ok" if ok else f"NON RIUSCITA ({pr[:80]})"
         if ref.exists() and (ref / name).exists():

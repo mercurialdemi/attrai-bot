@@ -12,10 +12,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import logging
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from . import config
+
+log = logging.getLogger(__name__)
 
 FONTS = {
     "regular": config.ROOT / "assets" / "testo_regular.otf",
