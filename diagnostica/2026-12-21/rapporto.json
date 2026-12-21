@@ -1,0 +1,365 @@
+{
+ "giorno": "2026-12-21",
+ "post_preparati": 12,
+ "slide_totali": 129,
+ "slide_fallite": 1,
+ "lavorazione": {
+  "openai-testo": {
+   "totali": 22,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 52,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 24,
+   "fallite": 0
+  },
+  "foto-ripulita-codice": {
+   "totali": 4,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 23,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 3,
+   "fallite": 0
+  },
+  "openai-pulizia+blocchi": {
+   "totali": 1,
+   "fallite": 1
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": [
+  {
+   "job_id": 320,
+   "fonte": "https://www.instagram.com/p/DgEx_0Uk8mi/",
+   "fallite": [
+    1
+   ],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-pulizia+blocchi",
+     "tentativi": 1,
+     "fallita": true,
+     "problema": "immagine rifiutata dai filtri e residui del testo originale: Restano tracce del vecchio testo \"HORNY\" sotto \"LEI È ARRAPATA\". Il vecchio watermark @theconfidentmove è ancora presente al centro in basso. La foto è tagliata di netto sotto il mento, con il bordo visibile, mentre nell'originale si vedevano spalle e vestito rosso.",
+     "testo_originale": "13 SIGNS SHE’S\nHORNY\n@theconfidentmove",
+     "testo": "13 segnali che lei è arrapata",
+     "blocchi": [
+      {
+       "x": 234,
+       "y": 631,
+       "w": 428,
+       "h": 96,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "1. She keeps licking or biting her lips\n\nThe lips are secondary sexual cues.\n\nShe doesn’t even realize she’s doing it.\n\nBut if she:\n\n– Bites her lip while looking at you\n– Licks her lips while listening\n– Glides gloss on slowly\n\nThat’s raw sexual tension leaking out.\n\nIt’s her subconscious signaling:\n“I want to be kissed... touched... devoured.”",
+     "testo": "1. Si lecca o si morde spesso le labbra\n\nLe labbra sono segnali sessuali indiretti.\n\nNon se ne accorge nemmeno.\n\nMa se si morde il labbro mentre ti guarda, si lecca le labbra mentre ascolta o passa il lucidalabbra piano, sta facendo uscire la tensione sessuale.\n\nÈ il suo inconscio che ti dice: “Voglio essere baciata... toccata... divorata.”",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "2. She becomes more submissive and agreeable\n\nHorny women naturally drop their masculine shell.\n\n– Less arguing\n– Less debating\n– More smiling and nodding\n– More “you decide...”\n\nThey go from bossy to soft and cooperative.\n\nBecause they’re mentally surrendering to your dominance.\n\nIt’s no longer a power battle.\nIt’s a seduction dance and she wants you to lead.",
+     "testo": "2. Diventa più arrendevole e accondiscendente\n\nLe donne arrapate mollano la corazza dura.\n\nMeno discussioni. Meno dibattiti. Più sorrisi e cenni. Più “decidi tu...”.\n\nPassa da rigida a morbida e collaborativa.\n\nPerché a livello mentale si sta arrendendo alla tua guida.\n\nNon è più una lotta di potere.\nÈ un ballo di seduzione e vuole che guidi tu.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 118,
+       "w": 683,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "3. She touches herself often unconsciously\n\nWatch for this:\n\n– Stroking her neck\n– Touching her chest\n– Rubbing her thighs\n– Fidgeting with jewelry\n\nWhen a woman is aroused, blood flow increases in erogenous zones.\n\nHer hands instinctively go to where she wants to be touched.\n\nIf she can’t stop touching herself...\nShe’s imagining you doing it instead.",
+     "testo": "3. Si tocca spesso senza accorgersene\n\nGuarda questo:, Si accarezza il collo, Si tocca il petto, Si strofina le cosce, Gioca con i gioielli\n\nQuando una donna è eccitata, aumenta il flusso di sangue nelle zone erogene.\n\nLe mani vanno istintivamente dove vuole essere toccata.\n\nSe non riesce a smettere di toccarsi, sta immaginando che lo fai tu.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "4. She gets quiet and dreamy when you’re close\n\nAroused women often zone out when turned on.\n\nIf she suddenly:\n\n– Stops talking mid-sentence\n– Looks lost in thought\n– Smiles for no reason\n– Stares into space\n\nShe’s not bored.\n\nHer mind is drifting to what you might do to her.\n\nThis quietness is not disinterest, it’s sexual tension overwhelming her brain.",
+     "testo": "4. Si fa silenziosa e sognante quando sei vicino\n\nLe donne eccitate spesso si perdono quando sono eccitate.\n\nSe all’improvviso smette di parlare a metà frase, sembra persa nei pensieri, sorride senza motivo o fissa il vuoto, non è annoiata.\n\nLa mente va su quello che potresti farle.\n\nQuel silenzio non è disinteresse, è tensione sessuale che le riempie la testa.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "5. She suddenly shows you her body more often\n\nNo woman is going to say, “Look at me, I’m turned on.”\n\nBut she’ll wear:\n\n– Crop tops\n– Cleavage-revealing tops\n– Tight pants\n– Lingerie pics “by accident”\n\nShe might say, “Oops, didn’t mean to send that.”\n\nIt’s a lie.\n\nShe meant every bit of it.\n\nWhen she’s horny, she wants you to see her as sexual.\nEven if she pretends she’s not.",
+     "testo": "5. Ti mostra il corpo molto più spesso\n\nNessuna donna ti dirà: “Guarda me, sono eccitata.”\n\nMa si metterà top corti, top scollati, pantaloni stretti o farà foto in lingerie “per sbaglio”.\n\nPotrebbe dire: “Ops, non volevo mandarlo.”\n\nÈ una bugia.\n\nLo voleva eccome.\n\nQuando è arrapata, vuole farsi vedere in modo sessuale. Anche se finge il contrario.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "6. She asks about your past experiences\n\nEspecially questions like:\n\n“What kind of girls do you like?”\n\n“Are you dominant in bed?”\n\nThis is sexual curiosity masked as\n“conversation.”\n\nShe wants to know if you’re experienced.\nWhy?\n\nBecause her desire is rising, and she’s wondering:\n\n“Can this man handle me?”\n\nWomen vet sexually, not logically, but emotionally.",
+     "testo": "6. Ti chiede delle tue esperienze passate\n\nSoprattutto domande come:\n\n“Che tipo di ragazze ti piacciono?”\n\n“Sei dominante a letto?”\n\nÈ curiosità sessuale mascherata da “chiacchierata”.\n\nVuole sapere se hai esperienza.\nPerché il suo desiderio sta salendo, e si chiede: “Questo mi sa reggere?”\n\nLe donne valutano sul piano sessuale, non logico, ma emotivo.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 118,
+       "w": 687,
+       "h": 708,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "7. She wants to hang out “alone”.\n\nWhen a woman wants sex, she creates private opportunities.\n\nShe’ll say:\n\n“Come over, I’m bored”\n“We should watch that movie”\n“You can crash at mine if it’s too late”\n\nShe’ll act casual. But her plan is not.\n\nShe’s giving you the green light without losing\nher social innocence.\n\nMen lead with action.\nWomen lead with environment.",
+     "testo": "7. Vuole vederti “da sola”.\n\nQuando una donna vuole ses*o, crea occasioni private.\n\nTi dirà: “Vieni su, mi annoio”, “Dovremmo vedere quel film”, “Puoi fermarti da me se è troppo tardi”.\n\nFarà la tranquilla. Ma il piano non lo è.\n\nTi sta dando il via libera senza perdere la sua innocenza sociale.\n\nGli uomini guidano con l’azione.\nLe donne guidano con l’ambiente.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "8. She mirrors your movements and energy\n\nIf you slow down, she slows down.\nIf you lean in, she leans in.\nIf you touch your lips, she does too.\n\nThis is called limbic synchrony.\n\nWhen a woman is aroused, her body syncs to\nyours, almost like it’s trying to bond with the\nmale energy she wants.\n\nMost men miss this.\n\nBut if she starts moving in sync with you...\nHer body’s already chosen you.",
+     "testo": "8. Ti copia i movimenti e l’energia\n\nSe rallenti, rallenta anche lei.\nSe ti pieghi in avanti, si piega anche lei.\nSe tocchi le labbra, lo fa pure lei.\n\nSi chiama sincronia limbica.\n\nQuando una donna è eccitata, il suo corpo si sincronizza con il tuo, quasi volesse legarsi all’energia maschile che desidera.\n\nLa maggior parte degli uomini non lo nota.\n\nMa se comincia a muoversi in sincronia con te, il suo corpo ha già scelto te.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 10,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "9. Her voice changes, and becomes slower and\nsofter\n\nAroused women unconsciously modulate their\nvoice:\n\n– It gets deeper\n– More sensual\n– More deliberate\n\nShe might sound like she’s purring when she\ntalks to you.\n\nThis isn’t performance. It’s biology.\n\nHer vocal tone drops to trigger your masculine\ninstincts.\n\nIt’s the same instinct that draws predators to\nvulnerability.",
+     "testo": "9. La voce cambia, e diventa più lenta e più morbida\n\nLe donne eccitate modulano la voce senza accorgersene.\n\nDiventa più profonda, più sensuale, più misurata.\n\nPotrebbe sembrarti che faccia le fusa quando ti parla.\n\nNon è una recita. È biologia.\n\nIl tono della sua voce scende per attivare i tuoi istinti maschili.\n\nÈ lo stesso istinto che attira i predatori sulla vulnerabilità.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 11,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "10. She starts sending selfies more often\n\nEspecially:\n\n– In bed\n– With messy hair\n– Wearing cute loungewear\n– “No makeup” (but still hot)\n\nThese aren’t just vanity shots.\n\nThey’re invitation signals.\n\nAroused women want to feel seen and desired,\nespecially by the man who’s turning them on\nmentally.\n\nIf she suddenly “feels cute” ...\nShe wants your approval and attention.",
+     "testo": "10. Inizia a mandarti selfie più spesso\n\nSoprattutto a letto, con i capelli in disordine, con addosso roba comoda e carina, o “senza trucco” ma sempre bella.\n\nNon sono solo foto di vanità.\n\nSono segnali d’invito.\n\nLe donne eccitate vogliono sentirsi viste e desiderate, soprattutto dall’uomo che le sta eccitando mentalmente.\n\nSe all’improvviso “si sente carina”, vuole la tua approvazione e attenzione.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 12,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "11. She makes sexual jokes.\n\nWomen often test waters like this:\n\n> “Don’t corrupt me!”\n“You’re such a bad influence 😉”\n“I’d totally lose control with you”\n\nThen they act like they didn’t mean anything by\nit.\n\nBut they did.\n\nHorny women flirt in safe, deniable ways, so if\nyou pick up the lead, it was “your fault.”\n\nThis is called plausible deniability.\n\nShe’s not confused, she’s playing chess.",
+     "testo": "11. Fa battute sessuali.\n\nLe donne spesso testano il terreno così:\n\n> “Non farmi cedere!”\n“Mi rovini sempre”\n“Con te perderei il controllo”\n\nPoi fanno le innocenti come se non volessero dire niente.\n\nMa lo volevano.\n\nLe donne arrapate flirtano in modi sicuri e negabili, così se prendi tu in mano la situazione, è “colpa tua”.\n\nSi chiama negazione plausibile.\n\nNon è confusa, sta giocando a scacchi.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 13,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "12. Her texts become more emotional and\nchaotic\n\nHorny women often get moody, intense, or\nconfusing over text.\n\n– Dry one moment\n– Clingy the next\n– Suddenly emotional\n– Randomly replies with “hmm...” or “ok.”\n\nWhy?\n\nBecause repressed arousal creates friction.\n\nShe’s testing your emotional presence, to see if\nyou’re strong enough to break through her walls\nand take her fully.\n\nDon’t chase.\nStay grounded, and tease it out.",
+     "testo": "12. I suoi messaggi diventano più emotivi e caotici\n\nLe donne arrapate spesso diventano altalenanti, intense o confuse via chat.\n\nFredda un momento. Appiccicosa quello dopo. All’improvviso emotiva. Risponde a caso con “mh...” o “ok.”\n\nPerché il desiderio represso crea attrito.\n\nSta testando la tua presenza emotiva, per vedere se sei abbastanza forte da passare i suoi muri e prenderla del tutto.\n\nNon inseguirla.\nResta centrato e tienila sul filo.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 14,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "13. She keeps saying “I’m not like that”\n\nAny time a girl keeps reminding you:\n\n> “I’m not easy”\n“I don’t hook up”\n“I’ve never done this before”\n\nUnderstand this:\n\nThe more she insists she’s not that type...\n\nThe more she wants to be that type, with you.\n\nIt’s not denial.\nIt’s guilt for what she already feels... and fears\nshe can’t control.",
+     "testo": "13. Continua a dire “Non sono così”\n\nOgni volta che una ragazza ti ripete:\n\n> “Non sono facile”\n“Non ci sto”\n“Non mi è mai successo prima”\n\nCapisci questo:\n\nPiù insiste che non è quel tipo...\n\nPiù vuole esserlo, con te.\n\nNon è negazione.\nÈ colpa per quello che già sente... e paura di non riuscire a controllarlo.",
+     "blocchi": [
+      {
+       "x": 102,
+       "y": 116,
+       "w": 687,
+       "h": 710,
+       "carattere": "normale",
+       "colore": "#F3F4F6",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 15,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 10)",
+     "blocchi": []
+    },
+    {
+     "numero": 16,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 10)",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Post provocatorio e diretto su 13 segnali che una donna è sessualmente attratta da te. Ti dice come leggere i micro-comportamenti: labbra, atteggiamento, tocchi, voce, selfie, domande, messaggi, frasi ambigue. Il tono è da verità scomoda: se vedi quei segnali, non stai immaginando niente. Registro crudo, maschile, un po’ aggressivo ma non volgare.",
+   "descrizione": "Una donna non si eccita solo con quello che vede. Si eccita quando il suo corpo inizia a tradire la testa, e tu impari a leggere quel tradimento prima che diventi ovvio.\n\nPer questo i segnali vaghi ti fregano: se aspetti una dichiarazione esplicita, arrivi sempre tardi. Intanto perdi lucidità, ti fai domande inutili e lasci che sia l’incertezza a guidarti. Il costo vero va oltre il dubbio: senza saper leggere i cambi di ritmo, il tuo comportamento diventa goffo, ansioso, prevedibile.\n\nQuando l’eccitazione sale, il corpo non resta fermo per educazione. Cerca contatto, si ammorbidisce, si sincronizza, abbassa i filtri. È un vecchio principio biologico: il desiderio non vive nella teoria, vive nella risposta automatica. Per questo una donna può negare a parole ciò che sta già mostrando con il corpo. Spesso non recita: sta solo cercando di tenere insieme impulso e immagine di sé.\n\nSe capisci questo, smetti di inseguire spiegazioni comode e inizi a osservare meglio. Non ti serve diventare ossessivo. Ti serve diventare più pulito nello sguardo: meno fantasia, più lettura dei fatti. Così smetti di confondere cordialità, gioco e vera tensione sessuale. E quando arriva un segnale reale, non lo lasci passare per paura di sbagliare.\n\nAdesso lascia che ti faccia una domanda. Quante volte hai avuto davanti un segnale chiaro e l’hai ignorato perché volevi una conferma più esplicita? Alla radice c’è la mancanza di un criterio lucido, più che la distrazione: finisci per vedere quello che speri, non quello che succede davvero. Ho scritto un manuale che ti spiega come leggere il desiderio femminile senza perdere la testa e senza inventarti segnali che non esistono. Si chiama \"Diventa l'uomo a cui nessuna donna sa resistere\": lo trovi nel link in bio, oppure commenta \"ATTRAZIONE\" e te lo mando in DM.\n\nSei d'accordo con il post?\n\n#attrazione #psicologiafemminile #segnalidinteresse #seduzione #rapportiuomodonna",
+   "segnalazioni": []
+  }
+ ]
+}
