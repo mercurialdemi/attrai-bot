@@ -1,0 +1,26 @@
+{
+ "giorno": "2026-12-22",
+ "post_preparati": 6,
+ "slide_totali": 58,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "openai-testo": {
+   "totali": 37,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 11,
+   "fallite": 0
+  },
+  "foto-ripulita-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 9,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": []
+}
