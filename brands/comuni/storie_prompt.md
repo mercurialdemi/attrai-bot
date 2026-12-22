@@ -231,3 +231,24 @@ alterna. Quando si dà, è il perché, detto in modo che lui non sappia comunque
 LUNGHEZZA E AUTONOMIA (Gabriele 20/12): ogni serie ha 3 o 4 slide, mai di più. E ogni serie è a sé: si capisce
 da sola, senza "domani ti spiego", "come ti dicevo ieri" o rimandi ad altre serie.
 
+
+COME SCRIVERE, DA PROFESSIONISTA (Gabriele 22/12, vale per tutte le storie): devono sembrare scritte da un copywriter
+vero che conosce il lettore, non da un'AI.
+- Struttura di ogni serie: 1) hook: una riga che prepara (una scena in cui si riconosce) + il colpo nel titolone;
+  2) la scena lunga e concreta in cui si riconosce, con dettagli veri (il buongiorno che sparisce, il "vediamo"
+  invece del "sì", il visualizzato, il venerdì a casa per lei), finché sale l'emozione; 3) il perché spiegato
+  bene, con parole semplici; 4) la speranza + il manuale.
+- Ogni serie si aggancia a una SPERANZA del lettore, diversa da una serie all'altra, per cui pagherebbe: smettere
+  di stare male, capire a che punto è lei, non bruciarsi l'occasione, tornare l'uomo che lei desiderava...
+  Mai promettere che lei torni.
+- Il manuale si presenta con enfasi e in modo articolato: la storia mostra un pezzo, il manuale contiene tutto quel
+  percorso. La promessa è DIVENTARE quell'uomo (es. "come diventare un uomo che non ha bisogno di convincerla"),
+  non solo capire cosa fa lui. Mai frasi banali tipo "ho messo gli errori in un libro".
+- Ogni frase si capisce da sola: niente riferimenti vaghi ("quel giorno", "un colpo di testa", "quella cosa").
+  Se nomini un momento, dì quale.
+- Le slide si collegano tra loro in modo naturale, dentro il testo (una domanda, un dettaglio lasciato aperto), mai
+  con una formula fissa ripetuta.
+- Slide articolate, non telegrafiche: frasi intere, ritmo vario (alcune corte, altre lunghe), parlata normale.
+- VIETATO: "Non è X. È Y.", "Ed è questo il punto", "c'è un motivo preciso", "fammi indovinare", "nero su bianco",
+  frasi a specchio ripetute ("Per lei... Per te..."), liste da tre usate come ritmo, parole astratte (dinamica,
+  meccanismo, processo, fase, schema), frecce o formule di collegamento uguali in ogni slide.
