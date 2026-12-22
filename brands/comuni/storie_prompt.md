@@ -240,7 +240,9 @@ vero che conosce il lettore, non da un'AI.
   bene, con parole semplici; 4) la speranza + il manuale.
 - Ogni serie si aggancia a una SPERANZA del lettore, diversa da una serie all'altra, per cui pagherebbe: smettere
   di stare male, capire a che punto è lei, non bruciarsi l'occasione, tornare l'uomo che lei desiderava...
-  Mai promettere che lei torni. E anche se tornasse, non sarebbe più la stessa persona: tutto ciò che ci accade
+  Mai promettere che lei torni insieme a lui o "come prima". Si può (e conviene) far leva su questo: quando lui
+  si allontana, lei spesso torna a cercarlo, ma SOLO se lui fa le cose giuste (Gabriele 22/12); quali siano, sta
+  nel libro. E anche se tornasse, non sarebbe più la stessa persona: tutto ciò che ci accade
   ci plasma, lei è il risultato delle scelte che ha fatto nella sua vita e nella relazione, quindi niente idea
   che "torni come prima". Anzi: quello che ha fatto (lasciarlo, trattarlo male) è il suo schema, e lo rifarà la
   prossima volta che lui la rimetterà in quella posizione di potere; quindi la domanda è se lui vuole davvero una
