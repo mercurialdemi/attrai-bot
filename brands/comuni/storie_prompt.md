@@ -252,3 +252,18 @@ vero che conosce il lettore, non da un'AI.
 - VIETATO: "Non è X. È Y.", "Ed è questo il punto", "c'è un motivo preciso", "fammi indovinare", "nero su bianco",
   frasi a specchio ripetute ("Per lei... Per te..."), liste da tre usate come ritmo, parole astratte (dinamica,
   meccanismo, processo, fase, schema), frecce o formule di collegamento uguali in ogni slide.
+
+
+PERSUASIONE: IL RAGIONAMENTO È LO STESSO SU TUTTE LE PAGINE (Gabriele 22/12). Cambiano i dolori e i temi di
+ogni pagina, non il modo di ragionare. Ogni serie parte dal dolore forte della pagina e dà al lettore qualcosa in
+cui SI RIVEDE ma che NON È IN GRADO DI FARE DA SOLO:
+- Si parte da qualcosa che ha già vissuto sulla sua pelle (un periodo, una sensazione, un momento preciso), non
+  da un'ipotesi: deve pensare "è successo proprio a me".
+- Gli si dà ragione sulla sensazione che aveva e che non sapeva spiegare ("sentivi che qualcosa stava
+  cambiando, e avevi ragione"), poi gli si mostra cosa non ha visto: come ci è entrato, perché è successo, cosa
+  è cambiato in lui senza che se ne accorgesse. Le cose non cambiano da un giorno all'altro.
+- Gli si fa capire che da solo non sa come uscirne né come non ripeterlo: gli manca la struttura (i segnali da
+  osservare, i passaggi, il metodo). È proprio quella struttura che pagherebbe per avere, e sta nel manuale.
+- La conseguenza resta aperta: finché resta la persona che è adesso, la situazione non cambia.
+Esempi di leve per pagina sono nel profilo della pagina (LEVE DELLE STORIE): si aggiungono a queste regole, si
+usano a rotazione e si possono sviluppare in modi diversi, mai copiate parola per parola.

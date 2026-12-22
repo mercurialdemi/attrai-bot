@@ -248,3 +248,7 @@ parole_cta: [attrazione, seduzione, risveglio, bundle, friendzone]
 
 # post disegnati: l uomo diventa il personaggio della pagina (Gabriele 30/11)
 personaggio_al_posto: uomo
+
+storie_leve:             # Gabriele 22/12: esempi di dolori su cui fare leva nelle storie (si aggiungono, non sostituiscono)
+  - "Sentiva dentro di sé che qualcosa stava cambiando, eppure si è fidato di lei. E aveva ragione: lei si stava davvero allontanando. Ma non sa quali sono i segnali da osservare per riconoscerlo prima e non ripetere lo stesso errore con la prossima."
+  - "Non è diventato poco attraente da un giorno all'altro: è cambiata la sua persona (il bisogno di lei, il modo di porsi), e finché resta quella persona non può essere attraente ai suoi occhi."

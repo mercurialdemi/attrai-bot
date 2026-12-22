@@ -166,3 +166,6 @@ testo_overlay:
   colore: "#FFFFFF"
   contorno: "#000000"
   posizione: centro
+
+storie_leve:             # Gabriele 22/12: esempi di dolori su cui fare leva nelle storie (si aggiungono, non sostituiscono)
+  - "Il lettore ha già avuto un momento di down: voleva fare le cose e non ci riusciva, per una settimana, un mese, due mesi. Non sa come ci è entrato e non sa come uscirne, né come rientrare nei periodi in cui andava tutto da sé. Ha già vissuto anche quei periodi di flow, e pagherebbe per avere la struttura che lo rimette in quello stato quando vuole: è il percorso di crescita del manuale."

@@ -78,6 +78,9 @@ def _profilo(brand: dict) -> str:
             f"TONO: {' '.join(brand.get('tono') or [])}\n"
             + (f"VOCE DELLE STORIE (ha la precedenza sul tono qui sopra): {' '.join(str(brand['storie_voce']).split())}\n"
                if brand.get("storie_voce") else "")
+            + (("LEVE DELLE STORIE (esempi di dolori da usare a rotazione, sviluppandoli a modo tuo):\n"
+                + "\n".join(f"- {' '.join(str(x).split())}" for x in brand["storie_leve"]) + "\n")
+               if brand.get("storie_leve") else "")
             + f"MANUALI IN VENDITA:\n{manuali or '- nessuno: niente storie di vendita; chiudi con condividi o rispondi'}\n"
             f"PAROLE DA CENSURARE (penultima lettera con *): {', '.join(brand.get('parole_censurate') or [])}"
             + (f"\n\nGUIDA EDITORIALE DELLA PAGINA (scritta da Gabriele: ha la precedenza su voce, pubblico, temi e "
