@@ -841,7 +841,9 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str, brand: dict | N
     pal = storie_mono.scegli_palette(slug, 0 if serie.get("tipo") in ("vendita", "lancio") else None)
     # Gabriele 17/12: "più format per le storie": impaginazione a turno (sinistra, centro, fascia)
     ultimo = next((x.get("layout") for x in reversed(_storico()) if x.get("layout")), "")
-    layout = serie.get("layout") or random.choice([l for l in storie_mono.LAYOUT if l != ultimo])
+    ammessi = storie_mono.stile(slug)["layout"]           # Gabriele 22/12: ogni pagina la sua impaginazione
+    layout = serie.get("layout") if serie.get("layout") in ammessi else None
+    layout = layout or random.choice([l for l in ammessi if l != ultimo] or ammessi)
     serie["layout"] = layout
     tutte = serie.get("slides") or []
     av = storie_mono.avatar_file(slug)

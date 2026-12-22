@@ -36,9 +36,9 @@ PALETTE = {
         {"bg": (92, 14, 22), "titolo": (250, 244, 236), "accento": (255, 196, 160), "testo": (240, 228, 220)},
         {"bg": (243, 241, 238), "titolo": (34, 30, 28), "accento": (150, 24, 36), "testo": (40, 36, 34)},
     ],
-    "amoreinfedele": [
-        {"bg": (74, 14, 28), "titolo": (250, 240, 242), "accento": (242, 184, 198), "testo": (240, 226, 230)},
-        {"bg": (243, 241, 238), "titolo": (34, 30, 28), "accento": (160, 38, 92), "testo": (40, 36, 34)},
+    "amoreinfedele": [         # Gabriele 22/12: "su Amore possiamo mettere le scritte rosse"
+        {"bg": (20, 12, 14), "titolo": (248, 236, 238), "accento": (226, 48, 78), "testo": (238, 226, 228)},
+        {"bg": (243, 241, 238), "titolo": (34, 30, 28), "accento": (184, 22, 48), "testo": (40, 36, 34)},
     ],
     "ilpensatore": [
         {"bg": (18, 38, 74), "titolo": (244, 240, 230), "accento": (143, 184, 255), "testo": (226, 230, 240)},
@@ -48,9 +48,9 @@ PALETTE = {
         {"bg": (14, 14, 14), "titolo": (244, 240, 232), "accento": (212, 168, 83), "testo": (230, 226, 218)},
         {"bg": (243, 241, 238), "titolo": (24, 24, 24), "accento": (150, 110, 30), "testo": (36, 36, 36)},
     ],
-    "ascesamentale": [
-        {"bg": (22, 22, 22), "titolo": (244, 240, 232), "accento": (212, 168, 83), "testo": (230, 226, 218)},
-        {"bg": (243, 241, 238), "titolo": (24, 24, 24), "accento": (150, 110, 30), "testo": (36, 36, 36)},
+    "ascesamentale": [         # 22/12: verde smeraldo, per non somigliare a Potere Sociale (nero e oro)
+        {"bg": (12, 22, 20), "titolo": (236, 244, 240), "accento": (64, 186, 140), "testo": (222, 232, 228)},
+        {"bg": (243, 241, 238), "titolo": (20, 30, 26), "accento": (20, 120, 88), "testo": (32, 40, 36)},
     ],
 }
 
@@ -72,18 +72,65 @@ ISTRUZIONI_DOMANDE = (
     "sticker domanda di Instagram va subito sotto il testo.")
 
 
+# Gabriele 22/12: "a livello grafico le storie non possono somigliarsi tra pagine". Ogni pagina ha i suoi
+# caratteri, la sua impaginazione e la sua fascia del libro (i colori sono in PALETTE).
+#   titolo/testo: (file, peso per i font variabili, nome del font in Canva); scala: dimensione del titolo
+#   rispetto ad Anton; passo: interlinea del titolo; maiuscolo: titolo in maiuscolo; layout: impaginazioni
+#   ammesse; fascia: come si mostra il nome del libro nell'ultima slide; barra: riga d'accento a fianco del titolo
+_F = config.ROOT / "assets"
+STILI = {
+    "attraiseduci": {"titolo": (_F / "titolo_anton.ttf", None, "Anton"), "testo": (_F / "fonts/Lora.ttf", (470, 700), "Lora"),
+                     "scala": 1.0, "passo": 0.98, "maiuscolo": True, "layout": ["sinistra", "centro", "fascia"],
+                     "fascia": "piena"},
+    "resetrelazionale": {"titolo": (_F / "fonts/Cinzel.ttf", 800, "Cinzel"), "testo": (_F / "fonts/Lora.ttf", (470, 700), "Lora"),
+                         "scala": 0.66, "passo": 1.12, "maiuscolo": True, "layout": ["centro"], "fascia": "linee"},
+    "poteresociale": {"titolo": (_F / "fonts/BebasNeue-Regular.ttf", None, "Bebas Neue"),
+                      "testo": ((_F / "montserrat_regular.ttf", _F / "montserrat_bold.ttf"), None, "Montserrat"),
+                      "scala": 1.08, "passo": 0.95, "maiuscolo": True, "layout": ["sinistra"], "fascia": "cornice",
+                      "barra": True, "corpo": 0.86},
+    "ilpensatore": {"titolo": (_F / "fonts/PlayfairDisplay.ttf", 800, "Playfair Display"),
+                    "testo": (_F / "fonts/CormorantGaramond.ttf", (560, 700), "Cormorant Garamond"),
+                    "scala": 0.70, "passo": 1.12, "maiuscolo": False, "layout": ["centro"], "fascia": "pillola",
+                    "corpo": 1.12},
+    "amoreinfedele": {"titolo": (_F / "serif_dm.ttf", None, "DM Serif Display"),
+                      "testo": ((_F / "poppins_regular.ttf", _F / "poppins_semibold.ttf"), None, "Poppins"),
+                      "scala": 0.74, "passo": 1.08, "maiuscolo": False, "layout": ["sinistra", "centro"],
+                      "fascia": "tonda", "corpo": 0.86},
+    "ascesamentale": {"titolo": (_F / "titolo_oswald_bold.ttf", None, "Oswald"),
+                      "testo": ((_F / "montserrat_regular.ttf", _F / "montserrat_bold.ttf"), None, "Montserrat"),
+                      "scala": 0.82, "passo": 1.12, "maiuscolo": True, "layout": ["sinistra", "fascia"],
+                      "fascia": "barra", "corpo": 0.86},
+}
+_STILE = {"slug": "attraiseduci"}            # pagina della slide che si sta disegnando
+
+
+def stile(slug: str | None = None) -> dict:
+    return STILI.get(slug or _STILE["slug"]) or STILI["attraiseduci"]
+
+
 def _font_titolo(size: int):
-    return ImageFont.truetype(str(config.ROOT / "assets" / "titolo_anton.ttf"), size)
+    f, peso, _ = stile()["titolo"]
+    ft = ImageFont.truetype(str(f), size)
+    if peso:
+        try:
+            ft.set_variation_by_axes([peso])
+        except Exception:
+            pass
+    return ft
 
 
 def _font_testo(size: int, bold: bool = False):
     # Gabriele 22/12: il Playfair era troppo fine; Lora resta elegante ma si legge meglio
-    f = ImageFont.truetype(str(config.ROOT / "assets" / "fonts" / "Lora.ttf"), size)
-    try:
-        f.set_variation_by_axes([700 if bold else 470])
-    except Exception:
-        pass
-    return f
+    f, pesi, _ = stile()["testo"]
+    if isinstance(f, tuple):                 # due file: normale e grassetto
+        return ImageFont.truetype(str(f[1] if bold else f[0]), size)
+    ft = ImageFont.truetype(str(f), size)
+    if pesi:
+        try:
+            ft.set_variation_by_axes([pesi[1] if bold else pesi[0]])
+        except Exception:
+            pass
+    return ft
 
 
 def _parole(testo: str) -> list[tuple[str, bool]]:
@@ -123,7 +170,7 @@ def _titolo_e_corpo(blocchi: list[str]) -> tuple[list[tuple[str, bool]], list[st
     if len(primo.replace("**", "").split()) > 12:          # niente titolo: solo corpo
         return [], bl
     primo = primo.replace("«", "“").replace("»", "”")      # il font dei titoli non ha le virgolette basse
-    par = [(w.upper(), ev) for w, ev in _parole(primo)]
+    par = [(w.upper() if stile()["maiuscolo"] else w, ev) for w, ev in _parole(primo)]
     if par and not any(ev for _, ev in par):               # nessuna parte segnata: la seconda metà risalta
         k = max(1, len(par) // 2)
         par = [(w, i >= k) for i, (w, _) in enumerate(par)]
@@ -151,16 +198,20 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
     """layout: sinistra (come @convincimii), centro (righe centrate, avatar in basso al centro),
     fascia (titolo dentro una fascia piena del colore d'accento). immagine: copertina del libro al posto
     dell'avatar (in basso al centro, con ombra)."""
+    _STILE["slug"] = slug                       # caratteri e dettagli della pagina (STILI)
+    stl = stile(slug)
     img = base.copy() if base is not None else Image.new("RGB", (W, H), pal["bg"])
     d = ImageDraw.Draw(img)
-    larg = W - 2 * M
+    larg = W - 2 * M - (40 if stl.get("barra") else 0)
     titolo, corpo = _titolo_e_corpo(blocchi)
     top = int(H * 0.36) if (sticker and not box_sotto) else (top_testo or TOP)   # sticker sondaggio: parte alta
     # Gabriele 17/12: il BOX DOMANDE di Instagram va SOTTO il testo: si lascia libero uno spazio della sua misura
     # (circa 1080x520 px, sticker grande e leggibile) tra il testo e l'avatar
     riserva = 560 if box_sotto else 0
-    fs = 62
-    size = 170 if titolo and not corpo else 160
+    kc = stl.get("corpo", 1.0)
+    fs, fs_min = int(62 * kc), int(52 * kc)
+    size = int((170 if titolo and not corpo else 160) * stl["scala"])
+    size_min = int(96 * stl["scala"])
     while True:
         ft = _font_titolo(size)
         # come nell'esempio: la parte che risalta parte su una riga nuova
@@ -175,7 +226,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
                 rt += _a_capo(g, ft, ft, larg, d)
         else:
             rt = _a_capo(titolo, ft, ft, larg, d)
-        lh = int(size * 0.98)
+        lh = int(size * stl["passo"])
         ftx, ftb = _font_testo(fs), _font_testo(fs, True)
         rc = [_a_capo(_parole(c), ftx, ftb, larg, d) for c in corpo]
         alt_corpo = sum(len(b) * int(fs * 1.34) for b in rc) + len(rc) * int(fs * 0.85)
@@ -183,12 +234,12 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         spazio_av = H - (top + alt) - 40 - riserva
         limite = limite_base or ((BOTTOM_TESTO if not avatar else H - int(H * 0.26)) - riserva)
         serve_img = H * (0.30 if immagine else 0.16 if box_sotto else 0.28)
-        if (top + alt <= limite and (not (avatar or immagine) or spazio_av >= serve_img)) or size <= 96:
+        if (top + alt <= limite and (not (avatar or immagine) or spazio_av >= serve_img)) or size <= size_min:
             break
-        if fs > 52:            # prima si stringe il testo sotto: il titolo deve restare grande
+        if fs > fs_min:        # prima si stringe il testo sotto: il titolo deve restare grande
             fs -= 4
         else:
-            size -= 8
+            size -= max(4, int(8 * stl["scala"]))
     y = top
     if immagine and spazio_av >= H * 0.20:
         from PIL import ImageFilter
@@ -236,10 +287,18 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
     if elementi is not None and rt:
         col_t = ({False: pal["bg"], True: (255, 255, 255)} if layout == "fascia"
                  else {False: pal["titolo"], True: pal["accento"]})
-        elementi.append({"tipo": "testo", "y": y, "righe": rt, "font": "Anton", "size": size, "passo": lh,
+        elementi.append({"tipo": "testo", "y": y, "righe": rt, "font": stl["titolo"][2], "size": size, "passo": lh,
+                         "x": M - 4 + (40 if stl.get("barra") and layout != "fascia" else 0),
                          "colori": col_t, "bold": False, "centro": layout == "centro"})
+    if stl.get("barra") and rt and layout != "fascia":     # Potere Sociale: riga d'accento a fianco del titolo
+        bb = d.textbbox((M, y), "ÀQ", font=ft)
+        y_fine = y + (len(rt) - 1) * lh + (bb[3] - y)
+        d.rectangle((M - 4, bb[1], M + 6, y_fine), fill=pal["accento"])
+        if elementi is not None:
+            elementi.append({"tipo": "rett", "box": (M - 4, bb[1], M + 6, y_fine), "colore": pal["accento"]})
+    x_barra = 40 if stl.get("barra") and layout != "fascia" else 0
     for riga in rt:
-        x = x_riga(riga, lambda ev: ft)
+        x = x_riga(riga, lambda ev: ft) + x_barra
         for w, ev in riga:
             if layout == "fascia":
                 col = pal["bg"] if not ev else (255, 255, 255)
@@ -252,7 +311,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         y += int(fs * 1.3) + (int(size * 0.35) if layout == "fascia" else 0)
     for b in rc:
         if elementi is not None:
-            elementi.append({"tipo": "testo", "y": y, "righe": b, "font": "Lora", "size": fs,
+            elementi.append({"tipo": "testo", "y": y, "righe": b, "font": stl["testo"][2], "size": fs,
                              "passo": int(fs * 1.34), "colori": {False: pal["testo"], True: pal["accento"]},
                              "bold": True, "centro": layout == "centro"})
         for riga in b:
@@ -286,9 +345,16 @@ def canva(serie: list[tuple[dict, list]], out_path: Path) -> Path:
         for e in els:
             if e["tipo"] == "rett":
                 x0, y0, x1, y1 = e["box"]
-                r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Emu(int(x0 * PX)), Emu(int(y0 * PX)),
+                forma = MSO_SHAPE.ROUNDED_RECTANGLE if e.get("raggio") else MSO_SHAPE.RECTANGLE
+                r = s.shapes.add_shape(forma, Emu(int(x0 * PX)), Emu(int(y0 * PX)),
                                        Emu(int((x1 - x0) * PX)), Emu(int((y1 - y0) * PX)))
-                r.fill.solid(); r.fill.fore_color.rgb = RGBColor(*e["colore"]); r.line.fill.background()
+                if e.get("raggio"):
+                    r.adjustments[0] = min(0.5, e["raggio"] / max(1, min(x1 - x0, y1 - y0)))
+                if e.get("contorno"):              # cornice: solo il bordo
+                    r.fill.background()
+                    r.line.color.rgb = RGBColor(*e["colore"]); r.line.width = Emu(int(e["contorno"] * PX))
+                else:
+                    r.fill.solid(); r.fill.fore_color.rgb = RGBColor(*e["colore"]); r.line.fill.background()
             elif e["tipo"] == "img":
                 buf = io.BytesIO(); e["im"].save(buf, "PNG"); buf.seek(0)
                 x, y, w, h = e["box"]
@@ -296,8 +362,9 @@ def canva(serie: list[tuple[dict, list]], out_path: Path) -> Path:
             else:
                 n = len(e["righe"])
                 alto = e["passo"] * n + e["size"] * 0.4
-                box = s.shapes.add_textbox(Emu(int((M - 4) * PX)), Emu(int(e["y"] * PX)),
-                                           Emu(int((W - 2 * M + 30) * PX)), Emu(int(alto * PX)))
+                x_t = e.get("x", M - 4)
+                box = s.shapes.add_textbox(Emu(int(x_t * PX)), Emu(int(e["y"] * PX)),
+                                           Emu(int((W - x_t - M + 26) * PX)), Emu(int(alto * PX)))
                 tf = box.text_frame
                 tf.word_wrap = True
                 tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
@@ -476,25 +543,60 @@ def _timbro(img: Image.Image, box, testo: str, pal: dict) -> None:
 
 
 def _fascia(img: Image.Image, pal: dict, etichetta: str, titolo: str, y: int, elementi: list | None) -> None:
+    """La fascia col nome del libro, diversa per pagina (STILI[...]["fascia"], Gabriele 22/12):
+    piena (AttraiSeduci), linee (Reset), cornice (Potere Sociale), pillola (Il Pensatore), tonda (Amore Infedele),
+    barra (Ascesa Mentale)."""
+    stl = stile()
+    tipo = stl.get("fascia", "piena")
     d = ImageDraw.Draw(img)
-    d.rectangle((0, y, W, y + FH), fill=pal["accento"])
-    f1 = _font_titolo(48)
-    size = 92
-    while size > 50 and d.textlength(titolo, font=_font_titolo(size)) > W - 2 * 40:
-        size -= 4
-    f2 = _font_titolo(size)
-    r, g, b = pal["accento"]
-    col2 = tuple(pal["bg"]) if (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.62 else (255, 255, 255)
-    d.text((W / 2, y + 44), etichetta, font=f1, fill=pal["bg"], anchor="mm")
-    d.text((W / 2, y + 128), titolo, font=f2, fill=col2, anchor="mm")
+    acc, bg = tuple(pal["accento"]), tuple(pal["bg"])
+    r, g, b = acc
+    chiaro = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.62
+    rett = []                                   # (box, colore, contorno, raggio) anche per il file Canva
+    pieno = tipo in ("piena", "pillola", "tonda")
+    if tipo == "piena":
+        rett.append(((0, y, W, y + FH), acc, 0, 0))
+    elif tipo == "linee":
+        rett += [((60, y + 6, W - 60, y + 12), acc, 0, 0), ((60, y + FH - 12, W - 60, y + FH - 6), acc, 0, 0)]
+    elif tipo == "cornice":
+        rett.append(((40, y, W - 40, y + FH), acc, 5, 0))
+    elif tipo == "pillola":
+        rett.append(((50, y, W - 50, y + FH), acc, 0, FH // 2))
+    elif tipo == "tonda":
+        rett.append(((30, y, W - 30, y + FH), acc, 0, 36))
+    elif tipo == "barra":
+        mix = tuple(int(bg[k] * 0.8 + acc[k] * 0.2) for k in range(3))
+        rett += [((0, y, W, y + FH), mix, 0, 0), ((0, y, 26, y + FH), acc, 0, 0)]
+    for (x0, y0, x1, y1), col, cont, rag in rett:
+        if cont:
+            d.rectangle((x0, y0, x1, y1), outline=col, width=cont)
+        elif rag:
+            d.rounded_rectangle((x0, y0, x1, y1), radius=rag, fill=col)
+        else:
+            d.rectangle((x0, y0, x1, y1), fill=col)
+    if pieno:
+        col1, col2 = bg, (bg if chiaro else (255, 255, 255))
+    else:
+        col1, col2 = acc, tuple(pal["titolo"])
+    larg = W - (200 if tipo == "pillola" else 120)
+    s1 = 48
+    while s1 > 30 and d.textlength(etichetta, font=_font_titolo(s1)) > larg:
+        s1 -= 2
+    s2 = 92
+    while s2 > 44 and d.textlength(titolo, font=_font_titolo(s2)) > larg:
+        s2 -= 4
+    d.text((W / 2, y + 44), etichetta, font=_font_titolo(s1), fill=col1, anchor="mm")
+    d.text((W / 2, y + 128), titolo, font=_font_titolo(s2), fill=col2, anchor="mm")
     if elementi is not None:
-        elementi.append({"tipo": "rett", "box": (0, y, W, y + FH), "colore": pal["accento"]})
-        elementi.append({"tipo": "testo", "y": y + 14, "righe": [[(w, False) for w in etichetta.split()]],
-                         "font": "Anton", "size": 48, "passo": 60, "colori": {False: pal["bg"], True: pal["bg"]},
+        for box, col, cont, rag in rett:
+            elementi.append({"tipo": "rett", "box": box, "colore": col, "contorno": cont, "raggio": rag})
+        nome = stl["titolo"][2]
+        elementi.append({"tipo": "testo", "y": y + 44 - int(s1 * 0.62), "righe": [[(w, False) for w in etichetta.split()]],
+                         "font": nome, "size": s1, "passo": int(s1 * 1.25), "colori": {False: col1, True: col1},
                          "bold": False, "centro": True})
-        elementi.append({"tipo": "testo", "y": y + 128 - int(size * 0.62), "righe": [[(w, False) for w in titolo.split()]],
-                         "font": "Anton", "size": size, "passo": int(size * 1.2),
-                         "colori": {False: col2, True: col2}, "bold": False, "centro": True})
+        elementi.append({"tipo": "testo", "y": y + 128 - int(s2 * 0.62), "righe": [[(w, False) for w in titolo.split()]],
+                         "font": nome, "size": s2, "passo": int(s2 * 1.2), "colori": {False: col2, True: col2},
+                         "bold": False, "centro": True})
 
 
 def _solo_copertine(covers: list[Path], pal: dict) -> tuple[Image.Image, tuple]:
