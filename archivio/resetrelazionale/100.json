@@ -57,11 +57,6 @@
    "nome": "ResetRelazionale_100_slide_09.jpg"
   },
   {
-   "file": "BQACAgQAAxUHayfs1abfN4iSAAF56twSvQk0bvUFAAJQJAACdTRBUa0FFbSRDkhZPQQ",
-   "anteprima": "AAMCBAADFQdrJ-zVpt83iJIAAXnq3BK9CTRu9QUAAlAkAAJ1NEFRrQUVtJEOSFkBAAdtAAM9BA",
-   "nome": "ResetRelazionale_100_slide_10.jpg"
-  },
-  {
    "file": "BQACAgQAAyEGAATpj29gAAIG6msn7NpCMIsuvMu6DnABbFjxH4axAAJTJAACdTRBUcAZr_eHjr5uPQQ",
    "anteprima": "AAMCBAADIQYABOmPb2AAAgbqayfs2kIwiy68y7oOcAFsWPEfhrEAAlMkAAJ1NEFRwBmv94eOvm4BAAdtAAM9BA",
    "nome": "ResetRelazionale_100_slide_11.jpg"
@@ -84,5 +79,6 @@
    1769,
    1770
   ]
- }
+ },
+ "modificato_a_mano": true
 }
