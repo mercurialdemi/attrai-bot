@@ -7,13 +7,18 @@ Testo delle slide: il primo blocco è il TITOLO (massimo 7-8 parole, la parte da
 gli altri blocchi sono il corpo (parole chiave tra **...**)."""
 from __future__ import annotations
 
+import logging
 import random
 import re
 from pathlib import Path
 
+import numpy as np
+
 from PIL import Image, ImageDraw, ImageFont
 
 from . import config
+
+log = logging.getLogger(__name__)
 
 W, H = 1080, 1920
 M = 92                       # margine laterale
@@ -142,7 +147,7 @@ LAYOUT = ["sinistra", "centro", "fascia"]
 def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None,
             sticker: bool = False, layout: str = "sinistra", immagine: Path | None = None,
             elementi: list | None = None, base: Image.Image | None = None, limite_base: int = 0,
-            box_sotto: bool = False) -> Image.Image:
+            box_sotto: bool = False, top_testo: int | None = None) -> Image.Image:
     """layout: sinistra (come @convincimii), centro (righe centrate, avatar in basso al centro),
     fascia (titolo dentro una fascia piena del colore d'accento). immagine: copertina del libro al posto
     dell'avatar (in basso al centro, con ombra)."""
@@ -150,7 +155,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
     d = ImageDraw.Draw(img)
     larg = W - 2 * M
     titolo, corpo = _titolo_e_corpo(blocchi)
-    top = int(H * 0.36) if (sticker and not box_sotto) else TOP   # lo sticker sondaggio sta nella parte alta
+    top = int(H * 0.36) if (sticker and not box_sotto) else (top_testo or TOP)   # sticker sondaggio: parte alta
     # Gabriele 17/12: il BOX DOMANDE di Instagram va SOTTO il testo: si lascia libero uno spazio della sua misura
     # (circa 1080x520 px, sticker grande e leggibile) tra il testo e l'avatar
     riserva = 560 if box_sotto else 0
@@ -361,3 +366,239 @@ def _storia_da_cta_pronta(slug: str, mid: str, elementi: list | None = None) -> 
     if elementi is not None:
         elementi.append({"tipo": "img", "im": fondo.copy(), "box": (0, 0, W, H)})
     return fondo
+
+
+# ---------------------------------------------------------------- ultima slide "da lancio" (Gabriele 22/12)
+# "Questo format mi piace molto a livello grafico, potremmo tenerlo sempre ... fammi le storie bene in automatico
+# anche su tutte le altre pagine": in alto titolo e testo, sotto una FASCIA piena del colore d'accento con
+# "IL MIO NUOVO LIBRO · IN ARRIVO" / il titolo del manuale, sotto la scena del nostro avatar con il libro in mano
+# (copertina vera incollata sul verde) e, prima dell'uscita, un timbro "IN ARRIVO" / "DOMANI" sul libro.
+# Le scene vengono da assets/cta_libri/<pagina>/ e, se la pagina non ne ha abbastanza, il bot se le genera dal
+# personaggio della pagina (una per volta, salvate in DATA_DIR/cta_libri/<pagina>/).
+FH = 200                     # altezza della fascia
+SCENE_MINIME = 4             # sotto questo numero il bot ne genera una nuova quando serve
+
+PROMPT_SCENA = (
+    "Create a NEW vertical illustration of EXACTLY this character, in exactly the same art style, colors, "
+    "lighting and rendering as the reference image. {desc}"
+    "WIDE HORIZONTAL composition: the character is centered and seen from the head down to the waist, the WHOLE head visible "
+    "with some empty space above it, facing the viewer. He or she holds ONE closed hardcover book perfectly "
+    "upright and flat-on to the viewer at chest height, one hand at the bottom edge. The book is NOT tilted, has "
+    "no perspective: a straight vertical rectangle about one third of the image height, clearly visible. Its FRONT COVER is a "
+    "perfectly flat, solid, pure bright green (#00FF00) rectangle, evenly lit, no texture, no fingers over it. "
+    "Background: dark and moody in the same palette as the reference, calm in the top quarter. "
+    "IMPORTANT: absolutely NO text, letters, numbers or logos anywhere in the image (except any mark that is "
+    "part of the character itself). Vary the setting and the pose from other images of this character.")
+
+
+def _dir_scene_generate(slug: str) -> Path:
+    from . import pagine
+    return pagine._base_data() / "cta_libri" / slug
+
+
+def scene_libro(slug: str, n_libri: int = 1) -> list[Path]:
+    """Le immagini dell'avatar con n libri verdi in mano: quelle fatte da Gabriele più quelle generate dal bot."""
+    fs = []
+    for d in (config.ROOT / "assets" / "cta_libri" / slug, _dir_scene_generate(slug)):
+        if d.exists():
+            fs += sorted(d.glob(f"libro{n_libri}_*.png")) + sorted(d.glob(f"libro{n_libri}_*.jpg"))
+    return fs
+
+
+def genera_scena(slug: str) -> Path | None:
+    """Una scena nuova dell'avatar della pagina con il libro verde (OpenAI/Gemini, dal personaggio della pagina).
+    Si tiene solo se il verde del libro si trova bene; None se la pagina non ha un personaggio o non riesce."""
+    from . import cta_illustrata as ci, images, writer
+    brand = writer.load_brand()
+    rel = str(brand.get("personaggio") or "").strip()
+    p = config.ROOT / rel if rel else None
+    if not p or not p.exists():
+        return None
+    ref = Image.open(p).convert("RGB")
+    tela = Image.new("RGB", (1536, 1024), ref.resize((1, 1)).getpixel((0, 0)))     # orizzontale: testa e libro
+    r = ref.copy()                                                                  # entrano sotto la fascia
+    r.thumbnail((1536, 1024), Image.LANCZOS)
+    tela.paste(r, ((1536 - r.width) // 2, (1024 - r.height) // 2))
+    desc = str(brand.get("personaggio_descrizione") or "").strip()
+    prompt = PROMPT_SCENA.format(desc=f"The character: {desc}. " if desc else "")
+    try:
+        img = images._gemini_edit(tela, prompt)
+    except Exception:
+        log.exception("Scena col libro non generata")
+        return None
+    if img is None:
+        return None
+    quads, _ = ci._green_quads(img, 1)
+    if len(quads) != 1:
+        log.warning("Scena col libro scartata: il libro verde non si trova")
+        return None
+    q = quads[0]
+    w = float(np.linalg.norm(q[1] - q[0]))
+    h = float(np.linalg.norm(q[3] - q[0]))
+    if not (0.45 < w / max(h, 1) < 1.0) or h < img.height * 0.12 or q[:, 1].max() > img.height * 0.85:
+        log.warning("Scena col libro scartata: il libro non è dritto o è troppo piccolo")
+        return None
+    d = _dir_scene_generate(slug)
+    d.mkdir(parents=True, exist_ok=True)
+    n = len(list(d.glob("libro1_*.png"))) + 1
+    out = d / f"libro1_g{n:02d}.png"
+    img.save(out)
+    log.info("Scena col libro generata per %s: %s", slug, out.name)
+    return out
+
+
+def _scegli_scena(slug: str, n_libri: int) -> Path | None:
+    from . import cta_illustrata as ci
+    fs = scene_libro(slug, n_libri)
+    if n_libri == 1 and len(fs) < SCENE_MINIME:
+        nuova = genera_scena(slug)
+        if nuova:
+            return nuova                   # la nuova si usa subito
+    if not fs:
+        return None
+    return fs[ci._turno(f"storia_finale_{n_libri}", len(fs))]
+
+
+def _timbro(img: Image.Image, box, testo: str, pal: dict) -> None:
+    x0, y0, x1, y1 = box
+    w = x1 - x0
+    f = _font_titolo(max(28, int(w * 0.30)))
+    tw = ImageDraw.Draw(img).textlength(testo, font=f)
+    bw, bh = int(max(w * 1.25, tw + 60)), int(w * 0.42)
+    st = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(st)
+    d.rectangle((0, 0, bw, bh), fill=tuple(pal["accento"]) + (255,))
+    d.rectangle((6, 6, bw - 7, bh - 7), outline=(255, 255, 255, 255), width=3)
+    d.text((bw / 2, bh / 2), testo, font=f, fill=(255, 255, 255, 255), anchor="mm")
+    st = st.rotate(14, expand=True, resample=Image.BICUBIC)
+    cx, cy = (x0 + x1) / 2, y0 + (y1 - y0) * 0.62
+    img.paste(st, (int(cx - st.width / 2), int(cy - st.height / 2)), st)
+
+
+def _fascia(img: Image.Image, pal: dict, etichetta: str, titolo: str, y: int, elementi: list | None) -> None:
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, y, W, y + FH), fill=pal["accento"])
+    f1 = _font_titolo(48)
+    size = 92
+    while size > 50 and d.textlength(titolo, font=_font_titolo(size)) > W - 2 * 40:
+        size -= 4
+    f2 = _font_titolo(size)
+    r, g, b = pal["accento"]
+    col2 = tuple(pal["bg"]) if (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.62 else (255, 255, 255)
+    d.text((W / 2, y + 44), etichetta, font=f1, fill=pal["bg"], anchor="mm")
+    d.text((W / 2, y + 128), titolo, font=f2, fill=col2, anchor="mm")
+    if elementi is not None:
+        elementi.append({"tipo": "rett", "box": (0, y, W, y + FH), "colore": pal["accento"]})
+        elementi.append({"tipo": "testo", "y": y + 14, "righe": [[(w, False) for w in etichetta.split()]],
+                         "font": "Anton", "size": 48, "passo": 60, "colori": {False: pal["bg"], True: pal["bg"]},
+                         "bold": False, "centro": True})
+        elementi.append({"tipo": "testo", "y": y + 128 - int(size * 0.62), "righe": [[(w, False) for w in titolo.split()]],
+                         "font": "Anton", "size": size, "passo": int(size * 1.2),
+                         "colori": {False: col2, True: col2}, "bold": False, "centro": True})
+
+
+def _solo_copertine(covers: list[Path], pal: dict) -> tuple[Image.Image, tuple]:
+    """Senza scene (pagina senza personaggio): le copertine affiancate con l'ombra, su fondo pieno."""
+    from PIL import ImageFilter
+    h = 760
+    cvs = []
+    for c in covers:
+        im = Image.open(c).convert("RGB")
+        cvs.append(im.resize((int(im.width * h / im.height), h), Image.LANCZOS))
+    gap = 50
+    tot = sum(c.width for c in cvs) + gap * (len(cvs) - 1)
+    if tot > W - 120:
+        k = (W - 120) / tot
+        cvs = [c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS) for c in cvs]
+        tot = W - 120
+    hh = cvs[0].height
+    sc = Image.new("RGB", (W, hh + 120), pal["bg"])
+    ombra = Image.new("L", sc.size, 0)
+    x = (W - tot) // 2
+    pos = []
+    for c in cvs:
+        ImageDraw.Draw(ombra).rectangle((x + 14, 60 + 22, x + c.width + 14, 60 + c.height + 22), fill=160)
+        pos.append(x)
+        x += c.width + gap
+    sc.paste((0, 0, 0), (0, 0), ombra.filter(ImageFilter.GaussianBlur(22)))
+    for c, x in zip(cvs, pos):
+        sc.paste(c, (x, 60))
+    return sc, (pos[0], 60, pos[-1] + cvs[-1].width, 60 + hh)
+
+
+def storia_finale(blocchi: list[str], slug: str, mid: str, pal: dict, layout: str, etichetta: str,
+                  titolo_libro: str, timbro: str | None = None,
+                  elementi: list | None = None) -> Image.Image | None:
+    """L'ultima slide come nelle storie di lancio approvate da Gabriele (22/12)."""
+    from PIL import ImageChops
+    from . import cta_illustrata as ci
+    covers = [ci._copertina(c) for c in ci.BOOKS.get(mid, [mid])]
+    covers = [c for c in covers if c and Path(c).exists()]
+    if not covers:
+        return None
+    # dove finisce il testo (titolo e corpo nella parte alta)
+    prova: list = []
+    disegna(blocchi, slug, pal, layout=layout, base=Image.new("RGB", (W, H), pal["bg"]),
+            limite_base=int(H * 0.52), elementi=prova, top_testo=280)
+    fine = max((e["y"] + len(e["righe"]) * e["passo"] for e in prova if e["tipo"] == "testo"), default=600)
+    yb = fine + 30
+    top_need = yb + FH + 10
+    bot = H - 250                                  # sotto resta lo spazio per lo sticker link
+    scena = _scegli_scena(slug, len(covers))
+    base = Image.new("RGB", (W, H), pal["bg"])
+    if scena is not None:
+        sc = Image.open(scena).convert("RGB")
+        quads, _ = ci._green_quads(sc, len(covers))
+        if len(quads) != len(covers):
+            scena = None
+        else:
+            sc = ci._incolla_chroma(sc, quads, covers)
+            s = W / sc.width
+            sc = sc.resize((W, int(sc.height * s)), Image.LANCZOS)
+            xs = [p[0] * s for q in quads for p in q]
+            ys = [p[1] * s for q in quads for p in q]
+            bbox = (min(xs), min(ys), max(xs), max(ys))
+    if scena is None:
+        sc, bbox = _solo_copertine(covers, pal)
+    rb, rt = bbox[3] / sc.height, (0.24 if scena is not None else 0.0)
+    if scena is not None and sc.width / sc.height >= 1.2:
+        # scena orizzontale (quelle generate): larga quanto la storia e oltre, fino in fondo; il bordo alto
+        # sparisce sotto la fascia (Gabriele 22/12: si vedono testa e libro, come nella versione Reset)
+        ws = int(W * 1.2)
+        hs = int(sc.height * ws / sc.width)
+        y_top = top_need - 60
+        if y_top + bbox[3] * ws / sc.width > H - 40:          # il libro deve restare nella storia
+            y_top = int(H - 40 - bbox[3] * ws / sc.width)
+        rt = max(0.0, (top_need - y_top) / hs)
+    else:
+        hs = min(sc.height, int((bot - top_need) / max(rb - rt, 0.2)))
+        ws = int(sc.width * hs / sc.height)
+    scs = sc.resize((ws, hs), Image.LANCZOS)
+    f = hs / sc.height
+    bbox = tuple(v * f for v in bbox)
+    x0 = (W - ws) // 2
+    y0 = top_need - int(rt * hs)
+    m = Image.new("L", (ws, hs), 255)
+    dm = ImageDraw.Draw(m)
+    fx = 90 if ws < W else 0
+    if ws > W:                                             # più larga della storia: si taglia ai lati
+        x0 = (W - ws) // 2
+    for q in range(fx):
+        dm.line([(q, 0), (q, hs)], fill=int(255 * q / fx))
+        dm.line([(ws - 1 - q, 0), (ws - 1 - q, hs)], fill=int(255 * q / fx))
+    ft = max(1, top_need - y0)
+    tm = Image.new("L", (ws, hs), 255)
+    dt = ImageDraw.Draw(tm)
+    for q in range(ft):
+        dt.line([(0, q), (ws, q)], fill=int(255 * q / ft))
+    base.paste(scs, (x0, y0), ImageChops.multiply(m, tm))
+    if timbro:
+        _timbro(base, (bbox[0] + x0, bbox[1] + y0, bbox[2] + x0, bbox[3] + y0), timbro, pal)
+    el: list = []
+    img = disegna(blocchi, slug, pal, layout=layout, base=base, limite_base=int(H * 0.52), elementi=el,
+                  top_testo=280)
+    _fascia(img, pal, etichetta, titolo_libro.upper(), yb, el)
+    if elementi is not None:
+        elementi.append({"tipo": "img", "im": base.copy(), "box": (0, 0, W, H)})
+        elementi.extend(el)
+    return img

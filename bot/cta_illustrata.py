@@ -29,6 +29,8 @@ BOOKS = {
     "friendzone": ["friendzone"],
     "abitudini": ["abitudini"],
     "perche-lei-ti-ha-lasciato": ["perche-lei-ti-ha-lasciato"],
+    "potere-sociale-solo": ["potere-sociale"],                 # pagina Potere Sociale: il manuale da solo
+    "bundle-attrazione-potere": ["attraiseduci", "potere-sociale"],
 }
 
 

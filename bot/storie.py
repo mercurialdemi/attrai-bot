@@ -332,7 +332,8 @@ def _system(brand: dict, rules: list[dict]) -> str:
 
 
 # Gabriele 20/12: "un formato per tipo" + "più formati grafici". Si può sempre forzare scrivendolo nel tema.
-FORMATO_PER_TIPO = {"didattica": "copertina", "vendita": "classico", "lancio": "monocolore",
+# Gabriele 22/12 (storie di lancio): "questo format mi piace molto a livello grafico, potremmo tenerlo sempre".
+FORMATO_PER_TIPO = {"didattica": "monocolore", "vendita": "monocolore", "lancio": "monocolore",
                     "domande": "monocolore"}
 
 
@@ -800,12 +801,44 @@ def _manuale_citato(serie: dict, brand: dict) -> str | None:
     return None
 
 
-def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[Path], Path | None]:
+def _titolo_manuale(brand: dict, mid: str) -> str:
+    """Il nome breve del manuale per la fascia (quello scritto in copertina: "AttraiSeduci", "Abitudini")."""
+    from . import cta_illustrata as ci
+    for m in list(brand.get("manuali") or []) + [{"id": k, **v} for k, v in writer.catalogo_manuali().items()]:
+        if m.get("id") != mid:
+            continue
+        nome = re.sub(r"\s*\(.*?\)", "", str(m.get("nome") or "")).split(" - ")[0].strip()
+        if len(ci.BOOKS.get(mid, [mid])) > 1 or "bundle" in mid:          # bundle: si nominano tutti e due
+            return re.sub(r"(?i)^bundle\s+", "", nome) or mid
+        cand = [t for t in (m.get("titoli") or []) + [nome] if t]
+        return min(cand, key=len) if cand else mid
+    t = mid.replace("-", " ")
+    return re.sub(r"\bperche\b", "perché", t)
+
+
+def _etichetta_finale(serie: dict) -> tuple[str, str | None]:
+    """Gabriele 22/12 (storie di lancio approvate): la fascia dice a che punto è il libro, il timbro sul libro
+    c'è solo prima dell'uscita."""
+    if serie.get("tipo") != "lancio":
+        return "IL MANUALE · LINK QUI SOTTO", None
+    testo = (str(serie.get("tema") or "") + " " + " ".join(
+        " ".join(sl.get("blocchi") or []) for sl in (serie.get("slides") or [])[-2:])).lower().replace("**", "")
+    if re.search(r"disponibile|è uscit|uscito oggi|esce oggi|link qui sotto|prezzo di lancio solo", testo):
+        return "IL MIO NUOVO LIBRO · DISPONIBILE ORA", None
+    if re.search(r"\bdomani\b", testo):
+        return "IL MIO NUOVO LIBRO · ESCE DOMANI", "DOMANI"
+    if re.search(r"sta per uscire|quasi pronto|ultimi giorni|tra pochi giorni", testo):
+        return "IL MIO NUOVO LIBRO · STA PER USCIRE", "IN ARRIVO"
+    return "IL MIO NUOVO LIBRO · IN ARRIVO", "IN ARRIVO"
+
+
+def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str, brand: dict | None = None) -> tuple[list[Path], Path | None]:
     """Formato monocolore: avatar sempre sull'ultima slide e, una serie su due, anche sulla prima
     (Gabriele 17/12: "non in tutte le slide, magari nella prima e nell'ultima o solo nell'ultima")."""
     from . import storie_mono
     jdir.mkdir(parents=True, exist_ok=True)
-    pal = storie_mono.scegli_palette(slug)
+    # Gabriele 22/12: vendita e lancio con la palette scura delle storie di lancio approvate
+    pal = storie_mono.scegli_palette(slug, 0 if serie.get("tipo") in ("vendita", "lancio") else None)
     # Gabriele 17/12: "più format per le storie": impaginazione a turno (sinistra, centro, fascia)
     ultimo = next((x.get("layout") for x in reversed(_storico()) if x.get("layout")), "")
     layout = serie.get("layout") or random.choice([l for l in storie_mono.LAYOUT if l != ultimo])
@@ -819,19 +852,29 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
     mid = None
     if serie.get("tipo") in ("vendita", "lancio"):
         try:
-            mid = _manuale_citato(serie, writer.load_brand())
+            brand = brand or writer.load_brand()
+            mid = _manuale_citato(serie, brand)
         except Exception:
             mid = None
     for i, sl in enumerate(tutte, 1):
         con_av = av if (i == len(tutte) or (i == 1 and anche_prima)) else None
         els: list = []
         img = None
-        if mid and i == len(tutte):          # Gabriele 17/12: ultima storia di vendita = avatar che mostra il libro
+        if mid and i == len(tutte):          # Gabriele 22/12: ultima slide come nelle storie di lancio approvate
             try:
-                img = storie_mono.storia_libro(sl.get("blocchi") or [], slug, mid, pal, elementi=els)
+                etichetta, timbro = _etichetta_finale(serie)
+                img = storie_mono.storia_finale(sl.get("blocchi") or [], slug, mid, pal, layout, etichetta,
+                                                _titolo_manuale(brand, mid), timbro, elementi=els)
             except Exception:
-                log.exception("Storia col libro non riuscita")
+                log.exception("Ultima storia col libro non riuscita")
                 img, els = None, []
+            if img is None:                  # come prima: avatar a tutto schermo col libro
+                try:
+                    els = []
+                    img = storie_mono.storia_libro(sl.get("blocchi") or [], slug, mid, pal, elementi=els)
+                except Exception:
+                    log.exception("Storia col libro non riuscita")
+                    img, els = None, []
         if img is not None:
             p = jdir / f"{nome}_{i:02d}.jpg"
             img.save(p, quality=95)
@@ -859,7 +902,7 @@ def _disegna_mono(serie: dict, slug: str, jdir: Path, nome: str) -> tuple[list[P
 def _disegna_serie(serie: dict, brand: dict, slug: str, jdir: Path, nome: str) -> tuple[list[Path], Path | None]:
     if serie.get("formato") == "monocolore":
         try:
-            return _disegna_mono(serie, slug, jdir, nome)
+            return _disegna_mono(serie, slug, jdir, nome, brand)
         except Exception:
             log.exception("Storie monocolore non riuscite: uso il formato classico")
     if serie.get("formato") == "copertina":
@@ -993,11 +1036,11 @@ def istruzioni(serie: dict) -> str:
                      "(o /risposta <domanda>): ogni risposta sono 3 slide, con la domanda scritta in alto sulla prima.")
     else:
         if tipo == "vendita":
-            righe.append("Ultima slide: metti lo sticker link MANUALE sotto il testo.")
+            righe.append("Ultima slide: metti lo sticker link MANUALE in basso, sotto il libro.")
         if tipo == "lancio":
             if serie.get("sticker_testo"):
                 righe.append(f"Prima slide: metti lo sticker SONDAGGIO nella metà alta: \"{serie['sticker_testo']}\".")
-            righe.append("Se è la storia d'uscita: sticker link sull'ultima slide, subito sotto il testo. Prima "
+            righe.append("Se è la storia d'uscita: sticker link sull'ultima slide, in basso sotto il libro. Prima "
                          "dell'uscita: sticker conto alla rovescia con la data e l'ora del lancio.")
     righe.append("Il file Canva ha i testi modificabili.")
     return "\n".join(righe)

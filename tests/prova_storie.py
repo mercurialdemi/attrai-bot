@@ -45,8 +45,7 @@ for slug in pagine.elenco():
     serie, paths, cv = storie.crea(b, slug, "attenzioni maschili", None, [], Path(T) / slug)
     assert len(paths) == 4 and all(p.exists() for p in paths) and cv and Path(cv).exists(), slug   # al massimo 4 slide
     assert "STRUTTURA DELLA SERIE" in richieste[-1] and serie["struttura"], slug
-    if slug == "attraiseduci":
-        assert serie["sfondo_file"].startswith("sicura_"), serie["sfondo_file"]                    # foto della categoria
+    assert serie["sfondo_file"] == "monocolore", serie["sfondo_file"]      # 22/12: il formato del lancio per tutto
     box, bp, _ = storie.crea(b, slug, "gelosia", "domande", [], Path(T) / (slug + "_box"))
     assert len(bp) == 1 and "Chiedimi tutto" in storie.istruzioni(box)
     out, rp, rcv = storie.rispondi(b, slug, [], Path(T) / (slug + "_r"), None, "come smetto di pensarla")
