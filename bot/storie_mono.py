@@ -1,5 +1,5 @@
 """Formato storie "monocolore" (Gabriele 17/12, sul modello delle storie di @convincimii): sfondo a tinta unita,
-titolo grande e stretto in maiuscolo in due colori, sotto 1-2 frasi in serif con le parole chiave colorate,
+titolo grande e stretto in maiuscolo in due colori, sotto 1-2 frasi in serif (Lora) con le parole chiave colorate,
 tutto allineato a sinistra. Il nostro avatar (scontornato, assets/avatar_storie/<pagina>/NN.png) solo
 sull'ultima slide e, a volte, sulla prima.
 
@@ -72,9 +72,10 @@ def _font_titolo(size: int):
 
 
 def _font_testo(size: int, bold: bool = False):
-    f = ImageFont.truetype(str(config.ROOT / "assets" / "fonts" / "PlayfairDisplay.ttf"), size)
+    # Gabriele 22/12: il Playfair era troppo fine; Lora resta elegante ma si legge meglio
+    f = ImageFont.truetype(str(config.ROOT / "assets" / "fonts" / "Lora.ttf"), size)
     try:
-        f.set_variation_by_axes([700 if bold else 420])
+        f.set_variation_by_axes([700 if bold else 470])
     except Exception:
         pass
     return f
@@ -246,7 +247,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         y += int(fs * 1.3) + (int(size * 0.35) if layout == "fascia" else 0)
     for b in rc:
         if elementi is not None:
-            elementi.append({"tipo": "testo", "y": y, "righe": b, "font": "Playfair Display", "size": fs,
+            elementi.append({"tipo": "testo", "y": y, "righe": b, "font": "Lora", "size": fs,
                              "passo": int(fs * 1.34), "colori": {False: pal["testo"], True: pal["accento"]},
                              "bold": True, "centro": layout == "centro"})
         for riga in b:
@@ -262,7 +263,7 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
 
 def canva(serie: list[tuple[dict, list]], out_path: Path) -> Path:
     """File PowerPoint per Canva: sfondo a tinta unita, fascia, avatar/copertina come immagini e testi
-    MODIFICABILI (Anton per i titoli, Playfair Display per il testo, stessi colori e stesse righe).
+    MODIFICABILI (Anton per i titoli, Lora per il testo, stessi colori e stesse righe).
     serie: [(palette, elementi raccolti da disegna), ...]"""
     import io
     from pptx import Presentation
