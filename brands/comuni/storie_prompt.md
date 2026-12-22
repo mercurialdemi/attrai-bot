@@ -263,9 +263,11 @@ ogni pagina, non il modo di ragionare. NON è una scaletta fissa: struttura dell
 ogni volta (le strutture ruotano, gli hook pure); anche la struttura in 4 tempi scritta sopra è un esempio, non
 uno schema obbligato. Quello che resta sempre uguale è l'INTROSPEZIONE, il modo di eseguire:
 - qualunque hook si usi, porta alla slide successiva, e così ogni slide porta alla seguente;
-- ogni slide CONFERMA qualcosa che il lettore già sentiva o credeva (si sente capito e riceve valore) e allo
-  stesso tempo gli APRE UNA PORTA nuova: un perché che non aveva visto, una domanda che non si era fatto;
-- alla fine si rivede in tutto, ma capisce che da solo non è in grado di arrivarci.
+- non ogni slide, ma la storia nel suo insieme (in una slide qualsiasi, dove viene naturale) dà al lettore
+  valore in uno di due modi: un'INFORMAZIONE NUOVA che gli fa dire "wow, questa mi ha aiutato", oppure la CONFERMA
+  di una credenza o di una sensazione che aveva già; e gli apre una porta nuova (un perché che non aveva visto,
+  una domanda che non si era fatto);
+- in entrambi i casi capisce che da solo non è in grado di metterlo in atto.
 Ogni serie parte dal dolore forte della pagina e dà al lettore qualcosa in cui SI RIVEDE ma che NON È IN GRADO DI
 FARE DA SOLO. Gli ingredienti, da usare nell'ordine e nella misura che la struttura della serie chiede:
 - Si parte da qualcosa che ha già vissuto sulla sua pelle (un periodo, una sensazione, un momento preciso), non
