@@ -240,7 +240,11 @@ vero che conosce il lettore, non da un'AI.
   bene, con parole semplici; 4) la speranza + il manuale.
 - Ogni serie si aggancia a una SPERANZA del lettore, diversa da una serie all'altra, per cui pagherebbe: smettere
   di stare male, capire a che punto è lei, non bruciarsi l'occasione, tornare l'uomo che lei desiderava...
-  Mai promettere che lei torni.
+  Mai promettere che lei torni. E anche se tornasse, non sarebbe più la stessa persona: tutto ciò che ci accade
+  ci plasma, lei è il risultato delle scelte che ha fatto nella sua vita e nella relazione, quindi niente idea
+  che "torni come prima". Anzi: quello che ha fatto (lasciarlo, trattarlo male) è il suo schema, e lo rifarà la
+  prossima volta che lui la rimetterà in quella posizione di potere; quindi la domanda è se lui vuole davvero una
+  donna così (Gabriele 22/12).
 - Il manuale si presenta con enfasi e in modo articolato: la storia mostra un pezzo, il manuale contiene tutto quel
   percorso. La promessa è DIVENTARE quell'uomo (es. "come diventare un uomo che non ha bisogno di convincerla"),
   non solo capire cosa fa lui. Mai frasi banali tipo "ho messo gli errori in un libro".
@@ -255,8 +259,15 @@ vero che conosce il lettore, non da un'AI.
 
 
 PERSUASIONE: IL RAGIONAMENTO È LO STESSO SU TUTTE LE PAGINE (Gabriele 22/12). Cambiano i dolori e i temi di
-ogni pagina, non il modo di ragionare. Ogni serie parte dal dolore forte della pagina e dà al lettore qualcosa in
-cui SI RIVEDE ma che NON È IN GRADO DI FARE DA SOLO:
+ogni pagina, non il modo di ragionare. NON è una scaletta fissa: struttura della serie e tipo di hook cambiano
+ogni volta (le strutture ruotano, gli hook pure); anche la struttura in 4 tempi scritta sopra è un esempio, non
+uno schema obbligato. Quello che resta sempre uguale è l'INTROSPEZIONE, il modo di eseguire:
+- qualunque hook si usi, porta alla slide successiva, e così ogni slide porta alla seguente;
+- ogni slide CONFERMA qualcosa che il lettore già sentiva o credeva (si sente capito e riceve valore) e allo
+  stesso tempo gli APRE UNA PORTA nuova: un perché che non aveva visto, una domanda che non si era fatto;
+- alla fine si rivede in tutto, ma capisce che da solo non è in grado di arrivarci.
+Ogni serie parte dal dolore forte della pagina e dà al lettore qualcosa in cui SI RIVEDE ma che NON È IN GRADO DI
+FARE DA SOLO. Gli ingredienti, da usare nell'ordine e nella misura che la struttura della serie chiede:
 - Si parte da qualcosa che ha già vissuto sulla sua pelle (un periodo, una sensazione, un momento preciso), non
   da un'ipotesi: deve pensare "è successo proprio a me".
 - Gli si dà ragione sulla sensazione che aveva e che non sapeva spiegare ("sentivi che qualcosa stava
