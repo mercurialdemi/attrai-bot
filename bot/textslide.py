@@ -1711,11 +1711,14 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
                         cap: dict | None = None, grow: set | None = None, misurati: bool = False) -> Image.Image:
     out = cleaned.copy()
     W, H = out.size
-    draw = ImageDraw.Draw(out)
+    draw0 = ImageDraw.Draw(out)
     all_bb = [block_box(b, W, H) for b in blocks]
     for idx, bl in enumerate(blocks):
-        text = no_emoji(bl.get("testo") or "")
-        if not text:
+        # 23/12 (post 331): le emoji dell'originale (😈 prima del sottotitolo) si disegnano anche qui, come
+        # nelle slide di solo testo; senza emoji disegnabili tutto resta come prima
+        text, mappa = _segnaposto_emoji(bl.get("testo") or "")
+        draw = _DrawEmoji(draw0, mappa) if mappa else draw0
+        if not text.strip():
             continue
         if bl.get("maiuscolo"):
             text = text.upper()
@@ -1904,13 +1907,13 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
             for w, fl in ln:
                 c = hl_color if fl & 1 else color
                 f = _wfont(font, bfont, fl)
-                draw.text((x, y), w, font=f, fill=c)
-                runs.append((w, c, bool(fl & 2)))
+                _scrivi_riga(out, draw0, (x, y), w, f, c, mappa)
+                runs.append((testo_canva(w, mappa), c, bool(fl & 2)))
                 x += draw.textlength(w, font=f) + space
             if placements is not None:
                 x_start = x_left if al == "left" else (box[2] - tw if al == "right" else cx - tw / 2)
                 x_start = min(max(x_start, sx), W - sx - tw) if tw <= W - 2 * sx else sx
-                placements.append({"testo": " ".join(w for w, _ in ln), "x": float(x_start), "y": float(y),
+                placements.append({"testo": testo_canva(" ".join(w for w, _ in ln), mappa), "x": float(x_start), "y": float(y),
                                    "size": font.size, "weight": weight, "color": color,
                                    "runs": [[w, list(c), b] for w, c, b in runs]})
             y += lh

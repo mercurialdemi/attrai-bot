@@ -952,6 +952,29 @@ def _fix_block_scale(slide: dict, W: int, H: int) -> None:
         return
 
 
+def _stringi_blocchi_interi(img: Image.Image, blocks: list[dict]) -> None:
+    """Post 331 (23/12): Claude a volte dà un unico blocco grande quanto TUTTA la slide (0,0,1000,1000). Su una
+    foto il codice cancellava l'intera immagine e la slide usciva come un fondo marrone pieno di testo.
+    Un blocco così si restringe al testo vero, cercando le lettere del suo colore nella slide."""
+    W, H = img.size
+    for b in blocks:
+        try:
+            if float(b.get("w") or 0) < 900 or float(b.get("h") or 0) < 900:
+                continue
+            cerca = dict(b, colore=b.get("_colore_orig") or b.get("colore"))   # il colore dell'originale
+            (x0, y0, x1, y1), _p, _l = textslide.ink_boxes(img, [cerca])[0]
+        except Exception as e:
+            log.warning("Blocco a tutta slide non ristretto: %s", e)
+            continue
+        if (x1 - x0) * (y1 - y0) > 0.6 * W * H or (y1 - y0) < 0.04 * H:
+            continue
+        px, py = int(W * 0.01), int(H * 0.01)
+        x0, y0, x1, y1 = max(0, x0 - px), max(0, y0 - py), min(W, x1 + px), min(H, y1 + py)
+        b.update(x=round(x0 / W * 1000), y=round(y0 / H * 1000),
+                 w=round((x1 - x0) / W * 1000), h=round((y1 - y0) / H * 1000))
+        log.info("Blocco a tutta slide ristretto al testo: %s", {k: b[k] for k in ("x", "y", "w", "h")})
+
+
 def colori_brand(brand: dict) -> dict | None:
     """Colori del brand da usare al posto di quelli della pagina di origine (Gabriele 14/12), se attivi."""
     cb = (brand or {}).get("colori_brand") or {}
@@ -1120,6 +1143,7 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
             slide["_motivo_codice"] = problems
         if colori_brand(brand) and not slide.get("_colori_brand"):
             _blocchi_brand(blocks0, colori_brand(brand), False)
+        _stringi_blocchi_interi(orig_fit, blocks0)
         local = textslide.try_local_clean(orig_fit, blocks0)
         if local:
             # il testo sta su fasce/zone di colore uniforme: cancellazione precisa col codice, niente Gemini

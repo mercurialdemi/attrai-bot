@@ -190,12 +190,18 @@ CASI = {
     "cover_horny_320.jpg": ("foto", "13 SIGNS SHE\u2019S\nHORNY\n@theconfidentmove", [
         dict(testo="13 segnali che lei è arrapata", x=234, y=631, w=428, h=96, colore="#F4EAD2", allineamento="center", carattere=T)],
         "@theconfidentmove in basso al centro"),
+    # post 331 (23/12): copertina con foto; Claude ha dato a TUTTE le slide un unico blocco grande quanto la slide
+    # (0,0,1000,1000). Il codice cancellava tutta la foto; OpenAI la rifiutava e usciva una slide marrone piena
+    # di testo, senza foto (slide non riuscita)
+    "cover_toxic_331.jpg": ("foto", "10 TOXIC BEHAVIORS\nEVERY MAN SHOULD\nF*CKING MASTER.\n\n\U0001F608 She'll call it toxic. Then chase the man who has it.", [
+        dict(testo="10 comportamenti tossici che ogni uomo dovrebbe imparare sul serio.\n\n\U0001F608 Lei li chiamerà tossici. Poi correrà dietro a chi li ha.", x=0, y=0, w=1000, h=1000, colore="#F4EAD2", colore_evidenziato="#DE0014", allineamento="center", maiuscolo=True, carattere=T)]),
 }
 
 # Slide che OpenAI rifiuta (foto sensuale): niente immagine dal modello e un controllo finto al posto di Claude,
 # che boccia la slide se nelle zone del vecchio testo (per mille) restano lettere bianche o grigie, anche sbiadite
 RIFIUTATE = {
     "cover_horny_320.jpg": [(370, 743, 640, 787), (361, 817, 639, 838)],
+    "cover_toxic_331.jpg": [],
 }
 
 
