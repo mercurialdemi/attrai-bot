@@ -493,17 +493,12 @@ def _gemini_only(original: Image.Image, prompt: str) -> Image.Image | None:
 # ---------------------------------------------------------------- testo e logo con Pillow
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font, max_w: int) -> list[str]:
+    from .textslide import a_capo_bello          # 23/12: niente parole sole né articoli in fondo alla riga
     lines: list[str] = []
+    wo = lambda ws: draw.textlength(" ".join(ws), font=font)
     for paragraph in text.split("\n"):
-        words, line = paragraph.split(), ""
-        for w in words:
-            test = f"{line} {w}".strip()
-            if draw.textlength(test, font=font) <= max_w or not line:
-                line = test
-            else:
-                lines.append(line)
-                line = w
-        lines.append(line)
+        righe = a_capo_bello(paragraph.split(), wo, max_w)
+        lines += [" ".join(r) for r in righe] or [""]
     return lines
 
 

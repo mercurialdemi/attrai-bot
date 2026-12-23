@@ -213,8 +213,14 @@ CHECK_TOOL = {
             "testo_corretto": {"type": "boolean", "description": "Il testo sulla slide corrisponde a quello atteso, senza errori di battitura, lettere sbagliate o parole mancanti. True se non era atteso testo e non ce n'è."},
             "residui": {"type": "boolean", "description": "True se restano testo originale non tradotto, il vecchio watermark o il vecchio handle, oppure pezzi di lettere, parole sovrapposte o scritte che si accavallano."},
             "problemi": {"type": "string", "description": "Cosa c'è di sbagliato, in una o due frasi brevi in italiano semplice. Vuoto se tutto ok."},
+            "errori_italiano": {"type": "array", "items": {"type": "string"},
+                                "description": "(Gabriele 23/12) Errori nel TESTO stesso, anche se corrisponde a quello atteso: "
+                                               "ortografia (doppie, accenti, apostrofi), grammatica, parole o frasi rimaste in "
+                                               "inglese, la stessa frase scritta due volte sulla slide, una parola sola su una "
+                                               "riga o un articolo/preposizione in fondo a una riga. Ogni voce: 'sbagliato -> "
+                                               "giusto'. Lista vuota se il testo è italiano corretto e impaginato bene."},
         },
-        "required": ["testo_corretto", "residui", "problemi"],
+        "required": ["testo_corretto", "residui", "problemi", "errori_italiano"],
     },
 }
 
@@ -950,6 +956,14 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
         riporta_lunghezza(out["slides"], brand)
     except Exception as e:
         log.warning("Controllo lunghezza slide non riuscito: %s", e)
+    togli_ripetizioni(out["slides"])                       # 23/12: controlli fissi, non affidati all'AI
+    restano = ritraduci_inglese(out["slides"], brand)
+    togli_ripetizioni(out["slides"])
+    if restano:
+        out["_in_inglese"] = restano
+        log.warning("Slide ancora in inglese dopo la ritraduzione: %s", restano)
+    from . import ortografia                               # 23/12: niente errori di ortografia (doppie, accenti)
+    ortografia.correggi_slides(out["slides"])
     ours = {brand["handle"].lower(), brand["nome"].lower().replace(" ", "")}
     own_post = (owner or "").lower() in ours
     for s in out["slides"]:
@@ -1038,6 +1052,111 @@ def riporta_lunghezza(slides: list[dict], brand: dict) -> None:
                 b["testo"] = t
         else:
             sl["testo"] = nuovi[0]
+
+
+# ---------------------------------------------------------------- controlli fissi dopo la traduzione
+# Gabriele 23/12: "Riguarda Titanic da uomo adulto. Ti si ribalta la testa." + "TI SI RIBALTA LA TESTA." (frase
+# ripetuta in due blocchi) e "I'll never let go, Jack." / "Moments later..." rimasti in inglese. Questi controlli
+# li fa il codice, non l'AI: un blocco che ripete un altro si toglie, un blocco in inglese si ritraduce.
+
+_SEGNI = re.compile(r"\[\[|\]\]|\{\{|\}\}")
+# parole che in italiano non esistono (niente prestiti usati in italiano: friendzone, ghosting, red flag, love...)
+_INGLESE = set("""the and you your you're i'm i'll i've i'd he's she's it's that's there's what's don't doesn't didn't
+can't won't wouldn't shouldn't couldn't isn't aren't wasn't weren't never always later moments moment just
+when what where which who whom whose why how this that these those with without from about into over under
+again only also very really because while after before then than though although she her hers he him his
+they them their we our us my mine me myself yourself himself herself is are was were been being be have has had
+do does did will would should could might must shall can let go goes going gone get gets got getting make makes
+made know knows knew think thinks thought want wants wanted need needs feel feels felt says said tell tells told
+see sees saw look looks looked come comes came give gives gave take takes took if or but not no yes of to at by
+on for an a it in""".split())
+_ITALIANO_ANCHE = {"a", "in", "no", "come", "me", "e", "con", "non"}      # parole che esistono anche in italiano
+
+
+def _parole_norm(t: str) -> list[str]:
+    return re.findall(r"[\wàèéìòóùÀÈÉÌÒÓÙ']+", _SEGNI.sub("", t or "").lower())
+
+
+def inglese_rimasto(t: str) -> bool:
+    ws = _parole_norm(t)
+    if not ws:
+        return False
+    en = [w for w in ws if w in _INGLESE and w not in _ITALIANO_ANCHE]
+    return len(en) >= 2 or (len(ws) <= 4 and len(en) >= 1 and len(en) / len(ws) >= 0.25)
+
+
+def _togli_frase(testo: str, frase: str) -> str:
+    """Toglie da testo la frase (stesse parole, maiuscole e segni [[ ]] {{ }} ignorati)."""
+    ws = _parole_norm(frase)
+    if not ws:
+        return testo
+    pat = r"(?:\[\[|\{\{)*" + r"(?:\W|\]\]|\}\}|\[\[|\{\{)+".join(re.escape(w) for w in ws) + r"[\W\]\}]*"
+    nuovo = re.sub(pat, " ", testo, count=1, flags=re.IGNORECASE)
+    nuovo = re.sub(r"[ \t]+", " ", nuovo)
+    nuovo = "\n".join(r.strip() for r in nuovo.split("\n"))
+    return re.sub(r"\n{3,}", "\n\n", nuovo).strip()
+
+
+def togli_ripetizioni(slides: list[dict]) -> int:
+    """Se il testo di un blocco è già dentro un altro blocco della stessa slide, lo si toglie da quell'altro
+    (resta nel blocco suo, con il suo stile). Due blocchi identici: il secondo si svuota. Restituisce quante
+    ripetizioni ha tolto."""
+    tolte = 0
+    for sl in slides:
+        bl = [b for b in sl.get("blocchi") or [] if (b.get("testo") or "").strip()]
+        for b in bl:
+            nb = " ".join(_parole_norm(b["testo"]))
+            if len(nb.split()) < 2:
+                continue
+            for a in bl:
+                if a is b or not (a.get("testo") or "").strip():
+                    continue
+                na = " ".join(_parole_norm(a["testo"]))
+                if na == nb:
+                    if bl.index(a) > bl.index(b):
+                        a["testo"] = ""
+                        tolte += 1
+                elif f" {nb} " in f" {na} ":
+                    a["testo"] = _togli_frase(a["testo"], b["testo"])
+                    tolte += 1
+        if tolte and sl.get("blocchi"):
+            sl["testo"] = "\n\n".join(b["testo"] for b in sl["blocchi"] if (b.get("testo") or "").strip())
+    if tolte:
+        log.info("Tolte %d frasi ripetute tra blocchi della stessa slide", tolte)
+    return tolte
+
+
+def ritraduci_inglese(slides: list[dict], brand: dict) -> list[int]:
+    """I blocchi rimasti (anche in parte) in inglese si ritraducono; restituisce i numeri delle slide che
+    restano in inglese anche dopo (da segnalare, mai mandate come buone)."""
+    restano = []
+    for sl in slides:
+        blocchi = sl.get("blocchi") or []
+        testi = [b.get("testo", "") for b in blocchi]
+        if not any(inglese_rimasto(t) for t in testi):
+            continue
+        log.info("Slide %s: testo rimasto in inglese, la ritraduco", sl.get("numero"))
+        system = ("Sei il traduttore di " + brand["nome"] + ". Alcuni blocchi di questa slide sono rimasti in "
+                  "inglese. Traduci TUTTO in italiano parlato e naturale, tono maschile, crudo e diretto, anche le "
+                  "citazioni di film e le battute (si adattano, non si traducono alla lettera). Restano uguali solo i "
+                  "nomi propri e le parole inglesi usate normalmente in italiano (friendzone, red flag, ghosting...). "
+                  "I blocchi già in italiano restano come sono. Tieni [[ ]] e {{ }} sulle parole che hanno lo stesso "
+                  "ruolo. Non ripetere in un blocco il testo di un altro blocco. Stesso numero e ordine di blocchi.")
+        content = [{"type": "text", "text": "ORIGINALE DELLA SLIDE:\n<<<\n" + (sl.get("testo_originale") or "")
+                    + "\n>>>\n\nBLOCCHI:\n" + "\n".join(f"{k + 1}. {t}" for k, t in enumerate(testi))}]
+        try:
+            out = _tool_call(system, content, ACCORCIA_TOOL, model=modello_testo(config.CHECK_MODEL), max_tokens=1500)
+            nuovi = [clean_text(t) for t in out.get("blocchi") or []]
+        except Exception as e:
+            log.warning("Ritraduzione non riuscita: %s", e)
+            nuovi = []
+        if len(nuovi) == len(testi):
+            for b, t in zip(blocchi, nuovi):
+                b["testo"] = t
+            sl["testo"] = "\n\n".join(t for t in nuovi if t.strip())
+        if any(inglese_rimasto(b.get("testo", "")) for b in blocchi):
+            restano.append(sl.get("numero"))
+    return restano
 
 
 POLISH_TOOL = {
@@ -1931,6 +2050,12 @@ def create_post(caption: str, owner: str, images: list[bytes], brand: dict,
         cap["descrizione"] = align_description_cta(cap["descrizione"], slides_out["_testo_cta_finale"])
     if cap.get("descrizione"):
         cap["descrizione"] = quote_titles(cap["descrizione"], brand)
+    from . import ortografia                               # 23/12: descrizione e CTA senza errori
+    corr = ortografia.correggi([cap.get("descrizione") or "", slides_out.get("_testo_cta_finale") or ""])
+    if cap.get("descrizione"):
+        cap["descrizione"] = corr[0]
+    if slides_out.get("_testo_cta_finale"):
+        slides_out["_testo_cta_finale"] = corr[1]
     post = _finalize({**slides_out, **cap})
     post["slide_da_rifare"] = []
     return post
@@ -1970,7 +2095,12 @@ def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
             "tolti apposta: se nella slide nuova mancano NON è un errore, non bocciare la slide per questo. "
             "Lo stesso vale per un piccolo logo, simbolo, icona o disegnino in un angolo o sul bordo (es. in basso a "
             "destra): è il marchio della pagina di origine, toglierlo è voluto e NON è un 'elemento grafico sparito'.\n"
-            "Controlla la slide con lo strumento esito_controllo. Ignora differenze di a capo e di maiuscole."
+            "Controlla ANCHE il testo stesso, non solo che corrisponda a quello atteso: errori di ortografia "
+            "(doppie, accenti, apostrofi), di grammatica, frasi rimaste in inglese, la stessa frase scritta due volte, "
+            "una parola sola su una riga o un articolo/preposizione lasciato in fondo a una riga: elencali in "
+            "errori_italiano.\n"
+            "Controlla la slide con lo strumento esito_controllo. Ignora le differenze di maiuscole e di a capo "
+            "rispetto al testo atteso (ma non gli a capo brutti descritti sopra)."
         )},
     ]
     try:
@@ -1980,8 +2110,13 @@ def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
         log.warning("Controllo slide non riuscito: %s", e)
         # il controllo non ha dato un giudizio (errore di rete o crediti): non si scarta la slide per questo
         return True, f"controllo non eseguito ({str(e)[:120]})"
-    ok = bool(out.get("testo_corretto")) and not out.get("residui")
-    return ok, out.get("problemi", "")
+    errori = [e for e in out.get("errori_italiano") or [] if str(e).strip()]
+    ok = bool(out.get("testo_corretto")) and not out.get("residui") and not errori
+    problemi = out.get("problemi", "")
+    if errori:                                  # 23/12: un errore di italiano non passa mai come slide buona
+        log.warning("Errori di italiano sulla slide: %s", errori)
+        problemi = (problemi + " " if problemi else "") + "Italiano da correggere: " + "; ".join(errori[:5])
+    return ok, problemi
 
 
 # ---------------------------------------------------------------- modifiche

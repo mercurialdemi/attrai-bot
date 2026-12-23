@@ -311,18 +311,11 @@ def _fit_font(draw, path: Path, text_lines: list[str], max_w: int, start: int, m
 
 
 def _wrap(draw, text: str, font, max_w: int) -> list[str]:
+    from .textslide import a_capo_bello          # 23/12: niente parole sole né articoli in fondo alla riga
+    wo = lambda ws: draw.textlength(" ".join(ws).replace("[[", "").replace("]]", ""), font=font)
     out = []
     for para in text.split("\n"):
-        words, line = para.split(), ""
-        for w in words:
-            t = (line + " " + w).strip()
-            if not line or draw.textlength(t.replace("[[", "").replace("]]", ""), font=font) <= max_w:
-                line = t
-            else:
-                out.append(line)
-                line = w
-        if line:
-            out.append(line)
+        out += [" ".join(r) for r in a_capo_bello(para.split(), wo, max_w)]
     return out
 
 

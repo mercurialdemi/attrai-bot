@@ -11,3 +11,4 @@ numpy>=1.26,<3
 python-pptx==1.0.2
 opencv-python-headless==4.10.0.84
 imageio-ffmpeg>=0.5
+pyspellchecker==0.9.1

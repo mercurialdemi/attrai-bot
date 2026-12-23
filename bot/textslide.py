@@ -713,7 +713,8 @@ def _balanced(words, width_of, max_w):
 
 
 def _flow(draw, words: list[str], font, max_w: int) -> list[str]:
-    return [" ".join(l) for l in _balanced(words, lambda ws: draw.textlength(" ".join(ws), font=font), max_w)]
+    wo = lambda ws: draw.textlength(" ".join(ws), font=font)
+    return [" ".join(l) for l in a_capo_bello(words, wo, max_w)]
 
 
 def _flow_old(draw, words: list[str], font, max_w: int) -> list[str]:
@@ -734,16 +735,9 @@ _FINE_FRASE = ('.', '!', '?', ':', ';', '…', '"', '»', ')', '”')
 
 
 def _riempi(draw, words: list[str], font, max_w: int) -> list[str]:
-    """A capo come un testo normale (tweet, paragrafo): ogni riga si riempie fino alla larghezza del blocco.
-    L'ultima riga non resta con una parola sola."""
-    lines: list[list[str]] = [[]]
-    for w in words:
-        if lines[-1] and draw.textlength(" ".join(lines[-1] + [w]), font=font) > max_w:
-            lines.append([])
-        lines[-1].append(w)
-    if len(lines) > 1 and len(lines[-1]) == 1 and len(lines[-2]) > 2:
-        lines[-1].insert(0, lines[-2].pop())
-    return [" ".join(l) for l in lines if l]
+    """A capo come un testo normale (tweet, paragrafo), con le regole di a_capo_bello (23/12)."""
+    wo = lambda ws: draw.textlength(" ".join(ws), font=font)
+    return [" ".join(l) for l in a_capo_bello(words, wo, max_w)]
 
 
 def _soft_groups(rows: list[str]) -> list[str]:
@@ -1014,15 +1008,117 @@ def _line_w(draw, words, font, bfont=None) -> float:
     return sum(draw.textlength(w, font=_wfont(font, bfont, f)) for w, f in words) + space * max(0, len(words) - 1)
 
 
+# parole che non restano mai in fondo alla riga (Gabriele 23/12: "il" a fine riga e "desiderio" a capo)
+_DEBOLI = {"il", "lo", "la", "i", "gli", "le", "l'", "un", "uno", "una", "un'", "di", "a", "da", "in", "con", "su",
+           "per", "tra", "fra", "e", "ed", "o", "che", "non", "si", "ti", "mi", "ci", "ne", "del", "della", "dei",
+           "delle", "al", "alla", "ai", "alle", "nel", "nella", "sul", "sulla", "come", "ma", "se", "è"}
+
+
+def _senza_deboli(lines, width_of, max_w):
+    """Sposta alla riga dopo l'articolo o la preposizione rimasti in fondo a una riga, se ci sta."""
+    for i in range(len(lines) - 1):
+        while len(lines[i]) > 1:
+            w = lines[i][-1]
+            parola = (w[0] if isinstance(w, tuple) else w).lower().strip("«\"(")
+            if parola not in _DEBOLI or width_of([w] + lines[i + 1]) > max_w:
+                break
+            lines[i + 1].insert(0, lines[i].pop())
+    return lines
+
+
+def _debole(w) -> bool:
+    return (w[0] if isinstance(w, tuple) else w).lower().strip("«\"(") in _DEBOLI
+
+
+def a_capo_bello(words: list, width_of, max_w) -> list[list]:
+    """A capo per tutto il bot (Gabriele 23/12: "me li devi impaginare bene, non devi mai fare errori").
+    Sceglie i punti di a capo guardando tutto il paragrafo insieme (come i programmi di impaginazione): righe di
+    lunghezza simile, il minor numero di righe possibile, e scarta le soluzioni con una parola sola in una riga
+    o con un articolo/preposizione/congiunzione in fondo alla riga. Mai oltre la larghezza."""
+    words = list(words)
+    n = len(words)
+    if n == 0:
+        return []
+    if width_of(words) <= max_w:
+        return [words]
+    ww = [width_of([w]) for w in words]
+    sp = max(0.0, width_of([words[0], words[0]]) - 2 * ww[0])
+    INF = float("inf")
+    best = [INF] * (n + 1)
+    prev = [0] * (n + 1)
+    best[0] = 0.0
+    riga = max_w * max_w * 0.35                     # costo fisso per riga: meglio poche righe
+    for j in range(1, n + 1):
+        lw = -sp
+        for i in range(j - 1, -1, -1):
+            lw += ww[i] + sp
+            if lw > max_w and j - i > 1:
+                break
+            if best[i] == INF:
+                continue
+            ultima = j == n
+            k = j - i
+            if ultima:
+                c = max(0.0, max_w * 0.45 - lw) ** 2       # l'ultima riga può essere più corta, non troppo
+            else:
+                c = (max_w - lw) ** 2
+            c += riga
+            if k == 1 and n > 1:                            # parola sola in una riga: grave se è corta,
+                parola = words[i][0] if isinstance(words[i], tuple) else words[i]
+                c += max_w * max_w * (40 if len(parola) < 9 else 8)   # una parola lunga a fine frase va bene
+            if not ultima and _debole(words[j - 1]):        # articolo/preposizione in fondo alla riga
+                c += max_w * max_w * 25
+            if lw > max_w:                                  # parola più larga dello spazio (solo se da sola)
+                c += max_w * max_w * 100
+            if best[i] + c < best[j]:
+                best[j], prev[j] = best[i] + c, i
+    righe, j = [], n
+    while j > 0:
+        righe.append(words[prev[j]:j])
+        j = prev[j]
+    return righe[::-1]
+
+
+def problemi_a_capo(righe: list[str], max_w=None, width_of=None) -> list[str]:
+    """Controllo usato dai test: parole sole in una riga di un paragrafo, parole deboli in fondo alla riga,
+    righe più larghe dello spazio."""
+    out = []
+    for i, r in enumerate(righe):
+        ws = r.split()
+        if not ws:
+            continue
+        nxt = righe[i + 1].split() if i + 1 < len(righe) else []
+        prv = righe[i - 1].split() if i > 0 else []
+        if len(ws) == 1 and (nxt or prv) and not ws[0].endswith(_FINE_FRASE) and not ws[0][:1].isdigit():
+            out.append(f"parola sola: {r!r}")
+        if nxt and ws[-1].lower().strip("«\"(") in _DEBOLI and len(ws) > 1:
+            out.append(f"parola debole in fondo: {r!r}")
+        if max_w and width_of and width_of(ws) > max_w + 1:
+            out.append(f"riga troppo larga: {r!r}")
+    return out
+
+
 def _layout(draw, paras, font, max_w, bfont=None):
-    """Come _wrap ma con le parole evidenziate. Restituisce righe di parole; None = riga vuota tra paragrafi."""
+    """Come _wrap ma con le parole evidenziate. Restituisce righe di parole; None = riga vuota tra paragrafi.
+    Gabriele 23/12: gli a capo a metà frase copiati dall'originale si tolgono (la riga non finisce con un segno di
+    fine frase e la successiva inizia in minuscolo); se una frase non ci sta in una riga si ridistribuisce tutta,
+    senza parole sole e senza articoli o preposizioni in fondo alla riga. Gli a capo voluti (elenchi, frasi brevi,
+    fine frase) restano."""
+    width_of = lambda ws: _line_w(draw, ws, font, bfont)
     out = []
     for k, rows in enumerate(paras):
-        for r in rows:                       # gli a capo voluti restano; si spezza solo la riga troppo lunga
-            if _line_w(draw, r, font, bfont) <= max_w:
-                out.append(r)
+        gruppi: list[list] = []
+        for r in rows:
+            prima = r[0][0] if r else ""
+            if gruppi and not gruppi[-1][-1][0].endswith(_FINE_FRASE) and prima[:1].islower():
+                gruppi[-1] = gruppi[-1] + r
+            else:
+                gruppi.append(list(r))
+        for g in gruppi:
+            if width_of(g) <= max_w:
+                out.append(g)
                 continue
-            out += _balanced(r, lambda ws: _line_w(draw, ws, font, bfont), max_w)
+            out += a_capo_bello(g, width_of, max_w)
         if k < len(paras) - 1:
             out.append(None)
     return out
@@ -1834,6 +1930,7 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
 
         def fit(p_):
             sz = start
+            primo = None                 # 23/12: la prima grandezza che ci sta, se il suo a capo non è pulito
             while sz >= int(W * 0.028):
                 f_, b_ = _font(weight, sz), _font(_bold_weight(weight), sz)
                 lh_ = int(sz * ratio)
@@ -1841,7 +1938,16 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
                 tot = sum(int(sz * 0.6) if ln is None else lh_ for ln in cand)
                 if tot - lh_ + sz * 0.95 <= bh * 1.04 and \
                         max((_line_w(draw, ln, f_, b_) for ln in cand if ln), default=0) <= max_w:
-                    return (f_, b_, cand, lh_, tot)
+                    pulito = not problemi_a_capo([" ".join(w for w, _ in ln) if ln else "" for ln in cand])
+                    if pulito or sz <= minimo:
+                        return (f_, b_, cand, lh_, tot)
+                    primo = primo or (f_, b_, cand, lh_, tot)
+                    if sz <= primo[0].size * 0.85:      # più piccolo di così no: si tiene la prima
+                        return primo
+                    sz = max(minimo, sz - (1 if sz < 40 else 2))
+                    continue
+                if primo:
+                    return primo
                 if sz <= minimo:      # al minimo non si scende più: il testo può occupare più spazio...
                     if tot - lh_ + sz * 0.95 <= H * 0.9 or sz <= int(W * 0.028):
                         return (f_, b_, cand, lh_, tot)

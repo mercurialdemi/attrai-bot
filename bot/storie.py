@@ -1019,6 +1019,14 @@ def crea(brand: dict, slug: str, tema: str, tipo: str | None, rules: list[dict],
     if tipo == "lancio":
         brand = _con_in_arrivo(brand)
     serie = scrivi(brand, tema, tipo, rules)
+    try:                                                   # 23/12: niente errori di ortografia nelle storie
+        from . import ortografia
+        rif = [(sl["blocchi"], k) for sl in serie.get("slides") or [] for k in range(len(sl.get("blocchi") or []))]
+        corr = ortografia.correggi([b[k] for b, k in rif])
+        for (b, k), t in zip(rif, corr):
+            b[k] = t
+    except Exception:
+        log.exception("Controllo ortografico delle storie non riuscito")
     paths, canva_path = _disegna_serie(serie, brand, slug, jdir, "storia")
     serie["tema"] = struttura_chiesta(tema)[1]
     _ricorda({"tipo": serie.get("tipo"), "tema": serie["tema"], "sfondo_file": serie.get("sfondo_file"),

@@ -210,6 +210,11 @@ def write_carousel(brand: dict, rules: list[dict], recent: dict, hint: str = "")
            "natura": idea.get("natura", "virale"), "slides": slides}
     try:
         out = writer.polish_slides(out)                    # rilettura da copywriter italiano
+    except Exception as e:
+        log.warning("Rilettura del carosello non riuscita: %s", e)
+    try:
+        from . import ortografia                           # 23/12: niente errori di ortografia
+        ortografia.correggi_slides(out["slides"])
         for sl in out["slides"]:
             bl = [b["testo"] for b in sl.get("blocchi") or []]
             if len(bl) == 2:
@@ -230,6 +235,12 @@ def write_carousel(brand: dict, rules: list[dict], recent: dict, hint: str = "")
     if cap.get("descrizione"):
         cap["descrizione"] = writer.quote_titles(
             writer.align_description_cta(cap["descrizione"], out["_testo_cta_finale"]), brand)
+    from . import ortografia
+    corr = ortografia.correggi([cap.get("descrizione") or "", out.get("_testo_cta_finale") or ""])
+    if cap.get("descrizione"):
+        cap["descrizione"] = corr[0]
+    if out.get("_testo_cta_finale"):
+        out["_testo_cta_finale"] = corr[1]
     post = writer._finalize({**out, **cap})
     post["_originale"] = True
     post["_look"] = choose_look(post.get("natura") or idea.get("natura", "virale"))
