@@ -1,0 +1,321 @@
+{
+ "giorno": "2026-12-23",
+ "post_preparati": 6,
+ "slide_totali": 60,
+ "slide_fallite": 1,
+ "lavorazione": {
+  "blocchi-ricostruzione-codice": {
+   "totali": 12,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 11,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 8,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 9,
+   "fallite": 0
+  },
+  "openai-pulizia+blocchi": {
+   "totali": 1,
+   "fallite": 1
+  },
+  "foto-ripulita-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 16,
+   "fallite": 0
+  },
+  "frase-personaggio": {
+   "totali": 1,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": [
+  {
+   "job_id": 331,
+   "fonte": "https://www.instagram.com/p/DhLB3FoiAeb/",
+   "fallite": [
+    1
+   ],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-pulizia+blocchi",
+     "tentativi": 1,
+     "fallita": true,
+     "problema": "immagine rifiutata dai filtri e residui del testo originale: Manca l'emoji 😈 prima della frase finale \"Lei li chiamerà tossici. Poi correrà dietro a chi li ha.\" Il resto del testo corrisponde.",
+     "testo_originale": "10 TOXIC BEHAVIORS\nEVERY MAN SHOULD\nF*CKING MASTER.\n\n😈 She'll call it toxic. Then chase the man who has it.",
+     "testo": "10 comportamenti tossici che ogni uomo dovrebbe imparare sul serio.\n\n😈 Lei li chiamerà tossici. Poi correrà dietro a chi li ha.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "1. BECOME SELFISH\nAS F*CK.\n\nYour money. Your time. Your future.\n\nStop sacrificing your life for people\nwho wouldn't sacrifice one weekend\nfor you.",
+     "testo": "1. Diventa egoista da pazzi.\n\nI tuoi soldi. Il tuo tempo. Il tuo futuro.\n\nSmetti di sacrificare la tua vita per chi non si farebbe rovinare neanche un weekend per te.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "2. CUT PEOPLE OFF\nLIKE THEY NEVER\nEXISTED.\n\nNo closure. No farewell speech. No\ntenth chance.\n\nDisrespect is a one-way ticket out of\nyour life.",
+     "testo": "2. Taglia i ponti come se non fossero mai esistiti.\n\nNiente chiusure. Niente discorsi finali. Nessuna decima chance.\n\nLa mancanza di rispetto è un biglietto di sola andata fuori dalla tua vita.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "3. STOP GIVING A F*CK\nABOUT BEING LIKED.\n\nLet them hate you. Let them talk. Let\nthem call you arrogant.\n\nApproval is a drug for men with no\nbackbone.\n\n📕 Done being the nice guy everyone uses? The full\nplaybook is one tap away: LINK IN BIO.",
+     "testo": "3. Smetti di sbattertene di piacere agli altri.\n\nLascia che ti odino. Lascia che parlino. Lascia che ti diano dell'arrogante.\n\nL'approvazione è una droga per chi non ha spina dorsale.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "4. BECOME IMPOSSIBLE\nTO GUILT-TRIP.\n\n“No” is a complete f*cking sentence.\n\nYour boundaries aren’t up for\nnegotiation just because somebody\ngot offended.",
+     "testo": "4. Diventa impossibile da farti sentire in colpa.\n\n“No” è una frase completa.\n\nI tuoi confini non sono in trattativa solo perché qualcuno si è offeso.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "5. STOP CHASING\nP*SSY.\n\nShe flakes? Gone.\nShe plays games? Gone.\nShe acts entitled? Gone.\n\nA pretty face doesn’t buy unlimited\naccess to your dignity.",
+     "testo": "5. Smetti di rincorrerla.\n\nSe ti molla all'ultimo? Via.\nSe fa i giochi? Via.\nSe si sente dovuta tutto? Via.\n\nUna faccia carina non compra accesso illimitato alla tua dignità.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "6. WALK AWAY\nWITHOUT FLINCHING.\n\nFrom women. From friendships. From\nsh*tty deals.\n\nThe man terrified of losing people will\ntolerate damn near anything.\n\n📕 Want her chasing you instead? Read the rules\nshe hopes you never learn: LINK IN BIO.",
+     "testo": "6. Vattene senza esitare.\n\nDalle donne. Dalle amicizie. Dagli accordi di mer*a.\n\nL'uomo terrorizzato di perdere qualcuno si subisce quasi tutto.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "7. BECOME\nDANGEROUSLY\nUNAVAILABLE.\n\nStop answering every call. Stop\nentertaining every idiot. Stop being\neverybody’s free therapist.\n\nYour attention is a privilege, not a\npublic service.",
+     "testo": "7. Diventa pericolosamente irraggiungibile.\n\nSmetti di rispondere a ogni chiamata. Smetti di stare dietro a ogni idiota. Smetti di fare lo psicologo gratis di tutti.\n\nLa tua attenzione è un privilegio, non un servizio pubblico.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "8. NEVER EXPLAIN\nYOURSELF TO PEOPLE\nBENEATH YOUR\nSTANDARDS.\n\nLet them misunderstand. Let them\ngossip. Let them invent bullsh*t.\n\nA lion doesn’t hold a press conference\nevery time a dog barks.",
+     "testo": "8. Non spiegarti con chi sta sotto i tuoi standard.\n\nLascia che fraintendano. Lascia che sparlino. Lascia che si inventino cazza*e.\n\nUn leone non fa una conferenza stampa ogni volta che abbaia un cane.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 10,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "9. BECOME OBSESSED\nWITH WINNING.\n\nTrain when you're tired. Work when\nnobody's watching. Save while\neverybody's flexing.\n\nYour competition is busy getting\ndrunk and chasing ass. Let them.\n\n📕 Want to become the man she can't replace? It's\nall in the books: LINK IN BIO.",
+     "testo": "9. Diventa ossessionato dalla vittoria.\n\nAllenati quando sei stanco. Lavora quando nessuno ti guarda. Metti via soldi mentre tutti si pavoneggiano.\n\nLa tua concorrenza è occupata a ubriacarsi e a rincorrere il culo. Lasciala fare.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 11,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "10. BE WILLING\nTO LOSE\nEVERYBODY.\n\nThe girl. The friends. The applause. The\ninvitations.\n\nThe moment you need someone more\nthan you respect yourself, they own\nyou.",
+     "testo": "10. Sii disposto a perdere tutti.\n\nLa ragazza. Gli amici. Gli applausi. Gli inviti.\n\nNel momento in cui hai bisogno di qualcuno più di quanto rispetti te stesso, ti ha in pugno.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 12,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "CALL IT TOXIC.\nCALL IT ARROGANT.\nCALL IT SELFISH.\n\nI'd rather be the asshole who owns his\nlife...\n\n...than the nice guy everybody f*cking\nuses.",
+     "testo": "Chiamalo tossico.\nChiamalo arrogante.\nChiamalo egoista.\n\nIo preferisco essere quello che si prende in mano la vita...\n\n...piuttosto che il bravo ragazzo che tutti caz*o usano.",
+     "blocchi": [
+      {
+       "x": 0,
+       "y": 0,
+       "w": 1000,
+       "h": 1000,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 13,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 08)",
+     "blocchi": []
+    }
+   ],
+   "concetto": "È un post che spinge l'idea di diventare più freddi, più selettivi e meno disponibili per piacere agli altri. Il messaggio è: smetti di rincorrere approvazione, smetti di elemosinare attenzioni e proteggi il tuo frame. Ogni slide dà un comportamento da togliere o un confine da alzare. Il tono è provocatorio, diretto, da schiaffo in faccia.",
+   "descrizione": "Non chiamare bontà quello che spesso è solo paura di tenere il tuo posto. Quando inizi a renderti piccolo per risultare buono, non stai costruendo rispetto: stai insegnando agli altri che possono spostarti.\n\nTi succede nelle cose concrete. Dici sì quando volevi dire no, spieghi troppo, resti dove dovresti andartene, e intanto chi hai davanti capisce che il tuo confine si muove. Il costo non è solo il tempo che perdi: è la posizione che cedi, un pezzo alla volta, finché il tuo valore dipende dall’umore degli altri.\n\nLe persone leggono i fatti, non le intenzioni. Lo vede anche Gottman, nei suoi studi sulle coppie: chi regge meglio nel tempo non è chi si giustifica di più, ma chi sa tenere una direzione chiara e non trasforma ogni frizione in una trattativa. Tradotto per te: se ogni volta che vieni messo alla prova cerchi di sembrare comprensivo, stai solo confermando che la pressione funziona.\n\nNon devi diventare freddo, ti basta smettere di trattare la tua disponibilità come qualcosa di dovuto. Un uomo che non si piega per farsi approvare diventa più difficile da spostare, da usare e da sostituire.\n\nChi cerca di piacere a tutti finisce senza peso. Chi tiene il centro della propria vita diventa qualcuno che si deve guadagnare.\n\nScommetto che anche stasera avresti lasciato correre un no detto male, un favore in più, una presenza data per scontata. Il singolo gesto pesa poco, ma ogni resa le insegna quanto può spingere prima che tu cambi direzione. Nel manuale \"Diventa l'uomo a cui nessuna donna sa resistere\" impari a leggere questi passaggi prima che ti facciano perdere valore e a smettere di confondere educazione con cedimento. Lo trovi nel link in bio, oppure commenta \"ATTRAZIONE\" e te lo mando in DM.\n\nSei d'accordo con il post?\n\n#confini #frame #psicologiafemminile #seduzione #uominidivalore",
+   "segnalazioni": []
+  }
+ ]
+}
