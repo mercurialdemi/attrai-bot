@@ -1,0 +1,891 @@
+{
+"open-sans": {
+"nome": "Open Sans",
+"pesi": [
+300,
+400,
+500,
+600,
+700,
+800
+]
+},
+"lato": {
+"nome": "Lato",
+"pesi": [
+100,
+300,
+400,
+700,
+900
+]
+},
+"raleway": {
+"nome": "Raleway",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"nunito-sans": {
+"nome": "Nunito Sans",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"work-sans": {
+"nome": "Work Sans",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"dm-sans": {
+"nome": "DM Sans",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"manrope": {
+"nome": "Manrope",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800
+]
+},
+"plus-jakarta-sans": {
+"nome": "Plus Jakarta Sans",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800
+]
+},
+"outfit": {
+"nome": "Outfit",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"urbanist": {
+"nome": "Urbanist",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"figtree": {
+"nome": "Figtree",
+"pesi": [
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"rubik": {
+"nome": "Rubik",
+"pesi": [
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"karla": {
+"nome": "Karla",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800
+]
+},
+"source-sans-3": {
+"nome": "Source Sans 3",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"ibm-plex-sans": {
+"nome": "IBM Plex Sans",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700
+]
+},
+"noto-sans": {
+"nome": "Noto Sans",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"mulish": {
+"nome": "Mulish",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"quicksand": {
+"nome": "Quicksand",
+"pesi": [
+300,
+400,
+500,
+600,
+700
+]
+},
+"josefin-sans": {
+"nome": "Josefin Sans",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700
+]
+},
+"archivo": {
+"nome": "Archivo",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"league-spartan": {
+"nome": "League Spartan",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"lexend": {
+"nome": "Lexend",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"sora": {
+"nome": "Sora",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800
+]
+},
+"space-grotesk": {
+"nome": "Space Grotesk",
+"pesi": [
+300,
+400,
+500,
+600,
+700
+]
+},
+"kanit": {
+"nome": "Kanit",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"heebo": {
+"nome": "Heebo",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"fira-sans": {
+"nome": "Fira Sans",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"pt-sans": {
+"nome": "PT Sans",
+"pesi": [
+400,
+700
+]
+},
+"ubuntu": {
+"nome": "Ubuntu",
+"pesi": [
+300,
+400,
+500,
+700
+]
+},
+"cabin": {
+"nome": "Cabin",
+"pesi": [
+400,
+500,
+600,
+700
+]
+},
+"exo-2": {
+"nome": "Exo 2",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"titillium-web": {
+"nome": "Titillium Web",
+"pesi": [
+200,
+300,
+400,
+600,
+700,
+900
+]
+},
+"red-hat-display": {
+"nome": "Red Hat Display",
+"pesi": [
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"be-vietnam-pro": {
+"nome": "Be Vietnam Pro",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"public-sans": {
+"nome": "Public Sans",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"hanken-grotesk": {
+"nome": "Hanken Grotesk",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"syne": {
+"nome": "Syne",
+"pesi": [
+400,
+500,
+600,
+700,
+800
+]
+},
+"barlow-condensed": {
+"nome": "Barlow Condensed",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"roboto-condensed": {
+"nome": "Roboto Condensed",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"archivo-narrow": {
+"nome": "Archivo Narrow",
+"pesi": [
+400,
+500,
+600,
+700
+]
+},
+"saira-condensed": {
+"nome": "Saira Condensed",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"league-gothic": {
+"nome": "League Gothic",
+"pesi": [
+400
+]
+},
+"fjalla-one": {
+"nome": "Fjalla One",
+"pesi": [
+400
+]
+},
+"bebas-neue": {
+"nome": "Bebas Neue",
+"pesi": [
+400
+]
+},
+"archivo-black": {
+"nome": "Archivo Black",
+"pesi": [
+400
+]
+},
+"alfa-slab-one": {
+"nome": "Alfa Slab One",
+"pesi": [
+400
+]
+},
+"righteous": {
+"nome": "Righteous",
+"pesi": [
+400
+]
+},
+"playfair-display": {
+"nome": "Playfair Display",
+"pesi": [
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"lora": {
+"nome": "Lora",
+"pesi": [
+400,
+500,
+600,
+700
+]
+},
+"merriweather": {
+"nome": "Merriweather",
+"pesi": [
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"libre-baskerville": {
+"nome": "Libre Baskerville",
+"pesi": [
+400,
+500,
+600,
+700
+]
+},
+"eb-garamond": {
+"nome": "EB Garamond",
+"pesi": [
+400,
+500,
+600,
+700,
+800
+]
+},
+"cormorant-garamond": {
+"nome": "Cormorant Garamond",
+"pesi": [
+300,
+400,
+500,
+600,
+700
+]
+},
+"crimson-text": {
+"nome": "Crimson Text",
+"pesi": [
+400,
+600,
+700
+]
+},
+"pt-serif": {
+"nome": "PT Serif",
+"pesi": [
+400,
+700
+]
+},
+"noto-serif": {
+"nome": "Noto Serif",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"source-serif-4": {
+"nome": "Source Serif 4",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"dm-serif-display": {
+"nome": "DM Serif Display",
+"pesi": [
+400
+]
+},
+"abril-fatface": {
+"nome": "Abril Fatface",
+"pesi": [
+400
+]
+},
+"bodoni-moda": {
+"nome": "Bodoni Moda",
+"pesi": [
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"cinzel": {
+"nome": "Cinzel",
+"pesi": [
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"prata": {
+"nome": "Prata",
+"pesi": [
+400
+]
+},
+"spectral": {
+"nome": "Spectral",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800
+]
+},
+"cardo": {
+"nome": "Cardo",
+"pesi": [
+400,
+700
+]
+},
+"frank-ruhl-libre": {
+"nome": "Frank Ruhl Libre",
+"pesi": [
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"tinos": {
+"nome": "Tinos",
+"pesi": [
+400,
+700
+]
+},
+"gelasio": {
+"nome": "Gelasio",
+"pesi": [
+400,
+500,
+600,
+700
+]
+},
+"courier-prime": {
+"nome": "Courier Prime",
+"pesi": [
+400,
+700
+]
+},
+"ibm-plex-mono": {
+"nome": "IBM Plex Mono",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700
+]
+},
+"space-mono": {
+"nome": "Space Mono",
+"pesi": [
+400,
+700
+]
+},
+"roboto-mono": {
+"nome": "Roboto Mono",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700
+]
+},
+"special-elite": {
+"nome": "Special Elite",
+"pesi": [
+400
+]
+},
+"caveat": {
+"nome": "Caveat",
+"pesi": [
+400,
+500,
+600,
+700
+]
+},
+"kalam": {
+"nome": "Kalam",
+"pesi": [
+300,
+400,
+700
+]
+},
+"patrick-hand": {
+"nome": "Patrick Hand",
+"pesi": [
+400
+]
+},
+"indie-flower": {
+"nome": "Indie Flower",
+"pesi": [
+400
+]
+},
+"permanent-marker": {
+"nome": "Permanent Marker",
+"pesi": [
+400
+]
+},
+"dancing-script": {
+"nome": "Dancing Script",
+"pesi": [
+400,
+500,
+600,
+700
+]
+},
+"great-vibes": {
+"nome": "Great Vibes",
+"pesi": [
+400
+]
+},
+"pacifico": {
+"nome": "Pacifico",
+"pesi": [
+400
+]
+},
+"shadows-into-light": {
+"nome": "Shadows Into Light",
+"pesi": [
+400
+]
+},
+"satisfy": {
+"nome": "Satisfy",
+"pesi": [
+400
+]
+},
+"roboto": {
+"nome": "Roboto",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"nunito": {
+"nome": "Nunito",
+"pesi": [
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+},
+"barlow": {
+"nome": "Barlow",
+"pesi": [
+100,
+200,
+300,
+400,
+500,
+600,
+700,
+800,
+900
+]
+}
+}

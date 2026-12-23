@@ -8,6 +8,8 @@ from PIL import Image, ImageDraw
 from bot import textslide as ts, images, cta_illustrata as ci
 
 TESTI = [
+    # post del corteggiamento (23/12): voce lunga dell'elenco, a capo dopo il punto e rientrata
+    "Devi:\n\n• Scriverle sempre tu per primo. Superare i suoi \"test\".\n• Aspettare 12 ore una risposta.\nAccettare il suo passato.\n• Chiudere un occhio sui campanelli d'allarme. Pagarle il taxi.",
     "Le donne sono abituate a essere\nquelle che scelgono e rifiutano.\nUn rifiuto strategico e con i piedi per terra "
     "ribalta del tutto i ruoli, facendo scattare in lei il\ndesiderio naturale di capirti meglio e conquistare proprio "
     "l'uomo che non si è piegato e non è caduto sotto il suo fascino.",
@@ -30,8 +32,8 @@ for size in (38, 46, 54, 62):
         for t in TESTI:
             casi = {
                 "layout": [" ".join(w for w, _ in r) for r in ts._layout(d, ts._tokens(t), font, max_w) if r],
-                "wrap": [r for r in ts._wrap(d, t, font, max_w) if r],
-                "wrap_morbido": [r for r in ts._wrap(d, t, font, max_w, soft=True) if r],
+                "wrap": [r.lstrip(ts.RIENTRO) for r in ts._wrap(d, t, font, max_w) if r],
+                "wrap_morbido": [r.lstrip(ts.RIENTRO) for r in ts._wrap(d, t, font, max_w, soft=True) if r],
                 "immagini": [r for r in images._wrap(d, t.replace("\n", " "), font, max_w) if r],
                 "cta": [r for r in ci._wrap(d, t.replace("\n", " "), font, max_w) if r],
             }

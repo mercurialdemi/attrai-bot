@@ -25,6 +25,23 @@ FONT_NAMES = {"bold_carlito": "Carlito", "italic_carlito": "Carlito", "regular":
               "regular_architects": "Architects Daughter", "semibold_architects": "Architects Daughter", "bold_architects": "Architects Daughter"}
 
 
+def _nomi_catalogo() -> None:
+    """Nomi Canva dei caratteri del catalogo (Gabriele 23/12): stesso carattere nel file modificabile."""
+    try:
+        from .textslide import CATALOGO_FONT
+        for slug, info in CATALOGO_FONT.items():
+            nome = info.get("nome") or slug
+            semi = nome + " SemiBold" if 600 in (info.get("pesi") or []) else nome
+            FONT_NAMES.setdefault(f"regular_{slug}", nome)
+            FONT_NAMES.setdefault(f"semibold_{slug}", semi)
+            FONT_NAMES.setdefault(f"bold_{slug}", nome)
+    except Exception:
+        pass
+
+
+_nomi_catalogo()
+
+
 def _immagine(path) -> str:
     """PowerPoint non accetta WEBP (es. slide rimasta uguale all'originale di Instagram): la converte in JPEG."""
     from PIL import Image

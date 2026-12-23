@@ -1,0 +1,3 @@
+Caratteri scaricati da Google Fonts tramite i pacchetti npm @fontsource (23/12/2026).
+Tutti sotto SIL Open Font License 1.1 o Apache License 2.0: uso libero, anche commerciale, incorporabili nelle
+immagini. Elenco e nomi in catalogo.json.

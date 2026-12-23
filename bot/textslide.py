@@ -46,6 +46,21 @@ for _fam, _file in (("gaegu", "mano_gaegu.ttf"), ("schoolbell", "mano_schoolbell
     for _w in ("regular", "semibold", "bold"):                 # scrittura a mano: un solo spessore
         FONTS[f"{_w}_{_fam}"] = config.ROOT / "assets" / _file
 FAMILIES = ["", "_tight", "_montserrat", "_poppins", "_arimo", "_gaegu", "_schoolbell", "_architects"]   # Inter, Inter Tight, Montserrat, Poppins, Arimo (tipo Helvetica/Arial)
+# Gabriele 23/12: "aggiungiamo più caratteri". 85 famiglie Google Fonts (licenza OFL/Apache) in
+# assets/fonts/famiglie: <famiglia>_regular/semibold/bold.ttf + catalogo.json (nome per Canva, pesi veri).
+# Il riconoscimento a pixel (_identify_font) le prova tutte e tiene quella che combacia di più.
+CATALOGO_FONT: dict = {}
+try:
+    import json as _json
+    _dir_fam = config.ROOT / "assets" / "fonts" / "famiglie"
+    CATALOGO_FONT = _json.loads((_dir_fam / "catalogo.json").read_text(encoding="utf-8"))
+    for _slug in CATALOGO_FONT:
+        if all((_dir_fam / f"{_slug}_{_w}.ttf").exists() for _w in ("regular", "semibold", "bold")):
+            for _w in ("regular", "semibold", "bold"):
+                FONTS[f"{_w}_{_slug}"] = _dir_fam / f"{_slug}_{_w}.ttf"
+            FAMILIES.append(f"_{_slug}")
+except Exception as _e:
+    log.warning("Catalogo dei caratteri non caricato: %s", _e)
 
 
 @dataclass
@@ -340,9 +355,13 @@ def _identify_font(ink: np.ndarray, text_lines: list, orig_lines: list[str]):
     if not crops:
         return None
     cand = []
+    provati = set()
     for fam in FAMILIES:
         for w in ("regular", "semibold", "bold"):
             name = w + fam
+            if FONTS.get(name) in provati:         # famiglie con un solo spessore: un file, una prova
+                continue
+            provati.add(FONTS.get(name))
             f = _font(name, 100)
             scores, sizes = [], []
             for t, crop, width in crops:
@@ -752,6 +771,34 @@ def _soft_groups(rows: list[str]) -> list[str]:
     return groups
 
 
+_PALLINO = _re.compile(r"^(?:[•▪◦·→✓✔\-–—]|\d{1,2}[.)])\s+")
+RIENTRO = "\x01"      # inizio riga che continua una voce d'elenco: si scrive rientrata sotto il testo della voce
+
+
+def _voci_elenco(rows: list[str]) -> list[str] | None:
+    """Gabriele 23/12 ("Accettare il suo passato." finito sotto il pallino): in un elenco puntato la riga senza
+    pallino che segue una voce è il seguito di quella voce, non una voce nuova. None se il paragrafo non è un elenco."""
+    if not any(_PALLINO.match(r) for r in rows):
+        return None
+    out: list[str] = []
+    for r in rows:
+        if out and _PALLINO.match(out[-1]) and not _PALLINO.match(r):
+            out[-1] += " " + r
+        else:
+            out.append(r)
+    return out
+
+
+def _wrap_voce(draw, voce: str, font, max_w: int) -> list[str]:
+    """Una voce d'elenco troppo lunga: va a capo con il rientro sotto il testo (non sotto il pallino)."""
+    m = _PALLINO.match(voce)
+    pref, resto = voce[:m.end()], voce[m.end():]
+    rientro = draw.textlength(pref, font=font)
+    wo = lambda ws: draw.textlength(" ".join(ws), font=font)
+    righe = [" ".join(l) for l in a_capo_bello(resto.split(), wo, max_w - rientro)]
+    return [pref + righe[0]] + [RIENTRO + r for r in righe[1:]]
+
+
 def _wrap(draw, text: str, font, max_w: int, soft: bool = False) -> list[str]:
     """Mantiene gli a capo dell'originale; se in un paragrafo una riga non ci sta, ridistribuisce
     tutto il paragrafo in modo uniforme (niente parole rimaste da sole).
@@ -761,6 +808,18 @@ def _wrap(draw, text: str, font, max_w: int, soft: bool = False) -> list[str]:
     paragraphs = text.split("\n\n")
     for k, para in enumerate(paragraphs):
         rows = [r.strip() for r in para.split("\n") if r.strip()]
+        voci = _voci_elenco(rows)
+        if voci is not None:
+            for v in voci:
+                if draw.textlength(v, font=font) <= max_w:
+                    out.append(v)
+                elif _PALLINO.match(v):
+                    out += _wrap_voce(draw, v, font, max_w)
+                else:
+                    out += _riempi(draw, v.split(), font, max_w)
+            if k < len(paragraphs) - 1:
+                out.append("")
+            continue
         groups = _soft_groups(rows) if soft else rows
         if soft and len(groups) < len(rows):
             for g in groups:
@@ -832,6 +891,12 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
             if largo < pieno:
                 largo, size = pieno, max(lay.size, minimo)
                 continue
+            # Gabriele 23/12: "facciamo caratteri un pelino più piccolini... cerchiamo di farlo stare bene dentro".
+            # Prima si accettava un blocco fino al 90% dell'altezza (testo attaccato al bordo): ora il corpo scende
+            # un poco (fino a ~52 px su 1536, ancora leggibile) finché il blocco sta nei margini
+            if total > max_h and size > int(W * 0.034):
+                size -= 1
+                continue
             # Gabriele 11/12: ancora fuori dalla slide anche a tutta larghezza -> ultima difesa: si scende sotto il
             # corpo minimo quanto basta perché il testo resti dentro (a monte la CTA viene già accorciata)
             if total > H * 0.9 and size > int(W * 0.028):
@@ -882,6 +947,7 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
             # parte (la traduzione può avere righe in più o in meno e la proporzione sbaglierebbe colore)
             para_seg = list(range(len(para_start)))
     para = 0
+    pref_voce = ""
     for ln in lines:
         if not ln:
             y += blank_h
@@ -889,6 +955,13 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
             para += 1
             continue
         f, col, wt = font, lay.color, lay.weight
+        rientro = 0.0
+        mp = _PALLINO.match(ln)
+        if mp:
+            pref_voce = ln[:mp.end()]
+        elif ln.startswith(RIENTRO):
+            ln = ln[len(RIENTRO):]
+            rientro = draw.textlength(pref_voce, font=font) if lay.align != "center" else 0.0
         if lay.para_colors:
             col = lay.para_colors[para_seg[min(para, len(para_seg) - 1)]][0]
         if in_head:
@@ -897,7 +970,7 @@ def render(img: Image.Image, lay: Layout, text: str, placements: list | None = N
         if lay.align == "center":
             x = (W - draw.textlength(ln, font=f)) / 2
         else:
-            x = left
+            x = left + rientro
         _scrivi_riga(out, draw_img, (x, y), ln, f, col, mappa)
         if placements is not None:
             placements.append({"testo": testo_canva(ln, mappa), "x": float(x), "y": float(y), "size": size,
@@ -1068,6 +1141,13 @@ def a_capo_bello(words: list, width_of, max_w) -> list[list]:
                 c += max_w * max_w * (40 if len(parola) < 9 else 8)   # una parola lunga a fine frase va bene
             if not ultima and _debole(words[j - 1]):        # articolo/preposizione in fondo alla riga
                 c += max_w * max_w * 25
+            if not ultima:
+                # Gabriele 23/12 ("Scriverle sempre tu per / primo."): se la frase va spezzata, meglio dove c'è
+                # un punto o una virgola che a metà frase
+                fine = words[j - 1][0] if isinstance(words[j - 1], tuple) else words[j - 1]
+                fine = fine.rstrip('"»”’)\'')
+                if not fine.endswith((".", "!", "?", ":", ";", "…")):
+                    c += max_w * max_w * (0.4 if fine.endswith(",") else 1.0)
             if lw > max_w:                                  # parola più larga dello spazio (solo se da sola)
                 c += max_w * max_w * 100
             if best[i] + c < best[j]:
