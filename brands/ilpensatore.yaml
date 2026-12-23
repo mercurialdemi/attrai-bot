@@ -139,3 +139,17 @@ personaggio_descrizione: "a muscular man with olive-amber skin (at most mixed-ra
 
 # post disegnati: l uomo diventa il personaggio della pagina (Gabriele 30/11)
 personaggio_al_posto: uomo
+
+storie_leve:             # Gabriele 23/12: i dolori che tengono chiusi nella dipendenza emotiva, soprattutto la SPERANZA
+                         # (che torni, che cambi). Pagina per uomini E donne: a volte si parla a lui, a volte a lei,
+                         # a volte a "una persona". Si aggiungono alle leve delle CTA (telefono, controllo, ansia...).
+  - "La speranza che cambi: ti ha promesso che sarebbe cambiato, e per qualche settimana è stato davvero diverso. Poi tutto è tornato come prima. Una parte di te lo sapeva, eppure ci hai creduto di nuovo. Quelle settimane buone sono proprio ciò che ti tiene lì: perché?"
+  - "La speranza che torni: se n'è andato/a, e tu lasci una porta aperta. Non blocchi, non cancelli le foto, guardi le storie. Ti dici che è per chiudere bene, in realtà aspetti. E basta un suo segno, anche minimo, per ricominciare da capo."
+  - "Resti per la persona che era all'inizio, non per quella che hai davanti. Ricordi come ti cercava e speri di riportarla lì. Ma quella persona l'hai conosciuta nel momento in cui voleva conquistarti: chi è davvero, adesso?"
+  - "'Se solo facessi di più': più paziente, più presente, più comprensivo/a, e tornerebbe ad amarti come prima. Più dai, meno ricevi. Lo senti, ma non sai come uscire da quel conto che non torna mai."
+  - "Sai benissimo che ti fa male, lo dici anche agli amici. Eppure quando ti scrive, rispondi. Non è debolezza: la testa ha capito, qualcos'altro no. Finché non capisci cosa, saperlo non basta."
+  - "Vi siete lasciati e ripresi tre, quattro volte. Ogni ritorno sembra quello giusto, ogni volta resti un po' più piccolo/a. Perché il ritorno fa sempre più effetto della persona stessa?"
+  - "Alla fine ti convinci che sia colpa tua: se si allontana è perché hai sbagliato qualcosa. Così chiedi scusa anche quando a essere ferito/a sei tu."
+  - "Preferisci stare male con lui/lei piuttosto che stare da solo/a. Quello che chiami amore, spesso, è paura del vuoto che verrebbe dopo."
+  - "All'inizio un dettaglio ti aveva fatto storcere il naso, poi l'hai messo da parte perché stavi bene. Avevi ragione. Ma non sai quali segnali ascoltare per non ricascarci con la prossima persona."
+  - "È finita da mesi e ancora controlli il profilo, rileggi le chat, ti chiedi se ti pensa. Non riesci a chiudere perché una parte di te è rimasta lì, ad aspettare una risposta che non arriva."
