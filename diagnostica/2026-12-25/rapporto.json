@@ -1,35 +1,53 @@
 {
  "giorno": "2026-12-25",
- "post_preparati": 2,
- "slide_totali": 25,
- "slide_fallite": 1,
+ "post_preparati": 11,
+ "slide_totali": 111,
+ "slide_fallite": 2,
  "lavorazione": {
-  "blocchi-ricostruzione-codice": {
-   "totali": 2,
+  "foto-ripulita-codice": {
+   "totali": 1,
    "fallite": 0
   },
   "testo-su-sfondo-uniforme": {
-   "totali": 8,
+   "totali": 31,
    "fallite": 0
   },
   "cta-pronta": {
-   "totali": 4,
+   "totali": 20,
    "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 11,
+   "fallite": 0
+  },
+  "frase-personaggio": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 25,
+   "fallite": 1
   },
   "openai-pulizia+blocchi": {
    "totali": 1,
    "fallite": 1
   },
   "blocchi-pulizia-codice": {
-   "totali": 8,
+   "totali": 14,
    "fallite": 0
   },
-  "openai-testo": {
-   "totali": 2,
+  "blocchi-sfondo-pieno": {
+   "totali": 7,
    "fallite": 0
   }
  },
- "segnalazioni": [],
+ "segnalazioni": [
+  {
+   "job_id": 343,
+   "testo": "perche non è riuscita?",
+   "quando": "2026-12-25T15:09:18+00:00"
+  }
+ ],
  "post_con_problemi": [
   {
    "job_id": 339,
@@ -314,6 +332,297 @@
    "concetto": "Un post aggressivo e provocatorio che dice agli uomini di smettere di piacere a tutti e di diventare molto più duri, selettivi e centrati su se stessi. Il messaggio è: meno bisogno di approvazione, meno compromessi, più confini e più fame di vittoria. Il tono è crudo, da sveglia in faccia, con frasi brevi e d’impatto. Funziona perché colpisce l’ego maschile e trasforma comportamenti tossici in segni di forza.",
    "descrizione": "Lei ti chiama tossico quando inizi a tagliare i cordoni, a dire no, a sparire da ciò che ti consuma. Poi però finisce sempre dietro all’uomo che non si piega.\n\nOgni volta che resti disponibile per chiunque, stai regalando tempo, energia e direzione a gente che non ti darebbe neppure una sera intera. E il prezzo vero non è quello che perdi fuori: è la posizione che accetti dentro di voi. Un uomo che vive per essere approvato diventa facile da muovere, facile da usare, facile da sostituire.\n\nLa dinamica è semplice e brutale. Le persone leggono il tuo bisogno prima delle tue parole. Se ti fai piccolo per non disturbare, se spieghi troppo, se cerchi di essere sempre quello corretto, trasmetti che hai paura di perdere il posto. E chi ha paura di perdere un posto finisce sempre a difenderlo con meno forza di chi quel posto se lo prende. È per questo che il rispetto non arriva quando chiedi spazio, ma quando lo occupi senza chiedere permesso.\n\nBasta un no detto bene per cambiare il rapporto. Basta un allontanamento deciso per capire chi ti vuole davvero e chi ti teneva solo perché eri utile. La maggior parte degli uomini resta incastrata perché confonde il legame con la concessione continua. Ma una vita piena non si costruisce lasciando che gli altri la dirigano al posto tuo.\n\nChi rincorre l’approvazione si svende. Chi regge il proprio frame decide chi entra e chi resta fuori.\n\nDimmi la verità: quante volte hai detto sì solo per non perdere qualcuno? Il problema non è che sei troppo buono. È che ogni volta insegni agli altri che il tuo posto è negoziabile, e da lì in poi ti trattano come tale. Ho scritto un manuale che ti mostra come smettere di comprare rispetto e diventare un uomo che lo impone con la propria presenza. Si chiama \"Diventa l'uomo a cui nessuna donna sa resistere\": lo trovi nel link in bio, oppure commenta \"ATTRAZIONE\" e te lo mando in DM.\n\nSei d'accordo con il post?\n\n#frame #rispetto #uominidivalore #psicologiafemminile #seduzione",
    "segnalazioni": []
+  },
+  {
+   "job_id": 343,
+   "fonte": "https://www.instagram.com/p/Dgq_Yo_jVsb/",
+   "fallite": [
+    6
+   ],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "LOS HOMBRES ESTÁN NOTANDO\nQUE ENAMORARSE HOY EN DÍA\nSE HA CONVERTIDO EN UN\nRITUAL DE HUMILLACIÓN",
+     "testo": "Gli uomini stanno notando\nche innamorarsi oggi\nsi è trasformato in un\nrito di umiliazione",
+     "blocchi": [
+      {
+       "x": 133,
+       "y": 688,
+       "w": 734,
+       "h": 211,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Tú sigues fiel.\n\nElla mantiene:\n\n3 ex,\n7 caras orbitando,\n2 temas sin cerrar,\n1 mejor amigo hombre,\ny ese que \"solo es un amigo\"\n\nAmor moderno...",
+     "testo": "Tu resti fedele.\n\nLei si tiene:\n\n3 ex,\n7 tipi che le girano intorno,\n2 situazioni lasciate a metà,\n1 migliore amico uomo,\ne quello che “è solo un amico\"\n\nAmore moderno...",
+     "blocchi": [
+      {
+       "x": 51,
+       "y": 391,
+       "w": 245,
+       "h": 63,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 52,
+       "y": 509,
+       "w": 201,
+       "h": 61,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 52,
+       "y": 626,
+       "w": 516,
+       "h": 219,
+       "carattere": "titolo",
+       "colore": "#FF3B30",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 52,
+       "y": 875,
+       "w": 279,
+       "h": 55,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Esperan que actúes\ncomo un hombre casado.\n\nMientras ella puede\nactuar como soltera...",
+     "testo": "Si aspettano che tu\nagisca come un uomo sposato.\n\nIntanto lei può\nfare la single.",
+     "blocchi": [
+      {
+       "x": 53,
+       "y": 598,
+       "w": 556,
+       "h": 116,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 53,
+       "y": 828,
+       "w": 447,
+       "h": 112,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Pagás.\nPlaneás.\nProtegés.\nCompruebas.\n\nY después escuchás:\n\n\"Es lo mínimo.\"\n\nQué comedia.",
+     "testo": "Paghi.\nPianifichi.\nProteggi.\nControlli.\n\nE poi senti:\n\n“È il minimo.”\n\nChe commedia.",
+     "blocchi": [
+      {
+       "x": 43,
+       "y": 317,
+       "w": 348,
+       "h": 256,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 43,
+       "y": 628,
+       "w": 262,
+       "h": 60,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 44,
+       "y": 760,
+       "w": 274,
+       "h": 62,
+       "carattere": "titolo",
+       "colore": "#FF3B30",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 44,
+       "y": 886,
+       "w": 267,
+       "h": 58,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "¿Un error tuyo?\n\"Tóxico.\"\n\"Controlador.\"\n\"Inseguro.\"\n\n¿Un error de ella?\n\nBueno, ella nunca admite\nque está equivocada, ¿no?",
+     "testo": "Un tuo errore?\n\n“Tossico.”\n“Controllore.”\n“Insicuro.”\n\nUn errore suo?\n\nBeh, lei non ammette mai\ndi aver sbagliato, no?",
+     "blocchi": [
+      {
+       "x": 43,
+       "y": 391,
+       "w": 305,
+       "h": 62,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 44,
+       "y": 510,
+       "w": 253,
+       "h": 145,
+       "carattere": "titolo",
+       "colore": "#FF3B30",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 43,
+       "y": 723,
+       "w": 308,
+       "h": 62,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 43,
+       "y": 837,
+       "w": 527,
+       "h": 95,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "openai-testo",
+     "tentativi": 2,
+     "fallita": true,
+     "problema": "Il testo è corretto e il vecchio watermark @Mente_enigmaa è stato tolto. Però l'illustrazione è cambiata: la ragazza è senza top (nuda) invece che con il top rosa, e l'immagine è tagliata a metà con un riquadro scuro sotto. Nell'originale l'immagine occupa tutta la slide e il testo è sopra di essa. Anche la borsa rosa in basso a sinistra è tagliata. | poi: Nell'ultima riga del testo c'è un errore di ortografia: \"opcioni\" invece di \"opzioni\", quindi il testo non corrisponde a quello atteso. Il watermark vecchio è stato tolto correttamente e non ci sono residui. Italiano da correggere: opcioni -> opzioni",
+     "testo_originale": "Tú sacrificas:\n\ntu tiempo, dinero, sueño,\nenfoque, oportunidades y paz mental\npor alguien que todavía mantiene\notras opciones.\n\nBrutal.",
+     "testo": "Tu sacrifichi tempo, soldi, sonno,\nfocus, occasioni e pace mentale\nper una che tiene ancora\naltre opzioni.\n\nBrutale.",
+     "blocchi": [
+      {
+       "x": 42,
+       "y": 558,
+       "w": 782,
+       "h": 278,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      },
+      {
+       "x": 42,
+       "y": 888,
+       "w": 183,
+       "h": 52,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "blocchi-sfondo-pieno",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Deja un 100 si leíste\nhasta aquí...\n\nEsto demuestra que\neres parte del 0,01%\nque realmente termina\nlo que comienza.",
+     "testo": "Lascia un 100 se sei arrivato\nfin qui...\n\nQuesto dimostra che\nsei parte dello 0,01%\nche porta a termine\nquello che inizia.",
+     "blocchi": [
+      {
+       "x": 227,
+       "y": 384,
+       "w": 518,
+       "h": 368,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 01)",
+     "blocchi": []
+    },
+    {
+     "numero": 9,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 01)",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Gli uomini si stanno stancando delle relazioni moderne perché danno tanto e ricevono poco. Il post mette in fila il doppio standard: tu devi restare fedele, pagare, proteggere e reggere tutto, mentre lei si tiene opzioni aperte e continua a comportarsi da single. Poi chiude con un messaggio duro: l’attrazione non vale la tua dignità, e se vuoi una guida vera ti porta al manuale. Tono provocatorio, brutale, da verità scomoda.",
+   "descrizione": "Gli uomini stanno iniziando a capire una cosa semplice: quando una donna pretende il ruolo da te e si tiene intatte tutte le sue opzioni, il rapporto smette di essere amore e diventa un test a senso unico.\n\nTu dai stabilità, presenza, soldi, tempo, energia. Lei lascia aperte le porte, tiene il piano B, si prende il diritto di cambiare le regole quando tocca a lei ricambiare. E intanto pretende che tu regga tutto senza mai mostrare fatica. Ti costa lucidità e rispetto di te, ma soprattutto ti costa posizione: più compensi, più diventi quello che deve dimostrare.\n\nC’è un motivo preciso per cui questa dinamica funziona così. Le persone si attaccano di più a ciò in cui hanno investito: lo mostrò già il lavoro di Jecker e Landy nel 1969. Il paradosso è che molti uomini investono nella donna sbagliata sperando che il loro investimento la convinca, ma una donna non legge il conto. Legge quanto sei disposto a perdere per restare comodo nella sua vita.\n\nDa qui cambia tutto il resto. Se entri in una relazione con l’idea di meritarti il posto ogni giorno, finisci per consegnarle il volante. Se invece prima costruisci direzione, standard e vita tua, lei capisce subito che non stai cercando un rifugio: stai scegliendo. Ed è lì che il gioco torna in ordine.\n\nChi paga per essere accettato si svuota. Chi mantiene la propria direzione costringe gli altri a guadagnarsi il suo posto.\n\nAdesso lascia che ti faccia una domanda. Quante volte hai già accettato più pretese di quante ne ricevevi davvero da lei?\n\nIl problema non è il suo comportamento. È che ogni volta che cedi il posto più alto, le insegni dove può spingerti. Ho scritto un manuale che ti spiega come riconoscere queste dinamiche prima di finire a reggerle da solo. Si chiama \"Diventa l'uomo a cui nessuna donna sa resistere\": lo trovi nel link in bio, oppure commenta \"ATTRAZIONE\" e te lo mando in DM.\n\nSei d'accordo con il post?\n\n#relazionimodern e #dinamichedicoppia #attrazione #seduzione #uominidivalore",
+   "segnalazioni": [
+    "perche non è riuscita?"
+   ]
   }
  ]
 }
