@@ -996,9 +996,57 @@ def _blocchi_brand(blocks: list[dict], cb: dict, fondo_pieno: bool) -> None:
             b["colore_evidenziato"] = cb["hex_accento"]
 
 
+def correggi_italiano(slide: dict, problemi: str) -> bool:
+    """Post 339 (25/12): il controllo trova un errore nel testo italiano ('all’uomini -> all’uomo') ma il testo
+    della slide restava quello: ogni tentativo veniva bocciato, la foto finiva da OpenAI (che la rifiutava) e la
+    fascia scura saliva fino a coprire il viso. Qui le correzioni indicate dal controllo si applicano al testo
+    della slide e dei blocchi. Restituisce True se è cambiato qualcosa."""
+    import re
+    m = re.search(r"Italiano da correggere:\s*(.+)$", problemi or "", re.S)
+    if not m:
+        return False
+    cambiato = False
+    for voce in m.group(1).split(";"):
+        if "->" not in voce:
+            continue
+        sbagliato, giusto = (x.strip().strip("'\"“”«»").strip() for x in voce.split("->", 1))
+        giusto = re.split(r"\s+[(\[]", giusto)[0].strip().strip("'\"“”«»").strip()   # via le spiegazioni tra parentesi
+        if len(sbagliato) < 2 or not giusto or sbagliato.lower() == giusto.lower() or len(sbagliato) > 80:
+            continue
+        pat = re.compile(r"(?<!\w)" + "".join("['’]" if c in "'’" else re.escape(c) for c in sbagliato)
+                         + r"(?!\w)", re.I)
+
+        def _sost(mm, giusto=giusto):
+            t = mm.group(0)
+            g = giusto.upper() if t.isupper() else (giusto.lower() if t.islower() and giusto.isupper() else giusto)
+            ap = next((c for c in t if c in "'’"), None)     # stesso apostrofo del testo della slide
+            return "".join(ap if (ap and c in "'’") else c for c in g)
+
+        for d in [slide] + [b for b in (slide.get("blocchi") or []) if isinstance(b, dict)]:
+            t = d.get("testo") or ""
+            n = pat.sub(_sost, t)
+            if n != t:
+                d["testo"], cambiato = n, True
+    if cambiato:
+        log.info("Slide %s: testo corretto dopo il controllo: %s", slide.get("numero"), m.group(1)[:200])
+    return cambiato
+
+
 def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> tuple[Image.Image, bool, str]:
     """Restituisce (slide, ok, problemi). ok=False se dopo tutti i tentativi la slide non è corretta:
     in quel caso NON va consegnata come pronta."""
+    img, ok, problemi = _render_slide(original_bytes, slide, brand, mode)
+    if not ok and correggi_italiano(slide, problemi):
+        # testo corretto: si rifà la slide una volta sola (di solito basta il codice, senza OpenAI)
+        slide.pop("_motivo_codice", None)
+        img2, ok2, problemi2 = _render_slide(original_bytes, slide, brand, mode)
+        if ok2:
+            return img2, ok2, problemi2
+        return img2, False, problemi2
+    return img, ok, problemi
+
+
+def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> tuple[Image.Image, bool, str]:
     original = Image.open(io.BytesIO(original_bytes)).convert("RGB")
     size = output_size(original)
     misura_watermark(original, slide)

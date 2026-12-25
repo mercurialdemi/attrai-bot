@@ -195,6 +195,9 @@ CASI = {
     # di testo, senza foto (slide non riuscita)
     "cover_toxic_331.jpg": ("foto", "10 TOXIC BEHAVIORS\nEVERY MAN SHOULD\nF*CKING MASTER.\n\n\U0001F608 She'll call it toxic. Then chase the man who has it.", [
         dict(testo="10 comportamenti tossici che ogni uomo dovrebbe imparare sul serio.\n\n\U0001F608 Lei li chiamerà tossici. Poi correrà dietro a chi li ha.", x=0, y=0, w=1000, h=1000, colore="#F4EAD2", colore_evidenziato="#DE0014", allineamento="center", maiuscolo=True, carattere=T)]),
+    # 25/12 post 339: stessa copertina, blocco già stretto sul testo (y=610) e sottotitolo attaccato con un solo a capo
+    "cover_toxic_339.jpg": ("foto", "10 TOXIC BEHAVIORS\nEVERY MAN SHOULD\nF*CKING MASTER.\n\U0001F608 She'll call it toxic. Then chase the man who has it.", [
+        dict(testo="10 COMPORTAMENTI DA UOMO CHE DEVE DOMINARE.\n\U0001F608 Lei li chiama tossici. Poi va dietro all’uomini che li ha.", x=7, y=610, w=983, h=360, colore="#F4EAD2", colore_evidenziato="", allineamento="center", carattere=T)]),
 }
 
 # Slide che OpenAI rifiuta (foto sensuale): niente immagine dal modello e un controllo finto al posto di Claude,
@@ -203,6 +206,18 @@ RIFIUTATE = {
     "cover_horny_320.jpg": [(370, 743, 640, 787), (361, 817, 639, 838)],
     "cover_toxic_331.jpg": [],
 }
+
+# Slide col testo italiano sbagliato (dal rapporto): un controllo finto boccia la slide finché il testo atteso
+# contiene l'errore, come fa Claude; il bot deve correggere il testo e rifare la slide col codice
+ITALIANO = {
+    "cover_toxic_339.jpg": ("all’uomini", "Italiano da correggere: all’uomini -> all’uomo"),
+}
+
+
+def _controllo_italiano(errore, problema):
+    def check(jpeg, testo, *a, **k):
+        return (False, problema) if errore.lower() in (testo or "").lower() else (True, "")
+    return check
 
 
 def _controllo_residui(zone):
@@ -237,8 +252,9 @@ def main(out_dir: str, salva: bool = False):
         if not marchio and images.trova_firme([sl], [b.getvalue()]):
             sl["_metti_logo"] = True      # firma di un'altra pagina trovata dal codice: va il nostro logo
         rif = name in RIFIUTATE
-        config.SLIDE_CHECK = rif
-        writer.check_slide = _controllo_residui(RIFIUTATE[name]) if rif else _check_vero
+        config.SLIDE_CHECK = rif or name in ITALIANO
+        writer.check_slide = (_controllo_residui(RIFIUTATE[name]) if rif else
+                              _controllo_italiano(*ITALIANO[name]) if name in ITALIANO else _check_vero)
         images._gemini_edit = _rifiuta if rif else (lambda *a, **k: None)
         try:
             img, ok, pr = images.render_slide(b.getvalue(), sl, brand, "codice")
