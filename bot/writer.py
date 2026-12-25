@@ -120,7 +120,7 @@ SLIDES_TOOL = {
                               "chi": {"type": "string", "description": "es. 'il ragazzo coi capelli castani e la felpa grigia, a destra, quello che risponde alla ragazza'"},
                               "presente_in": {"type": "array", "items": {"type": "integer"}, "description": "numeri delle slide in cui compare QUELLA persona"}},
                           "required": ["chi", "presente_in"]},
-            "modi_di_dire": {"type": "array", "description": "PRIMA di tradurre (Gabriele 17/12: 'molti post sono fatti con queste frasette fatte che si traducono male'): ogni frase fatta, modo di dire, slang, battuta o espressione idiomatica inglese del post. Per ognuna: il senso vero e come lo direbbe a voce un ragazzo italiano. Le slide usano QUESTA resa, mai il calco. Lista vuota se non ce ne sono.",
+            "modi_di_dire": {"type": "array", "description": "PRIMA di tradurre (Gabriele 17/12: 'molti post sono fatti con queste frasette fatte che si traducono male'): ogni frase fatta, modo di dire, slang, battuta o espressione idiomatica del post (inglese, spagnolo o altra lingua). Per ognuna: il senso vero e come lo direbbe a voce un ragazzo italiano. Le slide usano QUESTA resa, mai il calco. Lista vuota se non ce ne sono.",
                              "items": {"type": "object", "properties": {
                                  "inglese": {"type": "string"},
                                  "senso": {"type": "string", "description": "cosa vuol dire davvero, in parole semplici"},
@@ -216,7 +216,7 @@ CHECK_TOOL = {
             "errori_italiano": {"type": "array", "items": {"type": "string"},
                                 "description": "(Gabriele 23/12) Errori nel TESTO stesso, anche se corrisponde a quello atteso: "
                                                "ortografia (doppie, accenti, apostrofi), grammatica, parole o frasi rimaste in "
-                                               "inglese, la stessa frase scritta due volte sulla slide, una parola sola su una "
+                                               "inglese, spagnolo o altra lingua, la stessa frase scritta due volte sulla slide, una parola sola su una "
                                                "riga o un articolo/preposizione in fondo a una riga. Ogni voce: 'sbagliato -> "
                                                "giusto'. Lista vuota se il testo è italiano corretto e impaginato bene."},
         },
@@ -741,6 +741,15 @@ def _slides_system(brand: dict, rules: list[dict]) -> str:
     modo = (brand.get("traduzione_slide") or "fedele").lower()
     return f"""Sei il traduttore delle slide per la pagina Instagram italiana {brand['nome']} (@{brand['handle']}).
 Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a ripubblicare i suoi contenuti.
+Il post può essere in inglese, in spagnolo o in un'altra lingua: tutto va in italiano, con le stesse regole.
+
+- SPAGNOLO (Gabriele 25/12): lo spagnolo somiglia all'italiano, quindi è facile lasciare parole spagnole o
+  tradurre i falsi amici alla lettera. Nessuna parola spagnola deve restare. Falsi amici: "embarazada" = incinta;
+  "burro" = asino; "salir con alguien" = frequentarsi, uscire con lei; "ligar" = provarci, rimorchiare; "largo" =
+  lungo; "rato" = un po'; "contestar" = rispondere; "enojado/enfadado" = arrabbiato; "novia" = la tua ragazza;
+  "esposa" = moglie; "pareja" = partner, la coppia; "te quiero" = ti amo / ti voglio bene secondo il contesto;
+  "ilusionado" = preso, ci speri; "acostarse con" = andarci a letto; "olvidar" = dimenticare; "exquisita" =
+  bellissima/da urlo, non "squisita". Le frasi fatte spagnole si rendono con quelle italiane, come per l'inglese.
 
 - Leggi con attenzione tutto il testo di ogni slide e trascrivilo in testo_originale.
 - {TRADUZIONE.get(modo, TRADUZIONE['fedele'])}
@@ -789,7 +798,7 @@ Ricevi le slide di un post di una pagina collaboratrice che ci ha autorizzato a 
   (in millesimi, stretto attorno alle lettere), colore, allineamento, spessore, maiuscolo. Il testo verrà
   riscritto esattamente lì sopra l'immagine ripulita, quindi le misure devono essere accurate.
   OGNI scritta della slide deve stare in un blocco (titoletti colorati, sottotitoli piccoli, numeri, frasi
-  finali): se una scritta resta fuori dai blocchi rimane in inglese sulla slide. Se titoletto e testo hanno
+  finali): se una scritta resta fuori dai blocchi rimane nella lingua originale sulla slide. Se titoletto e testo hanno
   colori diversi, o se c'è un sottotitolo separato, sono blocchi separati.
   Non includere nei blocchi il watermark o l'handle della pagina. Ogni slide con testo da tradurre deve
   avere i suoi blocchi: un blocco per ogni gruppo di righe separato da uno spazio vuoto.
@@ -961,7 +970,7 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
     togli_ripetizioni(out["slides"])
     if restano:
         out["_in_inglese"] = restano
-        log.warning("Slide ancora in inglese dopo la ritraduzione: %s", restano)
+        log.warning("Slide ancora in lingua straniera dopo la ritraduzione: %s", restano)
     from . import ortografia                               # 23/12: niente errori di ortografia (doppie, accenti)
     ortografia.correggi_slides(out["slides"])
     ours = {brand["handle"].lower(), brand["nome"].lower().replace(" ", "")}
@@ -1071,6 +1080,24 @@ made know knows knew think thinks thought want wants wanted need needs feel feel
 see sees saw look looks looked come comes came give gives gave take takes took if or but not no yes of to at by
 on for an a it in""".split())
 _ITALIANO_ANCHE = {"a", "in", "no", "come", "me", "e", "con", "non"}      # parole che esistono anche in italiano
+# Gabriele 25/12: "mi devi tradurre anche i post spagnoli". Parole che in italiano non esistono (o quasi mai)
+_SPAGNOLO = set("""que qué pero los las el él ella ellas ellos nosotros usted ustedes muy mujer mujeres hombre hombres
+cuando cuándo porque porqué está están estás estoy eres soy somos tú tienes tiene tengo tenemos hacer hace haces
+hice puede puedes puedo siempre nunca nada algo alguien todo todos toda todas también aunque mientras después
+antes hasta desde sin sobre y es fue ser estar quiero quieres quiere vida cosas mismo misma mejor peor mucho
+mucha muchos ahora hoy ayer mañana cómo dónde quién hay ya así nos les sus mis tus novia novio esposa esposo
+pareja ojos corazón alguna ninguna nadie vez veces sólo había habías eso esto esta este ese esa""".split())
+_SEGNI_SPAGNOLO = re.compile(r"[ñÑ¿¡áíúÁÍÚ]")
+
+
+def spagnolo_rimasto(t: str) -> bool:
+    if _SEGNI_SPAGNOLO.search(_SEGNI.sub("", t or "")):
+        return True
+    ws = _parole_norm(t)
+    if not ws:
+        return False
+    es = [w for w in ws if w in _SPAGNOLO]
+    return len(es) >= 2 or (len(ws) <= 4 and len(es) >= 1 and len(es) / len(ws) >= 0.25)
 
 
 def _parole_norm(t: str) -> list[str]:
@@ -1083,6 +1110,11 @@ def inglese_rimasto(t: str) -> bool:
         return False
     en = [w for w in ws if w in _INGLESE and w not in _ITALIANO_ANCHE]
     return len(en) >= 2 or (len(ws) <= 4 and len(en) >= 1 and len(en) / len(ws) >= 0.25)
+
+
+def straniero_rimasto(t: str) -> bool:
+    """Testo rimasto (anche in parte) nella lingua del post di origine: inglese o spagnolo."""
+    return inglese_rimasto(t) or spagnolo_rimasto(t)
 
 
 def _togli_frase(testo: str, frase: str) -> str:
@@ -1133,11 +1165,11 @@ def ritraduci_inglese(slides: list[dict], brand: dict) -> list[int]:
     for sl in slides:
         blocchi = sl.get("blocchi") or []
         testi = [b.get("testo", "") for b in blocchi]
-        if not any(inglese_rimasto(t) for t in testi):
+        if not any(straniero_rimasto(t) for t in testi):
             continue
-        log.info("Slide %s: testo rimasto in inglese, la ritraduco", sl.get("numero"))
+        log.info("Slide %s: testo rimasto in lingua straniera, la ritraduco", sl.get("numero"))
         system = ("Sei il traduttore di " + brand["nome"] + ". Alcuni blocchi di questa slide sono rimasti in "
-                  "inglese. Traduci TUTTO in italiano parlato e naturale, tono maschile, crudo e diretto, anche le "
+                  "inglese o in spagnolo (la lingua del post di origine). Traduci TUTTO in italiano parlato e naturale, tono maschile, crudo e diretto, anche le "
                   "citazioni di film e le battute (si adattano, non si traducono alla lettera). Restano uguali solo i "
                   "nomi propri e le parole inglesi usate normalmente in italiano (friendzone, red flag, ghosting...). "
                   "I blocchi già in italiano restano come sono. Tieni [[ ]] e {{ }} sulle parole che hanno lo stesso "
@@ -1154,7 +1186,7 @@ def ritraduci_inglese(slides: list[dict], brand: dict) -> list[int]:
             for b, t in zip(blocchi, nuovi):
                 b["testo"] = t
             sl["testo"] = "\n\n".join(t for t in nuovi if t.strip())
-        if any(inglese_rimasto(b.get("testo", "")) for b in blocchi):
+        if any(straniero_rimasto(b.get("testo", "")) for b in blocchi):
             restano.append(sl.get("numero"))
     return restano
 
@@ -1201,8 +1233,8 @@ def polish_slides(out: dict) -> dict:
     guida = (load_style().get("guida") or "").strip()
     _b = load_brand()
     system = (f"Sei il copywriter italiano che scrive i caroselli di {_b['nome']} "
-              f"({' '.join(str(_b.get('posizionamento', '')).split())} Tono: {' '.join(_b.get('tono', []))}). Ricevi un carosello tradotto dall'inglese: il tuo lavoro è "
-              "farlo sembrare SCRITTO in italiano, non tradotto. Il lettore non deve mai percepire l'inglese sotto.\n"
+              f"({' '.join(str(_b.get('posizionamento', '')).split())} Tono: {' '.join(_b.get('tono', []))}). Ricevi un carosello tradotto da un'altra lingua (di solito inglese o spagnolo): il tuo lavoro è "
+              "farlo sembrare SCRITTO in italiano, non tradotto. Il lettore non deve mai percepire la lingua originale sotto.\n"
               + "- Nelle slide con fumetto (campo fumetto=true) NON cambiare mai il genere di aggettivi e participi "
               "delle battute: chi le ha tradotte ha visto nell'immagine se parla un uomo o una donna, tu no.\n"
               "COME LAVORI\n"
@@ -1278,7 +1310,7 @@ def polish_slides(out: dict) -> dict:
                       + str(c.get("pubblico", "")) + (", " + c["ex_e_partner"] if c.get("ex_e_partner") else "")
                       + "\n\n") if c else "")(out.get("chi_parla") if isinstance(out.get("chi_parla"), dict) else {})
         + (("Modi di dire del post e come si dicono in italiano (controlla che le slide usino questa resa e non "
-            "il calco dall'inglese; se una frase suona tradotta, riscrivila):\n"
+            "il calco dalla lingua originale; se una frase suona tradotta, riscrivila):\n"
             + "\n".join(f"- \"{m.get('inglese', '')}\" = {m.get('senso', '')} -> \"{m.get('italiano', '')}\""
                         for m in (out.get("modi_di_dire") or []) if isinstance(m, dict)) + "\n\n")
            if out.get("modi_di_dire") else "")
@@ -2096,7 +2128,7 @@ def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
             "Lo stesso vale per un piccolo logo, simbolo, icona o disegnino in un angolo o sul bordo (es. in basso a "
             "destra): è il marchio della pagina di origine, toglierlo è voluto e NON è un 'elemento grafico sparito'.\n"
             "Controlla ANCHE il testo stesso, non solo che corrisponda a quello atteso: errori di ortografia "
-            "(doppie, accenti, apostrofi), di grammatica, frasi rimaste in inglese, la stessa frase scritta due volte, "
+            "(doppie, accenti, apostrofi), di grammatica, frasi rimaste in inglese o in spagnolo, la stessa frase scritta due volte, "
             "una parola sola su una riga o un articolo/preposizione lasciato in fondo a una riga: elencali in "
             "errori_italiano.\n"
             "Controlla la slide con lo strumento esito_controllo. Ignora le differenze di maiuscole e di a capo "

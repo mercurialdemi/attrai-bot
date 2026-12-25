@@ -72,7 +72,20 @@ def ritratto(pagina: str) -> Image.Image | None:
         return None
 
 
-def _volto_nostro(ritr: Image.Image, img_logo: Image.Image) -> Image.Image | None:
+def _personaggio() -> tuple[Image.Image, str]:
+    """Gabriele 25/12: "su ogni pagina mi serve il suo avatar". Su AttraiSeduci lo scheletro; sulle altre pagine il
+    loro personaggio (brand: personaggio + personaggio_descrizione), mai lo scheletro."""
+    from . import pagine, writer
+    if pagine.corrente() != "attraiseduci":
+        b = writer.load_brand()
+        rel, desc = str(b.get("personaggio") or "").strip(), str(b.get("personaggio_descrizione") or "").strip()
+        if rel and desc and (config.ROOT / rel).exists():
+            return Image.open(config.ROOT / rel), desc
+        raise RuntimeError("questa pagina non ha un personaggio suo: niente citazione con lo scheletro di AttraiSeduci")
+    return Image.open(LOGO), ""
+
+
+def _volto_nostro(ritr: Image.Image, img_logo: Image.Image, desc: str = "") -> Image.Image | None:
     """OpenAI: stesso ritratto, stesso stile e vestiti, ma con la testa del nostro scheletro."""
     import base64
     from openai import OpenAI
@@ -86,6 +99,11 @@ def _volto_nostro(ritr: Image.Image, img_logo: Image.Image) -> Image.Image | Non
               "posa, stesso sfondo, stesso stile pittorico o fotografico, stessi colori) ma sostituisci la testa e il "
               "volto della persona con il teschio del personaggio della seconda immagine, con il suo cappello "
               "nero con fascia rossa e la sua espressione sicura e beffarda, dipinto nello stesso stile del ritratto. Nessuna scritta. Il cappello è NERO con fascia rossa, come nel riferimento.")
+    if desc:
+        prompt = ("Prima immagine: un ritratto storico. Seconda immagine: il personaggio della nostra pagina: " + desc
+                  + ". Rifai la PRIMA immagine identica (stessa composizione, stessa posa, stesso sfondo, stesso stile "
+                  "pittorico o fotografico, stessi colori) ma al posto della persona metti il personaggio della seconda "
+                  "immagine, ben riconoscibile, dipinto nello stesso stile del ritratto. Nessuna scritta.")
     costi.controlla("immagini_openai")
     cl = OpenAI(api_key=config.OPENAI_API_KEY, timeout=180, max_retries=1)
     resp = cl.images.edit(model=config.OPENAI_IMAGE_MODEL, image=[png(ritr, "ritratto.png"), png(img_logo, "personaggio.png")],
@@ -95,7 +113,7 @@ def _volto_nostro(ritr: Image.Image, img_logo: Image.Image) -> Image.Image | Non
     return Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB") if data else None
 
 
-def _scena(c, img_logo: Image.Image) -> Image.Image | None:
+def _scena(c, img_logo: Image.Image, desc: str = "") -> Image.Image | None:
     from .images import _openai_edit
     prompt = ("Crea un'illustrazione verticale in stile fumetto/graphic novel, linee pulite, colori caldi e ombre "
               f"morbide, con questa scena: {c[3]}. Il protagonista della scena è il personaggio dell'immagine di "
@@ -104,6 +122,13 @@ def _scena(c, img_logo: Image.Image) -> Image.Image | None:
               "vestito come lui ma riconoscibile. Il personaggio è al centro, ben visibile. La parte alta dell'immagine "
               "(circa il 25%) deve essere un fondo semplice, un muro o un cielo, senza figure. Nessuna scritta, nessuna "
               "lettera, nessun logo nell'immagine. Il cappello è NERO con fascia rossa, come nel riferimento.")
+    if desc:
+        prompt = ("Crea un'illustrazione verticale in stile fumetto/graphic novel, linee pulite, colori caldi e ombre "
+                  f"morbide, con questa scena: {c[3]}. Il protagonista della scena è il personaggio dell'immagine di "
+                  f"riferimento (il personaggio della nostra pagina): {desc}; prende il posto dell'autore nella scena, "
+                  "ben riconoscibile. Il personaggio è al centro, ben visibile. La parte alta dell'immagine (circa il "
+                  "25%) deve essere un fondo semplice, un muro o un cielo, senza figure. Nessuna scritta, nessuna "
+                  "lettera, nessun logo nell'immagine.")
     # 12/12: il riferimento non va stirato in verticale (lo scheletro usciva deformato): si appoggia su fondo scuro
     ref = img_logo.convert("RGB")
     r = min(1024 / ref.width, 1536 / ref.height)
@@ -166,17 +191,17 @@ def genera(brand: dict, n: int = 1, uscita: Path | None = None) -> list[Path]:
     """n storie-citazione (una immagine OpenAI ciascuna). Restituisce i file jpg."""
     uscita = uscita or Path(config.DATA_DIR) / "citazioni"
     uscita.mkdir(parents=True, exist_ok=True)
-    logo = Image.open(LOGO)
+    logo, desc = _personaggio()
     rosso = (222, 0, 20)      # rosso acceso sul cartiglio chiaro (Gabriele 16/11)
     out = []
     scelte = CITAZIONI[:5] if n == 5 else random.sample(CITAZIONI, min(n, len(CITAZIONI)))   # /citazione 5 = le 5 scelte
     for c in scelte:
         ritr = ritratto(c[4])
         if ritr is not None:                     # Gabriele 16/11: il ritratto vero dell'autore con il nostro volto
-            img = _volto_nostro(ritr, logo)
+            img = _volto_nostro(ritr, logo, desc)
             img = _cartiglio(_impagina_ritratto(img), c, rosso, y0=1360) if img is not None else None
         else:                                    # niente ritratto: scena illustrata
-            sc = _scena(c, logo)
+            sc = _scena(c, logo, desc)
             img = _cartiglio(sc, c, rosso) if sc is not None else None
         if img is None:
             continue
@@ -210,8 +235,8 @@ def genera_da_testo(brand: dict, testo: str, uscita: Path | None = None) -> list
                             [{"type": "text", "text": "Citazione:\n" + testo.strip()}], PREPARA_TOOL,
                             model=config.CHECK_MODEL, max_tokens=800)
     c = (out.get("testo") or testo.strip(), "", "", out.get("scena") or "un uomo elegante in un lounge di notte", "")
-    logo = Image.open(LOGO)
-    sc = _scena(c, logo)
+    logo, desc = _personaggio()
+    sc = _scena(c, logo, desc)
     if sc is None:
         return []
     img = _cartiglio(sc, c, (222, 0, 20))
