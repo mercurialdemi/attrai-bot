@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 from telegram import Update
 from telegram.constants import ChatAction
-from telegram.ext import (Application, CommandHandler, ContextTypes, MessageHandler, TypeHandler, filters)
+from telegram.ext import (Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, TypeHandler, filters)
 
 from . import analysis, archivio, config, copertina_foto, costi, crea, diagnostica, images, instagram, instagram_api, pagine, pipeline, report, storage, storie, writer
 
@@ -101,6 +101,7 @@ COMMANDS = [
          "da scrivere dentro il gruppo di una pagina: da lì in poi report, post, logo, tono e CTA sono di quella pagina"),
         ("pagina", "Su quale pagina stai lavorando", "mostra la pagina di questa chat e le pagine disponibili"),
         ("costi", "Quanto sta spendendo il bot (Claude e OpenAI)", "spesa di oggi e di ieri divisa per passaggio, e gli ultimi 7 giorni"),
+        ("voti", "Quanti post pubblichi e quanti butti", "dai tasti 👍/👎 sotto i post: scarti per pagina, motivi e costo vero di un post buono (/voti 7 = ultima settimana)"),
         ("tetto", "Tetto di spesa del bot al giorno (es. /tetto 8)",
          "oltre il tetto il bot si ferma fino al giorno dopo; all'80% ti avvisa. /tetto da solo mostra quello attuale"),
     ]),
@@ -261,8 +262,52 @@ async def cmd_collega(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def cmd_costi(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await _authorized(update):
         return
-    from bot import costi
-    await update.effective_message.reply_text(costi.riepilogo())
+    from bot import costi, valutazioni
+    await update.effective_message.reply_text(costi.riepilogo() + "\n\n" + valutazioni.riepilogo(30))
+
+
+async def on_voto(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Tasti 👍/👎 sotto i post (Gabriele 25/12)."""
+    q = update.callback_query
+    user = update.effective_user
+    if not user or (user.id not in config.ALLOWED_USER_IDS and user.id not in _autorizzati()):
+        await q.answer()
+        return
+    from bot import valutazioni
+    try:
+        _, job, azione, *resto = (q.data or "").split(":")
+        job_id = int(job)
+    except Exception:
+        await q.answer()
+        return
+    pagina = pagine.corrente()
+    if azione == "su":
+        valutazioni.registra(job_id, pagina, "su")
+        await q.answer("Segnato: lo pubblichi 👍")
+        stato = "su"
+    elif azione == "giu":
+        await q.answer("Perché lo butti?")
+        stato = "giu"
+    elif azione == "m" and resto:
+        valutazioni.registra(job_id, pagina, "giu", resto[0])
+        await q.answer("Segnato, grazie: mi serve per capire cosa correggere.")
+        stato = "giu:" + resto[0]
+    else:
+        await q.answer()
+        return
+    try:
+        await q.edit_message_reply_markup(reply_markup=valutazioni.tastiera(job_id, stato))
+    except Exception:
+        log.exception("Tasti del voto non aggiornati")
+
+
+async def cmd_voti(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/voti [giorni]: quanti post pubblichi e quanti butti, perché, e quanto costa davvero un post buono."""
+    if not await _authorized(update):
+        return
+    from bot import valutazioni
+    giorni = next((int(a) for a in context.args if a.isdigit()), 30)
+    await update.effective_message.reply_text(valutazioni.riepilogo(giorni))
 
 
 async def cmd_tetto(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -2332,6 +2377,8 @@ def main():
     app.add_handler(CommandHandler("statistiche", cmd_statistiche))
     app.add_handler(CommandHandler("costi", cmd_costi))
     app.add_handler(CommandHandler("tetto", cmd_tetto))
+    app.add_handler(CommandHandler(["voti", "scarti"], cmd_voti))
+    app.add_handler(CallbackQueryHandler(on_voto, pattern=r"^v:"))
     app.add_handler(CommandHandler("analizza", cmd_analizza))
     app.add_handler(CommandHandler("stile", cmd_stile))
     app.add_handler(CommandHandler("studio", cmd_studio))

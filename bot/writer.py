@@ -2103,6 +2103,19 @@ def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
     content = []
     if original_jpeg:
         content += [{"type": "text", "text": "Slide ORIGINALE:"}, _image_block(original_jpeg, 1024)]
+        try:   # Gabriele 25/12: l'ombra del testo vecchio passava il controllo; il codice indica dove guardare
+            from . import ombre
+            fasce = ombre.fasce_sospette(original_jpeg, image_jpeg)
+        except Exception:
+            fasce = []
+        if fasce:
+            dove = ", ".join(f"tra il {a}% e il {b}% dell'altezza" for a, b in fasce)
+            log.info("Possibili ombre del testo vecchio: %s", dove)
+            nota = (nota + "\n" if nota else "") + (
+                f"ATTENZIONE: il confronto dei pixel con l'originale segnala possibile testo vecchio rimasto sbiadito "
+                f"{dove}. Guarda bene quella zona: se vedi lettere o parole fantasma, anche chiarissime o "
+                f"semitrasparenti, è un errore grave (testo_corretto=false). Se lì c'è solo il testo nuovo o lo sfondo "
+                f"pulito, ignora questa segnalazione.")
     content += [
         {"type": "text", "text": "Slide NUOVA da controllare:"},
         _image_block(image_jpeg, 1024),
@@ -2117,6 +2130,9 @@ def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
                "Se il testo ora copre un'illustrazione o un elemento che nell'originale era libero, oppure manca o è "
                "deformato un elemento grafico, metti testo_corretto=false e descrivilo in problemi.\n" if original_jpeg else "")
             +
+            "Sono errori gravi anche i RESIDUI SBIADITI della scritta originale: lettere o parole fantasma, chiare o "
+            "semitrasparenti, visibili dietro o intorno al testo nuovo; righe che barrano o sottolineano parole, "
+            "gocce, macchie o segni che facevano parte della vecchia scritta e ora sono rimasti da soli.\n"
             "Guarda con attenzione ogni riga: parole scritte una sopra l'altra, pezzi di lettere rimasti (es. 'ıl.', "
             "'about.'), testo che esce dalla slide o tocca il bordo sono errori gravi, come anche una parola che esce dalla "
             "nuvoletta di un fumetto o ne tocca il contorno. Anche gli ACCENTI delle maiuscole "

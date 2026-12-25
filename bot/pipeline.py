@@ -900,10 +900,16 @@ async def send_post(bot, chat_id: int, job_id: int, post: dict, paths: list[Path
             import logging
             logging.getLogger(__name__).exception("Archivio non aggiornato dopo la correzione")
     if con_descrizione:
-        sent.append(await bot.send_message(chat_id, post["descrizione"]))
+        # Gabriele 25/12: sotto ogni post 👍 Lo pubblico / 👎 Lo butto (+ motivo), per contare scarti e spesa vera
+        try:
+            from . import valutazioni
+            tasti = valutazioni.tastiera(job_id)
+        except Exception:
+            tasti = None
         testo = summary(post, failed, header)
+        sent.append(await bot.send_message(chat_id, post["descrizione"], reply_markup=None if testo else tasti))
         if testo:
-            sent.append(await bot.send_message(chat_id, testo))
+            sent.append(await bot.send_message(chat_id, testo, reply_markup=tasti))
     if failed and paths:
         orig_dir = paths[0].parent / "originali"
         for n in failed:
