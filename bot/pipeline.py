@@ -1,6 +1,7 @@
 """Passaggi comuni a link manuali e report: dal post sorgente al post pronto, e invio su Telegram."""
 from __future__ import annotations
 
+import logging
 import asyncio
 import re
 from pathlib import Path
@@ -629,6 +630,76 @@ def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
     fondo.save(dst, "JPEG", quality=93)
 
 
+def _testi_cta_pronte(d: Path, gruppi: list[str]) -> dict[str, str]:
+    """Testo di ogni CTA pronta (letto una volta sola dall'immagine e messo da parte), per sceglierla in base al post."""
+    import json
+    from . import pagine
+    f = pagine._base_data() / "cta_pronte_testi.json"
+    try:
+        cache = json.loads(f.read_text())
+    except Exception:
+        cache = {}
+    out, cambiato = {}, False
+    for g in gruppi:
+        imgs = sorted(d.glob(f"{g}_*.jpg"))
+        chiave = "|".join(f"{x.relative_to(config.ROOT)}:{int(x.stat().st_mtime)}" for x in imgs)
+        if chiave in cache:
+            out[g] = cache[chiave]
+            continue
+        try:
+            content = [writer._image_block(x.read_bytes(), 1024) for x in imgs]
+            r = writer._tool_call(
+                "Trascrivi il testo italiano presente nelle immagini, nell'ordine, senza commenti.", content,
+                {"name": "testo_cta", "description": "Testo letto nelle immagini",
+                 "input_schema": {"type": "object", "properties": {"testo": {"type": "string"}},
+                                  "required": ["testo"], "additionalProperties": False}},
+                model=config.CHECK_MODEL, max_tokens=1500)
+            out[g] = cache[chiave] = (r.get("testo") or "").strip()
+            cambiato = True
+        except Exception:
+            logging.getLogger(__name__).warning("Testo della CTA pronta %s/%s non letto", d.name, g)
+    if cambiato:
+        try:
+            f.write_text(json.dumps(cache, ensure_ascii=False))
+        except OSError:
+            pass
+    return out
+
+
+def _cta_piu_adatta(post: dict, d: Path, liberi: list[str]) -> str | None:
+    """Gabriele 26/12: tra le CTA pronte del manuale giusto (non ancora uscite) il bot sceglie quella che si
+    collega meglio al dolore e all'argomento del post, invece di pescarla a caso."""
+    if len(liberi) < 2:
+        return None
+    try:
+        testi = _testi_cta_pronte(d, liberi)
+        if len(testi) < 2:
+            return None
+        corpo = "\n".join(str(sl.get("testo") or "") for sl in post.get("slides", []) if not sl.get("e_cta"))[:2500]
+        if not corpo.strip():
+            corpo = str(post.get("description") or post.get("caption") or "")[:1500]
+        if not corpo.strip():
+            return None
+        elenco = "\n\n".join(f"[{g}] {t[:700]}" for g, t in testi.items())
+        r = writer._tool_call(
+            "Sei il social media manager della pagina. Scegli quale CTA chiude meglio questo carosello: quella che "
+            "riprende lo stesso dolore, la stessa situazione o lo stesso meccanismo psicologico del post, così chi "
+            "legge sente che la CTA continua il discorso. Se nessuna è collegata, scegli la più generale.",
+            [{"type": "text", "text": f"CAROSELLO:\n{corpo}\n\nCTA DISPONIBILI:\n{elenco}"}],
+            {"name": "scegli_cta", "description": "La CTA scelta",
+             "input_schema": {"type": "object", "properties": {"gruppo": {"type": "string", "enum": list(testi)},
+                                                               "perche": {"type": "string"}},
+                              "required": ["gruppo", "perche"], "additionalProperties": False}},
+            model=config.CHECK_MODEL, max_tokens=400)
+        g = str(r.get("gruppo") or "")
+        if g in testi:
+            logging.getLogger(__name__).info("CTA pronta scelta per il post: %s (%s)", g, str(r.get("perche"))[:160])
+            return g
+    except Exception:
+        logging.getLogger(__name__).warning("Scelta della CTA in base al post non riuscita: vado a rotazione")
+    return None
+
+
 def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
     """Gabriele 16/12 ("CTA definitive"): per i manuali che hanno le CTA già fatte in immagine (1 o 2 slide), il bot
     usa quelle, a rotazione e senza ripetere finché non sono uscite tutte. Niente testo generato, niente grafica
@@ -669,7 +740,7 @@ def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
     if len(liberi) == len(gruppi):
         usati = []
     import random
-    g = random.choice(liberi)
+    g = _cta_piu_adatta(post, d, liberi) or random.choice(liberi)
     st[chiave] = usati + [g]
     try:
         st_f.write_text(json.dumps(st))
