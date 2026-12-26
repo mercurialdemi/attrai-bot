@@ -1043,6 +1043,17 @@ def render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) -> 
         if ok2:
             return img2, ok2, problemi2
         return img2, False, problemi2
+    if not ok and slide.get("_via") == "openai-testo" and "Italiano da correggere" in (problemi or ""):
+        # Post 343 (26/12, "perché non è riuscita?"): il testo della slide era giusto ("opzioni") ma il modello
+        # delle immagini l'ha scritto sbagliato ("opcioni", dallo spagnolo). Si rifà una volta sola, dicendo
+        # al modello quale parola ha sbagliato.
+        slide.pop("_motivo_codice", None)
+        slide["_feedback0"], slide["_tentativi_max"] = problemi, 1
+        img2, ok2, problemi2 = _render_slide(original_bytes, slide, brand, mode)
+        slide.pop("_feedback0", None)
+        slide.pop("_tentativi_max", None)
+        if ok2:
+            return img2, ok2, problemi2
     return img, ok, problemi
 
 
@@ -1253,12 +1264,12 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             slide.setdefault("_motivo_codice", problems)
         except Exception as e:
             log.warning("Ricostruzione col codice non riuscita: %s", e)
-    feedback, problems = "", ""
+    feedback, problems = slide.get("_feedback0") or "", ""
     best: Image.Image | None = None
     slide["_via"] = (f"{_motore().lower()}-pulizia+blocchi" if (mode == "codice" and blocks0)
                     else f"{_motore().lower()}-{mode}")
     rifiutata = False
-    for attempt in range(max(1, config.SLIDE_ATTEMPTS)):
+    for attempt in range(slide.get("_tentativi_max") or max(1, config.SLIDE_ATTEMPTS)):
         slide["_tentativi"] = attempt + 1
         try:
             has_blocks = any((b.get("testo") or "").strip() for b in (slide.get("blocchi") or []))

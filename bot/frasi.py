@@ -425,12 +425,47 @@ def _font_firma(size: int):
     return f
 
 
+def _unisci_righe(d, testo: str, f, larg: int) -> str:
+    """Post 348 (26/12): gli a capo della frase originale inglese, in italiano, lasciavano una parola da sola su una
+    riga ("...con gli / uomini / che hanno..."). Se una riga non ci sta, gli a capo a metà frase diventano spazi
+    (restano quelli dopo un punto e le righe vuote) e la frase va a capo da sola."""
+    pezzi = [x for x in testo.split("\n") if x.strip()]
+    if len(storie._righe(d, testo, f, larg)) <= len(pezzi):
+        return testo
+    testo = re.sub(r"(?<=[^\s.!?:;…\"”»*\]])[ \t]*\n(?=[ \t]*\S)", " ", testo)
+
+    def a_capo(parole, w):
+        righe, cur = [], []
+        for p in parole:
+            prova = " ".join(cur + [p]).replace("**", "").replace("[[", "").replace("]]", "")
+            if cur and d.textlength(prova, font=f) > w:
+                righe.append(cur)
+                cur = [p]
+            else:
+                cur.append(p)
+        return righe + ([cur] if cur else [])
+
+    out = []
+    for par in testo.split("\n"):        # niente parola sola nell'ultima riga: righe un po' più corte, stesse righe
+        parole = par.split()
+        righe = a_capo(parole, larg)
+        if len(righe) > 1 and len(righe[-1]) == 1:
+            for w in range(larg - 10, int(larg * 0.7), -10):
+                prova = a_capo(parole, w)
+                if len(prova) == len(righe) and len(prova[-1]) > 1:
+                    righe = prova
+                    break
+        out.append("\n".join(" ".join(r) for r in righe) if parole else par)
+    return "\n".join(out)
+
+
 def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle: str, firma: str = "") -> Image.Image:
     """Cartiglio delle citazioni di Gabriele (fondo crema, bordo scuro, ombra, testo scuro, parole chiave rosse)."""
     W_, H_ = img.size
     d = ImageDraw.Draw(img)
     f = storie._font(storie.FONT_BOLD, size)
     larg = int(W_ * 0.78)
+    testo = _unisci_righe(d, testo, f, larg)
     righe = storie._righe(d, testo, f, larg)
     passo = int(size * 1.26)
     h = len(righe) * passo + int(size * 1.4) + (int(size * 1.05) if firma else 0)
@@ -464,13 +499,16 @@ def _disegna_cartiglio(img: Image.Image, testo: str, y0: int, size: int, handle:
 def _misura_cartiglio(testo: str, W_: int, size: int, firma: str = "") -> int:
     d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     f = storie._font(storie.FONT_BOLD, size)
+    testo = _unisci_righe(d, testo, f, int(W_ * 0.78))
     return len(storie._righe(d, testo, f, int(W_ * 0.78))) * int(size * 1.26) + int(size * 1.4) \
         + (int(size * 1.05) if firma else 0)
 
 
-def _scena_sotto(sc: Image.Image, WS: int, HS: int, serve: int) -> Image.Image:
+def _scena_sotto(sc: Image.Image, WS: int, HS: int, serve: int, testa: float | None = None) -> Image.Image:
     """La scena intera nella parte sotto il cartiglio (da y=serve in giù), con fondo sfocato e scuro e una
-    sfumatura morbida sul bordo alto, così non si vede lo stacco."""
+    sfumatura morbida sul bordo alto, così non si vede lo stacco.
+    testa: dove comincia la testa del personaggio (0-1). Se la scena non ci sta tutta si taglia il cielo SOPRA la
+    testa, non il corpo sotto (Gabriele 26/12, post 348: "lo scheletro non si vede è troppo in basso")."""
     from PIL import ImageEnhance
     fondo = sc.resize((WS, HS), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))
     fondo = ImageEnhance.Brightness(fondo).enhance(0.35)
@@ -485,7 +523,12 @@ def _scena_sotto(sc: Image.Image, WS: int, HS: int, serve: int) -> Image.Image:
         x = (piccola.width - WS) // 2
         piccola = piccola.crop((x, 0, x + WS, piccola.height))
     if piccola.height > alto:
-        piccola = piccola.crop((0, 0, piccola.width, alto))
+        top = 0
+        if testa is not None:
+            # la testa appena sotto la sfumatura del bordo alto: si vede il personaggio, non il cielo vuoto
+            margine = min(140, alto // 5) + 30
+            top = max(0, min(int(testa * piccola.height) - margine, piccola.height - alto))
+        piccola = piccola.crop((0, top, piccola.width, top + alto))
     maschera = Image.new("L", piccola.size, 255)
     sfuma = min(140, piccola.height // 5)
     d = ImageDraw.Draw(maschera)
@@ -526,7 +569,7 @@ def impagina_cartiglio(sfondo: Image.Image, testo: str, testa: float | None = No
         # Gabriele 18/12 ("tagliata malissimo"): la scena generata non lascia abbastanza scuro in alto e il
         # cartiglio copriva la testa dello scheletro. Allora la scena si rimpicciolisce e scende sotto il cartiglio,
         # intera, e sopra e ai lati si riempie con la stessa scena sfocata e scurita.
-        sc = _scena_sotto(sc, WS, HS, serve)
+        sc = _scena_sotto(sc, WS, HS, serve, testa)
         nero = serve
     if sc.height >= HS:
         top = max(0, min(nero - serve, sc.height - HS))      # si taglia sopra il nero in più, poi il fondo della scena
