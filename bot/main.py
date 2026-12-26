@@ -36,6 +36,8 @@ COMMANDS = [
          "e storie lo propongono); /manuali disattiva <id>"),
         ("analizzareel", "Studia i reel più visti di una pagina",
          "/analizzareel diventa_semidio: hook, struttura, ritmo, chiusure e format da provare"),
+        ("raccogli", "Scarica gli ultimi caroselli di una pagina per farli studiare a Claude",
+         "/raccogli @convincimii 15: slide, descrizioni e numeri finiscono su GitHub (solo studio, niente post)"),
         ("copione", "Da un reel a un nostro copione di 60 secondi",
          "/copione <link del reel> (oppure rispondi con /copione a un video mandato qui): stesso senso "
          "dell'originale, tono AttraiSeduci con lo scheletro. Dopo il link puoi aggiungere una richiesta"),
@@ -716,6 +718,35 @@ async def _manda_storie(bot, chat_id: int, paths: list, canva_path, testo: str,
                                    "cta": {"tipo": tipo}}, msgs, cmsg, genere="storie")
     except Exception:
         log.exception("Storie non salvate nell'archivio")
+
+
+async def cmd_raccogli(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/raccogli @pagina [n]: ultimi n caroselli di una pagina sul ramo archivio, solo per lo studio (26/12)."""
+    if not await _authorized(update):
+        return
+    msg = update.effective_message
+    from bot import raccolta_studio
+    args = [a for a in context.args if not a.isdigit()]
+    if not args:
+        await msg.reply_text("Scrivi la pagina: /raccogli @convincimii 15")
+        return
+    n = next((int(a) for a in context.args if a.isdigit()), 15)
+    n = max(1, min(n, 30))
+    handle = args[0].lower().lstrip("@").strip("/").split("/")[-1].split("?")[0]
+
+    async def go():
+        status = await msg.reply_text(f"Scarico gli ultimi {n} caroselli di @{handle} per lo studio (2-5 minuti)…")
+        try:
+            c, s = await asyncio.to_thread(raccolta_studio.raccogli, handle, n)
+            await status.edit_text(f"Fatto: {c} caroselli di @{handle} ({s} slide) sono su GitHub, cartella "
+                                   f"studi/{handle}. Ora dillo a Claude in chat e li analizza.")
+        except instagram.InstagramError as e:
+            await status.edit_text(str(e))
+        except Exception:
+            log.exception("raccogli")
+            await status.edit_text("Non sono riuscito a scaricare i caroselli. Riprova tra qualche minuto.")
+
+    context.application.create_task(go())
 
 
 async def cmd_analizzareel(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -2397,6 +2428,7 @@ def main():
     app.add_handler(CommandHandler(["aggiornacta", "aggiorna_cta"], cmd_aggiornacta))
     app.add_handler(CommandHandler(["autorizza", "togli", "autorizzati"], cmd_autorizza))
     app.add_handler(CommandHandler(["analizzareel", "reel"], cmd_analizzareel))
+    app.add_handler(CommandHandler("raccogli", cmd_raccogli))
     app.add_handler(CommandHandler(["copione", "script"], cmd_copione))
     app.add_handler(CommandHandler("manuali", cmd_manuali))
     app.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, on_media))
