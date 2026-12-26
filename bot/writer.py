@@ -431,6 +431,10 @@ def censor(text: str, brand: dict | None = None) -> str:
     words = words or _CENSURA_DEFAULT
     if not text:
         return text
+    # Gabriele 26/12: "hoe"/"h*e" lasciato in inglese diventa sempre "tr*e" (maiuscolo se lo era)
+    text = re.sub(r"\b(?:h\*e|hoe)s?\b|\bh\*es\b",
+                  lambda m: "TR*E" if m.group(0)[:1].isupper() and m.group(0)[-1:].isupper() else
+                  ("Tr*e" if m.group(0)[:1].isupper() else "tr*e"), text, flags=re.IGNORECASE)
     pat = re.compile(r"\b(" + "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)) + r")\b",
                      re.IGNORECASE)
     text = pat.sub(lambda m: _censura_parola(m.group(0)), text)
