@@ -133,9 +133,9 @@ testo_overlay:
 storie_colore: "#4DA3FF"
 storie_libro: editoriale        # come risalta il libro nelle storie: pannello velato, filetti, serif (19/11)
 
-# personaggio della pagina (Gabriele 26/11, riferimento ufficiale 27/11): compare nella scena della CTA illustrata quando il post ha persone
+# personaggio della pagina (Gabriele 26/11; nuovo riferimento ufficiale 26/12: character sheet col volto): compare nella scena della CTA illustrata quando il post ha persone
 personaggio: assets/personaggio_ilpensatore.jpg
-personaggio_descrizione: "a muscular man with olive-amber skin (at most mixed-race), short dark curly hair, bare-chested with a white drape at the waist, among glowing night-blue and gold clouds, often in the pose of The Thinker (hand under the chin); his face is NEVER visible: always seen from behind, in shadow or covered by the hand; thick painterly brushstrokes, night blue and gold"
+personaggio_descrizione: "a muscular Greek philosopher-like man in his thirties with olive-tanned skin, thick dark curly hair and a full dark beard, bare-chested with a cream-white toga draped over one shoulder and wrapped at the waist, barefoot; often sitting on a rock in the pose of The Thinker (hand under the chin); his face IS visible (calm, intense brown eyes); thick painterly oil brushstrokes, deep blue sky with white and cream clouds"  # Gabriele 26/12: nuovo avatar ufficiale (character sheet), sostituisce quello notturno di spalle
 
 # post disegnati: l uomo diventa il personaggio della pagina (Gabriele 30/11)
 personaggio_al_posto: uomo
