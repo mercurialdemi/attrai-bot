@@ -2134,7 +2134,7 @@ def check_slide(image_jpeg: bytes, expected_text: str, old_watermark: str,
             "semitrasparenti, visibili dietro o intorno al testo nuovo; righe che barrano o sottolineano parole, "
             "gocce, macchie o segni che facevano parte della vecchia scritta e ora sono rimasti da soli.\n"
             "Guarda con attenzione ogni riga: parole scritte una sopra l'altra, pezzi di lettere rimasti (es. 'ıl.', "
-            "'about.'), testo che esce dalla slide o tocca il bordo sono errori gravi, come anche una parola che esce dalla "
+            "'about.'), testo che esce dalla slide o tocca il bordo sono errori gravi, come anche una lettera che arriva a meno del 6% della larghezza dal bordo SINISTRO o DESTRO (nell'anteprima del profilo Instagram i lati vengono tagliati e la parola non si legge più), come anche una parola che esce dalla "
             "nuvoletta di un fumetto o ne tocca il contorno. Anche gli ACCENTI delle maiuscole "
             "(È, À, Ù...) che toccano o entrano nella riga di sopra sono un errore grave.\n"
             "Il logo circolare con la scritta " + load_brand()["nome"] + ", se presente, è corretto e non è un residuo.\n"
