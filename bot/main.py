@@ -46,6 +46,9 @@ COMMANDS = [
         ("aggiornacta", "Mette le CTA approvate sui post vecchi dell'archivio",
          "/aggiornacta: mostra quanti post non pubblicati hanno ancora una CTA vecchia (fatti prima del 13/12); "
          "/aggiornacta vai: rifà la loro slide CTA con le CTA approvate del manuale, su 1 o 2 slide"),
+        ("dialogo", "Carosello a dialogo (personaggio contro un mito)",
+         "/dialogo o /dialogo <tema>: carosello a dialogo come convincimi, il personaggio della pagina smonta un mito a "
+         "domande, una sola scena per tutte le slide, alla fine la CTA pronta del manuale giusto"),
         ("frase", "Post-frase con il nostro personaggio dai tuoi testi",
          "/frase seguito dalle tue frasi: ogni frase (separate da una riga vuota) diventa un post 4:5 elegante, la frase "
          "sulla scena con il personaggio della pagina. Le *parole tra asterischi* vengono colorate. Circa 3 centesimi a post"),
@@ -1247,6 +1250,35 @@ async def cmd_risposta(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await _rispondi_domanda(update, context, None, domanda)
 
 
+async def cmd_dialogo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/dialogo [tema]: carosello a dialogo tra il personaggio della pagina e chi crede a un mito (27/12)."""
+    if not await _authorized(update):
+        return
+    hint = " ".join(context.args or []).strip()
+    bot, chat_id, user_id = context.bot, update.effective_chat.id, update.effective_user.id
+
+    async def go():
+        from bot import dialogo
+        status = await bot.send_message(chat_id, "Scrivo il dialogo e creo la scena (2-3 minuti)…")
+        work = storage.start_work(chat_id, "dialogo " + hint)
+        try:
+            brand = writer.load_brand()
+            post, paths = await asyncio.to_thread(dialogo.make, brand, storage.list_rules(),
+                                                  storage.recent_style(), hint)
+            job_id = storage.save_job(chat_id, user_id, "creato", brand.get("handle", ""), post, paths)
+            pipeline.after_save(job_id, "creato", post, paths, [])
+            await status.delete()
+            idea = post.get("_idea") or {}
+            await pipeline.send_post(bot, chat_id, job_id, post, paths, [],
+                                     header=f"DIALOGO · {idea.get('tema', '')} · manuale: {idea.get('manuale') or 'segui'}")
+        except Exception as e:
+            log.exception("Dialogo non creato")
+            await status.edit_text(_causa_errore(e, "il dialogo"))
+        finally:
+            storage.end_work(work)
+    context.application.create_task(go())
+
+
 async def cmd_crea(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/crea [quanti] [tema o indicazioni]: caroselli originali da zero, testo su nero, nello stile della pagina."""
     if not await _authorized(update):
@@ -2416,6 +2448,7 @@ def main():
     app.add_handler(CommandHandler("stile", cmd_stile))
     app.add_handler(CommandHandler("studio", cmd_studio))
     app.add_handler(CommandHandler("crea", cmd_crea))
+    app.add_handler(CommandHandler("dialogo", cmd_dialogo))
     app.add_handler(CommandHandler(["storie", "storia"], cmd_storie))     # /storia: errore di battitura comune
     app.add_handler(CommandHandler("risposta", cmd_risposta))
     app.add_handler(CommandHandler("strutture", cmd_strutture))
