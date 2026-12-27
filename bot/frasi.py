@@ -700,9 +700,12 @@ def crea(testo: str, jdir: Path, stile: str = "elegante", sfondo: str = "") -> P
     jdir.mkdir(parents=True, exist_ok=True)
     if stile == "muro":                    # Gabriele 27/12: post singoli di AttraiSeduci sul muro col faretto
         from . import muro
-        img, box = muro.crea(testo)
+        img = muro.crea_ai(testo)                 # 27/12: lettere 3D come i suoi esempi (circa 3 centesimi)
+        box = None
+        if img is None:
+            img, box = muro.crea(testo)           # riserva gratis, fatta col codice
         try:
-            img = images.add_brand_mark(img, writer.load_brand(), avoid=[box])
+            img = images.add_brand_mark(img, writer.load_brand(), avoid=[box] if box else None)
         except Exception:
             log.exception("Marchio non messo sulla frase (muro)")
         out = jdir / "frase.jpg"

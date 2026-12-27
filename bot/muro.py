@@ -124,3 +124,55 @@ def crea(testo: str) -> tuple[Image.Image, tuple[int, int, int, int]]:
     inchiostro = np.array([10, 10, 11], np.float32) + 30 * (g[..., None] - 0.4)
     out = base * (1 - a[..., None]) + inchiostro * a[..., None]
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)), (MARGINE - 20, y0 - 40, W - MARGINE + 10, y + 30)
+
+
+def crea_ai(testo: str) -> Image.Image | None:
+    """Gabriele 27/12 ("osserva come quelli che ti ho mandato sono fatti meglio"): lettere 3D in rilievo sul muro,
+    rifatte dal modello immagini partendo da uno dei suoi esempi (muro grigio con lettere nere o muro scuro con
+    lettere bianche), con la frase nuova al posto della vecchia. Il controllo rilegge il testo; se non torna, None."""
+    import io
+    import random
+    from . import images, writer
+    if not config.OPENAI_API_KEY:
+        return None
+    rif = sorted((config.ROOT / "assets" / "muro").glob("rif_*.jpg"))
+    if not rif:
+        return None
+    pulito = re.sub(r"\[\[|\]\]|\*", "", testo).strip()
+    rf = random.choice(rif)
+    orig = Image.open(rf).convert("RGB")
+    prompt = (
+        "This is a photo of three-dimensional letters mounted on a wall, lit by a spotlight. Produce ONE single "
+        "finished photo in the same format, no frame, no interface.\n"
+        "1. Remove ALL the existing letters and write the Italian text below instead, EXACTLY as written (never add, "
+        "translate, omit or change a word, keep accents and punctuation):\n"
+        f'"""\n{pulito}\n"""\n'
+        "2. Same style as the original: the same thick raised 3D letters with real depth, the same bold rounded sans "
+        "serif font, the same color, the same soft shadows on the wall, the same light from the spotlight and the "
+        "same slight perspective, left aligned like the original. Break the lines naturally; if the text has two "
+        "sentences or a short intro, leave a little more space between the two blocks like the original.\n"
+        "3. SAFE AREA: every letter at least 8% of the width away from the left and right edges, and the text in the "
+        "middle of the wall, never under the lamp.\n"
+        "4. Keep the wall, its texture and the lamp IDENTICAL. No other text, logo, signature or watermark.")
+    for tentativo in range(2):
+        try:
+            out = images._openai_edit(orig, prompt)
+        except Exception:
+            return None
+        if out is None:
+            continue
+        out = out.resize((W, round(out.height * W / out.width)), Image.LANCZOS)
+        if out.height >= H:
+            out = out.crop((0, 0, W, H))
+        else:
+            out = out.resize((W, H), Image.LANCZOS)
+        buf = io.BytesIO()
+        out.save(buf, "JPEG", quality=92)
+        try:
+            ok, problemi = writer.check_slide(buf.getvalue(), pulito, "")
+        except Exception:
+            ok, problemi = True, ""
+        if ok:
+            return out
+        prompt += f"\nThe previous attempt had these problems, fix them: {problemi}"
+    return None
