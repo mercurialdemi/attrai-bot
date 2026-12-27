@@ -160,8 +160,10 @@ def scena(d: dict, jdir: Path) -> Image.Image | None:
         "warm side light, rich reds. TWO characters close together, both from the chest up, both faces large and "
         f"clearly visible. On the LEFT half: {altro}, looking a bit away, with a strong readable emotion. On the "
         f"RIGHT half, slightly behind and leaning towards them: the character from the reference image: {chi}, "
-        "looking at them with a knowing, slightly mocking expression. The faces are in the UPPER half of the image; "
-        "the lower part is darker. Vertical 4:5. No text, no letters, no logo. Everyone fully dressed, nothing "
+        "looking at them with a knowing, slightly mocking expression. COMPOSITION IS STRICT: both characters (heads, "
+        "faces, hats, shoulders) stay ENTIRELY in the TOP 50% of the image. The BOTTOM 50% is empty dark space (a "
+        "dark table, deep shadow, a dark wall), with no people, no hands and no important objects, because the text "
+        "goes there. Vertical 4:5. No text, no letters, no logo. Everyone fully dressed, nothing "
         "suggestive. The character does not smoke unless it is the skeleton.")
     ref = pers.convert("RGB")
     r = min(1088 / ref.width, 1360 / ref.height)
@@ -194,7 +196,7 @@ def _inquadra(sc: Image.Image, chi: str, k: int) -> Image.Image:
     z = 1.22 + 0.05 * (k % 3)
     w, h = round(W / z), round(H / z)
     x = 0 if chi == "interlocutore" else W - w
-    y = round((H - h) * 0.25)
+    y = 0                                  # dall'alto: i personaggi restano su, il fondo scuro resta libero per il testo
     return sc.crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS)
 
 
@@ -243,9 +245,7 @@ def _sfuma(img: Image.Image) -> Image.Image:
     g = Image.new("L", (1, H), 0)
     for y in range(H):
         t = y / H
-        v = 0 if t < 0.42 else min(1.0, (t - 0.42) / 0.38) * 175
-        if t < 0.2:
-            v = max(v, (0.2 - t) / 0.2 * 80)
+        v = 0 if t < 0.44 else min(1.0, (t - 0.44) / 0.14) * 215
         g.putpixel((0, y), int(v))
     g = g.resize((W, H))
     return Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), img, g)
@@ -264,11 +264,21 @@ def slide(sc: Image.Image, s: dict, k: int, prima: bool) -> Image.Image:
         f = _font(FONT_BB if prima else FONT_B, size)
         righe = _a_capo(d, testo, f, larg)
     interl = round(size * 1.22)
-    y0 = min(round(H * 0.56), H - 140 - interl * len(righe))
-    if s.get("attacco"):
-        fa = _font(FONT_BB, 50)
-        ra = _a_capo(d, s["attacco"].strip(), fa, round(larg * 0.6))
-        _scrivi(img, ra, fa, W - MARGINE, min(round(H * 0.33), y0 - 50 - 62 * len(ra)), True, 62)
+    # Gabriele 27/12: le scritte non vanno mai sui personaggi -> tutto nella metà bassa scura, attacco compreso
+    fa = _font(FONT_BB, 46)
+    ra = _a_capo(d, s["attacco"].strip(), fa, round(larg * 0.7)) if s.get("attacco") else []
+    blocco = (len(ra) * 56 + 34 if ra else 0) + interl * len(righe)
+    while round(H * 0.55) + blocco > H - 120 and size > 38:
+        size -= 3
+        f = _font(FONT_BB if prima else FONT_B, size)
+        righe = _a_capo(d, testo, f, larg)
+        interl = round(size * 1.22)
+        blocco = (len(ra) * 56 + 34 if ra else 0) + interl * len(righe)
+    y = max(round(H * 0.55), (H - 120) - blocco - 20) if blocco < H * 0.3 else round(H * 0.55)
+    y = round(H * 0.55) + max(0, ((H - 120) - round(H * 0.55) - blocco) // 2)
+    if ra:
+        y = _scrivi(img, ra, fa, W - MARGINE, y, True, 56) + 34
+    y0 = y
     _scrivi(img, righe, f, MARGINE, y0, False, interl)
     return img
 

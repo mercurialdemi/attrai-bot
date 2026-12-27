@@ -90,16 +90,24 @@ def analizza(handle: str, quanti: int = 30, top: int = 5) -> str:
         except Exception as e:
             log.warning("Video non scaricato: %s", e)
             frames, durata = [], float(_v(it, "videoDuration", default=0) or 0)
+        parlato = ""
+        try:                                   # 27/12: anche le parole dette, per studiare COME parla chi è in video
+            from . import copione
+            vb = httpx.get(_v(it, "videoUrl", "video_url"), timeout=120, follow_redirects=True).content
+            parlato = copione._trascrivi(vb, durata)
+        except Exception as e:
+            log.warning("Reel non trascritto: %s", e)
         etichetta = "PIÙ VISTO" if i <= top else "MENO VISTO"
         content.append({"type": "text", "text": (
             f"\n=== Reel {i} ({etichetta}) · {vis(it):,} visualizzazioni · {int(_v(it, 'likesCount', default=0) or 0):,} like · "
             f"{int(_v(it, 'commentsCount', default=0) or 0):,} commenti · durata {durata:.0f}s\n"
             f"Descrizione: {(_v(it, 'caption', default='') or '')[:700]}\n"
-            f"Fotogrammi a 0,3s / 1,5s / 3s / 35% / 65% / 95%:")})
+            + (f"PAROLE DETTE (trascrizione): {parlato[:3000]}\n" if parlato else "")
+            + f"Fotogrammi a 0,3s / 1,5s / 3s / 35% / 65% / 95%:")})
         content += [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": f}} for f in frames]
         salva.append({"n": i, "tipo": etichetta, "url": _v(it, "url", default=""), "visualizzazioni": vis(it),
                       "like": _v(it, "likesCount", default=0), "commenti": _v(it, "commentsCount", default=0),
-                      "durata": round(durata), "descrizione": _v(it, "caption", default=""), "frames": frames})
+                      "durata": round(durata), "parlato": parlato, "descrizione": _v(it, "caption", default=""), "frames": frames})
     richiesta = (
         "Sei uno stratega di contenuti Instagram. Analizza la STRUTTURA di questi reel e scrivi in italiano, per un "
         "creator che vuole capire il metodo (non copiare personaggi o testi). Sezioni, con elenchi brevi:\n"
@@ -111,6 +119,10 @@ def analizza(handle: str, quanti: int = 30, top: int = 5) -> str:
         "6. COSA HANNO IN COMUNE QUESTI REEL PIÙ VISTI.\n"
         "7. FORMAT DA PROVARE su AttraiSeduci (personaggio: uno scheletro elegante con cappello nero con fascia rossa), 3 idee "
         "concrete che usano gli stessi meccanismi su temi di attrazione e potere maschile, senza deridere le donne.\n"
+        "8. COME PARLA (se ci sono le trascrizioni): prima frase, lunghezza delle frasi, ritmo, pause, parole "
+        "ricorrenti, come costruisce l'idea dall'inizio alla fine, tono (calmo, intimo, provocatorio...), e uno SCHEMA "
+        "di copione riutilizzabile per video col volto di Gabriele, in italiano, su attrazione e psicologia maschile, "
+        "con 2 copioni d'esempio completi di 30-45 secondi scritti in quel modo di parlare.\n"
         "Basati solo su ciò che vedi e leggi; se un dato non si vede (es. audio), dillo.")
     _su_github(handle, salva, "(analisi in corso)", video, vis)     # prima i dati: restano anche se Claude fallisce
     out = writer._tool_call(richiesta, content, ANALISI_TOOL, model=config.CLAUDE_MODEL, max_tokens=16000)
