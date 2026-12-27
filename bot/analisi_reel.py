@@ -73,7 +73,7 @@ def _fotogrammi(url: str, n: int = 6) -> tuple[list[str], float]:
 
 
 def analizza(handle: str, quanti: int = 30, top: int = 5) -> str:
-    handle = handle.strip().lstrip("@").strip("/")
+    handle = handle.strip().lstrip("@").strip("/").rstrip(".")      # 27/12: "rick_avenali." col punto finale
     video = _leggi(handle, quanti)
     if not video:
         return f"Non ho trovato reel su @{handle} (pagina privata o nessun video)."
@@ -128,6 +128,12 @@ def analizza(handle: str, quanti: int = 30, top: int = 5) -> str:
     out = writer._tool_call(richiesta, content, ANALISI_TOOL, model=config.CLAUDE_MODEL, max_tokens=16000)
     testo = f"Analisi dei reel di @{handle} ({len(video)} letti, media {media:,.0f} visualizzazioni)\n\n" + out.get("analisi", "")
     _su_github(handle, [], testo, video, vis)
+    try:                                   # 27/12: resta sul disco per /schemivideo (schemi di copione dai comunicatori)
+        d = config.DATA_DIR / "analisi_reel"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{handle}.txt").write_text(testo, encoding="utf-8")
+    except OSError:
+        pass
     return testo
 
 

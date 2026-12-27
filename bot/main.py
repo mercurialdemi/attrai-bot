@@ -46,6 +46,12 @@ COMMANDS = [
         ("aggiornacta", "Mette le CTA approvate sui post vecchi dell'archivio",
          "/aggiornacta: mostra quanti post non pubblicati hanno ancora una CTA vecchia (fatti prima del 13/12); "
          "/aggiornacta vai: rifà la loro slide CTA con le CTA approvate del manuale, su 1 o 2 slide"),
+        ("schemivideo", "Schemi di copione dai migliori comunicatori",
+         "/schemivideo: mette insieme le analisi fatte con /analizzareel (theianchristianson, kallawaymarketing, "
+         "marcushullaster, gentlerainman, rick_avenali o altri) in schemi di copione fissi per i video col volto"),
+        ("video", "Copione per un video col volto",
+         "/video o /video <tema>: copione per un video col volto, con uno schema diverso a ogni video; "
+         "/video 3 <tema> usa lo schema numero 3"),
         ("dialogo", "Carosello a dialogo (personaggio contro un mito)",
          "/dialogo o /dialogo <tema>: carosello a dialogo come convincimi, il personaggio della pagina smonta un mito a "
          "domande, una sola scena per tutte le slide, alla fine la CTA pronta del manuale giusto"),
@@ -1250,6 +1256,57 @@ async def cmd_risposta(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await _rispondi_domanda(update, context, None, domanda)
 
 
+async def cmd_schemivideo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/schemivideo: schemi di copione dalle analisi dei comunicatori (27/12)."""
+    if not await _authorized(update):
+        return
+    msg = update.effective_message
+
+    async def go():
+        from bot import comunicatori
+        status = await msg.reply_text("Metto insieme le analisi dei comunicatori (1-2 minuti)…")
+        try:
+            sc, mancanti = await asyncio.to_thread(comunicatori.sintetizza)
+        except Exception as e:
+            log.exception("schemivideo")
+            await status.edit_text(_causa_errore(e, "gli schemi"))
+            return
+        await status.delete()
+        if not sc:
+            await msg.reply_text("Non c'è ancora nessuna analisi salvata. Lancia prima /analizzareel <profilo>.")
+            return
+        testo = comunicatori.testo_schemi(sc)
+        if mancanti:
+            testo += "\n\nAncora da analizzare: " + ", ".join("@" + m for m in mancanti)
+        testo += "\n\nOra /video [tema] scrive un copione con questi schemi, a turno."
+        await _manda_lungo(msg, testo)
+    context.application.create_task(go())
+
+
+async def cmd_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/video [n] [tema]: copione per un video col volto con uno degli schemi (27/12)."""
+    if not await _authorized(update):
+        return
+    msg = update.effective_message
+    args = list(context.args or [])
+    scelto = int(args.pop(0)) if args and args[0].isdigit() else None
+    tema = " ".join(args).strip()
+
+    async def go():
+        from bot import comunicatori
+        status = await msg.reply_text("Scrivo il copione…")
+        try:
+            c, s = await asyncio.to_thread(comunicatori.scrivi_copione, writer.load_brand(), storage.list_rules(),
+                                           tema, scelto)
+        except Exception as e:
+            log.exception("video")
+            await status.edit_text(str(e) if "schemivideo" in str(e) else _causa_errore(e, "il copione"))
+            return
+        await status.delete()
+        await _manda_lungo(msg, comunicatori.testo_copione(c, s))
+    context.application.create_task(go())
+
+
 async def cmd_dialogo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/dialogo [tema]: carosello a dialogo tra il personaggio della pagina e chi crede a un mito (27/12)."""
     if not await _authorized(update):
@@ -2449,6 +2506,8 @@ def main():
     app.add_handler(CommandHandler("studio", cmd_studio))
     app.add_handler(CommandHandler("crea", cmd_crea))
     app.add_handler(CommandHandler("dialogo", cmd_dialogo))
+    app.add_handler(CommandHandler("schemivideo", cmd_schemivideo))
+    app.add_handler(CommandHandler("video", cmd_video))
     app.add_handler(CommandHandler(["storie", "storia"], cmd_storie))     # /storia: errore di battitura comune
     app.add_handler(CommandHandler("risposta", cmd_risposta))
     app.add_handler(CommandHandler("strutture", cmd_strutture))
