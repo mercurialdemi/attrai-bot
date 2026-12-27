@@ -61,41 +61,66 @@ def _a_capo(d, testo: str, f, maxw: int) -> list[str]:
     return righe
 
 
+def _sfondo_vero() -> Image.Image | None:
+    """Gabriele 27/12 ("fa schifo così"): il muro vero della foto del suo post, senza la scritta."""
+    fs = sorted((config.ROOT / "assets" / "muro").glob("muro_*.png"))
+    if not fs:
+        return None
+    import random
+    im = Image.open(random.choice(fs)).convert("RGB")
+    return im.resize((W, round(im.height * W / im.width)), Image.LANCZOS).crop((0, 0, W, H)) if im.size != (W, H) else im
+
+
 def crea(testo: str) -> tuple[Image.Image, tuple[int, int, int, int]]:
     """Immagine finita (senza logo) e riquadro occupato dal testo, per non metterci sopra il logo."""
+    import random
     testo = re.sub(r"\[\[|\]\]|\*", "", testo).strip()
     titolo, corpo = "", testo
-    m = re.match(r"^([^.!?\n]{3,60}:)\s+(.+)$", testo, re.S)          # "Dimmi se sbaglio: ..."
+    m = re.match(r"^([^.!?\n]{3,60}:)\s+(.+)$", testo, re.S)          # "Correggimi se sbaglio: ..."
     if m:
         titolo, corpo = m.group(1), m.group(2)
-    im = _sfondo(abs(hash(testo)) % 10_000)
-    lay = Image.new("L", (W, H), 0)
-    d = ImageDraw.Draw(lay)
-    size = 104
+        corpo = corpo[:1].upper() + corpo[1:]
+    rnd = random.Random(abs(hash(testo)))
+    im = _sfondo_vero() or _sfondo(rnd.randrange(10_000))
+    d = ImageDraw.Draw(Image.new("L", (W, H)))
+    size = 92
     while True:
         f = ImageFont.truetype(str(FONT), size)
-        ft = ImageFont.truetype(str(FONT), int(size * 1.08))
-        rt = _a_capo(d, titolo, ft, W - 2 * MARGINE) if titolo else []
-        rc = _a_capo(d, corpo, f, W - 2 * MARGINE)
-        alt = len(rt) * ft.size * 1.18 + (40 if rt else 0) + len(rc) * f.size * 1.16
-        if alt < H * 0.62 or size <= 56:
+        ft = ImageFont.truetype(str(FONT), int(size * 0.92))
+        rt = _a_capo(d, titolo, ft, W - 2 * MARGINE - 40) if titolo else []
+        rc = _a_capo(d, corpo, f, W - 2 * MARGINE - 40)
+        alt = len(rt) * ft.size * 1.22 + (50 if rt else 0) + len(rc) * f.size * 1.17
+        if alt < H * 0.64 or size <= 54:
             break
         size -= 4
-    y0 = y = int(H * 0.56 - alt / 2)
-    for r in rt:
-        d.text((MARGINE, y), r, font=ft, fill=255, stroke_width=2, stroke_fill=255)
-        y += int(ft.size * 1.18)
-    if rt:
-        y += 40
-    for r in rc:
-        d.text((MARGINE, y), r, font=f, fill=255, stroke_width=2, stroke_fill=255)
-        y += int(f.size * 1.16)
-    src = np.float32([[0, 0], [W, 0], [W, H], [0, H]])                # leggera prospettiva, come sul muro
-    dst = np.float32([[0, 10], [W, -18], [W, H + 14], [0, H - 6]])
-    a = cv2.warpPerspective(np.asarray(lay), cv2.getPerspectiveTransform(src, dst), (W, H))
-    a = cv2.GaussianBlur(a, (0, 0), 0.7).astype(np.float32) / 255
+    lay = Image.new("L", (W, H), 0)
+    y0 = y = int(H * 0.53 - alt / 2)
+    righe = [(r, ft, 1.22) for r in rt] + ([None] if rt else []) + [(r, f, 1.17) for r in rc]
+    for item in righe:
+        if item is None:
+            y += 50
+            continue
+        r, fo, passo = item
+        # come lettere vere sul muro: ogni riga un filo storta e con la base che ondeggia appena
+        bb = fo.getbbox(r)
+        riga = Image.new("L", (bb[2] + 40, int(fo.size * 1.5)), 0)
+        ImageDraw.Draw(riga).text((20, int(fo.size * 0.15)), r, font=fo, fill=255, stroke_width=3, stroke_fill=255)
+        riga = riga.rotate(rnd.uniform(-1.8, 1.2), resample=Image.BICUBIC, expand=True)
+        sx = rnd.uniform(0.96, 1.03)
+        riga = riga.resize((int(riga.width * sx), riga.height), Image.BICUBIC)
+        lay.paste(riga, (MARGINE - 20 + rnd.randint(-6, 6), y - int(fo.size * 0.15)), riga)
+        y += int(fo.size * passo)
+    # superficie un po' curva e in prospettiva: a sinistra più vicina
+    a = np.asarray(lay).astype(np.float32)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    k = 1 + 0.06 * (1 - xx / W)                                         # più grande a sinistra
+    map_x = xx
+    map_y = (yy - H * 0.53) / k + H * 0.53 + 10 * np.sin(xx / W * np.pi)
+    a = cv2.remap(a, map_x, map_y, cv2.INTER_LINEAR)
+    a = cv2.GaussianBlur(a, (0, 0), 0.9) / 255
     g = np.asarray(im.convert("L")).astype(np.float32) / 255
-    a = np.clip(a * (0.97 - 0.15 * (g - g.mean())), 0, 1)               # l'inchiostro prende la grana del muro
+    a = np.clip(a * (0.95 - 0.2 * (g - g.mean())), 0, 1)
     base = np.asarray(im).astype(np.float32)
-    out = base * (1 - a[..., None]) + np.array([8, 8, 10], np.float32) * a[..., None]
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)), (MARGINE - 10, y0 - 30, W - MARGINE + 10, y + 20)
+    inchiostro = np.array([10, 10, 11], np.float32) + 30 * (g[..., None] - 0.4)
+    out = base * (1 - a[..., None]) + inchiostro * a[..., None]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)), (MARGINE - 20, y0 - 40, W - MARGINE + 10, y + 30)
