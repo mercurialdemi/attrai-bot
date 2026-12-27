@@ -1339,6 +1339,24 @@ def _testo_oltre(img: Image.Image, box, bg: tuple, colore, exclude: list | None 
         m = (np.abs(a - tc).max(axis=2) < 45) & (np.abs(a - np.array(bg)).max(axis=2) > 90)
         for ex in exclude or []:
             m[max(0, ex[1] - fy0):max(0, ex[3] - fy0), max(0, ex[0] - fx0):max(0, ex[2] - fx0)] = False
+        # 27/12 (post 355, testo nero su bianco sotto una foto): la fascia sopra il riquadro arrivava sul bordo
+        # della foto e le sue parti scure sembravano "testo che continua". Ciò che tocca il lato lontano della
+        # fascia prosegue oltre (foto, grafica): non sono lettere della riga accanto e non conta.
+        try:
+            import cv2
+            n_, lab_, st_, _c = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+            hh, ww = m.shape
+            lontano = (fy1 == y0, fy0 == y1, fx1 == x0, fx0 == x1)   # sopra, sotto, sinistra, destra
+            # solo oggetti grandi (bordo di una foto largo quanto la fascia), mai lettere o firme
+            via = [i for i in range(1, n_)
+                   if (lontano[0] and st_[i, 1] == 0 and st_[i, 2] >= 0.5 * ww)
+                   or (lontano[1] and st_[i, 1] + st_[i, 3] >= hh and st_[i, 2] >= 0.5 * ww)
+                   or (lontano[2] and st_[i, 0] == 0 and st_[i, 3] >= 0.5 * hh)
+                   or (lontano[3] and st_[i, 0] + st_[i, 2] >= ww and st_[i, 3] >= 0.5 * hh)]
+            if via:
+                m[np.isin(lab_, via)] = False
+        except ImportError:
+            pass
         righe = (m.mean(axis=1) > 0.06).sum()
         if m.mean() > 0.02 and righe >= 4:
             return True
@@ -1360,6 +1378,35 @@ def expand_to_ink(img: Image.Image, box: tuple[int, int, int, int], bg: tuple,
     del a
     ink = diff > 40
     flat = diff < 20
+    # 27/12 (post 355): la manina "scorri" nell'angolo in basso a destra, attaccata al bordo della slide, veniva
+    # presa per una riga di testo, il riquadro la inglobava e la pulizia la cancellava. Ciò che tocca il bordo
+    # della slide non è testo: non si allarga fin lì.
+    try:
+        import cv2
+        Wi, Hi = img.size
+        n_, lab_, st_, _c = cv2.connectedComponentsWithStats(
+            cv2.dilate(ink.astype(np.uint8), np.ones((5, 5), np.uint8)), connectivity=8)
+        if n_ > 1:
+            bordo = set()
+            if cx0 == 0:
+                bordo |= set(np.unique(lab_[:, 0]).tolist())
+            if cy0 == 0:
+                bordo |= set(np.unique(lab_[0, :]).tolist())
+            if cx1 == Wi:
+                bordo |= set(np.unique(lab_[:, -1]).tolist())
+            if cy1 == Hi:
+                bordo |= set(np.unique(lab_[-1, :]).tolist())
+            bordo.discard(0)
+            if bordo:
+                gx0, gy0, gx1, gy1 = bx0 - cx0, by0 - cy0, bx1 - cx0, by1 - cy0
+                dentro = set(np.unique(lab_[max(0, gy0):max(0, gy1), max(0, gx0):max(0, gx1)]).tolist())
+                # solo icone piccole (manina, freccia): una foto attaccata al bordo resta com'era
+                fuori = [c for c in bordo if c not in dentro                # mai togliere ciò che è già nel riquadro
+                         and st_[c, 2] < 0.15 * Wi and st_[c, 3] < 0.15 * Hi]
+                if fuori:
+                    ink[np.isin(lab_, fuori)] = False
+    except ImportError:
+        pass
     for ex in exclude or []:
         ex0, ey0, ex1, ey1 = ex[0] - cx0, ex[1] - cy0, ex[2] - cx0, ex[3] - cy0
         ink[max(0, ey0):max(0, ey1), max(0, ex0):max(0, ex1)] = False

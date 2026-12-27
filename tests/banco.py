@@ -198,6 +198,11 @@ CASI = {
     # 25/12 post 339: stessa copertina, blocco già stretto sul testo (y=610) e sottotitolo attaccato con un solo a capo
     "cover_toxic_339.jpg": ("foto", "10 TOXIC BEHAVIORS\nEVERY MAN SHOULD\nF*CKING MASTER.\n\U0001F608 She'll call it toxic. Then chase the man who has it.", [
         dict(testo="10 COMPORTAMENTI DA UOMO CHE DEVE DOMINARE.\n\U0001F608 Lei li chiama tossici. Poi va dietro all’uomini che li ha.", x=7, y=610, w=983, h=360, colore="#F4EAD2", colore_evidenziato="", allineamento="center", carattere=T)]),
+    # 27/12 post 355: testo nero su bianco sotto una foto, manina "scorri" in basso a destra. Claude aveva misurato
+    # solo le prime due righe: il codice scambiava il bordo della foto sopra per "testo che continua" e rinunciava;
+    # OpenAI rifiutava la foto e restavano residui inglesi e "you become a monster." (slide non riuscita)
+    "foto_bianco_355.jpg": ("foto", "After that\nONE heartbreak,\nyou become a monster.", [
+        dict(testo="Dopo un solo cuore spezzato, diventi un altro uomo.", x=38, y=636, w=510, h=196, colore="#000000", allineamento="left", carattere=S)]),
 }
 
 # Slide che OpenAI rifiuta (foto sensuale): niente immagine dal modello e un controllo finto al posto di Claude,
