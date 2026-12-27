@@ -1,0 +1,285 @@
+{
+ "giorno": "2026-12-27",
+ "post_preparati": 9,
+ "slide_totali": 88,
+ "slide_fallite": 1,
+ "lavorazione": {
+  "blocchi-pulizia-codice": {
+   "totali": 15,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 13,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 10,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 32,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 6,
+   "fallite": 0
+  },
+  "frase-personaggio": {
+   "totali": 2,
+   "fallite": 0
+  },
+  "openai-pulizia+blocchi": {
+   "totali": 1,
+   "fallite": 1
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 9,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": [
+  {
+   "job_id": 355,
+   "fonte": "https://www.instagram.com/p/DhVyuLkCHdi/",
+   "fallite": [
+    1
+   ],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-pulizia+blocchi",
+     "tentativi": 1,
+     "fallita": true,
+     "problema": "immagine rifiutata dai filtri e residui del testo originale: Il testo nuovo è corretto (\"Dopo un solo cuore spezzato, diventi un altro uomo.\") ma restano sotto il testo nuovo residui sbiaditi della scritta originale (\"After that ONE heartbreak,\"). Inoltre la riga inglese \"you become a monster.\" è rimasta sulla slide, quindi la traduzione è incompleta. Si notano anche una \"k\" residua e un pezzo di lettera accavallati su \"uomo,\". Italiano da correggere: uomk, -> uomo.; you become a monster. -> tradurre in italiano",
+     "testo_originale": "After that\nONE heartbreak,\nyou become a monster.",
+     "testo": "Dopo un solo cuore spezzato, diventi un altro uomo.",
+     "blocchi": [
+      {
+       "x": 38,
+       "y": 636,
+       "w": 510,
+       "h": 196,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Something inside you dies.\n\nThe need for approval.\nThe fear of being alone.\nThe desperation to be chosen.\n\nSuddenly, you've got NOTHING\nto prove and EVERYTHING to build.",
+     "testo": "Qualcosa dentro di te muore: il bisogno di approvazione, la paura di restare solo, la disperazione di essere scelto. All’improvviso non hai più nulla da dimostrare e tutto da costruire.",
+     "blocchi": [
+      {
+       "x": 95,
+       "y": 433,
+       "w": 730,
+       "h": 399,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "You take all that anger,\nhumiliation, and sleepless nights\n\nand dump it into the gym,\nyour business,\nand your bank account.\n\nPain becomes rocket fuel.",
+     "testo": "Prendi rabbia, umiliazione e notti in bianco e le butti in palestra, nel lavoro, sul conto in banca. Il dolore diventa carburante.",
+     "blocchi": [
+      {
+       "x": 94,
+       "y": 431,
+       "w": 739,
+       "h": 409,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "You become disgusted\nby the man you used to be.\n\nBegging for replies.\nTolerating disrespect.\n\nLosing your appetite over a woman\nwho was sleeping perfectly fine.\n\nNever again.",
+     "testo": "Ed è qui che cambi davvero: ti fa schifo l’uomo che eri. Chiedere risposte col cappello in mano. Sopportare mancanze di rispetto. Perdere l’appetito per una donna che dormiva benissimo. Mai più.",
+     "blocchi": [
+      {
+       "x": 92,
+       "y": 342,
+       "w": 740,
+       "h": 479,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Your physique gets brutal.\nYour bank account gets fat.\nYour standards become non-negotiable.\n\nThe man who once begged for affection\n\nnow walks away at the\nfirst sign of disrespect.",
+     "testo": "Il fisico si fa brutale. Il conto cresce. Gli standard non si discutono. L’uomo che prima elemosinava affetto ora se ne va al primo segno di mancanza di rispetto.",
+     "blocchi": [
+      {
+       "x": 91,
+       "y": 342,
+       "w": 742,
+       "h": 474,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Rejection becomes a f*cking joke.\n\nYou've already survived losing the woman\nyou thought you'd spend your life with.\n\nYou think some random girl leaving you\non read is going to ruin your day?",
+     "testo": "Il rifiuto diventa una barzelletta. Hai già superato la perdita della donna con cui pensavi di passare la vita. Davvero pensi che una tipa qualunque che ti lascia visualizzato ti rovini la giornata?",
+     "blocchi": [
+      {
+       "x": 92,
+       "y": 343,
+       "w": 742,
+       "h": 471,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "The most dangerous transformation\nhappens when you realize how much\nenergy you wasted trying to keep\nsomeone who didn't want to stay.\n\nImagine directing all that\nenergy toward yourself.",
+     "testo": "La trasformazione più pericolosa arriva quando capisci quanta energia hai buttato per tenere una che non voleva restare. Immagina di puntare tutta quell’energia su di te.",
+     "blocchi": [
+      {
+       "x": 91,
+       "y": 342,
+       "w": 743,
+       "h": 478,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "At first, you wanted revenge.\n\nThen you started making serious money,\nmeeting incredible people, and living a\nlife you never thought possible.\n\nRevenge started looking\nlike a pathetic use of your time.",
+     "testo": "All’inizio volevi vendetta. Poi hai iniziato a fare soldi veri, a conoscere gente forte e a vivere una vita che non credevi possibile. La vendetta ha iniziato a sembrarti un uso patetico del tuo tempo.",
+     "blocchi": [
+      {
+       "x": 91,
+       "y": 342,
+       "w": 742,
+       "h": 474,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "Eventually,\n\nyou become the kind of man your former\nself would've been intimidated by.\n\nNot because she broke your heart.\n\nBecause you refused to let that heartbreak\nbe the most significant event of your life.",
+     "testo": "Alla fine diventi l’uomo che il vecchio te avrebbe guardato con timore. Non perché lei ti ha spezzato il cuore. Perché hai rifiutato di lasciare che quel dolore fosse la cosa più importante della tua vita.",
+     "blocchi": [
+      {
+       "x": 91,
+       "y": 342,
+       "w": 744,
+       "h": 480,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 10,
+     "via": "testo-su-sfondo-uniforme",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "She got the boy who would've\nsacrificed everything to keep her.\n\nThe world gets the man who will never\nsacrifice himself to keep anyone again.\n\nWhat nearly destroyed you ended up\ncreating most formidable version of you.",
+     "testo": "Lei si è presa il ragazzo che avrebbe sacrificato tutto per tenerla. Il mondo si prende un uomo che non si sacrifica più per tenere nessuno. Ciò che stava quasi per distruggerti ha finito per creare la tua versione più temibile.",
+     "blocchi": [
+      {
+       "x": 91,
+       "y": 343,
+       "w": 741,
+       "h": 478,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 11,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 04)",
+     "blocchi": []
+    },
+    {
+     "numero": 12,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 04)",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Il post dice che una rottura pesante ti spezza, ma può anche svuotarti del bisogno di approvazione e trasformarti. All’inizio perdi pezzi di te, poi prendi quella rabbia e la scarichi su palestra, soldi e disciplina. Alla fine non vuoi più riconquistarla: diventi uno che non torna indietro. Tono provocatorio e motivazionale, duro e da fratello maggiore.",
+   "descrizione": "Dopo un cuore spezzato non diventi più fragile. Diventi più selettivo, più duro da ingannare, meno disposto a regalare il centro della tua vita.\n\nIl problema nasce quando resti fermo nel lutto e confondi il dolore con l’identità. Se una delusione ti trova senza direzione, ti lascia svuotato. Se invece hai già una missione, il colpo non ti spezza: ti costringe a tagliare il superfluo, a rimettere ordine, a smettere di vivere come se una donna potesse occupare tutto lo spazio.\n\nQui la differenza è brutale. L’uomo che soffre e basta si chiude, si consuma, si isola. L’uomo che trasforma il colpo in disciplina usa la ferita per alzare gli standard, rinforzare il corpo, proteggere il tempo, costruire valore reale. Il dolore non ti migliora da solo. Ti migliora solo se lo costringi a lavorare per te.\n\nHelen Fisher, alla Rutgers, ha mostrato con la risonanza che il cervello dopo una rottura reagisce quasi come in astinenza: le aree della ricompensa restano attive anche quando la persona non c’è più. Per questo continui a pensarci. Per questo senti il richiamo. Ma se stai bene nella tua vita, quel richiamo perde potere molto più in fretta.\n\nChi resta fermo a piangere una perdita si indebolisce due volte. Chi usa la perdita per costruirsi diventa più difficile da piegare la prossima volta.\n\nIl problema non è essere ferito. È restare lì dentro abbastanza a lungo da diventare un uomo che si accontenta di poco. Adesso lascia che ti faccia una domanda: quante energie stai ancora regalando a ciò che hai perso, invece di usarle per diventare più forte di prima? Ho scritto un manuale che ti mostra come ritrovare centro, lucidità e direzione dopo una donna che se n’è andata, senza restare incastrato nel rimpianto. Si chiama \"Perché lei ti ha lasciato\": lo trovi nel link in bio, oppure commenta \"RISVEGLIO\" e te lo mando in DM.\n\nSei d'accordo con il post?\n\n#rottura #superareunarottura #psicologiafemminile #crescitapersonaleuomo #rapportiuomodonna",
+   "segnalazioni": []
+  }
+ ]
+}
