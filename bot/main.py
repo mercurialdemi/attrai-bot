@@ -918,6 +918,8 @@ async def cmd_frase(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     pezzi = pezzi[:20]
     stile = "reel" if grezzo.lstrip().lower().startswith("/reel") else "elegante"
+    if stile == "elegante" and pagine.corrente() == "attraiseduci":
+        stile = "muro"          # Gabriele 27/12: i post singoli di AttraiSeduci sul muro col faretto
 
     async def go():
         status = await msg.reply_text(f"Preparo {len(pezzi)} post-frase con il personaggio della pagina…")

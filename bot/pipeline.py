@@ -67,7 +67,9 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
             await status("Post singolo: metto la frase sulla scena con il nostro personaggio…")
             try:
                 from . import frasi
-                fr = await asyncio.to_thread(frasi.crea, testo, jdir)
+                from . import pagine as _pg
+                fr = await asyncio.to_thread(frasi.crea, testo, jdir,
+                                             "muro" if _pg.corrente() == "attraiseduci" else "elegante")
             except Exception:
                 import logging
                 logging.getLogger(__name__).exception("Frase con il personaggio non creata")

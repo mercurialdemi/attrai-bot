@@ -698,6 +698,16 @@ def crea(testo: str, jdir: Path, stile: str = "elegante", sfondo: str = "") -> P
     if not testo.strip():
         return None
     jdir.mkdir(parents=True, exist_ok=True)
+    if stile == "muro":                    # Gabriele 27/12: post singoli di AttraiSeduci sul muro col faretto
+        from . import muro
+        img, box = muro.crea(testo)
+        try:
+            img = images.add_brand_mark(img, writer.load_brand(), avoid=[box])
+        except Exception:
+            log.exception("Marchio non messo sulla frase (muro)")
+        out = jdir / "frase.jpg"
+        img.save(out, "JPEG", quality=95, subsampling=0)
+        return out
     pal = storie.PALETTE_PAGINA.get(pagine.corrente()) or {"accento": "#E5605A"}
     acc = pal["accento"].lstrip("#")
     accento = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
