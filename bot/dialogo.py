@@ -25,21 +25,60 @@ FONT_B = config.ROOT / "assets" / "poppins_semibold.ttf"
 FONT_BB = config.ROOT / "assets" / "poppins_bold.ttf"
 MARGINE = 90                       # dentro l'anteprima del profilo (taglio 3:4) e lontano dai bordi
 
-ESEMPIO = """Esempio di STRUTTURA (pagina di coppia, non copiare il tema):
-1. Lei: «Il patriarcato è la rovina della società.»   (attacco di lui: «Dimmi una cosa...»)
+# 28/12 Gabriele: "non puoi considerarla l'unica struttura". Le strutture sono una LIBRERIA che cresce: ogni post
+# virale che Gabriele spiega AGGIUNGE una struttura (mai sostituisce). Ognuna ha il PERCHÉ vende: il bot deve
+# applicare quel meccanismo al tema nuovo, non ricopiare la forma. La rotazione la fa il codice.
+STRUTTURE = [
+    {
+        "nome": "Scuse che si approfondiscono",
+        "perche": (
+            "Il lettore riconosce scuse vere, dette con le parole della vita reale, e si schiera subito. Ogni "
+            "risposta del personaggio chiude un'uscita, quindi la tensione sale a ogni slide e si scorre per vedere "
+            "se l'altro trova ancora una scusa. A metà arriva una distinzione che il lettore applica a SÉ (chi si "
+            "dà valore da solo e chi lo cerca fuori): è il valore, il motivo per salvarlo. Il colpo finale usa "
+            "contro la scusa lo stesso bisogno che la scusa metteva avanti (lo specchio): è il momento 'cazzo, è "
+            "vero' che fa condividere. Divide: chi difende la scusa commenta, chi l'ha subita lo manda."),
+        "passi": [
+            "scusa comoda («L'ho tradito perché mi faceva mancare attenzioni»)",
+            "il personaggio rifiuta la storia e dice dove nasce davvero il problema",
+            "scusa più profonda: un bisogno che fa simpatia",
+            "concessione cruda del bisogno + distinzione che dà valore",
+            "scusa che dà la colpa all'altro",
+            "responsabilità riportata su chi parla, secca",
+            "specchio: anche l'altro ha lo stesso bisogno, e non è un motivo"],
+        "esempio": """1. Lei: «L'ho tradito perché mi faceva mancare attenzioni.»
+2. Scheletro: «Ma davvero ti vuoi raccontare questa storia? Il tradimento nasce quando inizi a lasciare la porta aperta a un altro uomo.»
+3. Lei: «Io avevo solo bisogno di sentirmi desiderata. Apprezzata.»
+4. Scheletro: «Grazie al cazzo. Tutti vogliamo sentirci apprezzati. Solo che c'è chi quell'apprezzamento riesce a darselo da solo, e chi ha bisogno di cercarlo negli sconosciuti.»
+5. Lei: «Se lui fosse stato più presente, più fedele, non sarebbe mai successo.»
+6. Scheletro: «No. Non è vero. Il limite l'hai superato tu. Sei tu che hai dato ad altri uomini l'occasione di avvicinarsi. Nessuno gliel'ha data, se non te.»
+7. Scheletro: «Anche il tuo uomo vuole sentirsi apprezzato. Magari da te non si sente apprezzato sempre. Non è un buon motivo per tradire.»""",
+        "fonte": "post virale di Gabriele (AttraiSeduci)",
+    },
+    {
+        "nome": "Mito smontato a domande",
+        "perche": (
+            "Parte da una frase che metà dei lettori pensa e l'altra metà odia: commenti assicurati. Il personaggio "
+            "non contraddice, fa domande, e il lettore arriva da solo alla conclusione, che quindi sente sua. Le "
+            "obiezioni dell'interlocutore sono quelle che il lettore ha in testa, e ognuna viene risolta."),
+        "passi": [
+            "l'interlocutore dice il mito, deciso; il personaggio lo aggancia («Dimmi una cosa...»)",
+            "il personaggio chiede cosa intende davvero",
+            "obiezione tipica del lettore",
+            "esempio concreto o dato che rovescia il punto di vista",
+            "obiezioni sempre più deboli, ognuna smontata",
+            "il meccanismo vero che il lettore non vedeva"],
+        "esempio": """1. Lei: «Il patriarcato è la rovina della società.» (attacco di lui: «Dimmi una cosa...»)
 2. Lui: «Cosa intendi per patriarcato? Spesso questa parola viene usata per qualsiasi cosa non ti piaccia.»
-3. Lei: «Non giustifico nessuna oppressione.»   (attacco di lui: «Nemmeno io.»)
-4. Lui: «Nessuno la sta giustificando. Ma chiamarla oppressione è guardare la storia con gli occhi del 2026. Vedi...»
-5. Lui: «Per 200.000 anni la sopravvivenza richiedeva specializzazione. Gli uomini cacciavano perché potevano permettersi di morire. Mentre le donne...»
-6. Lei: «Ma questo rendeva le donne dipendenti...»   (attacco di lui: «Ingenua...»)
-7. Lui: «Non era oppressione ma una divisione funzionale. Guarda così...»
+3. Lei: «Non giustifico nessuna oppressione.» (attacco di lui: «Nemmeno io.»)
+4. Lui: «Nessuno la sta giustificando. Ma chiamarla oppressione è guardare la storia con gli occhi del 2026.»
 ...
-12. Lei: «E oggi allora?»
-13. Lui: «Oggi hai libertà che nessuna generazione ha mai avuto. Ma quella libertà ha un costo: confusione di ruoli.»
-14. Lei: «Quindi dovremmo tornare indietro?»
-15. Lui: «No. Ma dovresti capire che uomini e donne sono diversi e cercano cose diverse.»
-16. Lei: «Ma come si capisce cosa vuole l'altro?»   (attacco di lui: «Prima bisogna capirsi.»)
-→ poi la CTA del manuale."""
+15. Lui: «Uomini e donne sono diversi e cercano cose diverse.»""",
+        "fonte": "@convincimii (solo studio)",
+    },
+]
+
+ESEMPIO = ""   # compatibilità
 
 DIALOGO_TOOL = {
     "name": "dialogo",
@@ -47,11 +86,11 @@ DIALOGO_TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
-            "tema": {"type": "string", "description": "il mito o la convinzione da smontare, in poche parole"},
+            "tema": {"type": "string", "description": "la scusa da smontare, in poche parole"},
             "dolore": {"type": "string", "description": "il dolore del lettore che c'è sotto"},
             "manuale": {"type": "string", "description": "id del manuale che risolve quel dolore, o vuoto"},
             "interlocutore": {"type": "string", "enum": ["uomo", "donna"],
-                              "description": "chi crede al mito: di solito un ragazzo come il lettore"},
+                              "description": "chi racconta la scusa: donna o uomo, quello che rende la scena più vera"},
             "aspetto_interlocutore": {"type": "string",
                                       "description": "in inglese, una riga: età, aspetto, espressione (es. 'a 25 year "
                                                      "old man, short dark hair, frustrated and defensive look')"},
@@ -91,24 +130,14 @@ def _system(brand: dict, rules: list[dict]) -> str:
     return (
         f"Scrivi caroselli Instagram per la pagina {brand.get('nome', '')} nel formato DIALOGO.\n\n"
         "IL FORMATO\n"
-        "- Due voci. L'INTERLOCUTORE crede a un mito comune che il lettore stesso crede (una frase che divide e fa "
-        "commentare). Il PERSONAGGIO della pagina lo smonta, non con una lezione ma con domande, esempi concreti e "
-        "risposte secche.\n"
-        "- L'interlocutore obietta come obietterebbe il lettore: «Ma non è normale...?», «Quindi dovrei...?», «E "
-        "allora?». Ogni sua obiezione è una che il lettore ha in testa.\n"
-        "- Slide 1: l'interlocutore dice il mito, deciso, quasi provocatorio, in una frase. Il personaggio lo "
-        "aggancia con un attacco brevissimo («Dimmi una cosa...»).\n"
-        "- Ogni slide finisce lasciando aperta la successiva (puntini, domanda, «Guarda...», «Mentre...»), così si "
-        "continua a scorrere.\n"
-        "- Verso la fine il ribaltamento: il meccanismo psicologico vero che il lettore non vedeva.\n"
-        "- ULTIMA slide: l'interlocutore chiede come si fa, cosa deve fare adesso. Il personaggio risponde con un "
-        "attacco breve («Finalmente una domanda seria.»). Non spiegare la soluzione: dopo arriva la slide del "
-        "manuale.\n"
-        "- 12-16 slide. Battute brevi e parlate, max 35 parole, frasi corte. Il personaggio parla poco più "
-        "dell'interlocutore. Niente elenchi, niente titoli.\n"
-        "- Il personaggio non è mai gentile per forza: è diretto, un po' beffardo, mai volgare per niente, mai "
-        "romantico.\n\n"
-        + ESEMPIO + "\n\n"
+        "- Due voci: il PERSONAGGIO della pagina e un INTERLOCUTORE (donna o uomo) che ha torto in un modo in cui "
+        "il lettore si riconosce.\n"
+        "- DARE VALORE: il personaggio non vince la discussione e basta. Ogni sua risposta lascia al lettore una "
+        "verità che può applicare a sé. Almeno una frase per post deve essere da salvare e mandare a qualcuno.\n"
+        "- Tono del personaggio: crudo, diretto, qualche parolaccia solo dove dà il colpo, mai insulti gratuiti, mai "
+        "romantico, mai professore. Frasi brevi, anche di una parola.\n"
+        "- Le frasi dell'interlocutore sono quelle che la gente dice davvero.\n"
+        "- Battute max 35 parole. L'ultima slide è la verità più forte; dopo arriva la slide del manuale.\n\n"
         "IL MODO DI PENSARE DELLA PAGINA (il personaggio ragiona così):\n" + writer.guida_pagina(brand)[:6000]
         + "\n\nMANUALI (scegli quello il cui dolore è il tema; vuoto se nessuno):\n" + (elenco or "(nessuno)")
         + "\n\n" + writer.regola_genere(brand)
@@ -119,8 +148,13 @@ def _system(brand: dict, rules: list[dict]) -> str:
 def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
     fatti = _storia()[-20:]
     gia = "\n".join(f"- {d.get('tema')}" for d in fatti)
-    req = (f"Tema chiesto da Gabriele: {hint}\n" if hint else
-           "Scegli tu il mito più forte da smontare oggi, su un dolore che porta a uno dei manuali.\n")
+    st = _prossima_struttura(fatti)
+    req = ("STRUTTURA DA USARE: " + st["nome"] + "\nPERCHÉ VENDE (è questo meccanismo che devi applicare al tema "
+           "nuovo, non la forma da ricopiare; adatta numero di slide e passaggi al tema):\n" + st["perche"]
+           + "\nPASSAGGI:\n" + "\n".join(f"- {x}" for x in st["passi"])
+           + f"\nESEMPIO ({st['fonte']}, copia il meccanismo, mai il tema né le frasi):\n{st['esempio']}\n\n")
+    req += (f"Tema chiesto da Gabriele: {hint}\n" if hint else
+           "Scegli tu la scusa più forte da smontare oggi, su un dolore che porta a uno dei manuali.\n")
     content = [{"type": "text", "text": req + ("\nDialoghi già fatti (non ripetere il tema):\n" + gia if gia else "")}]
     d = writer._tool_call(_system(brand, rules), content, DIALOGO_TOOL, model=config.CAPTION_MODEL,
                           max_tokens=6000, cache_ora=True)
@@ -138,7 +172,14 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
     except Exception as e:
         log.warning("Ortografia del dialogo non controllata: %s", e)
     d["slides"] = slides
+    d["_struttura"] = st["nome"]
     return d
+
+
+def _prossima_struttura(fatti: list[dict]) -> dict:
+    usate = [f.get("struttura") for f in fatti]
+    ultima = usate[-1] if usate else None
+    return sorted(STRUTTURE, key=lambda x: (usate.count(x["nome"]), x["nome"] == ultima))[0]
 
 
 # ------------------------------------------------------------------ immagine
@@ -321,7 +362,7 @@ def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[
     if d.get("manuale") and writer.manuale_uscito(d["manuale"]):
         post["cta"] = {**(post.get("cta") or {}), "tipo": "manuale", "manuale": d["manuale"]}
     post["_idea"] = {"tema": d.get("tema"), "dolore": d.get("dolore"), "manuale": d.get("manuale"),
-                     "formato": "dialogo", "tipo_hook": "dialogo-scontro"}
+                     "formato": "dialogo", "tipo_hook": d.get("_struttura") or "dialogo"}
     from .pipeline import _cta_pronte
     try:
         cp = _cta_pronte(post, jdir, (W, H))
@@ -335,7 +376,7 @@ def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[
             post["slides"].append(sl)
     try:
         f = _storia_file()
-        f.write_text(json.dumps((_storia() + [{"tema": d.get("tema"), "dolore": d.get("dolore"),
+        f.write_text(json.dumps((_storia() + [{"tema": d.get("tema"), "dolore": d.get("dolore"), "struttura": d.get("_struttura"),
                                                "quando": stamp}])[-60:], ensure_ascii=False))
     except OSError:
         pass
