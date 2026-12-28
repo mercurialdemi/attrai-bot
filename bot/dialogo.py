@@ -129,13 +129,18 @@ STRUTTURE.append({
         "chiusura introspettiva, retorica"],
     "esempio": """1. Lei: «Lui è solo un amico. Il mio ragazzo deve fidarsi.»
 2. Scheletro: «Certo. Quell'amico che sa tutto di te. Che conosce i tuoi segreti, le tue paure, le cose che non dici nemmeno al tuo ragazzo…»
-3. Scheletro: «Quello a cui scrivi quando hai bisogno. Ma soprattutto quello a cui scrivi quando col tuo ragazzo le cose iniziano ad andare male.»
+3. Scheletro: «Quello a cui scrivi quando hai bisogno. Ma soprattutto quando col tuo ragazzo le cose iniziano ad andare male.»
 4. Lei: «Perché lui mi capisce. Mi vuole bene.»
-5. Scheletro: «Certo che ti capisce. Conosce le tue debolezze, sa quando sei fragile, sa cosa dirti. Ed è proprio per questo che te lo tieni vicino.»
-6. Lei: «Stai dicendo che lui ha secondi fini?»
-7. Scheletro: «Non prendiamoci in giro. Non lo so io. Lo sai tu.»
-8. Scheletro: «Lo tieni lì, utile, in attesa che col tuo ragazzo le cose vadano male. Non è un amico. È una ruota di scorta. E te la tieni lì perché da sola non riesci a darti il bene che ti meriti.»
-9. Scheletro (chiusura secca alternativa): «Allora spiegami una cosa. Perché tua madre non ha un migliore amico maschio?»""",
+5. Scheletro: «Ok. Facciamo un ragionamento. Quando litighi con il tuo ragazzo, cosa ti serve in quel momento?»
+6. Lei: «Qualcuno che mi ascolti. Che mi faccia sentire capita.»
+7. Scheletro: «Esatto. E in una coppia, chi dovrebbe darti quella sensazione?»
+8. Lei: «…Lui. Il mio ragazzo.»
+9. Scheletro: «E invece te la dà un altro uomo. Quindi ogni volta che litigate, il problema non lo risolvi con lui: lo porti fuori. E più lo porti fuori, meno lo risolvi dentro.»
+10. Scheletro: «E sai cosa succede a una coppia che non risolve mai niente dentro? Che un giorno smette di provarci. E a quel punto l'amico è già lì.»
+11. Lei: «Ma io non lo farei mai.»
+12. Scheletro: «Nessuno lo fa "mai". Si comincia con un messaggio quando si sta male. Quasi ogni tradimento inizia così: non con un bacio, ma con qualcuno che ti capisce meglio del tuo partner.»
+13. Scheletro: «Te lo tieni vicino perché quando col tuo ragazzo le cose non vanno, non riesci a stare da sola. Hai bisogno di qualcuno su cui appoggiarti.»
+14. Scheletro: «E non perché lui sia speciale. Perché sei insicura di te stessa. E finché lo sarai, avrai sempre bisogno di qualcuno che ti sostenga.»""",
     "fonte": "post di Gabriele (AttraiSeduci)",
 })
 
