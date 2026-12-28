@@ -137,7 +137,8 @@ GIUDIZIO_TOOL = {
     "input_schema": {"type": "object", "properties": {
         "rivedersi": {"type": "integer", "description": "1-10: il lettore si riconosce alla prima slide?"},
         "divide": {"type": "integer", "description": "1-10: fa venire voglia di dire la propria nei commenti?"},
-        "tensione": {"type": "integer", "description": "1-10: ogni slide fa venire voglia di vedere la successiva?"},
+        "tensione": {"type": "integer", "description": "1-10: ogni slide risponde alla domanda aperta prima e ne "
+                                                       "apre un'altra (loop), così si scorre fino alla fine?"},
         "valore": {"type": "integer", "description": "1-10: alla fine il lettore ha qualcosa in più di prima?"},
         "condivisione": {"type": "integer", "description": "1-10: c'è una frase che si manda a qualcuno?"},
         "ponte": {"type": "integer", "description": "1-10: dopo l'ultima slide il manuale è la conseguenza "
@@ -191,6 +192,11 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "- Tono del personaggio: crudo, diretto, qualche parolaccia solo dove dà il colpo, mai insulti gratuiti, mai "
         "romantico, mai professore. Frasi brevi, anche di una parola.\n"
         "- Le frasi dell'interlocutore sono quelle che la gente dice davvero.\n"
+        "- LOOP APERTI: ogni slide risponde alla domanda aperta da quella prima e ne apre un'altra (o un "
+        "approfondimento che il lettore vuole vedere). Mai una slide che chiude tutto prima della fine: chi legge "
+        "deve sempre avere un motivo per scorrere.\n"
+        "- ACCOMPAGNA IL LETTORE in una comprensione: dall'inizio alla fine capisce una cosa passo dopo passo, "
+        "come in una lezione che però sembra una discussione.\n"
         "- Battute max 35 parole. L'ultima slide è la verità più forte; dopo arriva la slide del manuale.\n\n"
         "IL MODO DI PENSARE DELLA PAGINA (il personaggio ragiona così):\n" + writer.guida_pagina(brand)[:6000]
         + "\n\nMANUALI (scegli quello il cui dolore è il tema; vuoto se nessuno):\n" + (elenco or "(nessuno)")

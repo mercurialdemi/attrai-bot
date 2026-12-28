@@ -57,6 +57,11 @@ crea:
   al_giorno: 0           # 0 = solo quando li chiedi con /crea (deciso da Gabriele il 28/10/2026)
   ora: "08:30"
 
+# Caroselli a dialogo in automatico ogni mattina (Gabriele 28/12: "me li fai in automatico")
+dialoghi:
+  al_giorno: 2
+  ora: "09:20"
+
 # Studio automatico della pagina (stile, CTA, risultati dei post del bot): ogni settimana
 studio:                  # SOLO AttraiSeduci: una volta a settimana studia i suoi post e QUANTO CONVERTONO le CTA
   attivo: true

@@ -1334,6 +1334,51 @@ async def cmd_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.application.create_task(go())
 
 
+async def _dialogo_one(bot, chat_id: int, user_id: int, hint: str = "", nota: str = ""):
+    from bot import dialogo
+    status = await bot.send_message(chat_id, f"Scrivo il dialogo e creo la scena (3-4 minuti){nota}…")
+    work = storage.start_work(chat_id, "dialogo " + hint)
+    try:
+        brand = writer.load_brand()
+        post, paths = await asyncio.to_thread(dialogo.make, brand, storage.list_rules(), storage.recent_style(), hint)
+        job_id = storage.save_job(chat_id, user_id, "creato", brand.get("handle", ""), post, paths)
+        pipeline.after_save(job_id, "creato", post, paths, [])
+        await status.delete()
+        idea = post.get("_idea") or {}
+        await pipeline.send_post(bot, chat_id, job_id, post, paths, [],
+                                 header=f"DIALOGO{nota} · {idea.get('tipo_hook', '')} · {idea.get('tema', '')} · "
+                                        f"manuale: {idea.get('manuale') or 'segui'}\nValore: {idea.get('valore') or '-'}"
+                                        + (f"\nVoti: {idea['voti']}" if idea.get('voti') else ""))
+    except Exception as e:
+        log.exception("Dialogo non creato")
+        await status.edit_text(_causa_errore(e, "il dialogo"))
+    finally:
+        storage.end_work(work)
+
+
+def _schedule_dialoghi(app: Application, slug: str):
+    """28/12 Gabriele "me li fai in automatico": ogni mattina N dialoghi (scheda: dialoghi.al_giorno, dialoghi.ora)."""
+    brand = _brand_di(slug)
+    cfg = (brand.get("dialoghi") or {})
+    n = int(cfg.get("al_giorno", 0) or 0)
+    if n <= 0 or not cfg.get("ora"):
+        return
+    at = datetime.strptime(str(cfg["ora"]), "%H:%M").time().replace(tzinfo=ZoneInfo("Europe/Rome"))
+
+    async def job(context: ContextTypes.DEFAULT_TYPE):
+        pagine.imposta(slug)
+        chat_ids = _destinatari(slug)
+        if not chat_ids:
+            return
+        uid = sorted(config.ALLOWED_USER_IDS)[0] if config.ALLOWED_USER_IDS else chat_ids[0]
+        for k in range(n):
+            await _dialogo_one(context.bot, chat_ids[0], uid if chat_ids[0] < 0 else chat_ids[0], "",
+                               f" ({k + 1} di {n} di oggi)")
+
+    app.job_queue.run_daily(job, time=at, name=f"dialoghi_mattutini_{slug}")
+    log.info("%s: dialoghi programmati, %s ogni giorno alle %s", slug, n, cfg["ora"])
+
+
 async def cmd_dialogo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/dialogo [tema]: carosello a dialogo tra il personaggio della pagina e chi crede a un mito (27/12)."""
     if not await _authorized(update):
@@ -1341,28 +1386,7 @@ async def cmd_dialogo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     hint = " ".join(context.args or []).strip()
     bot, chat_id, user_id = context.bot, update.effective_chat.id, update.effective_user.id
 
-    async def go():
-        from bot import dialogo
-        status = await bot.send_message(chat_id, "Scrivo il dialogo e creo la scena (2-3 minuti)…")
-        work = storage.start_work(chat_id, "dialogo " + hint)
-        try:
-            brand = writer.load_brand()
-            post, paths = await asyncio.to_thread(dialogo.make, brand, storage.list_rules(),
-                                                  storage.recent_style(), hint)
-            job_id = storage.save_job(chat_id, user_id, "creato", brand.get("handle", ""), post, paths)
-            pipeline.after_save(job_id, "creato", post, paths, [])
-            await status.delete()
-            idea = post.get("_idea") or {}
-            await pipeline.send_post(bot, chat_id, job_id, post, paths, [],
-                                     header=f"DIALOGO · {idea.get('tipo_hook', '')} · {idea.get('tema', '')} · manuale: "
-                                            f"{idea.get('manuale') or 'segui'}\nValore: {idea.get('valore') or '-'}"
-                                            + (f"\nVoti: {idea['voti']}" if idea.get('voti') else ""))
-        except Exception as e:
-            log.exception("Dialogo non creato")
-            await status.edit_text(_causa_errore(e, "il dialogo"))
-        finally:
-            storage.end_work(work)
-    context.application.create_task(go())
+    context.application.create_task(_dialogo_one(bot, chat_id, user_id, hint))
 
 
 async def cmd_crea(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -2622,6 +2646,7 @@ def main():
         try:
             _schedule_report(app, slug)
             _schedule_crea(app, slug)
+            _schedule_dialoghi(app, slug)
             _schedule_analysis(app, slug)
         except Exception:
             log.exception("Programmazione della pagina %s non riuscita", slug)
