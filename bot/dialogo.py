@@ -232,6 +232,8 @@ GIUDIZIO_TOOL = {
     "input_schema": {"type": "object", "properties": {
         "rivedersi": {"type": "integer", "description": "1-10: la prima slide è il target che dice il suo dolore, "
                                                        "e chi legge pensa 'sono io'?"},
+        "ragionamento": {"type": "integer", "description": "1-10: il lettore segue un ragionamento passo dopo "
+                                                          "passo (didattico, introspettivo), non solo battute?"},
         "coerenza": {"type": "integer", "description": "1-10: ogni battuta risponde esattamente a quella prima, "
                                                       "senza salti di discorso?"},
         "chiarezza": {"type": "integer", "description": "1-10: ogni frase si capisce alla prima lettura in italiano "
@@ -245,11 +247,11 @@ GIUDIZIO_TOOL = {
                                                      "naturale?"},
         "correzioni": {"type": "string", "description": "cosa cambiare, slide per slide, per portare a 8+ ogni "
                                                         "voto sotto 8"}},
-        "required": ["rivedersi", "coerenza", "chiarezza", "divide", "tensione", "valore", "condivisione", "ponte",
+        "required": ["rivedersi", "ragionamento", "coerenza", "chiarezza", "divide", "tensione", "valore", "condivisione", "ponte",
                      "correzioni"],
         "additionalProperties": False},
 }
-CRITERI = ("rivedersi", "coerenza", "chiarezza", "divide", "tensione", "valore", "condivisione", "ponte")
+CRITERI = ("rivedersi", "ragionamento", "coerenza", "chiarezza", "divide", "tensione", "valore", "condivisione", "ponte")
 
 
 def _manuali_attivi(brand: dict) -> dict:
@@ -305,6 +307,12 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "frasi contorte o tradotte, niente frasi che suonano profonde ma non vogliono dire niente.\n"
         "- LA SECONDA SLIDE è la più importante dopo la prima: deve COSTRINGERE ad aprire la terza (dettagli che "
         "il lettore riconosce, lasciati a metà).\n"
+        "- RAGIONAMENTO GUIDATO (è ciò che converte di più): il post è DIDATTICO. Il personaggio porta il lettore "
+        "dentro un ragionamento, un passo per slide, spesso con domande a cui chi parla risponde da sola («Quando "
+        "litighi, cosa ti serve?» «Qualcuno che mi capisca.» «E chi dovrebbe dartelo?» «…Lui.»). Ogni passo è un "
+        "anello logico che il lettore segue nella testa: premessa → conseguenza → cosa succede dopo → dove porta → "
+        "cosa dice di te. Il colpo secco e la battuta servono, ma il cuore è il ragionamento. Meglio 10-13 slide che "
+        "seguono un filo che 7 slide di battute.\n"
         "- IL VALORE PIÙ FORTE collega il comportamento a una mancanza dentro chi parla: comportamento → bisogno "
         "nascosto → cosa non sa darsi da solo («te lo tieni lì perché da sola non riesci a darti il bene che ti "
         "meriti»). Così il lettore non giudica solo l'altro: si guarda dentro.\n"
