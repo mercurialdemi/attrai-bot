@@ -111,6 +111,60 @@ DIALOGO_TOOL = {
 }
 
 
+# 28/12 Gabriele: "dobbiamo vendere un prodotto". Prima del testo il bot PROGETTA il post partendo dal manuale,
+# poi lo scrive, poi lo GIUDICA con i criteri di chi fa crescere una pagina e vende, e lo riscrive se è debole.
+PIANO_TOOL = {
+    "name": "piano",
+    "description": "Progetto del post prima di scriverlo",
+    "input_schema": {"type": "object", "properties": {
+        "manuale": {"type": "string", "description": "id del manuale da vendere (quello dato)"},
+        "dolore": {"type": "string", "description": "il dolore preciso che quel manuale risolve, detto come lo "
+                                                    "direbbe il lettore"},
+        "scena": {"type": "string", "description": "la situazione concreta in cui il lettore si rivede (dove, "
+                                                   "chi, cosa ha detto o fatto)"},
+        "divide": {"type": "string", "description": "la posizione che divide: chi sarà d'accordo, chi no, e cosa "
+                                                    "scriveranno nei commenti"},
+        "valore": {"type": "string", "description": "la cosa che il lettore sa alla fine e non sapeva prima, in "
+                                                    "una frase che si può salvare"},
+        "ponte": {"type": "string", "description": "perché chi ha letto vorrà il manuale: cosa resta aperto "
+                                                   "(il come), senza descrivere il manuale"}},
+        "required": ["manuale", "dolore", "scena", "divide", "valore", "ponte"], "additionalProperties": False},
+}
+
+GIUDIZIO_TOOL = {
+    "name": "giudizio",
+    "description": "Giudizio del dialogo con i criteri di crescita e vendita",
+    "input_schema": {"type": "object", "properties": {
+        "rivedersi": {"type": "integer", "description": "1-10: il lettore si riconosce alla prima slide?"},
+        "divide": {"type": "integer", "description": "1-10: fa venire voglia di dire la propria nei commenti?"},
+        "tensione": {"type": "integer", "description": "1-10: ogni slide fa venire voglia di vedere la successiva?"},
+        "valore": {"type": "integer", "description": "1-10: alla fine il lettore ha qualcosa in più di prima?"},
+        "condivisione": {"type": "integer", "description": "1-10: c'è una frase che si manda a qualcuno?"},
+        "ponte": {"type": "integer", "description": "1-10: dopo l'ultima slide il manuale è la conseguenza "
+                                                     "naturale?"},
+        "correzioni": {"type": "string", "description": "cosa cambiare, slide per slide, per portare a 8+ ogni "
+                                                        "voto sotto 8"}},
+        "required": ["rivedersi", "divide", "tensione", "valore", "condivisione", "ponte", "correzioni"],
+        "additionalProperties": False},
+}
+CRITERI = ("rivedersi", "divide", "tensione", "valore", "condivisione", "ponte")
+
+
+def _manuali_attivi(brand: dict) -> dict:
+    voci = {str(m.get("id")): m for m in (brand.get("manuali") or []) if isinstance(m, dict) and m.get("id")}
+    voci.update({k: v for k, v in (writer.catalogo_manuali() or {}).items() if k not in voci})
+    return {k: v for k, v in voci.items() if writer.manuale_uscito(k)}
+
+
+def _prossimo_manuale(brand: dict, fatti: list[dict]) -> str:
+    """Il codice fa girare i manuali: ognuno ha i suoi dialoghi, nessuno resta senza contenuti."""
+    att = list(_manuali_attivi(brand))
+    if not att:
+        return ""
+    usati = [f.get("manuale") for f in fatti]
+    return sorted(att, key=lambda m: (usati.count(m), usati[-1:] == [m]))[0]
+
+
 def _storia_file() -> Path:
     return pagine._base_data() / "dialoghi_fatti.json"
 
@@ -149,15 +203,52 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
     fatti = _storia()[-20:]
     gia = "\n".join(f"- {d.get('tema')}" for d in fatti)
     st = _prossima_struttura(fatti)
-    req = ("STRUTTURA DA USARE: " + st["nome"] + "\nPERCHÉ VENDE (è questo meccanismo che devi applicare al tema "
+    system = _system(brand, rules)
+    # 1) PROGETTO: dal manuale al dolore, alla scena, a cosa divide, al valore, al ponte
+    man = _prossimo_manuale(brand, fatti)
+    info = _manuali_attivi(brand).get(man) or {}
+    preq = ((f"Tema chiesto da Gabriele: {hint}\nScegli il manuale che corrisponde a questo tema.\n" if hint else
+             f"Manuale da vendere con questo post: {man}: {str(info.get('dolori') or info.get('nome') or '')[:600]}\n")
+            + "Progetta il post PRIMA di scriverlo, come un professionista che deve far crescere la pagina e "
+              "vendere: il lettore deve rivedersi, voler dire la sua, uscire con qualcosa in più, e alla fine "
+              "volere il manuale senza che nessuno glielo descriva."
+            + ("\nDialoghi già fatti (non ripetere):\n" + gia if gia else ""))
+    try:
+        piano = writer._tool_call(system, [{"type": "text", "text": preq}], PIANO_TOOL, model=config.CAPTION_MODEL,
+                                  max_tokens=1500, cache_ora=True)
+    except Exception:
+        log.exception("Piano del dialogo non fatto")
+        piano = {"manuale": man}
+    # 2) SCRITTURA con la struttura scelta dal codice
+    req = ("PROGETTO DEL POST (rispettalo):\n" + "\n".join(f"- {k}: {v}" for k, v in piano.items()) + "\n\n"
+           "STRUTTURA DA USARE: " + st["nome"] + "\nPERCHÉ VENDE (è questo meccanismo che devi applicare al tema "
            "nuovo, non la forma da ricopiare; adatta numero di slide e passaggi al tema):\n" + st["perche"]
            + "\nPASSAGGI:\n" + "\n".join(f"- {x}" for x in st["passi"])
-           + f"\nESEMPIO ({st['fonte']}, copia il meccanismo, mai il tema né le frasi):\n{st['esempio']}\n\n")
-    req += (f"Tema chiesto da Gabriele: {hint}\n" if hint else
-           "Scegli tu la scusa più forte da smontare oggi, su un dolore che porta a uno dei manuali.\n")
-    content = [{"type": "text", "text": req + ("\nDialoghi già fatti (non ripetere il tema):\n" + gia if gia else "")}]
-    d = writer._tool_call(_system(brand, rules), content, DIALOGO_TOOL, model=config.CAPTION_MODEL,
-                          max_tokens=6000, cache_ora=True)
+           + f"\nESEMPIO ({st['fonte']}, copia il meccanismo, mai il tema né le frasi):\n{st['esempio']}\n")
+    content = [{"type": "text", "text": req}]
+    d = writer._tool_call(system, content, DIALOGO_TOOL, model=config.CAPTION_MODEL, max_tokens=6000, cache_ora=True)
+    # 3) GIUDIZIO e, se serve, una riscrittura
+    try:
+        bozza = "\n".join(f"{i}. {x.get('chi')}: {('(' + x['attacco'] + ') ') if x.get('attacco') else ''}"
+                          f"{x.get('testo')}" for i, x in enumerate(d.get("slides") or [], 1))
+        g = writer._tool_call(
+            "Sei il miglior stratega di contenuti Instagram che fanno crescere una pagina e vendere prodotti. "
+            "Giudica senza pietà questo carosello a dialogo: un 8 è un post che va virale.",
+            [{"type": "text", "text": "PROGETTO:\n" + json.dumps(piano, ensure_ascii=False) + "\n\nDIALOGO:\n"
+              + bozza}], GIUDIZIO_TOOL, model=config.CAPTION_MODEL, max_tokens=2000)
+        voti = {k: int(g.get(k) or 0) for k in CRITERI}
+        log.info("Dialogo, voti: %s", voti)
+        if min(voti.values()) < 8:
+            content.append({"type": "text", "text": "La prima versione aveva questi voti: " + json.dumps(voti)
+                            + "\nRiscrivila da capo correggendo così:\n" + g.get("correzioni", "")})
+            d = writer._tool_call(system, content, DIALOGO_TOOL, model=config.CAPTION_MODEL, max_tokens=6000,
+                                  cache_ora=True)
+        d["_voti"] = voti
+    except Exception:
+        log.exception("Giudizio del dialogo non fatto")
+    if piano.get("manuale") and not d.get("manuale"):
+        d["manuale"] = piano["manuale"]
+    d["_piano"] = piano
     slides = [s for s in d.get("slides") or [] if (s.get("testo") or "").strip()]
     for s in slides:
         s["testo"] = writer.censor(writer.clean_text(s["testo"]), brand)
@@ -362,7 +453,8 @@ def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[
     if d.get("manuale") and writer.manuale_uscito(d["manuale"]):
         post["cta"] = {**(post.get("cta") or {}), "tipo": "manuale", "manuale": d["manuale"]}
     post["_idea"] = {"tema": d.get("tema"), "dolore": d.get("dolore"), "manuale": d.get("manuale"),
-                     "formato": "dialogo", "tipo_hook": d.get("_struttura") or "dialogo"}
+                     "formato": "dialogo", "tipo_hook": d.get("_struttura") or "dialogo",
+                     "valore": (d.get("_piano") or {}).get("valore"), "voti": d.get("_voti")}
     from .pipeline import _cta_pronte
     try:
         cp = _cta_pronte(post, jdir, (W, H))
@@ -377,6 +469,7 @@ def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[
     try:
         f = _storia_file()
         f.write_text(json.dumps((_storia() + [{"tema": d.get("tema"), "dolore": d.get("dolore"), "struttura": d.get("_struttura"),
+                                               "manuale": d.get("manuale"),
                                                "quando": stamp}])[-60:], ensure_ascii=False))
     except OSError:
         pass

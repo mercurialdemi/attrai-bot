@@ -66,6 +66,12 @@ def raccogli(handle: str, n: int = 15) -> tuple[int, int]:
     return _salva(caroselli, f"studi/{handle}", handle)
 
 
+# 28/12: i dialoghi che Gabriele ha mandato a Claude in chat. "/raccogli dialoghi" senza link scarica questi.
+DIALOGHI_GABRIELE = [f"https://www.instagram.com/p/{c}/" for c in (
+    "DV6NutrjH4e", "DV1P2hcgrOJ", "DVtzqadDvOy", "DVo_tNoDHz1", "DVmAbTjjEh9", "DVb-3-XjDCY", "DVbROoEDLLa",
+    "DVYHXmSDI-B", "DVWyJJ_jpj4")]
+
+
 def raccogli_link(urls: list[str], nome: str = "dialoghi") -> tuple[int, int]:
     """28/12: post scelti a mano (es. i dialoghi di Gabriele, migliori e peggiori) in studi/<nome>/."""
     if not archivio.attivo():

@@ -738,6 +738,8 @@ async def cmd_raccogli(update: Update, context: ContextTypes.DEFAULT_TYPE):
     testo = (msg.text or "") + " " + ((msg.reply_to_message.text or msg.reply_to_message.caption or "")
                                        if msg.reply_to_message else "")
     links = re.findall(r"https?://(?:www\.)?instagram\.com/(?:p|reel)/[\w-]+", testo)
+    if not links and [a.lower() for a in context.args[:1]] == ["dialoghi"]:
+        links = list(raccolta_studio.DIALOGHI_GABRIELE)          # 28/12: quelli che Gabriele ha mandato in chat
     if links:                       # 28/12: /raccogli <link> <link>… [nome cartella]: post scelti a mano
         parole = [a for a in context.args if "instagram.com" not in a]
         nome = (parole[0] if parole else "dialoghi").lower().strip("@/")
@@ -760,7 +762,7 @@ async def cmd_raccogli(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not args:
         await msg.reply_text("Scrivi la pagina (/raccogli @convincimii 15) oppure i link (/raccogli link1 link2 …)")
         return
-    if args[0].lower() in ("dialoghi", "studio", "link"):
+    if args[0].lower() in ("studio", "link"):
         await msg.reply_text("Nel messaggio non vedo i link. Rimandami /raccogli dialoghi seguito dai link, tutto in "
                              "un messaggio, oppure rispondi col comando al messaggio che contiene i link.")
         return
@@ -1352,7 +1354,9 @@ async def cmd_dialogo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await status.delete()
             idea = post.get("_idea") or {}
             await pipeline.send_post(bot, chat_id, job_id, post, paths, [],
-                                     header=f"DIALOGO · {idea.get('tema', '')} · manuale: {idea.get('manuale') or 'segui'}")
+                                     header=f"DIALOGO · {idea.get('tipo_hook', '')} · {idea.get('tema', '')} · manuale: "
+                                            f"{idea.get('manuale') or 'segui'}\nValore: {idea.get('valore') or '-'}"
+                                            + (f"\nVoti: {idea['voti']}" if idea.get('voti') else ""))
         except Exception as e:
             log.exception("Dialogo non creato")
             await status.edit_text(_causa_errore(e, "il dialogo"))
