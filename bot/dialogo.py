@@ -78,6 +78,35 @@ STRUTTURE = [
     },
 ]
 
+STRUTTURE.append({
+    "nome": "Trappola sulle sue parole",
+    "perche": (
+        "Chi parla dice una frase che si sente dire ovunque e sembra innocua («sono fedele, vado solo a ballare»). "
+        "Il personaggio non la contraddice: gliela fa confermare, la ripete con tutto quello che non dice, e poi "
+        "le gira contro la sua stessa logica (scambio dei ruoli, «tutte chi?»). Il lettore vede la contraddizione "
+        "da solo e gode quando chi parla resta senza uscita. Divide fortissimo: chi si sente toccato commenta per "
+        "difendersi, chi la pensa come il personaggio lo manda. Alla fine una distinzione che resta."),
+    "passi": [
+        "frase innocua e sicura di sé di chi parla",
+        "il personaggio la ripete con tutto quello che non dice, e chiede conferma",
+        "chi parla conferma, sicura («Sì, cosa ci sarebbe di male?»)",
+        "scambio dei ruoli o trappola logica: «se lo facesse lui…»",
+        "«Non è la stessa cosa.» → «In che senso?» e il personaggio usa le sue parole di prima",
+        "ultima scusa («lo fanno tutte») → «Tutte chi?» → ribaltamento",
+        "verità finale + distinzione che si salva"],
+    "esempio": """1. Lei: «Io sono fedele. Vado a ballare, ma sono fedele.»
+2. Scheletro: «Aspetta. Quindi vai a ballare in mezzo a uomini che non conosci, ubriachi, mentre bevi anche tu e sei vestita per farti guardare. E ti consideri fedele, giusto?»
+3. Lei: «Sì, assolutamente. Cosa ci sarebbe di male? Non posso divertirmi?»
+4. Scheletro: «Assolutamente niente. Immagino quindi che se il tuo ragazzo andasse in uno strip club una volta a settimana, per te non ci sarebbero problemi.»
+5. Lei: «Ma non è assolutamente la stessa cosa.»
+6. Scheletro: «In che senso? Lì le donne ballano vestite come in discoteca. E anche il tuo ragazzo ha il diritto di divertirsi, come dicevi tu. O sbaglio?»
+7. Lei: «Ma lo fanno tutte.»
+8. Scheletro: «Tutte chi? Le tue amiche che a trent'anni sono ancora single o cambiano ragazzo ogni sei mesi?»
+9. Scheletro: «Se intorno a te ballare ogni sabato è la normalità, il problema non lo vedrai mai. Perché a quel punto il problema non è il locale. Sei tu.»
+10. Scheletro: «La fedeltà non è solo non tradire. È non metterti ogni sabato nel posto dove tradire diventa facile.»""",
+    "fonte": "idea di Gabriele (AttraiSeduci)",
+})
+
 ESEMPIO = ""   # compatibilità
 
 # 28/12: le MOSSE con cui il personaggio risponde alle obiezioni. Sono mattoni che valgono in TUTTE le strutture.
@@ -97,6 +126,11 @@ MOSSE = [
      "(«Quindi stai dicendo che un uomo vero si prende le sue responsabilità?» «Esatto.»), poi ne tira la "
      "conseguenza logica che va contro le opinioni di chi parla («Allora per logica anche…»). Usa le frasi "
      "dell'altro per smontarle.", "Gabriele"),
+    ("Scambio dei ruoli", "il personaggio rovescia la situazione: se lo facesse l'altro, a te andrebbe bene? Chi "
+     "parla dice che non è la stessa cosa, il personaggio chiede «in che senso?» e mostra che è la stessa cosa, "
+     "usando le parole che chi parla aveva detto prima. «Immagino che se il tuo ragazzo andasse in uno strip club "
+     "una volta a settimana non ci sarebbero problemi.» → «Non è la stessa cosa.» → «In che senso? Anche lui ha "
+     "il diritto di divertirsi, come dicevi tu.»", "Gabriele"),
     ("La domanda che smaschera", "invece di rispondere, il personaggio fa una domanda breve a cui l'altro non può "
      "rispondere senza contraddirsi. «E quando eri tu a non dargli attenzioni, lui cosa ha fatto?»", "Claude"),
     ("La conseguenza", "il personaggio mostra dove porta quel modo di pensare, tra un anno o tra cinque, con una "
