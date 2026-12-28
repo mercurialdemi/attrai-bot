@@ -134,7 +134,7 @@ STRUTTURE.append({
 5. Scheletro: «Certo che ti capisce. Conosce le tue debolezze, sa quando sei fragile, sa cosa dirti. Ed è proprio per questo che te lo tieni vicino.»
 6. Lei: «Stai dicendo che lui ha secondi fini?»
 7. Scheletro: «Non prendiamoci in giro. Non lo so io. Lo sai tu.»
-8. Scheletro: «Lo tieni lì, utile, in attesa che col tuo ragazzo le cose vadano male. Non è un amico. È una ruota di scorta.»
+8. Scheletro: «Lo tieni lì, utile, in attesa che col tuo ragazzo le cose vadano male. Non è un amico. È una ruota di scorta. E te la tieni lì perché da sola non riesci a darti il bene che ti meriti.»
 9. Scheletro (chiusura secca alternativa): «Allora spiegami una cosa. Perché tua madre non ha un migliore amico maschio?»""",
     "fonte": "post di Gabriele (AttraiSeduci)",
 })
@@ -305,6 +305,9 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "frasi contorte o tradotte, niente frasi che suonano profonde ma non vogliono dire niente.\n"
         "- LA SECONDA SLIDE è la più importante dopo la prima: deve COSTRINGERE ad aprire la terza (dettagli che "
         "il lettore riconosce, lasciati a metà).\n"
+        "- IL VALORE PIÙ FORTE collega il comportamento a una mancanza dentro chi parla: comportamento → bisogno "
+        "nascosto → cosa non sa darsi da solo («te lo tieni lì perché da sola non riesci a darti il bene che ti "
+        "meriti»). Così il lettore non giudica solo l'altro: si guarda dentro.\n"
         "- PRIMA IL PATHOS, POI LA SPIEGAZIONE RAZIONALE: il colpo emotivo apre, ma il post converte quando spiega "
         "il perché, il meccanismo che c'è sotto.\n"
         "- LOOP APERTI: ogni slide risponde alla domanda aperta da quella prima e ne apre un'altra (o un "
