@@ -611,25 +611,87 @@ def _rifai_cta_una(post: dict, jdir: Path, ref_path: Path):
 
 
 def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
-    """Gabriele 17/12 ("la CTA occupa troppo spazio"): alcune CTA pronte sono 9:16 o 4:5 mentre il carosello è 3:4.
-    Si porta la CTA alle stesse misure delle altre slide del post, senza tagliare niente: l'immagine intera al
-    centro e lo spazio che resta riempito con la stessa immagine sfocata e scurita."""
+    """Porta la CTA pronta alle misure delle altre slide senza tagliare niente.
+    28/12 Gabriele ("non voglio lo sfondo impaginato così"): niente più la stessa immagine sfocata ai lati. Lo sfondo
+    della CTA viene ALLARGATO: il modello immagini continua il fondo (fumo, texture, colori) ai lati, poi la CTA
+    originale viene rimessa al centro identica, così testo e scheletro restano esattamente i suoi. Il risultato
+    resta da parte e si paga una volta sola per CTA. Se il modello non risponde: fondo allungato dai bordi col codice."""
+    import hashlib
     import shutil
-    from PIL import Image, ImageFilter
+    from PIL import Image
     im = Image.open(src).convert("RGB")
     if not rif or abs(im.width / im.height - rif[0] / rif[1]) < 0.02:
         shutil.copyfile(src, dst)
         return
     W, H = rif
-    s = max(W / im.width, H / im.height)
-    fondo = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-    fondo = fondo.crop(((fondo.width - W) // 2, (fondo.height - H) // 2, (fondo.width - W) // 2 + W,
-                        (fondo.height - H) // 2 + H)).filter(ImageFilter.GaussianBlur(28))
-    fondo = Image.blend(fondo, Image.new("RGB", (W, H), (0, 0, 0)), 0.45)
+    chiave = hashlib.md5(src.read_bytes()).hexdigest()[:16] + f"_{W}x{H}"
+    cache = config.DATA_DIR / "cta_estese" / f"{chiave}.jpg"
+    if cache.exists():
+        shutil.copyfile(cache, dst)
+        return
     k = min(W / im.width, H / im.height)
     fg = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-    fondo.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
-    fondo.save(dst, "JPEG", quality=93)
+    x0, y0 = (W - fg.width) // 2, (H - fg.height) // 2
+    base = _estendi_bordi(fg, W, H, x0, y0)
+    out = None
+    try:
+        from . import images
+        if config.OPENAI_API_KEY:
+            ai = images._openai_edit(base, (
+                "This is a vertical social media slide. The CENTER column is the original design; the side areas "
+                "are a rough placeholder. Repaint ONLY the side areas so the background continues seamlessly from "
+                "the center: same colours, same texture, same smoke, same light, same darkness, as if the original "
+                "had been designed at this wider size. Do NOT add any text, letters, logos, people, objects or "
+                "frames on the sides. Leave the center column exactly as it is."))
+            if ai is not None:
+                out = ai.convert("RGB").resize((W, H), Image.LANCZOS)
+    except Exception:
+        log.exception("CTA: sfondo non allargato col modello, uso il codice")
+    if out is None:
+        out = base
+    out = _rimetti_centro(out, fg, x0, y0)
+    try:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        out.save(cache, "JPEG", quality=94)
+    except OSError:
+        pass
+    out.save(dst, "JPEG", quality=94)
+
+
+def _estendi_bordi(fg, W: int, H: int, x0: int, y0: int):
+    """Riserva col codice: allunga le strisce di bordo dell'immagine (non l'immagine intera) e le sfuma."""
+    from PIL import Image, ImageFilter, ImageOps
+    out = Image.new("RGB", (W, H), (0, 0, 0))
+    out.paste(fg, (x0, y0))
+    striscia = max(8, fg.width // 25)
+    if x0 > 0:
+        sx = ImageOps.mirror(fg.crop((0, 0, striscia, fg.height))).resize((x0, fg.height))
+        dx = ImageOps.mirror(fg.crop((fg.width - striscia, 0, fg.width, fg.height))).resize((W - x0 - fg.width,
+                                                                                             fg.height))
+        out.paste(sx.filter(ImageFilter.GaussianBlur(6)), (0, y0))
+        out.paste(dx.filter(ImageFilter.GaussianBlur(6)), (x0 + fg.width, y0))
+    if y0 > 0:
+        su = ImageOps.flip(out.crop((0, y0, W, y0 + striscia))).resize((W, y0))
+        giu = ImageOps.flip(out.crop((0, y0 + fg.height - striscia, W, y0 + fg.height))).resize(
+            (W, H - y0 - fg.height))
+        out.paste(su.filter(ImageFilter.GaussianBlur(6)), (0, 0))
+        out.paste(giu.filter(ImageFilter.GaussianBlur(6)), (0, y0 + fg.height))
+    out.paste(fg, (x0, y0))
+    return out
+
+
+def _rimetti_centro(out, fg, x0: int, y0: int):
+    """La CTA originale torna al centro identica, con un bordo sfumato di pochi pixel per non vedere la cucitura."""
+    from PIL import Image, ImageDraw, ImageFilter
+    m = Image.new("L", fg.size, 0)
+    f = max(6, fg.width // 60)
+    ImageDraw.Draw(m).rectangle((f, f, fg.width - f - 1, fg.height - f - 1), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(f / 2))
+    if x0 == 0:
+        m = Image.composite(Image.new("L", fg.size, 255), m, Image.new("L", fg.size, 0))
+    out = out.copy()
+    out.paste(fg, (x0, y0), m)
+    return out
 
 
 def _testi_cta_pronte(d: Path, gruppi: list[str]) -> dict[str, str]:
