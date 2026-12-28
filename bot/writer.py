@@ -1090,7 +1090,15 @@ cuando cuándo porque porqué está están estás estoy eres soy somos tú tiene
 hice puede puedes puedo siempre nunca nada algo alguien todo todos toda todas también aunque mientras después
 antes hasta desde sin sobre y es fue ser estar quiero quieres quiere vida cosas mismo misma mejor peor mucho
 mucha muchos ahora hoy ayer mañana cómo dónde quién hay ya así nos les sus mis tus novia novio esposa esposo
-pareja ojos corazón alguna ninguna nadie vez veces sólo había habías eso esto esta este ese esa""".split())
+pareja ojos corazón alguna ninguna nadie vez veces sólo había habías eso esto esta este ese esa
+principios ven meses horas años días semanas minutos segundos tóxico tóxica toxico toxica pendejo pendeja sacrificios
+errores olvidado olvidada amplificado vilano según historia hola gracias adiós amigo amiga amigos amigas
+dinero trabajo cariño querido querida guapa guapo bonita bonito feliz infeliz celos celoso celosa engaño engañar
+infiel mentira mentiras perdón desamor relación relaciones ruptura llorar llora lloré beso besos noche
+mañanas tarde siempre jamás ningún ningun cuál cual cuáles quién quienes dónde donde aquí allí ahí nuevo nueva
+viejo vieja chica chico chicas chicos hijo hija hijos hijas hermano hermana bueno buena malo mala
+nunca tampoco además entonces luego pues claro verdad mentir olvidar recuerdo recuerdos extraño extrañar
+necesito necesitas necesita sabes sabe saber crees piensas pienso siento sientes ojalá""".split())
 _SEGNI_SPAGNOLO = re.compile(r"[ñÑ¿¡áíúÁÍÚ]")
 
 

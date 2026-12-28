@@ -373,7 +373,10 @@ def _openai_text_prompt(slide: dict) -> str:
         f"2. Completely remove the watermark of the original page ({wm}) and rebuild the background underneath.\n"
         "3. Keep everything else IDENTICAL to the original: illustration, characters and their poses, speech bubbles "
         "(shape and position), photo, background texture and grain, colors, composition. Do not add any other text, "
-        "logo, handle or watermark. Keep the bottom-right corner clean."
+        "logo, handle or watermark. Keep the bottom-right corner clean. EXCEPTION (Gabriele 28/12): small words that "
+        "are PART OF THE DRAWING (labels, signs, phone or TV screens, book covers, words in small bubbles or "
+        "thought clouds) must not stay in Spanish, English or any other language: write them in natural Italian, in "
+        "the same lettering style and position (e.g. MESES -> MESI, HORAS -> ORE, Errores -> Errori)."
     )
 
 

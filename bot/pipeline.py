@@ -613,9 +613,8 @@ def _rifai_cta_una(post: dict, jdir: Path, ref_path: Path):
 def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
     """Porta la CTA pronta alle misure delle altre slide senza tagliare niente.
     28/12 Gabriele ("non voglio lo sfondo impaginato così"): niente più la stessa immagine sfocata ai lati. Lo sfondo
-    della CTA viene ALLARGATO: il modello immagini continua il fondo (fumo, texture, colori) ai lati, poi la CTA
-    originale viene rimessa al centro identica, così testo e scheletro restano esattamente i suoi. Il risultato
-    resta da parte e si paga una volta sola per CTA. Se il modello non risponde: fondo allungato dai bordi col codice."""
+    della CTA viene ALLARGATO col codice (prosegue a specchio dai bordi, sfumato e scurito verso l'esterno) e la CTA
+    originale resta identica al centro. Le CTA del bot sono già sistemate in assets/cta_pronte_estese: costo zero."""
     import hashlib
     import shutil
     from PIL import Image
@@ -625,6 +624,10 @@ def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
         return
     W, H = rif
     chiave = hashlib.md5(src.read_bytes()).hexdigest()[:16] + f"_{W}x{H}"
+    pronta = config.ROOT / "assets" / "cta_pronte_estese" / f"{chiave}.jpg"   # già sistemate nel bot: gratis
+    if pronta.exists():
+        shutil.copyfile(pronta, dst)
+        return
     cache = config.DATA_DIR / "cta_estese" / f"{chiave}.jpg"
     if cache.exists():
         shutil.copyfile(cache, dst)
@@ -633,20 +636,7 @@ def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
     fg = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     x0, y0 = (W - fg.width) // 2, (H - fg.height) // 2
     base = _estendi_bordi(fg, W, H, x0, y0)
-    out = None
-    try:
-        from . import images
-        if config.OPENAI_API_KEY:
-            ai = images._openai_edit(base, (
-                "This is a vertical social media slide. The CENTER column is the original design; the side areas "
-                "are a rough placeholder. Repaint ONLY the side areas so the background continues seamlessly from "
-                "the center: same colours, same texture, same smoke, same light, same darkness, as if the original "
-                "had been designed at this wider size. Do NOT add any text, letters, logos, people, objects or "
-                "frames on the sides. Leave the center column exactly as it is."))
-            if ai is not None:
-                out = ai.convert("RGB").resize((W, H), Image.LANCZOS)
-    except Exception:
-        log.exception("CTA: sfondo non allargato col modello, uso il codice")
+    out = None                     # 28/12 Gabriele: "così non si paga" -> solo codice, niente modello immagini
     if out is None:
         out = base
     out = _rimetti_centro(out, fg, x0, y0)
@@ -659,25 +649,29 @@ def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
 
 
 def _estendi_bordi(fg, W: int, H: int, x0: int, y0: int):
-    """Riserva col codice: allunga le strisce di bordo dell'immagine (non l'immagine intera) e le sfuma."""
-    from PIL import Image, ImageFilter, ImageOps
-    out = Image.new("RGB", (W, H), (0, 0, 0))
-    out.paste(fg, (x0, y0))
-    striscia = max(8, fg.width // 25)
-    if x0 > 0:
-        sx = ImageOps.mirror(fg.crop((0, 0, striscia, fg.height))).resize((x0, fg.height))
-        dx = ImageOps.mirror(fg.crop((fg.width - striscia, 0, fg.width, fg.height))).resize((W - x0 - fg.width,
-                                                                                             fg.height))
-        out.paste(sx.filter(ImageFilter.GaussianBlur(6)), (0, y0))
-        out.paste(dx.filter(ImageFilter.GaussianBlur(6)), (x0 + fg.width, y0))
-    if y0 > 0:
-        su = ImageOps.flip(out.crop((0, y0, W, y0 + striscia))).resize((W, y0))
-        giu = ImageOps.flip(out.crop((0, y0 + fg.height - striscia, W, y0 + fg.height))).resize(
-            (W, H - y0 - fg.height))
-        out.paste(su.filter(ImageFilter.GaussianBlur(6)), (0, 0))
-        out.paste(giu.filter(ImageFilter.GaussianBlur(6)), (0, y0 + fg.height))
-    out.paste(fg, (x0, y0))
-    return out
+    """Riserva col codice (28/12, v2): lo sfondo prosegue a specchio dai bordi della CTA, sfocato in modo crescente
+    verso l'esterno e scurito appena, così sembra lo stesso fondo e non una copia o una striscia tirata."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(fg)
+    dx_s, dy_s = x0, y0
+    dx_d, dy_d = W - x0 - fg.width, H - y0 - fg.height
+    pad = cv2.copyMakeBorder(a, dy_s, dy_d, dx_s, dx_d, cv2.BORDER_REFLECT_101)
+    lato = max(1, max(x0, W - x0 - fg.width, y0, H - y0 - fg.height))
+    sf = cv2.GaussianBlur(pad, (0, 0), sigmaX=max(6, W / 60))
+    forte = cv2.GaussianBlur(pad, (0, 0), sigmaX=max(14, lato * 0.7))   # lati larghi: solo colore e luce, niente forme
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    dist = np.maximum.reduce([np.clip(x0 - xx, 0, None), np.clip(xx - (x0 + fg.width - 1), 0, None),
+                              np.clip(y0 - yy, 0, None), np.clip(yy - (y0 + fg.height - 1), 0, None)])
+    t = np.clip(dist / min(lato, 60), 0, 1)[..., None]
+    out = sf * (1 - t) + forte * t
+    t2 = np.clip(dist / lato, 0, 1)[..., None]
+    out = out * (1 - 0.4 * t2)                               # più scuro verso l'esterno
+    out = np.clip(out, 0, 255).astype(np.uint8)
+    img = Image.fromarray(out)
+    img.paste(fg, (x0, y0))
+    return img
 
 
 def _rimetti_centro(out, fg, x0: int, y0: int):
