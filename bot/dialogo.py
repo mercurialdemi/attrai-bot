@@ -93,6 +93,10 @@ MOSSE = [
     ("Specchio", "il personaggio usa contro la scusa lo stesso bisogno che la scusa metteva avanti: anche l'altro ha "
      "quel bisogno, e non per questo fa lo stesso. «Anche il tuo uomo vuole sentirsi apprezzato. Non è un buon "
      "motivo per tradire.»", "Gabriele"),
+    ("Trappola logica", "come un politico: il personaggio ripete le parole dell'altro per fargliele confermare "
+     "(«Quindi stai dicendo che un uomo vero si prende le sue responsabilità?» «Esatto.»), poi ne tira la "
+     "conseguenza logica che va contro le opinioni di chi parla («Allora per logica anche…»). Usa le frasi "
+     "dell'altro per smontarle.", "Gabriele"),
     ("La domanda che smaschera", "invece di rispondere, il personaggio fa una domanda breve a cui l'altro non può "
      "rispondere senza contraddirsi. «E quando eri tu a non dargli attenzioni, lui cosa ha fatto?»", "Claude"),
     ("La conseguenza", "il personaggio mostra dove porta quel modo di pensare, tra un anno o tra cinque, con una "
@@ -137,6 +141,9 @@ PIANO_TOOL = {
     "description": "Progetto del post prima di scriverlo",
     "input_schema": {"type": "object", "properties": {
         "manuale": {"type": "string", "description": "id del manuale da vendere (quello dato)"},
+        "target": {"type": "string", "description": "chi deve comprare: la persona precisa e la sua situazione "
+                                                    "(es. 'uomo che ha dato tutto ed è stato lasciato e non capisce "
+                                                    "perché')"},
         "dolore": {"type": "string", "description": "il dolore preciso che quel manuale risolve, detto come lo "
                                                     "direbbe il lettore"},
         "scena": {"type": "string", "description": "la situazione concreta in cui il lettore si rivede (dove, "
@@ -147,14 +154,19 @@ PIANO_TOOL = {
                                                     "una frase che si può salvare"},
         "ponte": {"type": "string", "description": "perché chi ha letto vorrà il manuale: cosa resta aperto "
                                                    "(il come), senza descrivere il manuale"}},
-        "required": ["manuale", "dolore", "scena", "divide", "valore", "ponte"], "additionalProperties": False},
+        "required": ["manuale", "target", "dolore", "scena", "divide", "valore", "ponte"], "additionalProperties": False},
 }
 
 GIUDIZIO_TOOL = {
     "name": "giudizio",
     "description": "Giudizio del dialogo con i criteri di crescita e vendita",
     "input_schema": {"type": "object", "properties": {
-        "rivedersi": {"type": "integer", "description": "1-10: il lettore si riconosce alla prima slide?"},
+        "rivedersi": {"type": "integer", "description": "1-10: la prima slide è il target che dice il suo dolore, "
+                                                       "e chi legge pensa 'sono io'?"},
+        "coerenza": {"type": "integer", "description": "1-10: ogni battuta risponde esattamente a quella prima, "
+                                                      "senza salti di discorso?"},
+        "chiarezza": {"type": "integer", "description": "1-10: ogni frase si capisce alla prima lettura in italiano "
+                                                       "parlato, senza frasi contorte o vuote?"},
         "divide": {"type": "integer", "description": "1-10: fa venire voglia di dire la propria nei commenti?"},
         "tensione": {"type": "integer", "description": "1-10: ogni slide risponde alla domanda aperta prima e ne "
                                                        "apre un'altra (loop), così si scorre fino alla fine?"},
@@ -164,10 +176,11 @@ GIUDIZIO_TOOL = {
                                                      "naturale?"},
         "correzioni": {"type": "string", "description": "cosa cambiare, slide per slide, per portare a 8+ ogni "
                                                         "voto sotto 8"}},
-        "required": ["rivedersi", "divide", "tensione", "valore", "condivisione", "ponte", "correzioni"],
+        "required": ["rivedersi", "coerenza", "chiarezza", "divide", "tensione", "valore", "condivisione", "ponte",
+                     "correzioni"],
         "additionalProperties": False},
 }
-CRITERI = ("rivedersi", "divide", "tensione", "valore", "condivisione", "ponte")
+CRITERI = ("rivedersi", "coerenza", "chiarezza", "divide", "tensione", "valore", "condivisione", "ponte")
 
 
 def _manuali_attivi(brand: dict) -> dict:
@@ -211,6 +224,16 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "- Tono del personaggio: crudo, diretto, qualche parolaccia solo dove dà il colpo, mai insulti gratuiti, mai "
         "romantico, mai professore. Frasi brevi, anche di una parola.\n"
         "- Le frasi dell'interlocutore sono quelle che la gente dice davvero.\n"
+        "- TARGET E DOLORE: la PRIMA slide è detta dal target (chi deve comprare) e contiene il suo dolore e la sua "
+        "domanda implicita («Le ho dato tutto e mi ha lasciato lo stesso» → perché?). Chi legge deve pensare 'sono "
+        "io' alla prima riga.\n"
+        "- COERENZA: ogni battuta risponde ESATTAMENTE a quella prima. Se il personaggio fa una domanda, la slide "
+        "dopo è la risposta a quella domanda. Mai cambiare discorso.\n"
+        "- PATHOS E INTROSPEZIONE: non un botta e risposta lineare. Il personaggio fa guardare dentro chi parla "
+        "(«E quando stava bene, con chi voleva stare?» → silenzio, ammissione), e il lettore sente il colpo su di "
+        "sé. Prendere per il culo con intelligenza, non spiegare.\n"
+        "- ITALIANO: ogni frase si capisce alla prima lettura, come la direbbe un ragazzo italiano a voce. Niente "
+        "frasi contorte o tradotte, niente frasi che suonano profonde ma non vogliono dire niente.\n"
         "- LOOP APERTI: ogni slide risponde alla domanda aperta da quella prima e ne apre un'altra (o un "
         "approfondimento che il lettore vuole vedere). Mai una slide che chiude tutto prima della fine: chi legge "
         "deve sempre avere un motivo per scorrere.\n"
