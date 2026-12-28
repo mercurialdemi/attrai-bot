@@ -107,6 +107,39 @@ STRUTTURE.append({
     "fonte": "idea di Gabriele (AttraiSeduci)",
 })
 
+STRUTTURE.append({
+    "nome": "Il ritratto che pesa",
+    "perche": (
+        "La seconda slide è un RITRATTO: il personaggio descrive con dettagli precisi la persona o la situazione "
+        "(«quell'amico che sa tutto di te, i tuoi segreti…») e si ferma a metà, così il lettore deve aprire la "
+        "terza, che aggiunge il dettaglio più pesante («quello a cui scrivi quando stai male»). Ogni dettaglio è "
+        "una cosa che il lettore riconosce nella sua vita. Poi il personaggio DÀ RAGIONE («esatto, ti capisce») e "
+        "proprio da lì tira la conseguenza che fa male. Quando chi parla chiede «stai dicendo che…?», il "
+        "personaggio non accusa: rigira la domanda («non lo so io, lo sai tu»). Prima il pathos, poi la "
+        "spiegazione razionale del perché lo fa. La chiusura è introspettiva: una domanda o una verità che il "
+        "lettore si porta via."),
+    "passi": [
+        "frase che difende la situazione («è solo un amico»)",
+        "ritratto con dettagli precisi, lasciato a metà",
+        "il dettaglio più pesante",
+        "chi parla conferma, orgogliosa",
+        "il personaggio dà ragione e tira la conseguenza che fa male",
+        "«stai dicendo che…?» → «non lo so io, lo sai tu»",
+        "la spiegazione razionale del perché lo fa (il bisogno nascosto)",
+        "chiusura introspettiva, retorica"],
+    "esempio": """1. Lei: «Lui è solo un amico. Il mio ragazzo deve fidarsi.»
+2. Scheletro: «Certo. Quell'amico che sa tutto di te. Che conosce i tuoi segreti, le tue paure, quello che non dici nemmeno al tuo ragazzo…»
+3. Scheletro: «Quello a cui scrivi quando hai bisogno. Quando stai male. Quando litigate.»
+4. Lei: «Sì, esatto. Lui mi capisce.»
+5. Scheletro: «Esatto. Ti capisce, ti ascolta, ti conosce meglio di chiunque. Quindi è proprio la persona che potrebbe rovinare la tua coppia. Eppure te lo tieni vicino.»
+6. Lei: «Stai dicendo che lui ha secondi fini?»
+7. Scheletro: «Non prendiamoci in giro. Non lo so io. Lo sai tu.»
+8. Scheletro: «Lo tieni vicino quanto basta. Non abbastanza da sentirti in colpa. Non abbastanza lontano da perderlo. E sai benissimo perché è ancora lì.»
+9. Scheletro: «Forse la domanda non è cosa vuole lui da te. È cosa ti dà lui che non riesci a darti da sola.»
+10. Scheletro: «Perché chi si tiene un uomo di riserva non ha paura di perdere il suo ragazzo. Ha paura di restare sola con sé stessa.»""",
+    "fonte": "post di Gabriele (AttraiSeduci)",
+})
+
 ESEMPIO = ""   # compatibilità
 
 # 28/12: le MOSSE con cui il personaggio risponde alle obiezioni. Sono mattoni che valgono in TUTTE le strutture.
@@ -268,6 +301,10 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "sé. Prendere per il culo con intelligenza, non spiegare.\n"
         "- ITALIANO: ogni frase si capisce alla prima lettura, come la direbbe un ragazzo italiano a voce. Niente "
         "frasi contorte o tradotte, niente frasi che suonano profonde ma non vogliono dire niente.\n"
+        "- LA SECONDA SLIDE è la più importante dopo la prima: deve COSTRINGERE ad aprire la terza (dettagli che "
+        "il lettore riconosce, lasciati a metà).\n"
+        "- PRIMA IL PATHOS, POI LA SPIEGAZIONE RAZIONALE: il colpo emotivo apre, ma il post converte quando spiega "
+        "il perché, il meccanismo che c'è sotto.\n"
         "- LOOP APERTI: ogni slide risponde alla domanda aperta da quella prima e ne apre un'altra (o un "
         "approfondimento che il lettore vuole vedere). Mai una slide che chiude tutto prima della fine: chi legge "
         "deve sempre avere un motivo per scorrere.\n"
