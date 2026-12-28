@@ -80,6 +80,25 @@ STRUTTURE = [
 
 ESEMPIO = ""   # compatibilità
 
+# 28/12: le MOSSE con cui il personaggio risponde alle obiezioni. Sono mattoni che valgono in TUTTE le strutture.
+# Le prime tre sono di Gabriele; le altre sono aggiunte di Claude. Si aggiungono, non si sostituiscono.
+MOSSE = [
+    ("Ribaltamento", "l'obiezione emotiva è sbagliata: il personaggio mostra che in realtà dice il contrario, o che "
+     "il problema sta in chi parla. «Non esistono più gli uomini di una volta.» → «Sbagliato. Sei tu che cerchi "
+     "sempre gli stessi uomini.»", "Gabriele"),
+    ("Concessione e limite", "il personaggio dà ragione al bisogno, che è umano e universale, e poi mette il limite: "
+     "il bisogno non giustifica il comportamento. «Avevo bisogno di attenzioni.» → «Fighissimo. Avevi bisogno di "
+     "attenzioni e di sentirti speciale, come qualsiasi essere umano. Ma questo non ti autorizza a tradire il tuo "
+     "partner.»", "Gabriele"),
+    ("Specchio", "il personaggio usa contro la scusa lo stesso bisogno che la scusa metteva avanti: anche l'altro ha "
+     "quel bisogno, e non per questo fa lo stesso. «Anche il tuo uomo vuole sentirsi apprezzato. Non è un buon "
+     "motivo per tradire.»", "Gabriele"),
+    ("La domanda che smaschera", "invece di rispondere, il personaggio fa una domanda breve a cui l'altro non può "
+     "rispondere senza contraddirsi. «E quando eri tu a non dargli attenzioni, lui cosa ha fatto?»", "Claude"),
+    ("La conseguenza", "il personaggio mostra dove porta quel modo di pensare, tra un anno o tra cinque, con una "
+     "scena concreta. «Continua così e a 35 anni dirai la stessa frase a un altro uomo.»", "Claude"),
+]
+
 DIALOGO_TOOL = {
     "name": "dialogo",
     "description": "Carosello a dialogo tra il personaggio della pagina e un interlocutore",
@@ -195,6 +214,9 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "- LOOP APERTI: ogni slide risponde alla domanda aperta da quella prima e ne apre un'altra (o un "
         "approfondimento che il lettore vuole vedere). Mai una slide che chiude tutto prima della fine: chi legge "
         "deve sempre avere un motivo per scorrere.\n"
+        "- L'interlocutore fa obiezioni EMOTIVE, dette di pancia, come le dice la gente. Il personaggio risponde "
+        "con una di queste MOSSE, variandole nel post:\n"
+        + "\n".join(f"  · {n}: {d}" for n, d, _ in MOSSE) + "\n"
         "- ACCOMPAGNA IL LETTORE in una comprensione: dall'inizio alla fine capisce una cosa passo dopo passo, "
         "come in una lezione che però sembra una discussione.\n"
         "- Battute max 35 parole. L'ultima slide è la verità più forte; dopo arriva la slide del manuale.\n\n"
