@@ -128,15 +128,14 @@ STRUTTURE.append({
         "la spiegazione razionale del perché lo fa (il bisogno nascosto)",
         "chiusura introspettiva, retorica"],
     "esempio": """1. Lei: «Lui è solo un amico. Il mio ragazzo deve fidarsi.»
-2. Scheletro: «Certo. Quell'amico che sa tutto di te. Che conosce i tuoi segreti, le tue paure, quello che non dici nemmeno al tuo ragazzo…»
-3. Scheletro: «Quello a cui scrivi quando hai bisogno. Quando stai male. Quando litigate.»
-4. Lei: «Sì, esatto. Lui mi capisce.»
-5. Scheletro: «Esatto. Ti capisce, ti ascolta, ti conosce meglio di chiunque. Quindi è proprio la persona che potrebbe rovinare la tua coppia. Eppure te lo tieni vicino.»
+2. Scheletro: «Certo. Quell'amico che sa tutto di te. Che conosce i tuoi segreti, le tue paure, le cose che non dici nemmeno al tuo ragazzo…»
+3. Scheletro: «Quello a cui scrivi quando hai bisogno. Ma soprattutto quello a cui scrivi quando col tuo ragazzo le cose iniziano ad andare male.»
+4. Lei: «Perché lui mi capisce. Mi vuole bene.»
+5. Scheletro: «Certo che ti capisce. Conosce le tue debolezze, sa quando sei fragile, sa cosa dirti. Ed è proprio per questo che te lo tieni vicino.»
 6. Lei: «Stai dicendo che lui ha secondi fini?»
 7. Scheletro: «Non prendiamoci in giro. Non lo so io. Lo sai tu.»
-8. Scheletro: «Lo tieni vicino quanto basta. Non abbastanza da sentirti in colpa. Non abbastanza lontano da perderlo. E sai benissimo perché è ancora lì.»
-9. Scheletro: «Forse la domanda non è cosa vuole lui da te. È cosa ti dà lui che non riesci a darti da sola.»
-10. Scheletro: «Perché chi si tiene un uomo di riserva non ha paura di perdere il suo ragazzo. Ha paura di restare sola con sé stessa.»""",
+8. Scheletro: «Lo tieni lì, utile, in attesa che col tuo ragazzo le cose vadano male. Non è un amico. È una ruota di scorta.»
+9. Scheletro (chiusura secca alternativa): «Allora spiegami una cosa. Perché tua madre non ha un migliore amico maschio?»""",
     "fonte": "post di Gabriele (AttraiSeduci)",
 })
 
@@ -164,6 +163,9 @@ MOSSE = [
      "usando le parole che chi parla aveva detto prima. «Immagino che se il tuo ragazzo andasse in uno strip club "
      "una volta a settimana non ci sarebbero problemi.» → «Non è la stessa cosa.» → «In che senso? Anche lui ha "
      "il diritto di divertirsi, come dicevi tu.»", "Gabriele"),
+    ("Paragone che chiude", "chiusura secca e pulita con un paragone di vita quotidiana che nessuno può "
+     "contestare, detto come una domanda. «Allora spiegami perché tua madre non ha un migliore amico maschio.»",
+     "Gabriele"),
     ("La domanda che smaschera", "invece di rispondere, il personaggio fa una domanda breve a cui l'altro non può "
      "rispondere senza contraddirsi. «E quando eri tu a non dargli attenzioni, lui cosa ha fatto?»", "Claude"),
     ("La conseguenza", "il personaggio mostra dove porta quel modo di pensare, tra un anno o tra cinque, con una "
