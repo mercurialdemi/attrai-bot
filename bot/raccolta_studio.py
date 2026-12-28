@@ -63,7 +63,25 @@ def raccogli(handle: str, n: int = 15) -> tuple[int, int]:
     caroselli = caroselli[:n]
     if not caroselli:
         raise instagram.InstagramError(f"Non ho trovato caroselli su @{handle} (profilo privato o nome sbagliato?).")
-    cartella = f"studi/{handle}"
+    return _salva(caroselli, f"studi/{handle}", handle)
+
+
+def raccogli_link(urls: list[str], nome: str = "dialoghi") -> tuple[int, int]:
+    """28/12: post scelti a mano (es. i dialoghi di Gabriele, migliori e peggiori) in studi/<nome>/."""
+    if not archivio.attivo():
+        raise instagram.InstagramError("Manca il collegamento a GitHub (GITHUB_TOKEN/GITHUB_REPO su Render).")
+    posts = []
+    for u in urls:
+        try:
+            posts.append(instagram.fetch_post(u.split("?")[0]))
+        except instagram.InstagramError as e:
+            log.warning("Post %s non letto: %s", u, e)
+    if not posts:
+        raise instagram.InstagramError("Non sono riuscito a leggere nessuno di questi post.")
+    return _salva(posts, f"studi/{nome}", nome)
+
+
+def _salva(caroselli, cartella: str, handle: str) -> tuple[int, int]:
     file: dict[str, bytes] = {}
     indice = []
     slide_tot = 0
@@ -90,6 +108,6 @@ def raccogli(handle: str, n: int = 15) -> tuple[int, int]:
     file[f"{cartella}/indice.json"] = json.dumps(
         {"pagina": handle, "letto": datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M"),
          "caroselli": indice}, ensure_ascii=False, indent=1).encode()
-    _commit(file, f"Studio: ultimi {len(caroselli)} caroselli di @{handle}")
+    _commit(file, f"Studio: {len(caroselli)} post in {cartella}")
     log.info("Raccolta studio @%s: %d caroselli, %d slide", handle, len(caroselli), slide_tot)
     return len(caroselli), slide_tot

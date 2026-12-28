@@ -735,9 +735,29 @@ async def cmd_raccogli(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     msg = update.effective_message
     from bot import raccolta_studio
+    testo = msg.text or ""
+    links = re.findall(r"https?://(?:www\.)?instagram\.com/(?:p|reel)/[\w-]+", testo)
+    if links:                       # 28/12: /raccogli <link> <link>… [nome cartella]: post scelti a mano
+        parole = [a for a in context.args if "instagram.com" not in a]
+        nome = (parole[0] if parole else "dialoghi").lower().strip("@/")
+        links = list(dict.fromkeys(links))
+
+        async def go_link():
+            status = await msg.reply_text(f"Scarico {len(links)} post per lo studio (1 minuto a post)…")
+            try:
+                c, s_ = await asyncio.to_thread(raccolta_studio.raccogli_link, links, nome)
+                await status.edit_text(f"Fatto: {c} post su {len(links)} ({s_} slide) sono su GitHub, cartella "
+                                       f"studi/{nome}. Ora dillo a Claude in chat e li analizza.")
+            except instagram.InstagramError as e:
+                await status.edit_text(str(e))
+            except Exception:
+                log.exception("raccogli link")
+                await status.edit_text("Non sono riuscito a scaricare i post. Riprova tra qualche minuto.")
+        context.application.create_task(go_link())
+        return
     args = [a for a in context.args if not a.isdigit()]
     if not args:
-        await msg.reply_text("Scrivi la pagina: /raccogli @convincimii 15")
+        await msg.reply_text("Scrivi la pagina (/raccogli @convincimii 15) oppure i link (/raccogli link1 link2 …)")
         return
     n = next((int(a) for a in context.args if a.isdigit()), 15)
     n = max(1, min(n, 30))
