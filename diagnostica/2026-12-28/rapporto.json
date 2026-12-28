@@ -1,0 +1,42 @@
+{
+ "giorno": "2026-12-28",
+ "post_preparati": 10,
+ "slide_totali": 86,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "testo-su-sfondo-uniforme": {
+   "totali": 27,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 11,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 14,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 21,
+   "fallite": 0
+  },
+  "frase-personaggio": {
+   "totali": 3,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 7,
+   "fallite": 0
+  },
+  "foto-ripulita-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 2,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": []
+}
