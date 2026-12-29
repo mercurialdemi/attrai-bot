@@ -1,0 +1,294 @@
+{
+ "giorno": "2026-12-29",
+ "post_preparati": 4,
+ "slide_totali": 37,
+ "slide_fallite": 1,
+ "lavorazione": {
+  "frase-personaggio": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 2,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 17,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 6,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 11,
+   "fallite": 1
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": [
+  {
+   "job_id": 371,
+   "fonte": "https://www.instagram.com/p/DgiK0CDiFrZ/",
+   "fallite": [
+    10
+   ],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "LOS 10 SECRETOS\nfemeninos MÁS OSCUROS\n\nque NINGUNA mujer\nquiere que sepas.",
+     "testo": "I 10 SEGRETI femminili PIÙ OSCURI\nche NESSUNA donna vuole che tu sappia.",
+     "blocchi": [
+      {
+       "x": 39,
+       "y": 518,
+       "w": 781,
+       "h": 291,
+       "carattere": "titolo",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "1. Ella puede amarte y AÚN\nasí desear el p*ne de otro hombre.\n\nEl amor no mata el deseo.\n\nUn anillo de bodas no es una\nj*dida venda en los ojos.",
+     "testo": "1. Lei può amarti e ANCORA così desiderare il caz*o di un altro uomo.\n\nL’amore non uccide il desiderio.\n\nUna fede nuziale non è una fottu*a benda sugli occhi.",
+     "blocchi": [
+      {
+       "x": 73,
+       "y": 624,
+       "w": 842,
+       "h": 268,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "2. Ella puede respetarte\nsin desearte s*xualmente.\n\nTú eres material para esposo.\nÉl es material para la cama.\n\nSer su opción más segura no te\nconvierte en su fantasía más salvaje.",
+     "testo": "2. Lei può rispettarti\nsenza desiderarti sessualmente.\n\nTu sei da marito.\nLui è da letto.\n\nEssere la sua scelta più sicura non ti\ntrasforma nella sua fantasia più folle.",
+     "blocchi": [
+      {
+       "x": 65,
+       "y": 619,
+       "w": 853,
+       "h": 286,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "openai-testo",
+     "tentativi": 2,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "3. Ella puede hacerte esperar\nmeses para tener s*xo y dárselo\na otro hombre en cuestión de horas.\n\nContigo: “Tengo principios”.\nCon él: “Ven ya”.\n\nMisma mujer.\nDiferente atracción.\nDiferente reglamento.",
+     "testo": "3. Lei può farti aspettare\nmesi per fare s*xo e darlo\na un altro uomo in poche ore.\n\nCon te: “Ho dei principi”.\nCon lui: “Vieni subito”.\n\nStessa donna.\nAttrazione diversa.\nRegole diverse.",
+     "blocchi": [
+      {
+       "x": 63,
+       "y": 600,
+       "w": 856,
+       "h": 310,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "4. Ella puede mantenerte cerca\nsin haberte querido nunca.\n\nCenas gratis. Terapia gratis. Validación gratis.\n\nTú estás construyendo una relación.\nElla está disfrutando de los beneficios.",
+     "testo": "4. Lei può tenerti vicino\nsenza averti mai voluto.\n\nCene gratis. Terapia gratis. Conferme gratis.\n\nTu stai costruendo una relazione.\nLei si sta godendo i vantaggi.",
+     "blocchi": [
+      {
+       "x": 69,
+       "y": 618,
+       "w": 853,
+       "h": 287,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "openai-testo",
+     "tentativi": 2,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "5. Ella puede odiar a su ex y aun\nasí desearlo.\n\nDice que es tóxico.\nDice que es un p*ndejo.\n\nY sin embargo, está revisando su\nperfil mientras tú estás acostado\na su lado.",
+     "testo": "5. Lei può odiare il suo ex e comunque\ndesiderarlo.\n\nDice che è tossico.\nDice che è un coglio*e.\n\nE intanto sta guardando il suo\nprofilo mentre tu sei sdraiato\nal suo fianco.",
+     "blocchi": [
+      {
+       "x": 66,
+       "y": 617,
+       "w": 844,
+       "h": 285,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "6. Ella puede dejarte mentalmente\nmeses antes de irse físicamente.\n\nSigue besándote.\nSigue durmiendo contigo.\nSigue diciéndote que te ama.\n\nTú estás luchando por una relación\nque ella ya ha enterrado.",
+     "testo": "6. Lei può lasciarti dentro\nmesi prima di andarsene davvero.\n\nContinua a baciarti.\nContinua a dormire con te.\nContinua a dirti che ti ama.\n\nTu stai lottando per una relazione\nche lei ha già seppellito.",
+     "blocchi": [
+      {
+       "x": 66,
+       "y": 623,
+       "w": 841,
+       "h": 282,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "7. Ella puede extrañar tu estilo de vida\nsin extrañar tu tr*sero.\n\nLos restaurantes.\nLas vacaciones.\nLos regalos.\n\nA veces ella no quiere que vuelva su hombre.\n\nQuiere que le devuelvan sus beneficios.",
+     "testo": "7. Lei può rimpiangere il tuo stile di vita\nsenza rimpiangere il tuo cu*o.\n\nI ristoranti.\nLe vacanze.\nI regali.\n\nA volte non vuole che torni il suo uomo.\n\nVuole che le ridiano i suoi vantaggi.",
+     "blocchi": [
+      {
+       "x": 68,
+       "y": 623,
+       "w": 844,
+       "h": 283,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "openai-testo",
+     "tentativi": 2,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "8. Ella puede engañarte con\nalguien que es un total desastre.\n\nSin dinero. Desempleado. Cero ambición.\n\nNunca asumas que ser el mejor hombre\nte hace inmune a la traición.",
+     "testo": "8. Lei può tradirti con\nuno che è un disastro totale.\n\nSenza soldi. Disoccupato. Zero ambizione.\n\nNon dare mai per scontato che essere il miglior uomo\nti renda immune dal tradimento.",
+     "blocchi": [
+      {
+       "x": 64,
+       "y": 623,
+       "w": 855,
+       "h": 284,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 10,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": true,
+     "problema": "Il testo del corpo è corretto e il watermark è stato tolto. Però nelle illustrazioni mancano le scritte originali: \"Sacrificios\", \"Errores\", \"OLVIDADO\", \"amplificado\" e \"VILANO\" non compaiono più (né tradotti né originali). Sul libro resta la scritta in spagnolo \"La historia historia según ella\", non tradotta. Italiano da correggere: según ella -> secondo lei",
+     "testo_originale": "9. Ella puede reescribir toda su historia\npara justificar el irse.\n\nCada sacrificio se olvida.\nCada error se amplifica.\n\nDe repente, eres el villano en una historia\nque tú mismo ayudaste a financiar.",
+     "testo": "9. Lei può riscrivere tutta la sua storia\nper giustificare il suo andarsene.\n\nOgni sacrificio si dimentica.\nOgni errore si amplifica.\n\nDi colpo, sei il cattivo in una storia\nche hai contribuito a pagare.",
+     "blocchi": [
+      {
+       "x": 63,
+       "y": 619,
+       "w": 847,
+       "h": 288,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 11,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "10. Ella puede vivir el duelo de la relación\nmientras tú todavía estás en ella.\n\nTú estás planeando el aniversario.\nElla está planeando su salida.\n\nPara cuando tú tienes el corazón roto,\nella ya ha terminado su duelo.",
+     "testo": "10. Lei può vivere il lutto della relazione\nmentre tu sei ancora dentro.\n\nTu stai programmando l’anniversario.\nLei sta programmando la sua uscita.\n\nQuando tu hai il cuore rotto,\nlei ha già finito di soffrire.",
+     "blocchi": [
+      {
+       "x": 63,
+       "y": 620,
+       "w": 848,
+       "h": 285,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 12,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 01)",
+     "blocchi": []
+    },
+    {
+     "numero": 13,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 01)",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Un uomo può credere di avere una relazione solida mentre lei si è già sfilata dentro, poco a poco. Il punto non è che lei non ti voglia mai bene: è che può starti vicino, prendere quello che le serve e intanto prepararsi a lasciare. Il post smonta l’idea che presenza fisica e coinvolgimento emotivo siano la stessa cosa. È un messaggio duro, diretto, che mette in guardia chi sta costruendo qualcosa con una donna che mentalmente è già altrove.",
+   "descrizione": "Adesso lascia che ti faccia una domanda.\nQuante sere hai già passate a convivere con qualcosa che, dentro di te, era finito da settimane?\n\nÈ lì il conto vero: non il giorno in cui ti lascia, ma il periodo in cui resti dentro una relazione che esiste solo per inerzia. Tu continui a programmare, a spiegare, a dare per scontato che la presenza fisica significhi ancora appartenenza. Lei può stare accanto a te e aver già cambiato posto nella testa.\n\nIl corpo di lei non segue il tuo calendario. Segue attrazione, sicurezza, interesse, convenienza. E quando quelle tre cose si spostano, le parole servono a poco. Può continuare a baciarti, a dormire con te, a dirti che va tutto bene, mentre ha già iniziato a trattarti come un capitolo chiuso. È così che molti uomini restano lenti a capire: scambiano la continuità per fedeltà, la routine per desiderio, la tranquillità per una relazione viva.\n\nTu non perdi solo lei. Perdi tempo, lucidità e posizione. Ogni settimana in cui resti lì a interpretare segnali vecchi come se fossero ancora attuali ti abitua a leggere male la realtà. E un uomo che legge male la realtà arriva sempre tardi.\n\nChi resta fermo a guardare un rapporto morire in silenzio paga due volte. Una con il cuore, l’altra con la propria dignità.\n\nQuante sere hai ignorato il fatto che lei era già altrove?\n\nIl problema non è il momento in cui se ne va. È il tempo che le hai lasciato per andarsene dentro la tua vita senza che tu te ne accorgessi. Ho scritto un manuale che ti spiega perché una donna si stacca prima di chiudere davvero, come riconoscere quando l'interesse si è già spento e come smettere di restare intrappolato in una relazione che esiste solo sulla carta. Si chiama \"Diventa l'uomo a cui nessuna donna sa resistere\": lo trovi nel link in bio, oppure commenta \"ATTRAZIONE\" e te lo mando in DM.\n\nSei d'accordo con il post?\n\n#postrottura #dinamichedicoppia #attrazione #seduzione #psicologiafemminile",
+   "segnalazioni": []
+  }
+ ]
+}
