@@ -1,0 +1,30 @@
+{
+ "giorno": "2026-12-30",
+ "post_preparati": 3,
+ "slide_totali": 49,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "openai-testo": {
+   "totali": 6,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 4,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 5,
+   "fallite": 0
+  },
+  "dialogo": {
+   "totali": 33,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": []
+}
