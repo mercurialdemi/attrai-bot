@@ -1901,11 +1901,31 @@ def render_blocks(cleaned: Image.Image, original: Image.Image, blocks: list[dict
             c0, s0, _ = info[g[0]]
             # stesso ruolo = stesso carattere, stesso colore (un titoletto rosso non è un punto dell'elenco)
             # e grandezza di partenza simile
-            if c0 == car and colori[g[0]] == colori[i] and abs(st - s0) <= 0.2 * max(st, s0):
+            if c0 == car and colori[g[0]] == colori[i] and abs(st - s0) <= 0.35 * max(st, s0):
                 g.append(i)
                 break
         else:
             gruppi.append([i])
+    # 31/12 (Gabriele: "vedi come impagina male", due punti di un elenco con grandezza, interlinea e margine
+    # diversi): nello stesso gruppo anche la stessa INTERLINEA e lo stesso MARGINE SINISTRO per i blocchi a sinistra
+    if boxes:
+        boxes = list(boxes)
+        for g in gruppi:
+            if len(g) < 2:
+                continue
+            rapporti = sorted(boxes[i][1] / boxes[i][2] for i in g
+                              if len(boxes[i]) > 2 and boxes[i][1] and boxes[i][2])
+            r = rapporti[len(rapporti) // 2] if rapporti else None
+            sx = [i for i in g if (blocks[i].get("allineamento") or "left") == "left"]
+            x_min = min(boxes[i][0][0] for i in sx) if len(sx) >= 2 else None
+            for i in g:
+                e = list(boxes[i])
+                if r and len(e) > 2 and e[2]:
+                    e[1] = e[2] * r
+                if x_min is not None and i in sx:
+                    b = e[0]
+                    e[0] = (x_min, b[1], b[2], b[3])
+                boxes[i] = tuple(e)
     cap, grow = {}, set()
     for g in gruppi:
         if len(g) < 2:
