@@ -1200,7 +1200,7 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             lay.width = min(max(lay.width, int(slide.get("_width_post") or 0)),
                             W_o - max(lay.left, int(W_o * textslide.SAFE_X)) - int(W_o * textslide.SAFE_X))
         cb = colori_brand(brand)
-        if lay and cb and textslide._is_flat(original, lay):
+        if lay and cb and textslide._is_flat(original, lay) and not slide.get("_niente_colori_brand"):
             # fondo pieno della pagina di origine -> nero del brand, testo crema, titoletto rosso
             lay.bg, lay.color = cb["sfondo"], cb["testo"]
             lay.head_color = cb["accento"] if lay.head_color else None
@@ -1610,6 +1610,23 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         paths[i] = p
 
     await asyncio.gather(*(one(i) for i in range(len(slides))))
+    # Gabriele 31/12: "non mi puoi fare slide con colori diversi, quasi tutte bianche e alcune nere". Il nero del
+    # brand si mette solo alle slide dove il codice riesce a ricostruire il testo; le altre restano col fondo
+    # originale. Se nello stesso post ne escono di tutti e due i tipi, le slide portate al nero tornano ai colori
+    # originali, così il carosello è tutto uguale.
+    if only is None:
+        nere = [i for i, sl in enumerate(slides) if sl.get("_colori_brand")]
+        altre_testo = [i for i, sl in enumerate(slides)
+                       if not sl.get("_colori_brand") and sl.get("sfondo") == "tinta_unita" and not sl.get("e_cta")
+                       and i > 0]
+        if nere and altre_testo:
+            log.info("Colori misti nel post (nere %s, altre %s): tolgo il nero del brand", nere, altre_testo)
+            for i in nere:
+                slides[i].pop("_colori_brand", None)
+                slides[i]["_niente_colori_brand"] = True
+                if i + 1 in failed:
+                    failed.remove(i + 1)
+            await asyncio.gather(*(one(i) for i in nere))
     return paths, sorted(failed)
 
 

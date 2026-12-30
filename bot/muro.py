@@ -151,8 +151,9 @@ def crea_ai(testo: str) -> Image.Image | None:
         "serif font, the same color, the same soft shadows on the wall, the same light from the spotlight and the "
         "same slight perspective, left aligned like the original. Break the lines naturally; if the text has two "
         "sentences or a short intro, leave a little more space between the two blocks like the original.\n"
-        "3. SAFE AREA: every letter at least 8% of the width away from the left and right edges, and the text in the "
-        "middle of the wall, never under the lamp.\n"
+        "3. SAFE AREA: every letter at least 8% of the width away from the left and right edges. POSITION: the text "
+        "block is centered vertically on the wall: its middle line at about 50% of the image height, never lower "
+        "(the bottom 22% of the image must stay free of text, the logo goes there), and never under the lamp.\n"
         "4. Keep the wall, its texture and the lamp IDENTICAL. No other text, logo, signature or watermark.")
     for tentativo in range(2):
         try:

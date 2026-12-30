@@ -178,8 +178,13 @@ def _segnaposto_emoji(text: str):
             ph = chr(_PH0 + len(mappa))
             mappa[ph] = seq
         return ph
-    t = _EMOJI_SEQ.sub(sub, text or "")
+    # 31/12: le frecce (→ ⇒ ⟶) non esistono nei font delle slide e uscivano come quadratini: diventano un trattino
+    t = _re.sub(r"\s*[\u2190-\u21FF\u27F0-\u27FF\u2900-\u297F]\s*", " – ", text or "")
+    t = _EMOJI_SEQ.sub(sub, t)
     t = no_emoji(t)              # resti (selettori di variante ecc.) e spazi doppi
+    # qualsiasi altro simbolo che i font non hanno (sopra le frecce, tranne i segnaposto delle emoji) si toglie
+    t = "".join(c for c in t if ord(c) < 0x2190 or c in mappa)
+    t = _re.sub(r"[ \t]{2,}", " ", t)
     return t, mappa
 
 

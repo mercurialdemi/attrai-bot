@@ -74,7 +74,7 @@ _SLIDE_ITEM = {
                 "required": ["testo", "x", "y", "w", "h", "colore", "allineamento", "peso", "maiuscolo", "carattere", "colore_evidenziato"],
             },
         },
-        "e_cta": {"type": "boolean", "description": "true se la slide è una call to action (segui la pagina, salva, condividi, link in bio, acquista), di qualsiasi pagina."},
+        "e_cta": {"type": "boolean", "description": "true se la slide è una call to action (segui la pagina, salva, condividi, link in bio, acquista), di qualsiasi pagina. true anche per le slide finali che parlano a chi è arrivato in fondo invece di dare contenuto (es. 'Arrivare fino alla fine dice qualcosa su di te', 'Ho una sfida speciale per te', 'Se sei arrivato qui...', 'Commenta…', 'Ti aspetto nella prossima'): sono la chiusura della pagina di origine e vanno sostituite dalla nostra CTA."},
         "sfondo": {"type": "string", "enum": ["tinta_unita", "foto", "disegno"],
                    "description": "Che cosa c'è dietro il testo: tinta_unita = colore pieno o sfumatura semplice; foto = fotografia vera; disegno = illustrazione, fumetto, vignetta, grafica disegnata."},
         "uomo_disegnato": {"type": "boolean", "description": "true se la slide è un DISEGNO (illustrazione, fumetto, anime, pittura digitale; non una foto) in cui compare un uomo adulto. false per foto, slide di solo testo, o disegni senza uomini."},
