@@ -2293,3 +2293,68 @@ def cta_breve(testo: str, cta: dict | None = None, parole: int = 28) -> str:
     except Exception:
         return testo
     return breve if breve and len(breve.split()) <= parole + 6 else testo
+
+
+# ---------------------------------------------------------------- 30/12: hook migliorato sui post riadattati
+
+HOOK_TOOL = {
+    "name": "hook_migliorato",
+    "description": "Tre versioni più forti della prima slide e la scelta della migliore",
+    "input_schema": {"type": "object", "properties": {
+        "varianti": {"type": "array", "minItems": 3, "maxItems": 3, "items": {
+            "type": "array", "items": {"type": "string"},
+            "description": "i pezzi di testo della prima slide, STESSO numero e stesso ordine dei pezzi dati"}},
+        "scelta": {"type": "integer", "description": "indice (0-2) della variante più forte"},
+        "perche": {"type": "string"}},
+        "required": ["varianti", "scelta", "perche"], "additionalProperties": False},
+}
+
+
+def migliora_hook(post: dict, brand: dict) -> None:
+    """Gabriele 30/12: sui post riadattati l'hook della prima slide va MIGLIORATO, non solo tradotto. Stesso
+    significato e stessa lunghezza (deve stare nello stesso spazio della slide), ma più forte."""
+    slides = post.get("slides") or []
+    if not slides or slides[0].get("e_cta"):
+        return
+    s = slides[0]
+    blocchi = [b for b in (s.get("blocchi") or []) if (b.get("testo") or "").strip()]
+    pezzi = [b["testo"] for b in blocchi] if blocchi else [s.get("testo") or ""]
+    if not "".join(pezzi).strip():
+        return
+    resto = "\n".join(f"- {x.get('testo', '')[:200]}" for x in slides[1:6])
+    system = (
+        f"Sei il copywriter della pagina Instagram {brand.get('nome', '')}. Migliora l'HOOK della prima slide di "
+        "un carosello: è la cosa che decide se la gente si ferma a leggere. Scrivi 3 versioni più forti e scegli la "
+        "migliore.\nUn hook forte: tocca un dolore preciso del lettore o una sua convinzione, apre una domanda a cui "
+        "il carosello risponde, divide, è concreto (non generico), si capisce in un secondo, in italiano parlato.\n"
+        "VINCOLI: stesso significato e stessa promessa del post (non inventare cose che il carosello non dice); "
+        "stesso NUMERO di pezzi, nello stesso ordine; ogni pezzo con una lunghezza simile all'originale (massimo "
+        "+20% di caratteri, perché deve stare nello stesso spazio); tieni i segni [[ ]] e {{ }} sulle parole da "
+        "evidenziare (puoi spostarli sulle parole nuove più forti) e gli a capo; niente emoji, niente trattini "
+        "lunghi.\n\nMODO DI PENSARE DELLA PAGINA:\n" + guida_pagina(brand)[:4000])
+    req = ("PEZZI DI TESTO DELLA PRIMA SLIDE (in ordine):\n" + json.dumps(pezzi, ensure_ascii=False)
+           + "\n\nDI COSA PARLA IL RESTO DEL CAROSELLO:\n" + resto)
+    try:
+        r = _tool_call(system, [{"type": "text", "text": req}], HOOK_TOOL, model=config.CAPTION_MODEL,
+                       max_tokens=1500)
+    except Exception:
+        log.exception("Hook non migliorato")
+        return
+    var = r.get("varianti") or []
+    k = r.get("scelta") if isinstance(r.get("scelta"), int) else 0
+    if not (0 <= k < len(var)):
+        return
+    nuovi = [clean_text(x) for x in var[k]]
+    if len(nuovi) != len(pezzi) or any(len(n) > len(o) * 1.3 + 12 for n, o in zip(nuovi, pezzi)):
+        log.info("Hook migliorato scartato (pezzi o lunghezze diverse): %s", nuovi)
+        return
+    nuovi = [censor(n, brand) for n in nuovi]
+    s["_hook_originale"] = "\n".join(pezzi)
+    if blocchi:
+        for b, n in zip(blocchi, nuovi):
+            b["testo"] = n
+        s["testo"] = plain("\n\n".join(nuovi))
+    else:
+        s["testo"] = plain(nuovi[0])
+    s["da_modificare"] = True
+    log.info("Hook migliorato: %r -> %r (%s)", s["_hook_originale"][:80], s["testo"][:80], r.get("perche", "")[:100])

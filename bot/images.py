@@ -1611,3 +1611,35 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
 
     await asyncio.gather(*(one(i) for i in range(len(slides))))
     return paths, sorted(failed)
+
+
+
+def variante_copertina(path: Path, slide: dict) -> bool:
+    """Gabriele 30/12: sui post riadattati la prima immagine deve essere SIMILE a quella di prima ma DIVERSA.
+    Si prende la copertina già finita in italiano e il modello immagini rifà l'illustrazione con lo stesso soggetto,
+    stile e colori ma con posa, inquadratura e dettagli diversi, lasciando il testo identico. Il controllo rilegge
+    il testo: se è cambiato anche di una lettera, resta la copertina di prima."""
+    if not config.OPENAI_API_KEY or (slide.get("sfondo") not in ("foto", "disegno")):
+        return False
+    try:
+        orig = Image.open(path).convert("RGB")
+        prompt = (
+            "This is the cover slide of an Instagram carousel. Make a NEW VERSION of the picture that is clearly "
+            "SIMILAR but DIFFERENT: same subject, same characters, same mood, same colors, same art or photo style, "
+            "but a different pose, angle, framing or details, as if it were another shot of the same scene. "
+            "ALL TEXT must stay EXACTLY the same: same words, same letters, same font, same color, same size, same "
+            "position. Keep the logo in the corner exactly as it is. Text must not overlap faces or important "
+            "parts. Same format, no borders.")
+        nuova = _openai_edit(orig, prompt)
+        if nuova is None:
+            return False
+        nuova = nuova.convert("RGB").resize(orig.size, Image.LANCZOS)
+        ok, problemi = writer.check_slide(_jpeg(nuova), slide.get("testo") or "", "")
+        if not ok:
+            log.info("Copertina variata scartata: %s", problemi[:200])
+            return False
+        nuova.save(path, "JPEG", quality=95)
+        return True
+    except Exception:
+        log.exception("Variante della copertina non fatta")
+        return False

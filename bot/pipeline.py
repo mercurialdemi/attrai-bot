@@ -82,11 +82,19 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
                 post["_fallite"] = []
                 return post, [fr], []
 
+    # Gabriele 30/12: post riadattato = hook della prima slide migliorato e prima immagine simile ma diversa
+    if len(originals) > 1 and brand.get("riadatta_copertina", True):
+        await status("Miglioro l'hook della prima slide…")
+        await asyncio.to_thread(writer.migliora_hook, post, brand)
     da_fare = sum(1 for x in post["slides"] if x.get("da_modificare", True) or x.get("watermark_originale"))
     await status(f"Preparo le slide: {da_fare} da rifare in italiano, {len(post['slides']) - da_fare} già a posto…")
     async def progress(n, tot):
         await status(f"Preparo le slide: {n} di {tot} fatte…")
     paths, failed = await images.render_all(post, originals, brand, jdir, progress=progress)
+    if len(originals) > 1 and brand.get("riadatta_copertina", True) and paths and 1 not in failed:
+        await status("Rifaccio la prima immagine, simile ma diversa…")
+        if await asyncio.to_thread(images.variante_copertina, paths[0], post["slides"][0]):
+            post["slides"][0]["_copertina_variata"] = True
     if len(originals) > 1:      # post singolo: mai una CTA in più (Gabriele 17/12)
         paths, failed = apply_cta_slide(post, paths, failed, jdir)
     post["_fallite"] = failed
