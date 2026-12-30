@@ -39,6 +39,7 @@ def _testo_frase(slide: dict, owner: str = "") -> str:
 async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
                      on_status=None, originals: list[bytes] | None = None) -> tuple[dict, list[Path], list[int]]:
     """Scarica le slide (o usa quelle già fornite), scrive il post con Claude e rigenera le slide con Gemini."""
+    images.nuova_posa()                    # 30/12: posa del personaggio nel logo diversa a ogni post
     async def status(text: str):
         if on_status:
             await on_status(text)

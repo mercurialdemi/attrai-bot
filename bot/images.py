@@ -533,10 +533,93 @@ def draw_text_overlay(img: Image.Image, text: str, brand: dict) -> Image.Image:
     return img.convert("RGB")
 
 
-def _circle_logo(diameter: int) -> Image.Image | None:
+# 30/12 Gabriele: "per tutti i post, nell'immagine profilo cambiamo almeno la posa". Ogni pagina può avere una
+# raccolta di pose del suo personaggio (fatte una volta sola con /pose); ogni post ne usa una diversa, sempre la
+# stessa dentro lo stesso post.
+import contextvars as _cv
+_POSA = _cv.ContextVar("posa_logo", default=None)
+
+POSE = [
+    "standing, leaning with one shoulder against a dark wall, arms crossed, looking at the viewer",
+    "sitting at a bar counter, one elbow on the counter, a glass of whisky in his hand",
+    "standing by a tall window at night, looking out, hands in his pockets",
+    "adjusting his tie with one hand, slight confident smile",
+    "sitting in the same red armchair but leaning forward, elbows on his knees, hands joined",
+    "tipping his hat with one hand, as a greeting",
+    "standing with one hand in his pocket, the other holding a lit match near his face",
+    "sitting on a step of an elegant staircase, relaxed, one arm on his knee",
+]
+
+
+def _pose_dir() -> Path:
+    from . import pagine
+    return pagine._base_data() / "pose_logo" / pagine.corrente()
+
+
+def pose_disponibili() -> list[Path]:
+    try:
+        return sorted(_pose_dir().glob("*.png"))
+    except OSError:
+        return []
+
+
+def nuova_posa() -> None:
+    """Da chiamare all'inizio di ogni post: sceglie la posa del logo per quel post (diversa dall'ultima)."""
+    import random
+    pose = pose_disponibili()
+    if not pose:
+        _POSA.set(None)
+        return
+    ultima = _pose_dir() / ".ultima"
+    try:
+        prima = ultima.read_text().strip()
+    except OSError:
+        prima = ""
+    scelte = [p for p in pose if p.name != prima] or pose
+    p = random.choice(scelte)
+    _POSA.set(str(p))
+    try:
+        ultima.write_text(p.name)
+    except OSError:
+        pass
+
+
+def genera_pose(n: int = 6) -> list[Path]:
+    """Crea n pose del personaggio partendo dal logo della pagina (una volta sola, circa 3 centesimi l'una)."""
     if not config.LOGO_PATH.exists():
+        return []
+    base = Image.open(config.LOGO_PATH).convert("RGB")
+    d = _pose_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    gia = len(pose_disponibili())
+    fatte = []
+    for k, posa in enumerate(POSE[gia:gia + n]):
+        prompt = ("This is the profile picture of an Instagram page: its mascot character. Make a NEW profile picture "
+                  "of the SAME character, same face, same clothes, same colors, same painting style, same dark "
+                  f"background and lighting, square format, centered so it works inside a circle. New pose: {posa}. "
+                  "The character stays clearly recognizable. No text, no logo, no frame.")
+        try:
+            im = _openai_edit(base, prompt)
+        except Exception:
+            log.exception("Posa del logo non generata")
+            im = None
+        if im is None:
+            continue
+        side = min(im.size)
+        im = im.crop(((im.width - side) // 2, (im.height - side) // 2,
+                      (im.width + side) // 2, (im.height + side) // 2)).resize((736, 736), Image.LANCZOS)
+        f = d / f"posa_{gia + k + 1:02d}.png"
+        im.save(f)
+        fatte.append(f)
+    return fatte
+
+
+def _circle_logo(diameter: int) -> Image.Image | None:
+    posa = _POSA.get()
+    sorgente = Path(posa) if posa and Path(posa).exists() else config.LOGO_PATH
+    if not sorgente.exists():
         return None
-    logo = Image.open(config.LOGO_PATH).convert("RGBA")
+    logo = Image.open(sorgente).convert("RGBA")
     side = min(logo.size)
     logo = logo.crop(((logo.width - side) // 2, (logo.height - side) // 2,
                       (logo.width + side) // 2, (logo.height + side) // 2))

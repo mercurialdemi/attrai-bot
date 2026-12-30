@@ -558,6 +558,8 @@ def slide(sc: Image.Image, s: dict, k: int, prima: bool) -> Image.Image:
 # ------------------------------------------------------------------ carosello
 
 def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[dict, list[Path]]:
+    from . import images as _img
+    _img.nuova_posa()                      # 30/12: posa del logo diversa a ogni post
     d = scrivi(brand, rules, hint)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S") + f"_{random.randint(100, 999)}"
     jdir = config.DATA_DIR / "jobs" / f"dialogo_{stamp}"

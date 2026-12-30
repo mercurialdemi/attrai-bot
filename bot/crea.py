@@ -412,6 +412,8 @@ def render_post(post: dict, brand: dict, jdir: Path, only: set[int] | None = Non
 
 
 def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[dict, list[Path]]:
+    from . import images as _img
+    _img.nuova_posa()                      # 30/12: posa del logo diversa a ogni post
     post = write_carousel(brand, rules, recent, hint)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S") + f"_{random.randint(100, 999)}"
     jdir = config.DATA_DIR / "jobs" / f"creato_{stamp}"

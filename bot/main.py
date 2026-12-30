@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from telegram import Update
+from telegram import InputMediaPhoto, Update
 from telegram.constants import ChatAction
 from telegram.ext import (Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, TypeHandler, filters)
 
@@ -52,6 +52,9 @@ COMMANDS = [
         ("video", "Copione per un video col volto",
          "/video o /video <tema>: copione per un video col volto, con uno schema diverso a ogni video; "
          "/video 3 <tema> usa lo schema numero 3"),
+        ("pose", "Pose del personaggio per il logo dei post",
+         "/pose: crea 6 pose nuove del personaggio per il logo (una volta sola, circa 20 centesimi); ogni post ne usa "
+         "una diversa. /pose elenco le mostra, /pose togli 3 toglie la numero 3"),
         ("dialogo", "Carosello a dialogo (personaggio contro un mito)",
          "/dialogo o /dialogo <tema>: carosello a dialogo come convincimi, il personaggio della pagina smonta un mito a "
          "domande, una sola scena per tutte le slide, alla fine la CTA pronta del manuale giusto"),
@@ -1379,6 +1382,54 @@ def _schedule_dialoghi(app: Application, slug: str):
     log.info("%s: dialoghi programmati, %s ogni giorno alle %s", slug, n, cfg["ora"])
 
 
+async def cmd_pose(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/pose [n] | /pose elenco | /pose togli N: pose del personaggio nel logo, una diversa per post (30/12)."""
+    if not await _authorized(update):
+        return
+    msg = update.effective_message
+    args = [a.lower() for a in (context.args or [])]
+
+    async def manda_elenco():
+        pose = images.pose_disponibili()
+        if not pose:
+            await msg.reply_text("Nessuna posa ancora. Scrivi /pose per crearle.")
+            return
+        for i in range(0, len(pose), 10):
+            gruppo = pose[i:i + 10]
+            await msg.reply_media_group([InputMediaPhoto(p.read_bytes(), caption=f"{i + k + 1}")
+                                         for k, p in enumerate(gruppo)])
+        await msg.reply_text(f"{len(pose)} pose: ogni post ne usa una diversa. Per toglierne una: /pose togli N")
+
+    if args[:1] == ["elenco"]:
+        await manda_elenco()
+        return
+    if args[:1] == ["togli"] and len(args) > 1 and args[1].isdigit():
+        pose = images.pose_disponibili()
+        k = int(args[1])
+        if 1 <= k <= len(pose):
+            pose[k - 1].unlink()
+            await msg.reply_text(f"Tolta la posa {k}. Ne restano {len(pose) - 1}.")
+        else:
+            await msg.reply_text("Numero non valido. /pose elenco per vederle.")
+        return
+    n = int(args[0]) if args[:1] and args[0].isdigit() else 6
+
+    async def go():
+        status = await msg.reply_text(f"Creo {n} pose del personaggio (2-3 minuti)…")
+        try:
+            fatte = await asyncio.to_thread(images.genera_pose, n)
+        except Exception as e:
+            log.exception("pose")
+            await status.edit_text(_causa_errore(e, "le pose"))
+            return
+        await status.delete()
+        if not fatte:
+            await msg.reply_text("Nessuna posa creata (finite le pose in elenco, o il modello immagini non risponde).")
+            return
+        await manda_elenco()
+    context.application.create_task(go())
+
+
 async def cmd_dialogo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/dialogo [tema]: carosello a dialogo tra il personaggio della pagina e chi crede a un mito (27/12)."""
     if not await _authorized(update):
@@ -2559,6 +2610,7 @@ def main():
     app.add_handler(CommandHandler("studio", cmd_studio))
     app.add_handler(CommandHandler("crea", cmd_crea))
     app.add_handler(CommandHandler("dialogo", cmd_dialogo))
+    app.add_handler(CommandHandler("pose", cmd_pose))
     app.add_handler(CommandHandler("schemivideo", cmd_schemivideo))
     app.add_handler(CommandHandler("video", cmd_video))
     app.add_handler(CommandHandler(["storie", "storia"], cmd_storie))     # /storia: errore di battitura comune
