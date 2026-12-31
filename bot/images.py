@@ -1192,6 +1192,16 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                 lay.size = minimo
         if lay and slide.get("_peso_post"):
             lay.weight = slide["_peso_post"]          # stesso font e spessore in tutte le slide del post
+        st_post = slide.get("_stile_post") or {}
+        if lay and st_post:
+            if st_post.get("colore"):
+                lay.color = tuple(st_post["colore"])
+                lay.para_colors = None
+            if lay.head_color or lay.head_weight:     # il titoletto: stesso colore e spessore in tutto il post
+                if st_post.get("titolo_colore"):
+                    lay.head_color = tuple(st_post["titolo_colore"])
+                if st_post.get("titolo_peso"):
+                    lay.head_weight = st_post["titolo_peso"]
         if lay and slide.get("_size_post") and lay.size < 0.8 * slide["_size_post"]:
             log.info("Slide %s: corpo misurato %s, molto sotto quello del post (%s): uso quello del post",
                      slide.get("numero"), lay.size, slide["_size_post"])
@@ -1231,6 +1241,20 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             # 31/12: vale il font del post anche se la slide ne aveva riconosciuto un altro (un font per post)
             if (b.get("carattere") or "normale") == "normale":
                 b["peso"] = (b.get("peso") or "bold").partition("_")[0] + ("_" + fam if fam else "")
+    st_post = slide.get("_stile_post") or {}
+    if st_post.get("colore") and slide.get("sfondo") == "tinta_unita":
+        # ogni blocco prende il colore del post più vicino al suo: testo o titoletto (es. bianco / rosso)
+        def _hex(c):
+            return "#%02X%02X%02X" % tuple(int(x) for x in c)
+        def _rgb(h):
+            h = (h or "").lstrip("#")
+            return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else None
+        candidati = [tuple(st_post["colore"])] + ([tuple(st_post["titolo_colore"])] if st_post.get("titolo_colore") else [])
+        for b in blocks0:
+            c = _rgb(b.get("colore"))
+            if c:
+                vicino = min(candidati, key=lambda k: sum((a - bb) ** 2 for a, bb in zip(c, k)))
+                b["colore"] = _hex(vicino)
     if rif_scheletro is None and mode == "codice" and blocks0 and slide.get("sfondo") == "disegno" and config.RICOSTRUISCI_DISEGNI == "gemini":
         rebuilt = _rebuild_drawing(original, orig_fit, size, slide, blocks0, brand, testo, original_jpeg)
         if rebuilt is not None:
@@ -1506,6 +1530,8 @@ def _post_weight(slides: list[dict], originals: list[bytes]) -> str | None:
     from collections import Counter
     votes = Counter()
     misure: list[tuple[int, int]] = []
+    colori_testo: list = []
+    titoli: list = []
     for sl, data in zip(slides, originals):
         # 31/12 (Gabriele: "a volte cambi i font"): si misurano anche le slide con un titoletto; prima venivano
         # saltate e spesso restava una sola slide misurata, il voto non scattava e ogni slide sceglieva il suo font
@@ -1519,7 +1545,24 @@ def _post_weight(slides: list[dict], originals: list[bytes]) -> str | None:
         if lay:
             votes[lay.weight] += 1
             misure.append((lay.size, lay.width))
+            colori_testo.append(tuple(lay.color))
+            if lay.head_color or lay.head_weight:
+                titoli.append((tuple(lay.head_color) if lay.head_color else None, lay.head_weight))
     _free_memory()
+    # 31/12 (Gabriele: "un font per il titolino e uno per il paragrafo, stessi colori in tutte le slide"):
+    # colore del testo, colore e spessore del titoletto più frequenti nel post, uguali per tutte le slide
+    def _piu_frequente(cs):
+        cs = [c for c in cs if c]
+        if not cs:
+            return None
+        return max(cs, key=lambda c: sum(1 for o in cs if max(abs(a - b) for a, b in zip(c, o)) < 40))
+    stile = {"colore": _piu_frequente(colori_testo)}
+    if titoli:
+        stile["titolo_colore"] = _piu_frequente([t[0] for t in titoli])
+        pesi = Counter(t[1] for t in titoli if t[1])
+        stile["titolo_peso"] = pesi.most_common(1)[0][0] if pesi else ""
+    for sl in slides:
+        sl["_stile_post"] = stile
     # 11/11: stesso corpo in tutto il post. Se su una slide la misura esce molto più piccola delle altre
     # (post 108: una slide col testo minuscolo), quella slide usa il corpo e la larghezza tipici del post
     if len(misure) >= 2:
