@@ -1074,6 +1074,7 @@ def _blocchi_brand(blocks: list[dict], cb: dict, fondo_pieno: bool) -> None:
     lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
     for b in blocks:
         b.setdefault("_colore_orig", b.get("colore"))   # serve alla pulizia per riconoscere il testo originale
+        b.setdefault("_evid_orig", b.get("colore_evidenziato") or "")
         h = str(b.get("colore") or "").lstrip("#")
         c = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else (255, 255, 255)
         if fondo_pieno or lum(c) > 150:
@@ -1311,8 +1312,11 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
         try:
             W_, H_ = orig_fit.size
             areas = [textslide.block_box(b, W_, H_) for b in blocks0]
-            cols = [[c for c in (textslide._hex(b.get("colore")),
-                                 textslide._hex(b.get("colore_evidenziato")) if b.get("colore_evidenziato") else None) if c]
+            # colori del testo ORIGINALE (31/12 post 380: con quelli del brand, crema e rosso scuro, il codice non
+            # riconosceva le lettere bianche e rosa dell'originale e ne restavano righe intere)
+            cols = [[c for c in (textslide._hex(b.get("_colore_orig") or b.get("colore")),
+                                 textslide._hex(b.get("_evid_orig") or b.get("colore_evidenziato"))
+                                 if (b.get("_evid_orig") or b.get("colore_evidenziato")) else None) if c]
                     for b in blocks0]
             wb = textslide.wm_box(slide, W_, H_)
             testo_box = list(areas)
@@ -1421,7 +1425,9 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             base0, via = sost
             W_, H_ = base0.size
             areas0 = [textslide.estendi_su_testo(orig_fit, textslide.block_box(b, W_, H_),
-                                                 [c for c in (textslide._hex(b.get("colore")),) if c])
+                                                 [c for c in (textslide._hex(b.get("_colore_orig") or b.get("colore")),
+                                                              textslide._hex(b.get("_evid_orig") or "")
+                                                              if b.get("_evid_orig") else None) if c])
                       for b in blocks0]
             # Gabriele 20/12 (copertina "8 TYPES OF WOMEN"): qui la slide usciva senza controllo e coi pezzi del
             # titolo inglese rimasti sopra. Adesso si controlla; se restano residui, la fascia scura sale fino a
@@ -1436,9 +1442,22 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             areas0 = areas0 + marchi_sotto
             img, base = None, base0
             for k, (su, giu) in enumerate(((0.0, 0.0), (0.0, 0.12), (0.10, 0.12), (0.15, 0.15))):
-                areas = [(a[0], max(0, int(a[1] - H_ * su)), a[2], min(H_, int(a[3] + H_ * giu))) for a in areas0]
                 if su or giu:
-                    areas = [(0, min(a[1] for a in areas), W_, max(a[3] for a in areas))]
+                    # una fascia per ogni gruppo di righe vicine (31/12 post 380: "GOOD GIRL" in alto e il titolo in
+                    # basso diventavano un'unica fascia dall'alto al basso e la foto spariva del tutto).
+                    # Un'etichetta piccola staccata dal titolo (alta meno del 10%) resta com'è: allargata, la
+                    # fascia coprirebbe il viso della foto
+                    gr_ = textslide.gruppi_verticali(areas0, H_)
+                    alt_ = [max(a[3] for a in g_) - min(a[1] for a in g_) for g_ in gr_]
+                    areas = []
+                    for g_, a_ in zip(gr_, alt_):
+                        if a_ < H_ * 0.10 and a_ < max(alt_):
+                            areas += g_
+                        else:
+                            areas.append((0, max(0, int(min(a[1] for a in g_) - H_ * su)), W_,
+                                          min(H_, int(max(a[3] for a in g_) + H_ * giu))))
+                else:
+                    areas = list(areas0)
                 base = textslide.dark_fade(base0, orig_fit, areas)
                 placements = []
                 img = textslide.render_blocks(base, orig_fit, blocks0, placements)

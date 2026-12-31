@@ -203,6 +203,14 @@ CASI = {
     # OpenAI rifiutava la foto e restavano residui inglesi e "you become a monster." (slide non riuscita)
     "foto_bianco_355.jpg": ("foto", "After that\nONE heartbreak,\nyou become a monster.", [
         dict(testo="Dopo un solo cuore spezzato, diventi un altro uomo.", x=38, y=636, w=510, h=196, colore="#000000", allineamento="left", carattere=S)]),
+    # 31/12 post 380: copertina con foto (donna che fuma) rifiutata da OpenAI; "GOOD GIRL" in alto e titolo in basso.
+    # Per coprire i residui la fascia scura univa TUTTI i blocchi in un'unica fascia dall'alto al basso: la foto
+    # spariva (slide marrone piatta) e il sottotitolo finiva sopra "A OGNI COSTO." (slide non riuscita).
+    # Colori dell'originale (bianco e rosso): il rapporto li riporta già cambiati in quelli del brand
+    "cover_goodgirl_380.jpg": ("foto", "\u201cGOOD GIRL\u201d\nWARNING: AVOID THESE\n12 TYPES OF WOMEN\nAT ALL COSTS.\n\U0001F6A8 Number 12 fools every good man.", [
+        dict(testo="\u201cRAGAZZA PERBENE\u201d", x=279, y=126, w=442, h=79, colore="#FFFFFF", allineamento="center", carattere=T),
+        dict(testo="ATTENZIONE: EVITA QUESTI\n[[12 TIPI DI DONNA]]\nA OGNI COSTO.", x=5, y=715, w=986, h=211, colore="#FFFFFF", colore_evidenziato="#FF5A5F", allineamento="left", carattere=T),
+        dict(testo="\U0001F6A8 Il numero 12 frega ogni bravo uomo.", x=180, y=934, w=645, h=45, colore="#FFFFFF", allineamento="center", carattere=S)]),
 }
 
 # Slide che OpenAI rifiuta (foto sensuale): niente immagine dal modello e un controllo finto al posto di Claude,
@@ -210,6 +218,7 @@ CASI = {
 RIFIUTATE = {
     "cover_horny_320.jpg": [(370, 743, 640, 787), (361, 817, 639, 838)],
     "cover_toxic_331.jpg": [],
+    "cover_goodgirl_380.jpg": [(380, 265, 620, 310), (30, 630, 970, 665)],
 }
 
 # Slide col testo italiano sbagliato (dal rapporto): un controllo finto boccia la slide finché il testo atteso

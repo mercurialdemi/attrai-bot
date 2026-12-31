@@ -12,7 +12,7 @@ data = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "copertina_
 TOP = 0.655                                   # dove OpenAI ha cominciato a scrivere (il watermark stava a ~0.65)
 
 
-def finto_openai(original, prompt):
+def finto_openai(original, prompt, *a, **k):
     im = original.convert("RGB").copy()
     W, H = im.size
     d = ImageDraw.Draw(im)

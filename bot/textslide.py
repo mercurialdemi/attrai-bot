@@ -1710,12 +1710,35 @@ def boxes_on_plain(img: Image.Image, lay, blocks: list[dict], escludi: list | No
     return out
 
 
+def gruppi_verticali(boxes: list, H: int, distacco: float = 0.15) -> list[list]:
+    """Riquadri raggruppati per vicinanza verticale: un nuovo gruppo comincia quando tra un riquadro e quelli
+    sopra c'è uno spazio vuoto più alto di `distacco` (frazione dell'altezza della slide)."""
+    gruppi: list[list] = []
+    for b in sorted(boxes, key=lambda b: b[1]):
+        if gruppi and b[1] - max(x[3] for x in gruppi[-1]) <= H * distacco:
+            gruppi[-1].append(b)
+        else:
+            gruppi.append([b])
+    return [sorted(g_, key=lambda b: b[1]) for g_ in gruppi]
+
+
 def dark_fade(img: Image.Image, original: Image.Image, boxes: list) -> Image.Image:
     """Testo su una fascia scura che sfuma nella foto (copertine): invece di ricostruire la foto dietro le lettere,
     si ridisegna la fascia scura con una sfumatura morbida verso l'alto, un po' più alta del testo nuovo.
     Si applica solo se dietro il testo originale lo sfondo era già scuro."""
     W, H = img.size
     if not boxes:
+        return img
+    gruppi = gruppi_verticali(boxes, H)
+    if len(gruppi) > 1:
+        # 31/12 post 380: "GOOD GIRL" in alto (su una barretta nera) e titolo in basso. Con un'unica fascia dal
+        # blocco più alto al più basso tutta la foto diventava marrone piatto. Ogni gruppo di righe vicine ha la sua
+        # fascia; un'etichetta piccola staccata dal titolo principale non ne ha (resta la sua ricostruzione)
+        alt = [max(b[3] for b in g_) - min(b[1] for b in g_) for g_ in gruppi]
+        for g_, a_ in zip(gruppi, alt):
+            if a_ < H * 0.10 and a_ < max(alt):
+                continue
+            img = dark_fade(img, original, g_)
         return img
     top = min(b[1] for b in boxes)
     bot = max(b[3] for b in boxes)
@@ -2101,6 +2124,14 @@ def _render_blocks_once(cleaned: Image.Image, original: Image.Image, blocks: lis
                 if primo:
                     return primo
                 if sz <= minimo:      # al minimo non si scende più: il testo può occupare più spazio...
+                    largo = int(W - 2 * sx)
+                    if car0 != "fumetto" and largo > max_w and sum(1 for ln in cand if ln) > 1:
+                        # 31/12 post 380: sottotitolo sotto il titolo, casella bassa vicino al bordo. Andava a capo su
+                        # due righe e, spinto su dal margine in basso, finiva sopra "A OGNI COSTO.": prima di
+                        # occupare più righe si prova a tutta larghezza (una riga in meno, niente sovrapposizioni)
+                        cand2 = _layout(draw, p_, f_, largo, b_)
+                        if sum(1 for ln in cand2 if ln) < sum(1 for ln in cand if ln):
+                            return (f_, b_, cand2, lh_, sum(int(sz * 0.6) if ln is None else lh_ for ln in cand2))
                     if tot - lh_ + sz * 0.95 <= H * 0.9 or sz <= int(W * 0.028):
                         return (f_, b_, cand, lh_, tot)
                     sz -= 1           # ...ma mai fuori dalla slide (Gabriele 11/12): ultima difesa sotto il minimo
