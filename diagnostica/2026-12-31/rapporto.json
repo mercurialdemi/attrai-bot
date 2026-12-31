@@ -1,0 +1,622 @@
+{
+ "giorno": "2026-12-31",
+ "post_preparati": 9,
+ "slide_totali": 110,
+ "slide_fallite": 1,
+ "lavorazione": {
+  "testo-su-sfondo-uniforme": {
+   "totali": 17,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 15,
+   "fallite": 0
+  },
+  "dialogo": {
+   "totali": 47,
+   "fallite": 0
+  },
+  "openai-testo": {
+   "totali": 10,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 8,
+   "fallite": 0
+  },
+  "openai-pulizia+blocchi": {
+   "totali": 1,
+   "fallite": 1
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 7,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 4,
+   "fallite": 0
+  },
+  "frase-personaggio": {
+   "totali": 1,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": [
+  {
+   "job_id": 380,
+   "fonte": "https://www.instagram.com/p/Dhc9N1gDcyq/",
+   "fallite": [
+    1
+   ],
+   "slides": [
+    {
+     "numero": 1,
+     "via": "openai-pulizia+blocchi",
+     "tentativi": 1,
+     "fallita": true,
+     "problema": "immagine rifiutata dai filtri e residui del testo originale: La riga \"🚨 Il numero 12 frega ogni bravo uomo.\" si sovrappone alla frase \"A OGNI COSTO.\" del titolo, quindi le parole sono illeggibili. Manca anche l'illustrazione della donna con la sigaretta presente nell'originale, e lo sfondo è piatto invece che rosso sfumato. Manca inoltre l'emoji 🚨 davanti alla frase finale.",
+     "testo_originale": "“GOOD GIRL”\nWARNING: AVOID THESE\n12 TYPES OF WOMEN\nAT ALL COSTS.\n🚨 Number 12 fools every good man.",
+     "testo": "“RAGAZZA PERBENE”\n\nATTENZIONE: EVITA QUESTI\n12 TIPI DI DONNA\nA OGNI COSTO.\n\n🚨 Il numero 12 frega ogni bravo uomo.",
+     "blocchi": [
+      {
+       "x": 279,
+       "y": 126,
+       "w": 442,
+       "h": 79,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      },
+      {
+       "x": 5,
+       "y": 715,
+       "w": 986,
+       "h": 211,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      },
+      {
+       "x": 180,
+       "y": 934,
+       "w": 645,
+       "h": 45,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "center"
+      }
+     ]
+    },
+    {
+     "numero": 2,
+     "via": "blocchi-pulizia-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "1\nTHE MAN-HATER.\nRaised on bitterness.\nFed on male-hate.\nShe’s been trained to survive without a man, not build with one.\nShe doesn’t need you.\nUntil the bills pile up.",
+     "testo": "1\n\nODIA GLI UOMINI.\n\nCresciuta nel rancore.\nNutrita di odio per gli uomini.\nL'hanno addestrata a sopravvivere senza un uomo, non a costruire con uno.\nNon ha bisogno di te.\nFinché non si accumulano le bollette.",
+     "blocchi": [
+      {
+       "x": 71,
+       "y": 173,
+       "w": 39,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 300,
+       "w": 455,
+       "h": 73,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 76,
+       "y": 404,
+       "w": 784,
+       "h": 399,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 3,
+     "via": "blocchi-pulizia-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "2\nTHE ONE WITH A MAN\nIN EVERY CITY.\nSurrounded by wealthy men and no accountability.\nWhat happens in Dubai stays in Dubai.\nYou’re her emotional layover. She lands, refuels, and takes off again.",
+     "testo": "2\n\nQUELLA CON UN UOMO\nIN OGNI CITTÀ.\n\nCircondata da uomini ricchi e senza nessuna responsabilità.\nQuello che succede a Dubai resta a Dubai.\nTu sei solo uno scalo emotivo: atterra, fa rifornimento e riparte.",
+     "blocchi": [
+      {
+       "x": 71,
+       "y": 173,
+       "w": 40,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 300,
+       "w": 665,
+       "h": 121,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 76,
+       "y": 457,
+       "w": 855,
+       "h": 338,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 4,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "3\nTHE ONE WHO KEEPS\nYOU AS PLAN B.\nHer loyalty was already given, and it wasn’t to you.\nYou’re her safety net. You pay\nfor everything and get blamed\nfor everything.\nDon’t fund his past while your future\ndies in silence.\n📕 If you’re not sure whether you’re Plan A,\nit’s all in the books: LINK IN BIO.",
+     "testo": "3\n\nQUELLA CHE TI TIENE\nCOME PIANO B.\n\nLa sua lealtà l'aveva già data, e non a te.\nTu sei la sua rete di sicurezza. Paghi\ndi tutto e ti prendi la colpa\ndi tutto.\nNon finanziare il suo passato mentre il tuo futuro\nmuore in silenzio.",
+     "blocchi": [
+      {
+       "x": 71,
+       "y": 173,
+       "w": 38,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 300,
+       "w": 624,
+       "h": 122,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 75,
+       "y": 456,
+       "w": 854,
+       "h": 416,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      },
+      {
+       "x": 0,
+       "y": 0,
+       "w": 0,
+       "h": 0,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 5,
+     "via": "blocchi-pulizia-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "4\nTHE ONE YOU\nHAVE TO FIX.\nShe doesn’t know how to love a man,\nonly how to fight one.\nShe’ll turn every disagreement into\na test.\nYou’re not her healing journey.\nYou’re her next trauma story.",
+     "testo": "4\n\nQUELLA DA SISTEMARE.\n\nNon sa come amare un uomo,\nsa solo come affrontarlo.\nTrasforma ogni discussione in un test.\nNon sei il suo percorso di guarigione.\nSei la sua prossima storia traumatica.",
+     "blocchi": [
+      {
+       "x": 71,
+       "y": 174,
+       "w": 38,
+       "h": 82,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 300,
+       "w": 546,
+       "h": 122,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 76,
+       "y": 454,
+       "w": 822,
+       "h": 424,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 6,
+     "via": "blocchi-pulizia-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "5\nTHE DRAMA ADDICT.\nConflict is her comfort zone.\nShe doesn’t want peace. She craves\ndrama because it feels normal.\nNo matter how perfect you are, she’ll\nstill sabotage everything.",
+     "testo": "5\n\nDIPENDENTE DAL CAOS.\n\nIl conflitto è la sua zona di comfort.\nNon vuole pace. Cerca dramma perché le sembra normale.\nNon importa quanto sei perfetto, lei troverà comunque il modo di sabotare tutto.",
+     "blocchi": [
+      {
+       "x": 71,
+       "y": 173,
+       "w": 38,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 300,
+       "w": 647,
+       "h": 73,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 76,
+       "y": 405,
+       "w": 867,
+       "h": 408,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 7,
+     "via": "blocchi-pulizia-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "6\nTHE PERFORMER.\nShe flirts for survival.\nHer smile is rehearsed.\nYou’ll never be sure if she’s yours or\njust playing her usual role.\nShe knows how to perform.\nBut can she be real? Doubt it.",
+     "testo": "6\n\nQUELLA CHE RECITA.\n\nFlirta per sopravvivere.\nIl suo sorriso è provato.\nNon saprai mai se è tua oppure se sta solo recitando la solita parte.\nSa benissimo come recitare.\nMa sa essere vera? Difficile.",
+     "blocchi": [
+      {
+       "x": 72,
+       "y": 173,
+       "w": 39,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 300,
+       "w": 603,
+       "h": 73,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 77,
+       "y": 405,
+       "w": 830,
+       "h": 423,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 8,
+     "via": "blocchi-pulizia-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "7\nTHE ONE WHO\nARGUES TO WIN.\nHer ego is her identity.\nShe doesn’t want a husband. She\nwants a courtroom opponent.\nAnd if divorce hits? She’ll bury you\nlegally and smile doing it.",
+     "testo": "7\n\nQUELLA CHE LITIGA\nPER VINCERE.\n\nIl suo ego è la sua identità.\nNon vuole un marito. Vuole un avversario in tribunale.\nE se arriva il divorzio? Ti seppellirà legalmente sorridendo.",
+     "blocchi": [
+      {
+       "x": 72,
+       "y": 172,
+       "w": 39,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 301,
+       "w": 664,
+       "h": 122,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 75,
+       "y": 456,
+       "w": 837,
+       "h": 343,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 9,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "8\nTHE ONE\nTIKTOK RAISED.\nHer loyalty is to hashtags and trends,\nnot her man.\nYou’ll lose every argument because\nher “truth” is whatever TikTok said\nthis week.\nGood luck building a home with a\nwoman who lets strangers run it.",
+     "testo": "8\n\nQUELLA CRESCIUTA\nA TIKTOK.\n\nLa sua lealtà va agli hashtag e alle mode,\nnon al suo uomo.\nPerderai ogni discussione perché la sua “verità” è qualunque cosa TikTok abbia detto questa settimana.\nBuona fortuna a costruire casa con una donna che lascia comandare gli sconosciuti.",
+     "blocchi": [
+      {
+       "x": 72,
+       "y": 172,
+       "w": 39,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 301,
+       "w": 582,
+       "h": 121,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 75,
+       "y": 456,
+       "w": 838,
+       "h": 433,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 10,
+     "via": "openai-testo",
+     "tentativi": 1,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "9\nTHE ATTENTION\nADDICT.\nHer real husband is attention. Every\npost, every story, every DM fuels\nher ego.\nYou’re not her king.\nYou’re her photographer.\nYou can’t build a family with\nsomeone whose loyalty belongs\nto followers.",
+     "testo": "9\n\nDIPENDENTE DALL'ATTENZIONE.\n\nIl suo vero marito è l'attenzione. Ogni post, ogni storia, ogni DM alimenta il suo ego.\nNon sei il suo re.\nSei il suo fotografo.\nNon puoi costruire una famiglia con chi dà la sua lealtà ai follower.",
+     "blocchi": [
+      {
+       "x": 72,
+       "y": 173,
+       "w": 39,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 300,
+       "w": 619,
+       "h": 121,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 75,
+       "y": 454,
+       "w": 839,
+       "h": 427,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 11,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "10\nTHE ONE MARRIED\nTO HER JOB.\nShe gave her best years to a company\nthat doesn’t love her.\nShe can manage every project except\nthe two of you.\nHer boss gets a reply at midnight.\nYou get “I’m tired.”\n📕 If you want to spot all 12 on the first date,\nread this: LINK IN BIO.",
+     "testo": "10\n\nQUELLA SPOSATA\nCOL LAVORO.\n\nHa dato i suoi anni migliori a un'azienda\nche non la ama.\nSa gestire ogni progetto tranne\nvoi due.\nAl capo risponde a mezzanotte.\nA te arriva “Sono stanca.”",
+     "blocchi": [
+      {
+       "x": 72,
+       "y": 173,
+       "w": 65,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 301,
+       "w": 588,
+       "h": 121,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 75,
+       "y": 456,
+       "w": 836,
+       "h": 341,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      },
+      {
+       "x": 0,
+       "y": 0,
+       "w": 0,
+       "h": 0,
+       "carattere": "normale",
+       "colore": "#000000",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 12,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "11\nTHE ONE WHO\nHAS TO DOMINATE.\nShe’s hardened.\nShe’s trained to dominate, not nurture.\nEvery talk is an order.\nYou wanted a partner.\nYou got a commanding officer.",
+     "testo": "11\n\nQUELLA CHE DEVE\nDOMINARE.\n\nSi è indurita.\nÈ stata addestrata a dominare, non a prendersi cura.\nOgni conversazione è un ordine.\nTu volevi una partner.\nHai trovato un ufficiale che comanda.",
+     "blocchi": [
+      {
+       "x": 72,
+       "y": 173,
+       "w": 66,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 301,
+       "w": 624,
+       "h": 121,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 75,
+       "y": 456,
+       "w": 834,
+       "h": 342,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 13,
+     "via": "blocchi-ricostruzione-codice",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "12\nTHE FAKE HOLY ONE.\nShe knows scripture but not how to\nlive it.\nShe weaponizes religion to control\nmen, not serve God.\nShe doesn’t want a husband.\nShe wants a puppet.",
+     "testo": "12\n\nLA FALSA SANTA.\n\nConosce le Scritture ma non sa come viverle.\nUsa la religione come arma per controllare gli uomini, non per servire Dio.\nNon vuole un marito.\nVuole un burattino.",
+     "blocchi": [
+      {
+       "x": 72,
+       "y": 173,
+       "w": 66,
+       "h": 83,
+       "carattere": "titolo",
+       "colore": "#FF5A5F",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 72,
+       "y": 301,
+       "w": 584,
+       "h": 73,
+       "carattere": "titolo",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "",
+       "allineamento": "left"
+      },
+      {
+       "x": 75,
+       "y": 404,
+       "w": 837,
+       "h": 382,
+       "carattere": "normale",
+       "colore": "#F4EAD2",
+       "colore_evidenziato": "#DE0014",
+       "allineamento": "left"
+      }
+     ]
+    },
+    {
+     "numero": 14,
+     "via": "cta-pronta",
+     "tentativi": null,
+     "fallita": false,
+     "problema": "",
+     "testo_originale": "",
+     "testo": "(CTA pronta attraiseduci 08)",
+     "blocchi": []
+    }
+   ],
+   "concetto": "Post provocatorio che elenca 12 tipi di donna da evitare se vuoi stare lontano da caos, manipolazione e rapporti che ti svuotano. Il tono è aggressivo, giudicante e da avvertimento: ti dice che non devi farti trascinare da una donna che ti usa, ti controlla o vive di attenzione. La chiusura spinge a riconoscere i segnali subito, prima di finire dentro una relazione tossica.",
+   "descrizione": "Le donne si dividono tra quelle che costruiscono e quelle che consumano, molto più che tra “perbene” e “pericolose”. E tu lo capisci sempre tardi, quando hai già pagato il conto con tempo, lucidità e posizione.\n\nIl problema sta meno nel singolo errore e più nel fatto che, quando ti affezioni, inizi a concedere più di quanto osservi. Ti racconti che basta essere presente, corretto, disponibile. Ma una donna la giudichi da come tratta il tuo spazio, da quanto rispetto ha per i tuoi standard, da come reagisce quando non ottiene subito quello che vuole, più che dalle etichette che si dà.\n\nQui dentro c’è una dinamica che molti uomini rifiutano di vedere: non tutte le frasi hanno lo stesso peso, e non tutti i comportamenti indicano la stessa cosa. La mente maschile tende a fissarsi su ciò che lei dice, poi a ignorare ciò che fa. È lì che si perde il gioco. Perché una donna che ti spinge a spiegarti, a giustificarti, a inseguirla o a metterti in coda ti sta già dicendo come ti colloca nella sua testa. E una volta che hai accettato quel posto, toglierlo diventa molto più difficile.\n\nQuesto tipo di filtro serve proprio a evitare il costo più alto, che pesa ben più di un rifiuto: mesi passati a costruire intorno a una donna che non ha mai mostrato di meritare un accesso pieno alla tua vita. Un uomo lucido, oltre a chiedersi se lei gli piace, si chiede cosa succede a lui quando lei entra nel suo mondo.\n\nChi non distingue tra attrazione e utilità finisce a difendere ciò che lo sta svuotando. Chi osserva prima di investire si salva tempo, standard e direzione.\n\nQuanti segnali hai già ignorato nell’ultima donna che ti piaceva, solo perché ti faceva sentire scelto per cinque minuti? Accorgerti tardi può capitare; il guaio vero è restare anche dopo aver capito. Ho scritto un manuale che ti mostra come leggere il comportamento di una donna prima di investirci dentro e come non confondere il fascino con l’affidabilità. Si chiama \"Diventa l'uomo a cui nessuna donna sa resistere\": lo trovi nel link in bio, oppure commenta \"ATTRAZIONE\" e te lo mando in DM.\n\nSei d'accordo con il post?\n\n#seduzione #attrazione #redflag #psicologiafemminile #uominidivalore",
+   "segnalazioni": []
+  }
+ ]
+}
