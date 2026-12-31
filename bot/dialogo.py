@@ -389,6 +389,22 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
         d["_voti"] = voti
     except Exception:
         log.exception("Giudizio del dialogo non fatto")
+    # 31/12 (Gabriele, dialoghi da 20 e 28 slide: "è tutto sbagliato"): oltre 13 battute si accorcia sempre
+    if len(d.get("slides") or []) > 13:
+        log.info("Dialogo di %s slide: lo accorcio", len(d["slides"]))
+        try:
+            bozza = "\n".join(f"{i}. {x.get('chi')}: {('(' + x['attacco'] + ') ') if x.get('attacco') else ''}"
+                              f"{x.get('testo')}" for i, x in enumerate(d["slides"], 1))
+            corto = writer._tool_call(system, content + [{"type": "text", "text":
+                "Questa versione ha " + str(len(d["slides"])) + " slide: troppe, la gente smette di scorrere.\n"
+                + bozza + "\n\nRiscrivila in MASSIMO 12 slide: togli i passaggi che ripetono lo stesso concetto, "
+                "le domande che non portano avanti e le battute di passaggio. Tieni la prima slide col dolore, il "
+                "ragionamento e la verità finale. Ogni battuta deve rispondere a quella prima e avere senso da sola."}],
+                DIALOGO_TOOL, model=config.CAPTION_MODEL, max_tokens=6000)
+            if 4 <= len(corto.get("slides") or []) <= 13:
+                d = {**d, **corto}
+        except Exception:
+            log.exception("Accorciamento del dialogo non riuscito")
     if piano.get("manuale") and not d.get("manuale"):
         d["manuale"] = piano["manuale"]
     d["_piano"] = piano
