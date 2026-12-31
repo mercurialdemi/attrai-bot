@@ -766,6 +766,10 @@ Il post può essere in inglese, in spagnolo o in un'altra lingua: tutto va in it
   campaign for myself" -> "Non sono in campagna elettorale" (NON "non sto facendo campagna vendita per me").
   Se una parola italiana suona strana o inventata ("fonderanno", "tocco hack", "campagna vendita"), cambiala.
   Punteggiatura: mai doppia (".!", "!.", "?.").
+- SENSO LETTERALE NEGLI ELENCHI (Gabriele 31/12): con un soggetto in testa ("Prima che ti lasci, lei:") ogni
+  punto letto attaccato al soggetto deve reggere da solo, con chi fa cosa a chi esplicito: "stops sleeping with
+  you" -> "smette di venire a letto con te" (NON "smette di andarci a letto"). Niente "ci", "lo", "ne" che
+  rimandano a cose non dette.
 - CHI PARLA A CHI (Gabriele 18/12): se l'originale si rivolge a qualcuno ("Dear married men,", "To the guy
   who...", "Ladies,"), l'italiano deve far capire SUBITO che è un messaggio diretto a lui: "Caro uomo sposato,"
   / "A te che sei sposato:" / "A te che...", NON un'etichetta sospesa come "Uomini sposati,". E la frase deve
@@ -1298,6 +1302,11 @@ def polish_slides(out: dict) -> dict:
               "resta solo se c'era nell'originale e dà forza (viene censurata da sola con gli asterischi).\n"
               "- Vietati calchi e formule da traduzione ('il fatto è che', 'alla fine della giornata', 'fare la differenza', "
               "'in termini di', 'questo significa che'). Parole inglesi solo se un italiano le usa davvero così.\n"
+              "- SENSO LETTERALE (Gabriele 31/12: 'Prima che ti lasci, lei: smette di andarci a letto' non ha senso): "
+              "ogni frase deve essere corretta e chiara presa alla lettera. Negli ELENCHI con un soggetto in testa "
+              "('Prima che ti lasci, lei:') leggi OGNI punto attaccato al soggetto e controlla che regga da solo: "
+              "verbo concordato, pronomi chiari, chi fa cosa a chi esplicito. 'Smette di andarci a letto' -> 'Smette "
+              "di venire a letto con te'. Niente pronomi ('ci', 'lo', 'ne') che rimandano a cose non dette.\n"
               "VINCOLI\n"
               "- Stesse idee, stesso ordine, nessuna idea aggiunta o tolta.\n"
               "- Mantieni maiuscole, virgolette, i [[ ]] (parole colorate) e i {{ }} (parole in grassetto). Gli a capo "
