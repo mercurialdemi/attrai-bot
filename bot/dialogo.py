@@ -23,6 +23,8 @@ log = logging.getLogger(__name__)
 W, H = 1080, 1350
 FONT_B = config.ROOT / "assets" / "poppins_semibold.ttf"
 FONT_BB = config.ROOT / "assets" / "poppins_bold.ttf"
+# 31/12: il carattere dei dialoghi di Gabriele (geometrico, "a" tonda)
+FONT_DLG = config.ROOT / "assets" / "fonts" / "famiglie" / "league-spartan_bold.ttf"
 MARGINE = 90                       # dentro l'anteprima del profilo (taglio 3:4) e lontano dai bordi
 
 # 28/12 Gabriele: "non puoi considerarla l'unica struttura". Le strutture sono una LIBRERIA che cresce: ogni post
@@ -451,10 +453,10 @@ def scena(d: dict, jdir: Path) -> Image.Image | None:
         "warm side light, rich reds. TWO characters close together, both from the chest up, both faces large and "
         f"clearly visible. On the LEFT half: {altro}, looking a bit away, with a strong readable emotion. On the "
         f"RIGHT half, slightly behind and leaning towards them: the character from the reference image: {chi}, "
-        "looking at them with a knowing, slightly mocking expression. COMPOSITION IS STRICT: both characters (heads, "
-        "faces, hats, shoulders) stay ENTIRELY in the TOP 50% of the image. The BOTTOM 50% is empty dark space (a "
-        "dark table, deep shadow, a dark wall), with no people, no hands and no important objects, because the text "
-        "goes there. Vertical 4:5. No text, no letters, no logo. Everyone fully dressed, nothing "
+        "looking at them with a knowing, slightly mocking expression, as if whispering the truth to them. Fill the "
+        "whole frame like a classical painting: the two faces are large and sit HIGH in the frame, between 8% and 40% of the image height (nothing of the faces below 40%); "
+        "below the faces the frame continues with their necks, shoulders, chests and clothes (no empty band, no "
+        "table). Vertical 4:5. No text, no letters, no logo. Everyone fully dressed, nothing "
         "suggestive. The character does not smoke unless it is the skeleton.")
     ref = pers.convert("RGB")
     r = min(1088 / ref.width, 1360 / ref.height)
@@ -483,12 +485,17 @@ def _copri(img: Image.Image, size: tuple[int, int]) -> Image.Image:
 
 
 def _inquadra(sc: Image.Image, chi: str, k: int) -> Image.Image:
-    """Stringe sull'interlocutore (sinistra) o sul personaggio (destra), con un leggero zoom diverso a ogni slide."""
-    # 31/12 (Gabriele: "non si capisce mai chi parla"): inquadratura stretta, si vede quasi solo chi parla
-    z = 1.62 + 0.06 * (k % 3)
-    w, h = round(W / z), round(H / z)
-    x = 0 if chi == "interlocutore" else W - w
-    y = 0                                  # dall'alto: i personaggi restano su, il fondo scuro resta libero per il testo
+    """31/12 (come i dialoghi di Gabriele): quando parla il personaggio si vede la scena intera; quando parla
+    l'interlocutore l'inquadratura si stringe su di lui/lei (a sinistra), e l'altro resta tagliato a destra."""
+    if chi == "personaggio":
+        z = 1.0 + 0.03 * (k % 2)
+        w, h = round(W / z), round(H / z)
+        x = (W - w) // 2
+    else:
+        z = 1.3 + 0.04 * (k % 2)
+        w, h = round(W / z), round(H / z)
+        x = round(W * 0.06)
+    y = 0
     return sc.crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS)
 
 
@@ -568,39 +575,49 @@ def nomi(d: dict, brand: dict | None = None) -> dict:
     return {"personaggio": pers, "interlocutore": "Lui" if d.get("interlocutore") == "uomo" else "Lei"}
 
 
+def _scurisci(img: Image.Image, a_destra: bool) -> Image.Image:
+    """Leggero velo scuro dalla parte del testo (non una fascia nera): il testo bianco resta leggibile."""
+    g = Image.new("L", (W, 1), 0)
+    for x in range(W):
+        t = x / W if a_destra else 1 - x / W
+        g.putpixel((x, 0), int(110 * max(0.0, t - 0.25) / 0.75))
+    v = Image.new("L", (1, H), 0)
+    for y in range(H):
+        t = y / H
+        v.putpixel((0, y), int(255 * (0 if t < 0.38 else min(1.0, (t - 0.38) / 0.12)) * (1 if t < 0.9 else 0.8)))
+    m = Image.composite(g.resize((W, H)), Image.new("L", (W, H), 0), v.resize((W, H)))
+    return Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), img, m)
+
+
 def slide(sc: Image.Image, s: dict, k: int, prima: bool, nomi_: dict | None = None) -> Image.Image:
-    nomi_ = nomi_ or {"personaggio": "Lo scheletro", "interlocutore": "Lei"}
-    img = _sfuma(_inquadra(sc, s["chi"], k))
+    """31/12 (Gabriele: "vedi come sono fatti meglio quelli che ti ho mandato"): come i dialoghi di Gabriele.
+    La battuta sta dal lato di chi parla: interlocutore a sinistra (allineata a sinistra), personaggio a destra
+    (allineata a destra), a metà altezza sopra i corpi, mai sui volti. La risposta breve dell'altro sta sopra,
+    dall'altro lato. Niente nomi e niente fascia nera: si capisce chi parla da dove sta la battuta."""
+    pers = s["chi"] == "personaggio"
+    img = _scurisci(_inquadra(sc, s["chi"], k), pers)
     d = ImageDraw.Draw(img)
-    larg = W - 2 * MARGINE
     testo = s["testo"].strip()
-    size = 70 if prima else (62 if len(testo) < 90 else 54 if len(testo) < 170 else 48)
-    f = _font(FONT_BB if prima else FONT_B, size)
+    larg = round(W * (0.74 if pers else 0.66))
+    size = 66 if prima else (62 if len(testo) < 80 else 56 if len(testo) < 160 else 50)
+    f = _font(FONT_DLG, size)
     righe = _a_capo(d, testo, f, larg)
-    while len(righe) > 7 and size > 40:
+    fa = _font(FONT_DLG, 58)
+    ra = _a_capo(d, s["attacco"].strip(), fa, round(W * 0.6)) if s.get("attacco") else []
+    def alto():
+        return (len(ra) * 64 + 40 if ra else 0) + round(size * 1.16) * len(righe)
+    while alto() > H * (0.42 if pers else 0.32) and size > 40:
         size -= 3
-        f = _font(FONT_BB if prima else FONT_B, size)
+        f = _font(FONT_DLG, size)
         righe = _a_capo(d, testo, f, larg)
-    interl = round(size * 1.22)
-    # Gabriele 27/12: le scritte non vanno mai sui personaggi -> tutto nella metà bassa scura, attacco compreso
-    fa = _font(FONT_BB, 46)
-    ra = _a_capo(d, s["attacco"].strip(), fa, round(larg * 0.7)) if s.get("attacco") else []
-    blocco = (len(ra) * 56 + 34 + 54 if ra else 0) + interl * len(righe) + 54
-    while round(H * 0.55) + blocco > H - 120 and size > 38:
-        size -= 3
-        f = _font(FONT_BB if prima else FONT_B, size)
-        righe = _a_capo(d, testo, f, larg)
-        interl = round(size * 1.22)
-        blocco = (len(ra) * 56 + 34 + 54 if ra else 0) + interl * len(righe) + 54
-    y = max(round(H * 0.55), (H - 120) - blocco - 20) if blocco < H * 0.3 else round(H * 0.55)
-    y = round(H * 0.55) + max(0, ((H - 120) - round(H * 0.55) - blocco) // 2)
-    altro = "interlocutore" if s["chi"] == "personaggio" else "personaggio"
-    col = {"personaggio": ROSSO_TAG, "interlocutore": BEIGE_TAG}
+    interl = round(size * 1.16)
+    # il blocco parte appena sotto i volti (che nella scena stanno sopra il 40%; con lo zoom scendono al 52%)
+    # e non scende sotto l'88%
+    inizio = H * (0.45 if pers else 0.56)
+    y = round(max(inizio, min(inizio + H * 0.06, H * 0.88 - alto())))
     if ra:
-        y = _etichetta(img, nomi_[altro], W - MARGINE, y, col[altro], a_destra=True)
-        y = _scrivi(img, ra, fa, W - MARGINE, y, True, 56) + 34
-    y = _etichetta(img, nomi_[s["chi"]], MARGINE, y, col[s["chi"]])
-    _scrivi(img, righe, f, MARGINE, y, False, interl)
+        y = _scrivi(img, ra, fa, MARGINE if pers else W - MARGINE, y, not pers, 64) + 40
+    _scrivi(img, righe, f, W - MARGINE if pers else MARGINE, y, pers, interl)
     return img
 
 
