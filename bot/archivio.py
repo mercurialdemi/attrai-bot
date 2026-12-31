@@ -320,3 +320,43 @@ def recensione(slug: str, file_id: str, anteprima: str, nota: str = "") -> None:
             log.warning("Archivio: recensione non salvata (%s)", e)
 
     threading.Thread(target=lavoro, daemon=True).start()
+
+
+_cache_scarti = {"t": 0.0, "lista": []}
+
+
+def scarti(pagina: str | None = None, n: int = 15) -> list[dict]:
+    """31/12: i post che Gabriele ha scartato dall'archivio, con motivo e nota (scarti.json sul ramo archivio).
+    Tenuti in memoria 20 minuti."""
+    import base64
+    import json
+    import time
+    if not attivo():
+        return []
+    if time.time() - _cache_scarti["t"] > 1200:
+        try:
+            with httpx.Client(timeout=20) as http:
+                r = http.get(f"{API}/repos/{config.GITHUB_REPO}/contents/scarti.json", headers=_h(),
+                             params={"ref": RAMO})
+                _cache_scarti["lista"] = json.loads(base64.b64decode(r.json()["content"])) if r.status_code == 200 else []
+        except Exception:
+            log.exception("Scarti non letti")
+        _cache_scarti["t"] = time.time()
+    lista = [v for v in _cache_scarti["lista"] if not pagina or v.get("pagina") == pagina]
+    return lista[-n:]
+
+
+def lezioni_scarti(pagina: str | None = None, n: int = 15) -> str:
+    """Testo da mettere nelle istruzioni di chi scrive: cosa Gabriele ha buttato e perché."""
+    righe = []
+    for v in scarti(pagina, n):
+        nota = (v.get("nota") or "").strip()
+        if not nota and v.get("motivo") not in ("testo", "contenuto", "cta"):
+            continue                       # impaginazione/grafica senza nota: non serve a chi scrive il testo
+        pezzo = f"- [{v.get('motivo_testo') or v.get('motivo')}] {nota or '(nessuna nota)'}"
+        if v.get("descrizione") and v.get("motivo") in ("cta", "contenuto"):
+            pezzo += f" — post: «{v['descrizione'][:160]}»"
+        righe.append(pezzo)
+    if not righe:
+        return ""
+    return ("POST CHE GABRIELE HA SCARTATO E PERCHÉ (errori da non ripetere mai):\n" + "\n".join(righe))

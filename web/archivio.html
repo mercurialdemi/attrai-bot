@@ -132,6 +132,7 @@ header.top .count{margin-left:auto;white-space:nowrap}
 <div id="sheet" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <script>
+const MOT={testo:"Testo / italiano",impag:"Impaginazione",grafica:"Grafica / immagine",cta:"CTA / descrizione",contenuto:"Contenuto non adatto",altro:"Altro"};
 let vecchiTutti=false,PAGES=[],POSTS=[],page=null,filtro="todo",gen="post",grp={post:"didattici",storie:"vendita",recensioni:"recensioni"};
 try{page=localStorage.getItem("arch_page");gen=localStorage.getItem("arch_gen")||"post";Object.assign(grp,JSON.parse(localStorage.getItem("arch_grp")||"{}"))}catch(e){}
 const GRUPPI={post:[["didattici","Didattici","CTA al manuale · vendono"],["virali","Virali","CTA segui · portano follower"]],
@@ -170,7 +171,7 @@ function render(){
   let list=filtro==="todo"?todo:filtro==="done"?done:mine;
   const nascosti=vecchiTutti?0:list.filter(vecchio).length;
   if(nascosti) list=list.filter(x=>!vecchio(x));
-  document.getElementById("grid").innerHTML=(list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.pubblicato?(rec?"Usata":"Pubblicato"):(rec?"Da usare":"Da fare")}</span></span></button>`).join(""):`<div class="empty">${rec?"Nessuna recensione qui. Mandala al bot con scritto \"recensione\", oppure + Aggiungi.":filtro==="todo"?"Niente da pubblicare qui.":(isSt?"Nessuna storia qui per ora.":"Nessun post qui per ora.")}</div>`)
+  document.getElementById("grid").innerHTML=(list.length?list.map(x=>`<button class="tile" data-path="${esc(x._path)}" aria-label="Apri post del ${dataIt(x.data)}"><img loading="lazy" src="/f/${encodeURIComponent((x.slide[0]||{}).anteprima||"")}" alt=""><span class="n">${x.slide.length}</span><span class="meta"><span>${dataIt(x.data)}</span><span class="state"><span class="dot ${x.pubblicato?"done":"todo"}"></span>${x.scartato?"Scartato":x.pubblicato?(rec?"Usata":"Pubblicato"):(rec?"Da usare":"Da fare")}</span></span></button>`).join(""):`<div class="empty">${rec?"Nessuna recensione qui. Mandala al bot con scritto \"recensione\", oppure + Aggiungi.":filtro==="todo"?"Niente da pubblicare qui.":(isSt?"Nessuna storia qui per ora.":"Nessun post qui per ora.")}</div>`)
     +(nascosti?`<button class="btn piu" id="piu">Mostra i più vecchi (${nascosti})</button>`:"");
   const piu=document.getElementById("piu"); if(piu) piu.onclick=()=>{vecchiTutti=true;render()};
 }
@@ -221,7 +222,11 @@ function openPost(path){
      <button class="btn" id="cp">${isRec(x)?"Copia nota":x.genere==="storie"?"Copia istruzioni":"Copia descrizione"}</button>
      ${x.canva?`<a class="btn wide" href="/f/${encodeURIComponent(x.canva)}?nome=Canva_${x.job}.pptx">File per Canva</a>`:""}
      ${isRec(x)?"":`<button class="btn wide" id="mod">Modifica slide (aggiungi, togli, sposta)</button>`}
-     <button class="btn pub wide" id="pub" aria-pressed="${!!x.pubblicato}">${isRec(x)?(x.pubblicato?"✓ Usata":"Segna come usata"):(x.pubblicato?"✓ Pubblicato":"Segna come pubblicato")}</button></div>
+     ${x.scartato?`<button class="btn wide" id="ripr">🗑 Scartato · ${esc(MOT[x.scartato.motivo]||"")} — tocca per riprenderlo</button>`:`<button class="btn pub wide" id="pub" aria-pressed="${!!x.pubblicato}">${isRec(x)?(x.pubblicato?"✓ Usata":"Segna come usata"):(x.pubblicato?"✓ Pubblicato":"Segna come pubblicato")}</button>`}
+     ${isRec(x)||x.scartato?"":`<button class="btn wide" id="scr">👎 Non va bene: scartalo</button>
+     <div id="scrbox" hidden style="display:grid;gap:8px;grid-column:1/-1"><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(MOT).map(([k,t])=>`<button class="btn mot" data-m="${k}" aria-pressed="false" style="flex:1 1 40%">${t}</button>`).join("")}</div>
+     <textarea id="scrnota" rows="3" placeholder="Cosa non va? (facoltativo, ma aiuta il bot a non rifarlo)" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;background:#1b1a18;color:#f3efe9;border:1px solid #333;font:inherit"></textarea>
+     <button class="btn primary" id="scrok" disabled>Scarta il post</button></div>`}</div>
      <div class="cap-label"><span>${isRec(x)?"Nota":x.genere==="storie"?"Istruzioni (sticker)":"Descrizione"}</span>${x.genere!=="storie"&&ctaTxt(x.cta)?`<span class="cta-pill">${esc(ctaTxt(x.cta))}</span>`:""}</div>
      <div class="caption" id="cap">${esc(x.descrizione)}</div></div></div></div>`;
   sh.hidden=false;
@@ -264,7 +269,21 @@ function openPost(path){
   document.getElementById("close").onclick=close;
   const mb=document.getElementById("mod"); if(mb) mb.onclick=()=>modificaSlide(path); document.getElementById("bg").onclick=e=>{if(e.target.id==="bg")close()};
   document.getElementById("cp").onclick=()=>{navigator.clipboard.writeText(x.descrizione).then(()=>toast("Copiato")).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("cap"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Testo selezionato: copialo")})};
-  document.getElementById("pub").onclick=async e=>{const b=e.currentTarget,nuovo=!x.pubblicato;b.disabled=true;
+  const scr=document.getElementById("scr");
+  if(scr){let mot="";const box=document.getElementById("scrbox"),ok=document.getElementById("scrok");
+    scr.onclick=()=>{box.hidden=!box.hidden};
+    box.querySelectorAll(".mot").forEach(b=>b.onclick=()=>{mot=b.dataset.m;box.querySelectorAll(".mot").forEach(o=>o.setAttribute("aria-pressed",o===b));ok.disabled=false});
+    ok.onclick=async()=>{ok.disabled=true;const nota=document.getElementById("scrnota").value;
+      try{const r=await fetch("/api/scarta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x._path,motivo:mot,nota})});
+        if(!r.ok) throw 0; x.pubblicato=true;x.scartato={motivo:mot,nota};render();toast("Scartato: il bot ne terrà conto");document.getElementById("close").click()}
+      catch(_){ok.disabled=false;toast("Non riuscito, riprova")}}}
+  const ripr=document.getElementById("ripr");
+  if(ripr) ripr.onclick=async()=>{ripr.disabled=true;
+    try{const r=await fetch("/api/scarta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x._path,annulla:true})});
+      if(!r.ok) throw 0; x.pubblicato=false;delete x.scartato;render();toast("Tornato tra i da pubblicare");document.getElementById("close").click()}
+    catch(_){ripr.disabled=false;toast("Non riuscito, riprova")}};
+  const pubB=document.getElementById("pub");
+  if(pubB) pubB.onclick=async e=>{const b=e.currentTarget,nuovo=!x.pubblicato;b.disabled=true;
     try{const r=await fetch("/api/pubblicato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x._path,pubblicato:nuovo})});
       if(!r.ok) throw 0; x.pubblicato=nuovo;b.setAttribute("aria-pressed",nuovo);b.textContent=isRec(x)?(nuovo?"✓ Usata":"Segna come usata"):(nuovo?"✓ Pubblicato":"Segna come pubblicato");render();toast(isRec(x)?(nuovo?"Segnata come usata":"Tornata tra le da usare"):(nuovo?"Segnato come pubblicato":"Tornato tra i da pubblicare"))}
     catch(_){toast("Non salvato, riprova")} b.disabled=false};

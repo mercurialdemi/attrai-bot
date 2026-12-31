@@ -121,6 +121,49 @@ def segna(path: str, pubblicato: bool) -> None:
     schede(forza=True)
 
 
+MOTIVI_SCARTO = {"testo": "Testo / italiano", "impag": "Impaginazione", "grafica": "Grafica / immagine",
+                 "cta": "CTA / descrizione", "contenuto": "Contenuto non adatto", "altro": "Altro"}
+
+
+def scarta(path: str, motivo: str = "", nota: str = "", annulla: bool = False) -> None:
+    """31/12 (Gabriele: "dall'archivio dirti quali post non sono buoni"): il post esce dai da pubblicare come
+    "scartato" con il motivo, e finisce in scarti.json, che il bot legge per non ripetere gli stessi errori."""
+    url = f"{API}/repos/{REPO}/contents/{path}"
+    r = http.get(url, headers=_gh(), params={"ref": RAMO})
+    r.raise_for_status()
+    dati = json.loads(base64.b64decode(r.json()["content"]))
+    quando = time.strftime("%Y-%m-%d %H:%M")
+    if annulla:
+        dati.pop("scartato", None)
+        dati["pubblicato"] = False
+    else:
+        dati["scartato"] = {"motivo": motivo, "nota": nota.strip()[:1000], "quando": quando}
+        dati["pubblicato"] = True
+    http.put(url, headers=_gh(), json={
+        "message": f"Archivio: {path} {'ripreso' if annulla else 'scartato'}", "branch": RAMO,
+        "sha": r.json()["sha"],
+        "content": base64.b64encode(json.dumps(dati, ensure_ascii=False, indent=1).encode()).decode()}).raise_for_status()
+    # registro degli scarti per il bot
+    url2 = f"{API}/repos/{REPO}/contents/scarti.json"
+    for _ in range(3):
+        r2 = http.get(url2, headers=_gh(), params={"ref": RAMO})
+        lista = json.loads(base64.b64decode(r2.json()["content"])) if r2.status_code == 200 else []
+        lista = [v for v in lista if v.get("path") != path]
+        if not annulla:
+            lista.append({"path": path, "job": dati.get("job"), "pagina": dati.get("pagina"),
+                          "genere": dati.get("genere", "post"), "fonte": dati.get("fonte", ""),
+                          "descrizione": (dati.get("descrizione") or "")[:600], "motivo": motivo,
+                          "motivo_testo": MOTIVI_SCARTO.get(motivo, motivo), "nota": nota.strip()[:1000],
+                          "quando": quando})
+        body = {"message": "Archivio: registro scarti", "branch": RAMO,
+                "content": base64.b64encode(json.dumps(lista[-300:], ensure_ascii=False, indent=1).encode()).decode()}
+        if r2.status_code == 200:
+            body["sha"] = r2.json()["sha"]
+        if http.put(url2, headers=_gh(), json=body).status_code in (200, 201):
+            break
+    schede(forza=True)
+
+
 def modifica_slide(path: str, azione: str, k: int, dopo: int = -1, files: list | None = None) -> dict:
     """Gabriele 14/12: modificare un post dall'archivio: togliere una slide, spostarla, aggiungerne."""
     if not path.startswith("archivio/") or not path.endswith(".json"):
@@ -614,6 +657,13 @@ class H(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "slide": d.get("slide")})
             except Exception as e:
                 return self._json({"errore": str(e)[:200]}, 400)
+        if u.path == "/api/scarta":
+            try:
+                d = json.loads(corpo or b"{}")
+                scarta(d["path"], str(d.get("motivo", "")), str(d.get("nota", "")), bool(d.get("annulla")))
+                return self._json({"ok": True})
+            except Exception as e:
+                return self._json({"errore": str(e)[:200]}, 502)
         if u.path == "/api/pubblicato":
             try:
                 d = json.loads(corpo or b"{}")

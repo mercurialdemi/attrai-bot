@@ -945,6 +945,16 @@ def scegli_aggancio_cta() -> tuple[str, str]:
     return k, AGGANCI_CTA[k]
 
 
+def _lezioni_scarti() -> str:
+    """31/12: cosa Gabriele ha scartato dall'archivio e perché (va nel messaggio, non nelle istruzioni)."""
+    try:
+        from . import archivio, pagine
+        t = archivio.lezioni_scarti(pagine.corrente())
+        return ("\n\n" + t + "\n") if t else ""
+    except Exception:
+        return ""
+
+
 def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict, rules: list[dict]) -> dict:
     content: list = []
     for i, data in enumerate(images, 1):
@@ -954,7 +964,7 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
         f"Pagina di origine: @{owner}. Numero di slide: {len(images)}.\n"
         f"Descrizione originale, solo per capire il contesto:\n<<<\n{(caption or '(vuota)')[:2000]}\n>>>\n\n"
         f"STILE DI AGGANCIO della slide CTA finale per QUESTO post: {scegli_aggancio_cta()[1]}.\n\n"
-        + cta_che_vende()
+        + cta_che_vende() + _lezioni_scarti()
     )})
     out = _tool_call(_slides_system(brand, rules), content, SLIDES_TOOL, model=modello_testo(config.SLIDES_MODEL), max_tokens=16000)
     try:
@@ -1325,7 +1335,7 @@ def polish_slides(out: dict) -> dict:
                                  "contro la visione qui sotto: allora la ribalti nella sua direzione.")
                   + VISIONE_REGOLA + visione)
     content = [{"type": "text", "text": (
-        f"Concetto del carosello: {out.get('concetto', '')}\n\n"
+        f"Concetto del carosello: {out.get('concetto', '')}\n\n" + _lezioni_scarti().lstrip("\n")
         + (lambda c: ("CHI PARLA E A CHI (tutte le concordanze devono seguire questo, anche nei titoli; correggi "
                       "ogni maschile/femminile sbagliato): voce = " + str(c.get("voce", "")) + ", pubblico = "
                       + str(c.get("pubblico", "")) + (", " + c["ex_e_partner"] if c.get("ex_e_partner") else "")
@@ -1410,7 +1420,8 @@ def _caption_variabile(recent: dict) -> str:
                 + "\n\n".join(f"<<<\n{e}\n>>>" for e in scelti) + "\n\n")
     out += (f"Ultimi tipi di hook usati (dal più recente): {', '.join(recent.get('hook', [])[:3]) or 'nessuno'}. "
             "Non usare lo stesso del più recente.\n"
-            f"Autori citati di recente, da non ripetere: {', '.join(recent.get('autori', [])[:15]) or 'nessuno'}.\n")
+            f"Autori citati di recente, da non ripetere: {', '.join(recent.get('autori', [])[:15]) or 'nessuno'}.\n"
+            + _lezioni_scarti())
     if style.get("cta_migliori") or style.get("testi_slide_cta") or (style.get("cta_conversioni") or {}).get("cta"):
         out += ("CTA DI QUESTO POST: " + (
             "se porta a un manuale, usa il MODELLO DI GABRIELE di quel manuale IDENTICO parola per parola, "

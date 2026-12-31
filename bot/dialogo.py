@@ -370,7 +370,7 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
            "nuovo, non la forma da ricopiare; adatta numero di slide e passaggi al tema):\n" + st["perche"]
            + "\nPASSAGGI:\n" + "\n".join(f"- {x}" for x in st["passi"])
            + f"\nESEMPIO ({st['fonte']}, copia il meccanismo, mai il tema né le frasi):\n{st['esempio']}\n")
-    content = [{"type": "text", "text": req}]
+    content = [{"type": "text", "text": req + writer._lezioni_scarti()}]
     d = writer._tool_call(system, content, DIALOGO_TOOL, model=config.CAPTION_MODEL, max_tokens=6000, cache_ora=True)
     # 3) GIUDIZIO e, se serve, una riscrittura
     try:

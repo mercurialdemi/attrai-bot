@@ -78,7 +78,27 @@ def _spesa(giorni: int) -> tuple[float, int]:
     return eur, post
 
 
+def _scarti_archivio(giorni: int) -> str:
+    """31/12: i post scartati dall'archivio (tasto "Non va bene: scartalo"), con le note."""
+    try:
+        from . import archivio
+        da = (dt.datetime.now() - dt.timedelta(days=giorni)).strftime("%Y-%m-%d")
+        lista = [v for v in archivio.scarti(None, 300) if (v.get("quando") or "") >= da]
+    except Exception:
+        return ""
+    if not lista:
+        return ""
+    c = Counter(v.get("motivo_testo") or v.get("motivo") or "?" for v in lista)
+    note = [f"· {v.get('pagina')}: {v['nota'][:140]}" for v in lista[-8:] if v.get("nota")]
+    return ("\n\nScartati dall'archivio: " + str(len(lista)) + " (" + ", ".join(f"{k} {n}" for k, n in c.most_common())
+            + ")" + ("\nUltime note:\n" + "\n".join(note) if note else ""))
+
+
 def riepilogo(giorni: int = 30) -> str:
+    return _riepilogo(giorni) + _scarti_archivio(giorni)
+
+
+def _riepilogo(giorni: int = 30) -> str:
     d = _leggi()
     da = (dt.datetime.now() - dt.timedelta(days=giorni)).isoformat()
     voti = [v for v in d.values() if v.get("quando", "") >= da]
