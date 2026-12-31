@@ -34,6 +34,9 @@ perche-lei-ti-ha-lasciato:
   # 18/12 sera Gabriele: data d'uscita NON confermata ("non te lo confermo"): niente accensione automatica.
   # Si accende a mano con /manuali attiva perche-lei-ti-ha-lasciato quando decide la data.
   # attivo_dal: "2026-12-23"
+  # 31/12 sera Gabriele: "da oggi ho pubblicato il libro su Attrai, domani esce anche su Reset"
+  attivo_dal: "2027-01-01"
+  attivo_dal_pagine: {attraiseduci: "2026-12-31"}
   nome: Perché lei ti ha lasciato (e cosa fare adesso)
   titoli: ["Perché lei ti ha lasciato"]
   dolori: >-
