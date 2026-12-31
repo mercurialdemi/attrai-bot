@@ -632,6 +632,13 @@ def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
         shutil.copyfile(src, dst)
         return
     W, H = rif
+    # 31/12 (Gabriele: "la call to action tutta ritagliata di merda"): prima si prova a portarla al formato
+    # senza inventare sfondo: si taglia il vuoto sopra e sotto se il contenuto ci sta, oppure, se il fondo della
+    # CTA è un colore pieno, si allarga con lo stesso colore pieno. Solo se nessuna delle due va, lo sfondo esteso.
+    nuova = _adatta_pulita(im, W, H)
+    if nuova is not None:
+        nuova.save(dst, "JPEG", quality=94)
+        return
     chiave = hashlib.md5(src.read_bytes()).hexdigest()[:16] + f"_{W}x{H}"
     pronta = config.ROOT / "assets" / "cta_pronte_estese" / f"{chiave}.jpg"   # già sistemate nel bot: gratis
     if pronta.exists():
@@ -655,6 +662,67 @@ def _adatta_formato(src: Path, dst: Path, rif: tuple[int, int] | None) -> None:
     except OSError:
         pass
     out.save(dst, "JPEG", quality=94)
+
+
+def _adatta_pulita(im, W: int, H: int):
+    """CTA al formato W x H senza bordi inventati. None se non si può fare pulito."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(im, dtype=np.int16)
+    h, w = a.shape[:2]
+    bordo = np.concatenate([a[:max(2, h // 40)].reshape(-1, 3), a[-max(2, h // 40):].reshape(-1, 3),
+                            a[:, :max(2, w // 40)].reshape(-1, 3), a[:, -max(2, w // 40):].reshape(-1, 3)])
+    fondo = np.median(bordo, axis=0)
+    pieno = float(np.abs(bordo - fondo).max(axis=1).mean()) < 14
+    contenuto = np.abs(a - fondo).max(axis=2) > 45
+    righe = np.where(contenuto.sum(axis=1) > max(3, w // 200))[0]
+    colonne = np.where(contenuto.sum(axis=0) > max(3, h // 200))[0]
+    if len(righe) < 10 or len(colonne) < 10:
+        return None
+    y0, y1, x0, x1 = int(righe[0]), int(righe[-1]) + 1, int(colonne[0]), int(colonne[-1]) + 1
+    # 1) taglio: la CTA si porta alla larghezza (o altezza) giusta e si taglia solo il vuoto
+    k = max(W / w, H / h)
+    sw, sh = round(w * k), round(h * k)
+    cy0, cy1, cx0, cx1 = y0 * k, y1 * k, x0 * k, x1 * k
+    marg_y, marg_x = H * 0.04, W * 0.04
+    if (cy1 - cy0) <= H - 2 * marg_y and (cx1 - cx0) <= W - 2 * marg_x:
+        top = int(min(max((cy0 + cy1) / 2 - H / 2, 0), sh - H))
+        left = int(min(max((cx0 + cx1) / 2 - W / 2, 0), sw - W))
+        top = int(min(top, cy0 - marg_y)) if cy0 - top < marg_y else top
+        left = int(min(left, cx0 - marg_x)) if cx0 - left < marg_x else left
+        top, left = max(0, min(top, sh - H)), max(0, min(left, sw - W))
+        if top <= cy0 and top + H >= cy1 and left <= cx0 and left + W >= cx1:
+            return im.resize((sw, sh), Image.LANCZOS).crop((left, top, left + W, top + H))
+    # 2) fondo pieno: si toglie il vuoto della CTA e la si mette al centro su quel colore pieno, più grande possibile
+    if pieno:
+        m = int(0.03 * max(w, h))
+        pezzo = im.crop((max(0, x0 - m), max(0, y0 - m), min(w, x1 + m), min(h, y1 + m)))
+        k2 = min(W * 0.94 / pezzo.width, H * 0.94 / pezzo.height)
+        pezzo = pezzo.resize((round(pezzo.width * k2), round(pezzo.height * k2)), Image.LANCZOS)
+        out = Image.new("RGB", (W, H), tuple(int(c) for c in fondo))
+        out.paste(pezzo, ((W - pezzo.width) // 2, (H - pezzo.height) // 2))
+        return out
+    # 3) fondo scuro ma non pieno (fumo, texture): la CTA intera al centro, i suoi bordi sfumano nel nero
+    lum = bordo.mean(axis=1)
+    if float(np.median(lum)) < 45:
+        k3 = min(W / w, H / h)
+        fg = im.resize((round(w * k3), round(h * k3)), Image.LANCZOS)
+        scuro = tuple(int(c) for c in np.percentile(bordo, 20, axis=0))
+        out = Image.new("RGB", (W, H), scuro)
+        m = np.ones((fg.height, fg.width), dtype=np.float32)
+        fx, fy = max(1, int(fg.width * 0.07)), max(1, int(fg.height * 0.05))
+        if fg.width < W - 4:
+            r = np.linspace(0, 1, fx)
+            m[:, :fx] *= r[None, :]
+            m[:, -fx:] *= r[::-1][None, :]
+        if fg.height < H - 4:
+            r = np.linspace(0, 1, fy)
+            m[:fy, :] *= r[:, None]
+            m[-fy:, :] *= r[::-1][:, None]
+        out.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2),
+                  Image.fromarray((m * 255).astype(np.uint8)))
+        return out
+    return None
 
 
 def _estendi_bordi(fg, W: int, H: int, x0: int, y0: int):
