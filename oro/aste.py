@@ -31,7 +31,7 @@ FEE_PCT = float(os.getenv("ORO_FEE_PCT", "0.09"))        # commissione acquirent
 FEE_FISSA = float(os.getenv("ORO_FEE_FISSA", "3"))
 SPEDIZIONE = float(os.getenv("ORO_SPEDIZIONE", "20"))
 ORE_CHIUSURA = float(os.getenv("ORO_ORE", "36"))         # solo aste che chiudono entro queste ore
-PER_RICERCA = int(os.getenv("ORO_PER_RICERCA", "30"))
+PER_RICERCA = int(os.getenv("ORO_PER_RICERCA", "20"))
 
 RICERCHE_ORO = ["oro 750", "oro 18 kt", "oro 14 kt", "oro 585", "sterlina oro", "lingotto oro"]
 RICERCHE_OROLOGI = ["longines", "tissot", "hamilton", "omega", "tag heuer", "rado", "frederique constant",
@@ -347,7 +347,7 @@ def giro() -> None:
 def mercato() -> None:
     righe = []
     for q in MERCATO:
-        vend = ebay_venduti(q, quanti=120, giorni=30)
+        vend = ebay_venduti(q, quanti=60, giorni=30)
         med = mediana_pulita([v["prezzo"] for v in vend])
         if vend and med:
             righe.append((len(vend) * med, q, len(vend), med))
@@ -356,9 +356,9 @@ def mercato() -> None:
         return
     righe.sort(reverse=True)
     testo = ["📊 <b>Cosa vende su eBay (ultimi 30 giorni)</b>",
-             "Ordinati per soldi che girano (vendite × prezzo tipico). Le vendite contate arrivano al massimo a 120.", ""]
+             "Ordinati per soldi che girano (vendite × prezzo tipico). Le vendite contate arrivano al massimo a 60.", ""]
     for _, q, n, med in righe:
-        testo.append(f"• <b>{q}</b>: {n}{'+' if n >= 120 else ''} venduti · prezzo tipico {med:.0f} €")
+        testo.append(f"• <b>{q}</b>: {n}{'+' if n >= 60 else ''} venduti · prezzo tipico {med:.0f} €")
     tg("\n".join(testo))
 
 
