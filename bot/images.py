@@ -1223,12 +1223,14 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
     orig_fit = _fit(original, size)
     blocks0 = [b for b in (slide.get("blocchi") or []) if (b.get("testo") or "").strip()]
     pulita_codice = None       # foto ripulita dal codice: riserva nitida se poi OpenAI rifiuta la slide
-    fam = (slide.get("_peso_post") or "").partition("_")[2]
-    if fam:
+    peso_post = slide.get("_peso_post") or ""
+    fam = peso_post.partition("_")[2]
+    if peso_post:
         # il post usa un font riconosciuto (compatto, Montserrat, Poppins): stesso font per copertina e titoli
         for b in blocks0:
-            if (b.get("carattere") or "normale") == "normale" and "_" not in (b.get("peso") or ""):
-                b["peso"] = (b.get("peso") or "bold") + "_" + fam
+            # 31/12: vale il font del post anche se la slide ne aveva riconosciuto un altro (un font per post)
+            if (b.get("carattere") or "normale") == "normale":
+                b["peso"] = (b.get("peso") or "bold").partition("_")[0] + ("_" + fam if fam else "")
     if rif_scheletro is None and mode == "codice" and blocks0 and slide.get("sfondo") == "disegno" and config.RICOSTRUISCI_DISEGNI == "gemini":
         rebuilt = _rebuild_drawing(original, orig_fit, size, slide, blocks0, brand, testo, original_jpeg)
         if rebuilt is not None:
@@ -1505,8 +1507,9 @@ def _post_weight(slides: list[dict], originals: list[bytes]) -> str | None:
     votes = Counter()
     misure: list[tuple[int, int]] = []
     for sl, data in zip(slides, originals):
-        if not sl.get("da_modificare", True) or any(b.get("carattere") in ("titolo", "stretto")
-                                                    for b in (sl.get("blocchi") or [])):
+        # 31/12 (Gabriele: "a volte cambi i font"): si misurano anche le slide con un titoletto; prima venivano
+        # saltate e spesso restava una sola slide misurata, il voto non scattava e ogni slide sceglieva il suo font
+        if not sl.get("da_modificare", True) or sl.get("e_cta") or sl.get("sfondo") not in (None, "tinta_unita"):
             continue
         try:
             lay = textslide.analyze(Image.open(io.BytesIO(data)).convert("RGB"), sl.get("testo_originale", ""),
@@ -1524,7 +1527,7 @@ def _post_weight(slides: list[dict], originals: list[bytes]) -> str | None:
         wd = sorted(m[1] for m in misure)[len(misure) // 2]
         for sl in slides:
             sl["_size_post"], sl["_width_post"] = sz, wd
-    return votes.most_common(1)[0][0] if sum(votes.values()) >= 2 else None
+    return votes.most_common(1)[0][0] if sum(votes.values()) >= 1 else None
 
 
 def _free_memory() -> None:

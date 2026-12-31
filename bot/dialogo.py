@@ -331,6 +331,9 @@ def _system(brand: dict, rules: list[dict]) -> str:
         + "\n".join(f"  · {n}: {d}" for n, d, _ in MOSSE) + "\n"
         "- ACCOMPAGNA IL LETTORE in una comprensione: dall'inizio alla fine capisce una cosa passo dopo passo, "
         "come in una lezione che però sembra una discussione.\n"
+        "- MASSIMO 13 SLIDE di dialogo (meglio 9-12): oltre, la gente smette di scorrere.\n"
+        "- PARLANO SOLO IN DUE. Mai nomi propri di altre persone («Adesso Davide…») che il lettore non conosce: "
+        "se serve un terzo, si dice chi è («il tuo collega che dice sempre no»).\n"
         "- Battute max 35 parole. L'ultima slide è la verità più forte; dopo arriva la slide del manuale.\n\n"
         "IL MODO DI PENSARE DELLA PAGINA (il personaggio ragiona così):\n" + writer.guida_pagina(brand)[:6000]
         + "\n\nMANUALI (scegli quello il cui dolore è il tema; vuoto se nessuno):\n" + (elenco or "(nessuno)")
@@ -465,7 +468,8 @@ def _copri(img: Image.Image, size: tuple[int, int]) -> Image.Image:
 
 def _inquadra(sc: Image.Image, chi: str, k: int) -> Image.Image:
     """Stringe sull'interlocutore (sinistra) o sul personaggio (destra), con un leggero zoom diverso a ogni slide."""
-    z = 1.22 + 0.05 * (k % 3)
+    # 31/12 (Gabriele: "non si capisce mai chi parla"): inquadratura stretta, si vede quasi solo chi parla
+    z = 1.62 + 0.06 * (k % 3)
     w, h = round(W / z), round(H / z)
     x = 0 if chi == "interlocutore" else W - w
     y = 0                                  # dall'alto: i personaggi restano su, il fondo scuro resta libero per il testo
@@ -523,7 +527,33 @@ def _sfuma(img: Image.Image) -> Image.Image:
     return Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), img, g)
 
 
-def slide(sc: Image.Image, s: dict, k: int, prima: bool) -> Image.Image:
+ROSSO_TAG = (226, 58, 62)
+BEIGE_TAG = (217, 195, 160)
+
+
+def _etichetta(img: Image.Image, nome: str, x: int, y: int, colore, a_destra: bool = False) -> int:
+    """Nome di chi parla sopra la battuta (31/12: "non si capisce mai chi parla"): trattino colorato + nome.
+    Restituisce la y sotto l'etichetta."""
+    d = ImageDraw.Draw(img)
+    f = _font(FONT_BB, 36)
+    t = nome.upper()
+    tw = d.textlength(t, font=f)
+    if a_destra:
+        d.text((x - tw, y), t, font=f, fill=colore)
+        d.rectangle((x - tw - 40, y + 19, x - tw - 12, y + 25), fill=colore)
+    else:
+        d.rectangle((x, y + 19, x + 28, y + 25), fill=colore)
+        d.text((x + 40, y), t, font=f, fill=colore)
+    return y + 54
+
+
+def nomi(d: dict, brand: dict | None = None) -> dict:
+    pers = (brand or {}).get("personaggio_nome") or "Lo scheletro"
+    return {"personaggio": pers, "interlocutore": "Lui" if d.get("interlocutore") == "uomo" else "Lei"}
+
+
+def slide(sc: Image.Image, s: dict, k: int, prima: bool, nomi_: dict | None = None) -> Image.Image:
+    nomi_ = nomi_ or {"personaggio": "Lo scheletro", "interlocutore": "Lei"}
     img = _sfuma(_inquadra(sc, s["chi"], k))
     d = ImageDraw.Draw(img)
     larg = W - 2 * MARGINE
@@ -539,19 +569,22 @@ def slide(sc: Image.Image, s: dict, k: int, prima: bool) -> Image.Image:
     # Gabriele 27/12: le scritte non vanno mai sui personaggi -> tutto nella metà bassa scura, attacco compreso
     fa = _font(FONT_BB, 46)
     ra = _a_capo(d, s["attacco"].strip(), fa, round(larg * 0.7)) if s.get("attacco") else []
-    blocco = (len(ra) * 56 + 34 if ra else 0) + interl * len(righe)
+    blocco = (len(ra) * 56 + 34 + 54 if ra else 0) + interl * len(righe) + 54
     while round(H * 0.55) + blocco > H - 120 and size > 38:
         size -= 3
         f = _font(FONT_BB if prima else FONT_B, size)
         righe = _a_capo(d, testo, f, larg)
         interl = round(size * 1.22)
-        blocco = (len(ra) * 56 + 34 if ra else 0) + interl * len(righe)
+        blocco = (len(ra) * 56 + 34 + 54 if ra else 0) + interl * len(righe) + 54
     y = max(round(H * 0.55), (H - 120) - blocco - 20) if blocco < H * 0.3 else round(H * 0.55)
     y = round(H * 0.55) + max(0, ((H - 120) - round(H * 0.55) - blocco) // 2)
+    altro = "interlocutore" if s["chi"] == "personaggio" else "personaggio"
+    col = {"personaggio": ROSSO_TAG, "interlocutore": BEIGE_TAG}
     if ra:
+        y = _etichetta(img, nomi_[altro], W - MARGINE, y, col[altro], a_destra=True)
         y = _scrivi(img, ra, fa, W - MARGINE, y, True, 56) + 34
-    y0 = y
-    _scrivi(img, righe, f, MARGINE, y0, False, interl)
+    y = _etichetta(img, nomi_[s["chi"]], MARGINE, y, col[s["chi"]])
+    _scrivi(img, righe, f, MARGINE, y, False, interl)
     return img
 
 
@@ -570,7 +603,7 @@ def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[
     paths, slides = [], []
     for k, s in enumerate(d["slides"], 1):
         p = jdir / f"slide_{k:02d}.jpg"
-        im = slide(sc, s, k, k == 1)
+        im = slide(sc, s, k, k == 1, nomi(d, brand))
         if k == 1:
             from . import images
             try:
