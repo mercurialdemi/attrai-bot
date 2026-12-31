@@ -1600,6 +1600,14 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
             slides[i]["_problema"] = problems
         p = job_dir / f"slide_{i + 1:02d}_v{version}.jpg"
         sfondo = slides[i].pop("_sfondo", None)
+        # 31/12 (Gabriele: "metti tutti i post ben centrati"): slide di solo testo -> blocco al centro
+        if (ok and sfondo is not None and img is not None and slides[i].get("sfondo") == "tinta_unita"
+                and slides[i].get("da_modificare", True) and not slides[i].get("e_cta")):
+            try:
+                img = await asyncio.to_thread(textslide.centra_testo, img, sfondo,
+                                              (slides[i].get("_canva") or {}).get("righe"))
+            except Exception as e:
+                log.warning("Slide %s non centrata: %s", i + 1, e)
         if sfondo is not None:
             bp = job_dir / f"sfondo_{i + 1:02d}_v{version}.jpg"
             await asyncio.to_thread(sfondo.save, bp, "JPEG", quality=95)

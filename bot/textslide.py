@@ -15,7 +15,7 @@ from pathlib import Path
 import logging
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import config
 
@@ -2272,3 +2272,53 @@ def estendi_su_testo(img: Image.Image, box: tuple[int, int, int, int], colors: l
         return ultimo
 
     return (x0, spingi(y0, -1, 0), x1, spingi(y1 - 1, 1, H) + 1)
+
+
+def centra_testo(img: Image.Image, sfondo: Image.Image, righe_canva: list | None = None) -> Image.Image:
+    """31/12 (Gabriele: "metti tutti i post ben centrati"): sulle slide di solo testo il blocco di testo si
+    sposta al centro della slide, con margini uguali a destra e a sinistra e spazio uguale sopra e sotto.
+    Le righe restano allineate fra loro come erano. Il testo si riconosce confrontando la slide con il suo
+    sfondo senza testo (il logo è in tutti e due, quindi non si muove)."""
+    if sfondo is None or sfondo.size != img.size:
+        return img
+    W, H = img.size
+    a = np.asarray(img.convert("RGB"), dtype=np.int16)
+    b = np.asarray(sfondo.convert("RGB"), dtype=np.int16)
+    diff = np.abs(a - b).max(axis=2) > 40
+    righe, colonne = np.where(diff.sum(axis=1) >= 2)[0], np.where(diff.sum(axis=0) >= 2)[0]
+    if len(righe) < 5 or len(colonne) < 5:
+        return img
+    x0, x1, y0, y1 = int(colonne[0]), int(colonne[-1]) + 1, int(righe[0]), int(righe[-1]) + 1
+    bw, bh = x1 - x0, y1 - y0
+    nx = (W - bw) // 2
+    ny = (H - bh) // 2 if bh < 0.8 * H else y0
+    ny = max(int(H * SAFE_Y), min(ny, int(H * 0.88) - bh)) if bh < 0.8 * H else ny
+    # cose ferme sullo sfondo (logo, avatar e nome stile tweet, disegni): il testo spostato non deve toccarle
+    med = np.median(b.reshape(-1, 3), axis=0)
+    fermi = np.abs(b - med).max(axis=2) > 60
+    fermi = np.asarray(Image.fromarray((fermi * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(25))) > 0
+    ys, xs = np.where(diff)
+
+    def libero(dx_, dy_):
+        yy, xx = ys + dy_, xs + dx_
+        dentro = (yy >= 0) & (yy < H) & (xx >= 0) & (xx < W)
+        return dentro.all() and not fermi[yy, xx].any()
+
+    dx, dy = nx - x0, ny - y0
+    if not libero(dx, dy):
+        dy = 0                                     # almeno centrato a destra e sinistra
+        if not libero(dx, dy):
+            return img
+    if abs(dx) < 10 and abs(dy) < 10:
+        return img
+    pad = 6
+    bx0, by0, bx1, by1 = max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad)
+    m = Image.fromarray((diff * 255).astype(np.uint8)).crop((bx0, by0, bx1, by1))
+    m = m.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1))
+    pezzo = img.crop((bx0, by0, bx1, by1))
+    out = sfondo.copy()
+    out.paste(pezzo, (bx0 + dx, by0 + dy), m)
+    for r in righe_canva or []:                    # anche il file per Canva ha il testo nello stesso posto
+        if isinstance(r, dict) and "x" in r and "y" in r:
+            r["x"], r["y"] = float(r["x"]) + dx, float(r["y"]) + dy
+    return out
