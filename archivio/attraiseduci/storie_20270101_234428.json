@@ -1,0 +1,47 @@
+{
+ "job": "storie_20270101_234428",
+ "pagina": "attraiseduci",
+ "genere": "storie",
+ "data": "2027-01-02 00:45",
+ "titolo": "Lei dice «decidi tu dove andiamo» e tu rispondi «dove vuoi tu, per me è uguale». Crede di volere un uomo accomodante, in realtà sta controllando se guidi. Ogni test misura una qualità: qui la guida, e rispondere «va bene tutto» è la risposta che perde.",
+ "descrizione": "STORIE · didattica · Lei dice «decidi tu dove andiamo» e tu rispondi «dove vuoi tu, per me è uguale». Crede di volere un uomo accomodante, in realtà sta controllando se guidi. Ogni test misura una qualità: qui la guida, e rispondere «va bene tutto» è la risposta che perde.\nStruttura: Punto cieco · hook, tema, picco, spiegazione, ponte (Gabriele 19/12)\nIl file Canva ha i testi modificabili.",
+ "cta": {
+  "tipo": "didattica",
+  "manuale": "",
+  "frase": ""
+ },
+ "slide": [
+  {
+   "file": "BQACAgQAAxUHazg6lrn4FIkuJ1M92sx7DnBAWOgAAkUiAAKbUsFRyK4xpl7CaX49BA",
+   "anteprima": "AAMCBAADFQdrODqWufgUiS4nUz3azHsOcEBY6AACRSIAAptSwVHIrjGmXsJpfgEAB20AAz0E",
+   "nome": "storia_01.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHazg6lt5uIYxrST-PRZIMBHnTec4AAkYiAAKbUsFRL0oF_c9FqP49BA",
+   "anteprima": "AAMCBAADFQdrODqW3m4hjGtJP49FkgwEedN5zgACRiIAAptSwVEvSgX9z0Wo_gEAB20AAz0E",
+   "nome": "storia_02.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHazg6ls8SSORd38P29z475sO-GlQAAkgiAAKbUsFR0rh6wtaAxJ49BA",
+   "anteprima": "AAMCBAADFQdrODqWzxJI5F3fw_b3Pjvmw74aVAACSCIAAptSwVHSuHrC1oDEngEAB20AAz0E",
+   "nome": "storia_03.jpg"
+  },
+  {
+   "file": "BQACAgQAAxUHazg6liyg7XvAgQidKF7nxAbop8MAAkciAAKbUsFRtJvMBQIiAsU9BA",
+   "anteprima": "AAMCBAADFQdrODqWLKDte8CBCJ0oXufEBuinwwACRyIAAptSwVG0m8wFAiICxQEAB20AAz0E",
+   "nome": "storia_04.jpg"
+  }
+ ],
+ "canva": "BQACAgQAAxkDAAIhGms4OpaSnygEpgKtgy94tkudkLj5AAJJIgACm1LBUZa7HyiCZSGIPQQ",
+ "fonte": "",
+ "tg": {
+  "chat": 819651958,
+  "msg": [
+   8470,
+   8471,
+   8472,
+   8473
+  ]
+ },
+ "categoria": "didattica"
+}
