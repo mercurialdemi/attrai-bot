@@ -143,7 +143,9 @@ def correggi(testi: list[str], contesto: str = "") -> list[str]:
                 + ("\n\nPAROLE CHE IL DIZIONARIO NON CONOSCE: " + ", ".join(sosp) if sosp else "")}]
     try:
         out = writer._tool_call(system, content, CORREZIONI_TOOL,
-                                model=writer.modello_testo(config.CHECK_MODEL), max_tokens=2000)
+                                model=(writer.modello_testo(config.CHECK_MODEL) if config.RILETTURA_MOTORE == "openai"
+                                       else config.CLAUDE_MODEL), max_tokens=2000)
+        # 02/01: col modello economico "STA" diventava "STA'" e "SCEGLIAMO" diventava "SCEGLIERE": ora Sonnet
     except Exception as e:
         log.warning("Correttore di bozze non riuscito: %s", e)
         return testi
