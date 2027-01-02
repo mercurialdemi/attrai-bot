@@ -1008,6 +1008,7 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
     restano = ritraduci_inglese(out["slides"], brand)
     togli_ripetizioni(out["slides"])
     togli_cta_interne(out["slides"])
+    sistema_segni(out["slides"])
     if restano:
         out["_in_inglese"] = restano
         log.warning("Slide ancora in lingua straniera dopo la ritraduzione: %s", restano)
@@ -1267,6 +1268,23 @@ _CTA_INTERNA = re.compile(
     r"|\bfollow\b|\bsave\s+(?:this|for)|\bshare\s+(?:this|with)|\bcomment\s+(?:[\x22\u201c\u00ab']|below\b|if\s|(?-i:[A-Z]{2,}\b))|\blink\s+in\s+(?:my\s+)?bio"
     r"|\bsíguenos\b|\bsígueme\b|\bguarda\s+este|\bcomparte\b|\bcomenta\s+(?:[\x22\u201c\u00ab']|(?-i:[A-ZÁ-Ú]{2,}\b))|\bsegue\s+(?:a\s+p|o\s+p)|\bsalve\s+esse)"
     r"[^.!?\n]*[.!?]*", re.I)
+
+
+def _segni(t: str) -> str:
+    """02/01: la freccia → non esiste nel font dei titoli (Anton): usciva un quadratino, il controllo scartava la
+    copertina e il post arrivava senza prima slide. Diventa ». E "Cosa fa?, Ti insulta?," -> "Cosa fa? Ti insulta?"."""
+    t = re.sub(r"\s*(?:→|➡️?|➜|➔|⟶|->)\s*", " » ", t or "").replace(" »\n", " »\n")
+    t = re.sub(r"([?!])\s*,", r"\1", t)
+    return re.sub(r"[ \t]{2,}", " ", t).strip() if t.strip() else t
+
+
+def sistema_segni(slides: list[dict]) -> None:
+    for sl in slides:
+        for b in sl.get("blocchi") or []:
+            if b.get("testo"):
+                b["testo"] = _segni(b["testo"])
+        if sl.get("testo"):
+            sl["testo"] = _segni(sl["testo"])
 
 
 def togli_cta_interne(slides: list[dict]) -> list[int]:

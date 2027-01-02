@@ -942,6 +942,18 @@ def _testo_cta_immagine(f: Path) -> str:
     return t
 
 
+def _riquadri_testo(righe: list | None, size: tuple[int, int]) -> list:
+    """Riquadri occupati dalle righe di testo (con un po' di margine), perché il logo non ci vada sopra."""
+    W, H = size
+    out = []
+    for r in righe or []:
+        sz = int(r.get("size") or 40)
+        x, y = int(r.get("x") or 0), int(r.get("y") or 0)
+        w = int(len(str(r.get("testo") or "")) * sz * 0.62)
+        out.append((max(0, x - 20), max(0, y - 10), min(W, x + w + 60), min(H, y + int(sz * 1.5))))
+    return out
+
+
 def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
     """02/01 (Gabriele: "in base al format, lasciare la call to action nello stesso stile del format"): se il post
     è fatto con un format, la CTA finale si DISEGNA con lo stesso format (stessi font, colori, fondo, posizione),
@@ -1000,7 +1012,7 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
             if tipo == "testo":
                 sl = {**base, "_corpi_post": modello.get("_corpi_post"), "_fondo_post": modello.get("_fondo_post")}
                 img, _, righe = (sezioni.disegna_elenco if modello.get("_elenco") else sezioni.disegna_testo)(sl, size, brand)
-                img = images.add_brand_mark(img, brand)
+                img = images.add_brand_mark(img, brand, _riquadri_testo(righe, size))
             elif tipo == "tweet":
                 sl = {**base, **{c: modello.get(c) for c in ("_fondo_tweet", "_corpi_post", "_tweet_y")}}
                 img, _, righe = sezioni.disegna_tweet(sl, size, brand)
@@ -1012,7 +1024,7 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
                     clean = pi.convert("RGB").resize(size)
                 sl = {**base, "sfondo": "foto", **{c: modello.get(c) for c in ("_stile_foto", "_corpo_foto", "_fondo_post")}}
                 img, righe, velata = sezioni.testo_su_foto(clean, sl, brand)
-                img = images.add_brand_mark(img, brand)
+                img = images.add_brand_mark(img, brand, _riquadri_testo(righe, size))
             elif tipo == "dialogo":
                 sc_p = jdir / "scena_dialogo.jpg"
                 if not sc_p.exists():
