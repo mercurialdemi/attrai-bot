@@ -1,0 +1,38 @@
+{
+ "giorno": "2027-01-02",
+ "post_preparati": 4,
+ "slide_totali": 59,
+ "slide_fallite": 0,
+ "lavorazione": {
+  "dialogo": {
+   "totali": 26,
+   "fallite": 0
+  },
+  "cta-pronta": {
+   "totali": 7,
+   "fallite": 0
+  },
+  "foto-ripulita-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "blocchi-sfondo-pieno": {
+   "totali": 7,
+   "fallite": 0
+  },
+  "blocchi-pulizia-codice": {
+   "totali": 1,
+   "fallite": 0
+  },
+  "blocchi-ricostruzione-codice": {
+   "totali": 2,
+   "fallite": 0
+  },
+  "testo-su-sfondo-uniforme": {
+   "totali": 15,
+   "fallite": 0
+  }
+ },
+ "segnalazioni": [],
+ "post_con_problemi": []
+}
