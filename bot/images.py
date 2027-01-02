@@ -289,6 +289,11 @@ def _chi_sostituire(brand: dict) -> str:
 def _scheletro_al_posto_uomo(slide: dict, brand: dict) -> Image.Image | None:
     """Gabriele 30/11: nei post disegnati (es. "good woman / bad woman") l'uomo (o la donna, per Amore Infedele)
     diventa il personaggio della pagina. Restituisce il riferimento del personaggio se la slide va trattata così."""
+    # 02/01 sera (Gabriele: "non hai capito dove mettere il nostro avatar, aveva più senso senza mai l'avatar"):
+    # nei post presi dai link il personaggio della pagina NON sostituisce più nessuno. Si riaccende con
+    # sostituisci_personaggio: true nella scheda della pagina.
+    if not brand.get("sostituisci_personaggio", False):
+        return None
     chi = _chi_sostituire(brand)
     flag = {"uomo": "uomo_disegnato", "donna": "donna_disegnata"}.get(chi)
     if not (flag and slide.get(flag) and config.OPENAI_API_KEY):
