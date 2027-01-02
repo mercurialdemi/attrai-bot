@@ -1456,6 +1456,13 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                     if edited is not None:
                         _ULTIMO_MOTORE["nome"] = "Gemini"
                         log.info("Slide %s: OpenAI l'ha rifiutata, ripulita con Gemini", slide.get("numero"))
+                if edited is None and slide.get("_sezione") == "foto" and not slide.get("_rifatta"):
+                    # 02/01: la foto si rifà da zero, simile ma nei limiti dei filtri
+                    slide["_rifatta"] = True
+                    edited = rifai_foto_sicura(original_jpeg, size)
+                    if edited is not None:
+                        gmode = "overlay"
+                        log.info("Slide %s: foto rifiutata, rifatta simile e nei limiti", slide.get("numero"))
                 if edited is None:
                     rifiutata = True
                     break
@@ -1469,10 +1476,13 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
         if slide.get("_sezione") == "foto" and gmode == "overlay" and blocks:
             from . import sezioni
             W_, H_ = size
-            img = _composite(orig_fit, img, [textslide.block_box(b, W_, H_) for b in blocks]
-                             + ([textslide.wm_box(slide, W_, H_)] if textslide.wm_box(slide, W_, H_) else [])
-                             + textslide.other_marks(slide, W_, H_), pad=0.012)
-            clean = textslide.flatten_ghosts(img, blocks)
+            if slide.get("_rifatta"):
+                clean = img                    # foto nuova: niente pezzi dell'originale
+            else:
+                img = _composite(orig_fit, img, [textslide.block_box(b, W_, H_) for b in blocks]
+                                 + ([textslide.wm_box(slide, W_, H_)] if textslide.wm_box(slide, W_, H_) else [])
+                                 + textslide.other_marks(slide, W_, H_), pad=0.012)
+                clean = textslide.flatten_ghosts(img, blocks)
             img, placements, velata = sezioni.testo_su_foto(clean, slide, brand)
             slide["_canva"] = {"tipo": "testo", "righe": placements}
             slide["_via"] = "sezione-foto"
@@ -1501,7 +1511,10 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                       "disegno è stato sostituito apposta dal personaggio della pagina (come nell'immagine di "
                       "riferimento). È un errore solo se il personaggio è deformato (braccia o mani in più) o se la "
                       "persona originale sostituita è ancora visibile."
-                      if slide.get("_scheletro") else ""))
+                      if slide.get("_scheletro") else
+                      ("VOLUTO, NON è un errore: la foto è stata rifatta nuova, simile all'originale ma con la "
+                       "persona vestita (l'originale era bloccato dai filtri). Controlla solo il testo e che non ci "
+                       "siano scritte o marchi dell'originale." if slide.get("_rifatta") else "")))
             if not ok:
                 log.info("Slide %s scartata al controllo (tentativo %s): %s", slide.get("numero"), attempt + 1, problems)
                 feedback, best = problems, img
@@ -1597,6 +1610,48 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
     if slide.get("_motivo_codice"):
         problems = f"{slide['_motivo_codice']} | poi: {problems}" if problems else slide["_motivo_codice"]
     return img, False, problems or "non verificata"
+
+
+DESCR_TOOL = {"name": "descrivi", "description": "Descrizione della foto per rifarla",
+              "input_schema": {"type": "object", "properties": {
+                  "prompt": {"type": "string", "description": "Prompt IN INGLESE per generare una foto nuova molto "
+                             "simile: soggetto (età, capelli, espressione, posa), inquadratura, luogo, luce, colori, "
+                             "atmosfera. Vestiti SEMPRE completi e normali (se nell'originale la persona è scoperta, "
+                             "descrivila vestita in modo elegante). Niente di sessuale o provocante. Niente testo."}},
+                  "required": ["prompt"]}}
+
+
+def rifai_foto_sicura(original_jpeg: bytes, size: tuple[int, int]) -> Image.Image | None:
+    """02/01 (Gabriele: "quando OpenAI blocca l'immagine non possiamo rifarla seguendo le linee guida?"): la foto
+    rifiutata si rifà da zero, simile (stessa persona tipo, posa, luogo, luce) ma vestita e tranquilla, così i
+    filtri la accettano. Poi il testo lo scrive il format foto come sulle altre slide. ~5 centesimi."""
+    import base64
+    from openai import OpenAI
+    from . import costi
+    try:
+        d = writer._tool_call("Descrivi questa foto per rifarne una molto simile che rispetti le regole sui "
+                              "contenuti (niente nudità, niente pose provocanti).",
+                              [writer._image_block(original_jpeg, 768)], DESCR_TOOL,
+                              model=config.CAPTION_MODEL, max_tokens=600)
+        descr = (d.get("prompt") or "").strip()
+        if not descr:
+            return None
+        prompt = (f"Vertical photograph, realistic, natural light, Instagram aesthetic. {descr} "
+                  "The person is fully and normally dressed; nothing sexual or suggestive. "
+                  "No text, no letters, no logos, no watermark. Leave calm space in the lower part of the image.")
+        costi.controlla("immagini_openai")
+        cl = OpenAI(api_key=config.OPENAI_API_KEY, timeout=180, max_retries=1)
+        resp = cl.images.generate(model=config.OPENAI_IMAGE_MODEL, prompt=prompt, size="1024x1536",
+                                  quality="medium")
+        costi.registra_openai(getattr(resp, "usage", None), "medium")
+        data = resp.data[0].b64_json if resp.data else None
+        if not data:
+            return None
+        im = Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB")
+        return _cover(im, size)
+    except Exception as e:
+        log.warning("Foto rifatta non riuscita: %s", str(e)[:160])
+        return None
 
 
 def togli_marchi_rimasti(img: Image.Image, orig_fit: Image.Image, slide: dict) -> Image.Image:
