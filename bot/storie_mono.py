@@ -147,6 +147,31 @@ def _parole(testo: str) -> list[tuple[str, bool]]:
     return out
 
 
+def _unisci_virgolette(parole: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
+    """02/01 (Gabriele, titolo 'QUEL "DECIDI / TU" TI STA'): una frase corta tra virgolette (fino a 4 parole)
+    non si spezza mai a capo: diventa un pezzo unico."""
+    apre, chiude = "“\"«", "”\"»"
+    out, buf = [], None
+    for w, ev in parole:
+        fine = w.rstrip(".,!?;:")[-1:]
+        if buf is None and w[:1] in apre and not (len(w) > 1 and fine in chiude):
+            buf = [(w, ev)]
+            continue
+        if buf is not None:
+            buf.append((w, ev))
+            if fine in chiude:
+                out.append((" ".join(x for x, _ in buf), any(e for _, e in buf)))
+                buf = None
+            elif len(buf) >= 4:
+                out.extend(buf)
+                buf = None
+            continue
+        out.append((w, ev))
+    if buf:
+        out.extend(buf)
+    return out
+
+
 def _a_capo(parole, f, fb, larg, d) -> list[list[tuple[str, bool]]]:
     righe, cur, lw = [], [], 0.0
     sp = d.textlength(" ", font=f)
@@ -170,7 +195,7 @@ def _titolo_e_corpo(blocchi: list[str]) -> tuple[list[tuple[str, bool]], list[st
     if len(primo.replace("**", "").split()) > 12:          # niente titolo: solo corpo
         return [], bl
     primo = primo.replace("«", "“").replace("»", "”")      # il font dei titoli non ha le virgolette basse
-    par = [(w.upper() if stile()["maiuscolo"] else w, ev) for w, ev in _parole(primo)]
+    par = [(w.upper() if stile()["maiuscolo"] else w, ev) for w, ev in _unisci_virgolette(_parole(primo))]
     if par and not any(ev for _, ev in par):               # nessuna parte segnata: la seconda metà risalta
         k = max(1, len(par) // 2)
         par = [(w, i >= k) for i, (w, _) in enumerate(par)]
@@ -210,7 +235,9 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
     riserva = 560 if box_sotto else 0
     kc = stl.get("corpo", 1.0)
     fs, fs_min = int(62 * kc), int(52 * kc)
-    size = int((170 if titolo and not corpo else 160) * stl["scala"])
+    # 02/01 (Gabriele: "pessima come storia slide 1", titolo enorme su 4 righe): titolo più contenuto e mai
+    # oltre 3 righe
+    size = int((150 if titolo and not corpo else 128) * stl["scala"])
     size_min = int(96 * stl["scala"])
     while True:
         ft = _font_titolo(size)
@@ -234,8 +261,12 @@ def disegna(blocchi: list[str], slug: str, pal: dict, avatar: Path | None = None
         spazio_av = H - (top + alt) - 40 - riserva
         limite = limite_base or ((BOTTOM_TESTO if not avatar else H - int(H * 0.26)) - riserva)
         serve_img = H * (0.30 if immagine else 0.16 if box_sotto else 0.28)
-        if (top + alt <= limite and (not (avatar or immagine) or spazio_av >= serve_img)) or size <= size_min:
+        if ((top + alt <= limite and (not (avatar or immagine) or spazio_av >= serve_img) and len(rt) <= 3)
+                or size <= size_min):
             break
+        if len(rt) > 3 and top + alt <= limite:
+            size -= max(4, int(8 * stl["scala"]))
+            continue
         if fs > fs_min:        # prima si stringe il testo sotto: il titolo deve restare grande
             fs -= 4
         else:
