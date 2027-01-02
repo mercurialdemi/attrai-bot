@@ -1159,9 +1159,27 @@ def inglese_rimasto(t: str) -> bool:
     return len(en) >= 2 or (len(ws) <= 4 and len(en) >= 1 and len(en) / len(ws) >= 0.25)
 
 
+# 02/01: anche il portoghese ("Você é um homem escolhendo uma parceira" rimasto su una slide)
+_PORTOGHESE = set("""você voce vocês voces não nao uma umas um uns homem homens mulher mulheres alguém alguem também
+tambem está estão estao então entao muito muita muitos muitas quando porque mas isso essa esse este esta aquilo
+nunca sempre fazer faz fez pode podem quer querem sua seu suas seus dela dele delas deles nós nos mesmo agora
+depois antes ainda já ja coisa coisas vida amor parceira parceiro escolhendo tentando corrigir destroem paz
+melhor pior sozinho sozinha namorada namorado obrigado obrigada""".split())
+_ITALIANO_PT = {"sua", "sempre", "esse", "nos", "paz", "vida", "ja", "faz", "esta", "este"}   # esistono anche in italiano
+_SEGNI_PORTOGHESE = re.compile(r"[ãõçÃÕÇ]|\b(você|não|também|então|homens?|mulher(es)?|alguém)\b", re.IGNORECASE)
+
+
+def portoghese_rimasto(t: str) -> bool:
+    if _SEGNI_PORTOGHESE.search(_SEGNI.sub("", t or "")):
+        return True
+    ws = _parole_norm(t)
+    pt = [w for w in ws if w in _PORTOGHESE and w not in _ITALIANO_PT]
+    return len(pt) >= 3 or (0 < len(ws) <= 5 and len(pt) >= 2)
+
+
 def straniero_rimasto(t: str) -> bool:
-    """Testo rimasto (anche in parte) nella lingua del post di origine: inglese o spagnolo."""
-    return inglese_rimasto(t) or spagnolo_rimasto(t)
+    """Testo rimasto (anche in parte) nella lingua del post di origine: inglese, spagnolo o portoghese."""
+    return inglese_rimasto(t) or spagnolo_rimasto(t) or portoghese_rimasto(t)
 
 
 def _togli_frase(testo: str, frase: str) -> str:
@@ -1211,12 +1229,18 @@ def ritraduci_inglese(slides: list[dict], brand: dict) -> list[int]:
     restano = []
     for sl in slides:
         blocchi = sl.get("blocchi") or []
+        # 02/01 (Gabriele: "mi ha lasciato anche la parte in inglese"): una slide senza blocchi ha il testo solo in
+        # sl["testo"] e prima non veniva controllata: la si tratta come un blocco unico
+        if not [b for b in blocchi if (b.get("testo") or "").strip()]:
+            blocchi = [{"testo": sl.get("testo") or ""}]
+            sl["_blocco_finto"] = True
         testi = [b.get("testo", "") for b in blocchi]
         if not any(straniero_rimasto(t) for t in testi):
+            sl.pop("_blocco_finto", None)
             continue
         log.info("Slide %s: testo rimasto in lingua straniera, la ritraduco", sl.get("numero"))
         system = ("Sei il traduttore di " + brand["nome"] + ". Alcuni blocchi di questa slide sono rimasti in "
-                  "inglese o in spagnolo (la lingua del post di origine). Traduci TUTTO in italiano parlato e naturale, tono maschile, crudo e diretto, anche le "
+                  "inglese, in spagnolo o in portoghese (la lingua del post di origine). Traduci TUTTO in italiano parlato e naturale, tono maschile, crudo e diretto, anche le "
                   "citazioni di film e le battute (si adattano, non si traducono alla lettera). Restano uguali solo i "
                   "nomi propri e le parole inglesi usate normalmente in italiano (friendzone, red flag, ghosting...). "
                   "I blocchi già in italiano restano come sono. Tieni [[ ]] e {{ }} sulle parole che hanno lo stesso "
@@ -1233,6 +1257,8 @@ def ritraduci_inglese(slides: list[dict], brand: dict) -> list[int]:
             for b, t in zip(blocchi, nuovi):
                 b["testo"] = t
             sl["testo"] = "\n\n".join(t for t in nuovi if t.strip())
+        if sl.pop("_blocco_finto", None):
+            sl["testo"] = blocchi[0]["testo"]
         if any(straniero_rimasto(b.get("testo", "")) for b in blocchi):
             restano.append(sl.get("numero"))
     return restano
