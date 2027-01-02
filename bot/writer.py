@@ -769,6 +769,9 @@ Il post può essere in inglese, in spagnolo o in un'altra lingua: tutto va in it
   campaign for myself" -> "Non sono in campagna elettorale" (NON "non sto facendo campagna vendita per me").
   Se una parola italiana suona strana o inventata ("fonderanno", "tocco hack", "campagna vendita"), cambiala.
   Punteggiatura: mai doppia (".!", "!.", "?.").
+- PUNTEGGIATURA NEI TITOLI (Gabriele 02/01): l'a capo non sostituisce la punteggiatura. "UOMINI SINGLE / LA
+  RAGAZZA GIUSTA CERCA AMORE / LE ALTRE CERCANO SOLO AIUTO" -> "UOMINI SINGLE: / LA RAGAZZA GIUSTA CERCA AMORE, /
+  LE ALTRE CERCANO SOLO AIUTO." Due punti dopo chi si chiama in causa, virgole tra le frasi, punto in fondo.
 - SENSO LETTERALE NEGLI ELENCHI (Gabriele 31/12): con un soggetto in testa ("Prima che ti lasci, lei:") ogni
   punto letto attaccato al soggetto deve reggere da solo, con chi fa cosa a chi esplicito: "stops sleeping with
   you" -> "smette di venire a letto con te" (NON "smette di andarci a letto"). Niente "ci", "lo", "ne" che
@@ -1315,6 +1318,9 @@ def polish_slides(out: dict) -> dict:
               "resta solo se c'era nell'originale e dà forza (viene censurata da sola con gli asterischi).\n"
               "- Vietati calchi e formule da traduzione ('il fatto è che', 'alla fine della giornata', 'fare la differenza', "
               "'in termini di', 'questo significa che'). Parole inglesi solo se un italiano le usa davvero così.\n"
+              "- PUNTEGGIATURA NEI TITOLI (Gabriele 02/01): l'a capo non sostituisce la punteggiatura: 'UOMINI "
+              "SINGLE / LA RAGAZZA GIUSTA…' -> 'UOMINI SINGLE: / LA RAGAZZA GIUSTA CERCA AMORE, / LE ALTRE CERCANO "
+              "SOLO AIUTO.'\n"
               "- SENSO LETTERALE (Gabriele 31/12: 'Prima che ti lasci, lei: smette di andarci a letto' non ha senso): "
               "ogni frase deve essere corretta e chiara presa alla lettera. Negli ELENCHI con un soggetto in testa "
               "('Prima che ti lasci, lei:') leggi OGNI punto attaccato al soggetto e controlla che regga da solo: "

@@ -1457,8 +1457,10 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             # il mento) senza mai scendere. Ora la fascia copre anche il marchio dell'altra pagina che sta sotto il
             # testo, e ai tentativi successivi scende prima di salire.
             top0 = min(a[1] for a in areas0)
+            # 02/01 (Gabriele: "lascia ancora il watermark", logo ALPHA MOTIVAÇÃO appena SOPRA la fascia): anche i
+            # marchi subito sopra il testo (fino al 12% dell'altezza) finiscono sotto la fascia
             marchi_sotto = [m for m in ([textslide.wm_box(slide, W_, H_)] + textslide.other_marks(slide, W_, H_))
-                            if m and m[1] >= top0]
+                            if m and m[3] >= top0 - H_ * 0.12]
             areas0 = areas0 + marchi_sotto
             img, base = None, base0
             for k, (su, giu) in enumerate(((0.0, 0.0), (0.0, 0.12), (0.10, 0.12), (0.15, 0.15))):
