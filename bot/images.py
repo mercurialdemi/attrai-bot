@@ -2036,7 +2036,10 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
                 # 02/01 sera (post "Capitolo 1…" su carta grigia: 5 foto nuove inutili): dopo la copertina, una
                 # slide di testo senza persone è TESTO, qualunque sia il fondo (alone, grana, carta, texture)
                 _sl["sfondo"], _sl["_fondo_sfumato"] = "tinta_unita", True
-            if _sl.get("sfondo") in ("foto", "disegno") or _sl.get("personaggio"):
+            if _i > 0:
+                _sl["sfondo"] = "tinta_unita"   # dopo la copertina: SEMPRE testo (anche se c'è una persona)
+                _sl["personaggio"] = False
+            elif _sl.get("sfondo") in ("foto", "disegno") or _sl.get("personaggio"):
                 if _sl.get("sfondo") not in ("foto", "disegno"):
                     _sl["sfondo"] = "foto"
             else:
