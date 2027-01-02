@@ -330,6 +330,10 @@ def _system(brand: dict, rules: list[dict]) -> str:
             f"AUTORI che puoi nominare (solo per idee davvero loro): {', '.join(autori)}\n"
             f"TITOLI DEI MANUALI: {', '.join(manuali) or 'nessuno (niente vendita)'}\n\n"
             + _prompt_base()
+            + "\n\nPRIMA SLIDE CON LA SCENA (Gabriele 02/01): chi arriva deve capire subito di cosa si parla e "
+              "rivedersi. La prima slide mostra la situazione concreta (con chi, dove, cosa è stato detto) e poi la "
+              "frase che la ribalta. Mai titoli che rimandano a qualcosa non ancora mostrato ('quel \"decidi tu\"', "
+              "'quella sensazione', 'quella frase').\n"
             + "\n\nREGOLE FISSE DI GABRIELE (hanno la precedenza):\n"
             + "\n".join(f"- {r['text']}" for r in rules))
 
@@ -450,6 +454,12 @@ def _revisione(brand: dict, rules: list[dict], bozza: dict, tool: dict, richiest
                  "stacco da spot);\n"
                  "- formato a blocchi (2-3 per slide, scritti di seguito, senza a capo), parole rosse **…** sui "
                  "concetti chiave; la prima slide breve e intrigante, deve fermare lo scroll;\n"
+                 "- LA PRIMA SLIDE METTE IL LETTORE NELLA SCENA (Gabriele 02/01: 'Quel \"decidi tu\" ti sta "
+                 "misurando' è decontestualizzato: chi arriva non capisce di cosa si parla e non si rivede). Prima "
+                 "la situazione concreta che il lettore ha vissuto, con chi, dove, cosa ha detto lei o lui ('Le "
+                 "chiedi dove andare a cena e lei risponde: \"decidi tu\"'), poi la frase che la ribalta. Mai un "
+                 "titolo che cita una cosa che il lettore non sa ancora: ogni riferimento ('quel', 'quella frase', "
+                 "'quella sensazione') deve essere già stato mostrato;\n"
                  "- correggi ogni errore di italiano e ogni salto logico;\n"
                  "- tieni la stessa struttura, lo stesso numero di slide, lo stesso tipo di chiusura, sfondo e "
                  "domanda (se c'è). Se una frase è già perfetta, lasciala.\n\n"
