@@ -1265,6 +1265,8 @@ _CTA_INTERNA = re.compile(
     r"|\bcondividi(?:lo)?\s+(?:con|questo|il\s+post|a\s+chi)|\bmanda(?:lo)?\s+(?:questo\s+(?:post|carosello)\s+|il\s+post\s+)?a\s+(?:un|chi|quell)|\binvialo\b|\btagga"
     r"|link\s+(?:in|nella|della|nel|del)\s+(?:mia\s+|la\s+|mio\s+)?(?:bio|profilo)|\bclicca\b|\bclick\b|nella\s+(?:mia\s+)?bio\b"
     r"|prima\s+che\s+(?:la|lo|li)\s+censurino|link\s+in\s+bio"
+    r"|arrivat[oaie]\s+fin(?:o)?\s+qui|sfida\s+speciale|mollato\s+alla\s+seconda\s+slide|se\s+sei\s+arrivat[oa]|fino\s+alla\s+fine"
+    r"|made\s+it\s+this\s+far|until\s+the\s+end"
     r"|(?-i:\b[A-ZÀ-Ý]{3,}(?:\s+[A-ZÀ-Ý]{3,})+)\s+(?:ti\s+(?:insegna|spiega|mostra|aiuta|svela)|è\s+il\s+(?:mio\s+)?(?:libro|manuale|corso|ebook))|\bcommenta\s+(?:[\x22\u201c\u00ab']|qui\b|sotto\b|con\s|la\s+parola|se\s|(?-i:[A-ZÀ-Ý]{2,}\b))|\bscrivi(?:mi)?\s+nei\s+commenti|\biscriviti\b|attiva\s+le\s+notifiche"
     r"|nel\s+prossimo\s+(?:post|carosello|video)|alla\s+prossima|\bti\s+aspetto\s+nel"
     r"|\bfollow\b|\bsave\s+(?:this|for)|\bshare\s+(?:this|with)|\bcomment\s+(?:[\x22\u201c\u00ab']|below\b|if\s|(?-i:[A-Z]{2,}\b))|\blink\s+in\s+(?:my\s+)?bio"
