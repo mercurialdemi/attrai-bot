@@ -199,8 +199,10 @@ DIALOGO_TOOL = {
                     "chi": {"type": "string", "enum": ["interlocutore", "personaggio"],
                             "description": "chi dice la battuta principale di questa slide"},
                     "attacco": {"type": "string",
-                                "description": "battuta brevissima dell'ALTRO prima della principale (max 6 parole), "
-                                               "o vuoto. Usala in circa una slide su tre."},
+                                "description": "DOMANDA brevissima dell'ALTRO a cui la battuta principale RISPONDE (max 6 "
+                                               "parole, finisce con '?'), o vuoto. Mai un'affermazione, mai la "
+                                               "risposta a una domanda della slide prima. Usala in circa una slide "
+                                               "su tre."},
                     "testo": {"type": "string", "description": "la battuta principale, max 35 parole"}},
                     "required": ["chi", "attacco", "testo"], "additionalProperties": False}},
         },
@@ -244,7 +246,9 @@ GIUDIZIO_TOOL = {
         "coerenza": {"type": "integer", "description": "1-10: ogni battuta risponde esattamente a quella prima, "
                                                       "senza salti di discorso?"},
         "chiarezza": {"type": "integer", "description": "1-10: ogni frase si capisce alla prima lettura in italiano "
-                                                       "parlato, senza frasi contorte o vuote?"},
+                                                       "parlato, senza frasi contorte o vuote? Frasi COMPLETE, col "
+                                                       "verbo: 'Tu silenzio, lui ottima idea' (stile telegrafico) "
+                                                       "vale al massimo 5."},
         "divide": {"type": "integer", "description": "1-10: fa venire voglia di dire la propria nei commenti?"},
         "tensione": {"type": "integer", "description": "1-10: ogni slide risponde alla domanda aperta prima e ne "
                                                        "apre un'altra (loop), così si scorre fino alla fine?"},
@@ -334,6 +338,14 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "- ACCOMPAGNA IL LETTORE in una comprensione: dall'inizio alla fine capisce una cosa passo dopo passo, "
         "come in una lezione che però sembra una discussione.\n"
         "- MASSIMO 13 SLIDE di dialogo (meglio 9-12): oltre, la gente smette di scorrere.\n"
+        "- FRASI COMPLETE, COME SI PARLA (Gabriele 02/01: 'Stessa idea, stessa riunione. Tu silenzio, lui "
+        "\"ottima idea\". Se conta il contenuto, cos'è cambiato?' non ha senso): niente stile telegrafico senza "
+        "verbi. Si scrive: 'Hai detto la stessa idea nella stessa riunione: quando l'hai detta tu nessuno ha "
+        "fiatato, quando l'ha ripetuta lui tutti hanno detto \"ottima idea\". Se conta solo il contenuto, cosa è "
+        "cambiato?'\n"
+        "- ORDINE DI LETTURA NELLA SLIDE (Gabriele 02/01): si legge prima l'attacco in alto e poi la battuta. "
+        "L'attacco è SOLO una domanda dell'altro a cui la battuta risponde. Se una battuta risponde alla slide "
+        "prima, va in una slide sua.\n"
         "- PARLANO SOLO IN DUE. Mai nomi propri di altre persone («Adesso Davide…») che il lettore non conosce: "
         "se serve un terzo, si dice chi è («il tuo collega che dice sempre no»).\n"
         "- Battute max 35 parole. L'ultima slide è la verità più forte; dopo arriva la slide del manuale.\n\n"
@@ -411,6 +423,17 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
         d["manuale"] = piano["manuale"]
     d["_piano"] = piano
     slides = [s for s in d.get("slides") or [] if (s.get("testo") or "").strip()]
+    # 02/01: un attacco che non è una domanda (es. la risposta di lui alla slide prima, poi lo scheletro che
+    # rilancia) si legge al contrario: diventa una slide a sé, detta dall'altro
+    divise = []
+    for s in slides:
+        att = (s.get("attacco") or "").strip()
+        if att and not att.rstrip("»”\"' ").endswith("?"):
+            altro = "interlocutore" if s.get("chi") == "personaggio" else "personaggio"
+            divise.append({"chi": altro, "attacco": "", "testo": att})
+            s = {**s, "attacco": ""}
+        divise.append(s)
+    slides = divise
     for s in slides:
         s["testo"] = writer.censor(writer.clean_text(s["testo"]), brand)
         s["attacco"] = writer.censor(writer.clean_text(s.get("attacco") or ""), brand)
