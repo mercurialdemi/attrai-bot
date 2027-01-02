@@ -956,7 +956,14 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
     if not any(sez):
         return None
     tipo = max(set(x for x in sez if x), key=lambda x: sez.count(x))
-    if tipo not in ("testo", "tweet", "foto", "dialogo"):
+    # Gabriele 02/01: "dove ci sono i dialoghi o i personaggi in tutte le slide, mi lasci lo scheletro": lì la CTA
+    # finale resta quella con lo scheletro (CTA approvate in immagine), non si ridisegna nel format
+    con_pers = [sl for sl in slides if sl.get("personaggio") or sl.get("_avatar_qui") or sl.get("_scheletro")
+                or sl.get("uomo_disegnato") or sl.get("_sezione") == "dialogo"]
+    if tipo == "dialogo" or (slides and len(con_pers) >= 0.8 * len(slides)):
+        log_.info("Post con personaggi in tutte le slide: CTA finale con lo scheletro")
+        return None
+    if tipo not in ("testo", "tweet", "foto"):
         return None
     # Gabriele 02/01: "i testi devono rimanere uguali e usare la CTA giusta per ogni post": si sceglie la CTA
     # approvata giusta per il post (manuale giusto, quella che riprende il suo dolore) e se ne usa il TESTO
