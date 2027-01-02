@@ -346,6 +346,13 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
     W, H = size
     st = stile_pagina(brand, slide.get("_fondo_post"))
     pezzi = _pezzi(slide)
+    # 02/01 (Gabriele: "perché me l'hai messo in rosso a caso?"): il rosso è per il TITOLETTO corto sopra un
+    # testo. Una slide fatta solo di frasi in maiuscolo (nessun testo sotto) o un blocco lungo in maiuscolo non è
+    # un titoletto: resta del colore del testo (crema), in Anton come l'originale
+    solo_titoli = not any(r == "testo" for r, _ in pezzi)
+
+    def tit_rosso(k: int) -> bool:
+        return (not solo_titoli) and len(pezzi[k][1].replace("[[", "").replace("]]", "").split()) <= 12
     fondo = Image.new("RGB", (W, H), st["fondo"])
     img = fondo.copy()
     d = ImageDraw.Draw(img)
@@ -369,12 +376,12 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
             x0 = x
             runs = []
             for j, (w, ev) in enumerate(riga):
-                col = st["accento"] if (ruolo == "titolo" or ev) else st["colore"]
+                col = st["accento"] if ((ruolo == "titolo" and tit_rosso(k)) or ev) else st["colore"]
                 d.text((x, y), w, font=(fb if ev else f), fill=col)
                 runs.append([w, list(col), bool(ev)])
                 x += larghezze[j] + (spazi[j] if j < len(spazi) else 0)
             placements.append({"testo": " ".join(w for w, _ in riga), "x": float(x0), "y": float(y),
-                               "size": size_r, "weight": peso, "color": list(st["accento"] if ruolo == "titolo"
+                               "size": size_r, "weight": peso, "color": list(st["accento"] if ruolo == "titolo" and tit_rosso(k)
                                                                               else st["colore"]),
                                "runs": runs})
             y += passo
