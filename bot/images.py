@@ -1158,6 +1158,23 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
         if needs_logo(slide, brand):
             return add_brand_mark(original, brand, _avoid_boxes(slide, *original.size), textslide.wm_box(slide, *original.size), slide.get('_wm_alto')), True, ""
         return original, True, ""
+    if slide.get("_sezione") == "testo" and rif_scheletro is None:
+        # 02/01: sezione 1, solo testo: stile fisso della pagina, disegnata da zero (niente pixel dell'originale)
+        try:
+            from . import sezioni
+            img, fondo, righe = sezioni.disegna_testo(slide, size, brand)
+            slide["_canva"] = {"tipo": "testo", "righe": righe}
+            slide["_via"] = "sezione-testo"
+            if needs_logo(slide, brand):
+                W_, H_ = img.size
+                img = add_brand_mark(img, brand, _avoid_boxes(slide, W_, H_), textslide.wm_box(slide, W_, H_),
+                                     slide.get('_wm_alto'))
+                fondo = add_brand_mark(fondo, brand, _avoid_boxes(slide, W_, H_), textslide.wm_box(slide, W_, H_),
+                                       slide.get('_wm_alto'))
+            slide["_sfondo"] = fondo
+            return img, True, ""
+        except Exception:
+            log.exception("Sezione testo non riuscita sulla slide %s: uso il percorso di prima", slide.get("numero"))
     # '{1.}' (graffa singola di Claude): niente graffe stampate. Non si passa al percorso a blocchi (testo più
     # piccolo): il testo resta come le altre slide del post (26/11, post 179)
     testo = textslide.graffe_doppie(slide.get("testo") or "").replace("{{", "").replace("}}", "").strip()
@@ -1732,6 +1749,24 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         _stile_fisso_post(slides, originals, brand)
     except Exception as e:
         log.warning("Stile fisso del post non impostato: %s", e)
+    # 02/01, sezione 1 (solo testo): le slide si disegnano da zero con lo stile della pagina, tutte con la stessa
+    # grandezza di testo e titoli (quella che fa stare la slide più piena)
+    try:
+        from . import sezioni
+        sez = [i for i, sl in enumerate(slides) if sezioni.e_testo(sl)]
+        if sez:
+            corpi = []
+            for i in sez:
+                slides[i]["_sezione"] = "testo"
+                with Image.open(io.BytesIO(originals[min(i, len(originals) - 1)])) as _o:
+                    dim = output_size(_o.convert("RGB"))
+                corpi.append(sezioni.grandezze(slides[i], dim, brand))
+            cp = (min(c[0] for c in corpi), min(c[1] for c in corpi))
+            for i in sez:
+                slides[i]["_corpi_post"] = cp
+            log.info("Sezione testo: slide %s, corpo %s, titoli %s", [i + 1 for i in sez], *cp)
+    except Exception as e:
+        log.warning("Sezione testo non impostata: %s", e)
     # firma dell'altra pagina sfuggita a Claude: la si cerca col codice (gratis)
     try:
         await asyncio.to_thread(trova_firme, slides, originals)
