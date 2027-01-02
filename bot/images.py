@@ -1153,7 +1153,8 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
     slide["_scheletro"] = rif_scheletro is not None
     if rif_scheletro is not None:
         slide["_scambio_prompt"] = scambio_prompt(brand, slide.get("_avatar_chi") or "")
-    if rif_scheletro is None and not slide.get("da_modificare", True) and not (slide.get("watermark_originale") or "").strip():
+    if (rif_scheletro is None and not slide.get("da_modificare", True) and not slide.get("_sezione")
+            and not (slide.get("watermark_originale") or "").strip()):
         # già in italiano e senza marchi di altre pagine: si consegna l'originale, nessun ritocco
         slide["_via"] = "originale"
         if needs_logo(slide, brand):
@@ -1895,7 +1896,7 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         from . import sezioni
         if sezioni.e_post_tweet(slides):
             fondo_t = sezioni.fondo_tweet(slides, originals)
-            tw = [i for i, sl in enumerate(slides) if sl.get("sfondo") == "tinta_unita" and sl.get("da_modificare", True)
+            tw = [i for i, sl in enumerate(slides) if sl.get("sfondo") == "tinta_unita"
                   and not sl.get("e_cta") and not sl.get("_cta_nostra")]
             for i, sl in enumerate(slides):
                 if i in tw:
@@ -1939,6 +1940,9 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         log.warning("Sezione foto non impostata: %s", e)
     try:
         from . import sezioni
+        _uf = sezioni.uniforma_testo(slides, originals)
+        if _uf:
+            log.info("Slide di testo su fondo sfumato messe nel format testo come le altre: %s", _uf)
         sez = [i for i, sl in enumerate(slides) if sezioni.e_testo(sl) and not sl.get("_sezione")]
         if sez:
             corpi = []

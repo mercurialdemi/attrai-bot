@@ -50,7 +50,9 @@ def stile_pagina(brand: dict, fondo_post: dict | None) -> dict:
 
 def e_testo(slide: dict) -> bool:
     """Slide della sezione 1: fondo pieno, da tradurre, niente persone, non CTA, non stile tweet."""
-    if slide.get("sfondo") != "tinta_unita" or not slide.get("da_modificare", True):
+    # 02/01: anche le slide già in italiano (da_modificare false) entrano nel format, se no nello stesso post
+    # restavano slide col disegno originale accanto a slide rifatte (Gabriele: "me li hai fatti esattamente come il primo")
+    if slide.get("sfondo") != "tinta_unita":
         return False
     if slide.get("e_cta") or slide.get("_cta_nostra") or slide.get("personaggio"):
         return False
@@ -691,3 +693,36 @@ def testo_su_foto(clean: Image.Image, slide: dict, brand: dict, copri_da: int | 
         y += int(s * 0.6)
     slide["_box_testo_foto"] = (int(W * 0.07), y0, int(W * 0.93), y0 + alto)
     return img, placements, velata
+
+
+def fondo_liscio(orig: bytes, soglia: float = 0.9) -> bool:
+    """Dietro il testo non c'è niente (tolte le scritte il fondo è liscio: colore, sfumatura, alone)."""
+    import cv2
+    import numpy as np
+    a = cv2.imdecode(np.frombuffer(orig, np.uint8), cv2.IMREAD_GRAYSCALE)
+    if a is None:
+        return False
+    g = cv2.resize(a, (216, 270), interpolation=cv2.INTER_AREA)
+    bg = cv2.medianBlur(cv2.medianBlur(g, 21), 21)
+    return float(np.abs(cv2.Laplacian(bg.astype(np.float32), cv2.CV_32F)).mean()) < soglia
+
+
+def uniforma_testo(slides: list[dict], originals: list[bytes]) -> list[int]:
+    """02/01: in un post dove ci sono slide di solo testo, una slide di testo su fondo scuro con alone o grana presa
+    per "foto" (senza persone) va nello stesso format delle altre, così il post resta tutto uguale."""
+    testo = [sl for sl in slides if e_testo(sl)]
+    if len(testo) < 2:
+        return []
+    fatte = []
+    for i, sl in enumerate(slides):
+        if sl.get("sfondo") not in ("foto", "disegno") or sl.get("personaggio") or sl.get("uomo_disegnato"):
+            continue
+        if sl.get("e_cta") or sl.get("_cta_nostra") or not _pezzi(sl) or i == 0:
+            continue
+        try:
+            if fondo_liscio(originals[min(i, len(originals) - 1)]):
+                sl["sfondo"], sl["_fondo_sfumato"] = "tinta_unita", True
+                fatte.append(i + 1)
+        except Exception:
+            continue
+    return fatte
