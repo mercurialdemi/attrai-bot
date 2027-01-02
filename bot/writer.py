@@ -35,7 +35,7 @@ _SLIDE_ITEM = {
         "numero": {"type": "integer"},
         "testo_originale": {"type": "string", "description": "Il testo che leggi sulla slide originale (vuoto se non ce n'è)."},
         "testo": {"type": "string", "description": "Il testo italiano che va sulla slide, con gli stessi a capo dell'originale. Vuoto se la slide non ha testo."},
-        "watermark_originale": {"type": "string", "description": "Handle, nome o logo di una pagina DIVERSA dalla nostra visibile sulla slide e dove si trova (es. '@pagina in basso a destra'). Vuoto se assente o se è il nostro."},
+        "watermark_originale": {"type": "string", "description": "Handle, nome o logo di una pagina DIVERSA dalla nostra visibile sulla slide e dove si trova (es. '@pagina in basso a destra'). Conta anche i LOGHI DISEGNATI (un simbolo + un nome, es. la testa di lupo + 'ALPHA MOTIVAÇÃO'), anche quando stanno su una linea o un separatore in mezzo alla slide. Vuoto se assente o se è il nostro."},
         "watermark_riquadro": {
             "type": "object",
             "description": "Riquadro stretto attorno al watermark/firma/handle della PAGINA CHE HA PUBBLICATO il post "
@@ -46,8 +46,9 @@ _SLIDE_ITEM = {
         },
         "altri_marchi": {
             "type": "array",
-            "description": "Riquadri (millesimi) di ALTRI watermark/handle di altre pagine sulla slide (es. la fonte della foto), "
-                           "da cancellare. Lista vuota se non ce ne sono.",
+            "description": "Riquadri (millesimi) di ALTRI watermark/handle/loghi di altre pagine sulla slide (es. la fonte della "
+                           "foto, un logo disegnato con simbolo + nome su una linea o un separatore), da cancellare. "
+                           "Riquadro largo: tutto il logo, simbolo compreso. Lista vuota se non ce ne sono.",
             "items": {"type": "object",
                       "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer"}, "h": {"type": "integer"}},
                       "required": ["x", "y", "w", "h"]},

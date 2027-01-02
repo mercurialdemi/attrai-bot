@@ -1397,9 +1397,24 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             if "safety" in str(e).lower() or "moderation" in str(e).lower():
                 # rifiuto per contenuto (es. foto sensuale): riprovare la stessa immagine non serve
                 problems = f"{_motore()} rifiuta questa immagine per i suoi filtri sui contenuti"
-                rifiutata = True
-                break
-            continue
+                # 02/01: prima della fascia scura si prova Gemini, che di solito accetta le foto solo sensuali.
+                # Gemini pulisce soltanto (testo e marchi via); il testo italiano lo scrive il codice.
+                edited = None
+                if config.GEMINI_API_KEY and not slide.get("_gemini_provato") and mode == "codice" and blocks0:
+                    slide["_gemini_provato"] = True
+                    gmode = "overlay"
+                    try:
+                        edited = _gemini_only(original, _prompt(slide, gmode, feedback))
+                    except Exception as e2:
+                        log.warning("Anche Gemini rifiuta la slide %s: %s", slide.get("numero"), str(e2)[:120])
+                    if edited is not None:
+                        _ULTIMO_MOTORE["nome"] = "Gemini"
+                        log.info("Slide %s: OpenAI l'ha rifiutata, ripulita con Gemini", slide.get("numero"))
+                if edited is None:
+                    rifiutata = True
+                    break
+            else:
+                continue
         if edited is None:
             problems = f"{_motore()} non ha prodotto l'immagine"
             continue
@@ -1492,6 +1507,36 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
     if slide.get("_motivo_codice"):
         problems = f"{slide['_motivo_codice']} | poi: {problems}" if problems else slide["_motivo_codice"]
     return img, False, problems or "non verificata"
+
+
+def togli_marchi_rimasti(img: Image.Image, orig_fit: Image.Image, slide: dict) -> Image.Image:
+    """02/01 (Gabriele: "non possiamo lasciare così i watermark"): rete di sicurezza gratuita. Per ogni marchio
+    di un'altra pagina trovato sulla slide originale, se nella slide finita quel riquadro è ancora uguale
+    all'originale, il marchio è rimasto: lo si cancella ricostruendo lo sfondo attorno (inpainting)."""
+    import cv2
+    if img is None or orig_fit is None or img.size != orig_fit.size:
+        return img
+    W, H = img.size
+    boxes = [b for b in ([textslide.wm_box(slide, W, H)] + textslide.other_marks(slide, W, H)) if b]
+    if not boxes:
+        return img
+    a = np.asarray(img.convert("RGB")).copy()
+    o = np.asarray(orig_fit.convert("RGB"))
+    maschera = np.zeros((H, W), np.uint8)
+    for (x0, y0, x1, y1) in boxes:
+        px, py = max(4, int((x1 - x0) * 0.08)), max(4, int((y1 - y0) * 0.25))
+        x0, y0, x1, y1 = max(0, x0 - px), max(0, y0 - py), min(W, x1 + px), min(H, y1 + py)
+        if x1 - x0 < 6 or y1 - y0 < 6:
+            continue
+        diff = np.abs(a[y0:y1, x0:x1].astype(np.int16) - o[y0:y1, x0:x1].astype(np.int16)).mean()
+        if diff < 14:                                  # quasi identico all'originale: il marchio c'è ancora
+            maschera[y0:y1, x0:x1] = 255
+            log.info("Slide %s: marchio dell'altra pagina rimasto in %s, lo cancello", slide.get("numero"),
+                     (x0, y0, x1, y1))
+    if not maschera.any():
+        return img
+    out = cv2.inpaint(cv2.cvtColor(a, cv2.COLOR_RGB2BGR), maschera, 9, cv2.INPAINT_TELEA)
+    return Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB))
 
 
 def _cover(img: Image.Image, size: tuple[int, int]) -> Image.Image:
@@ -1645,6 +1690,16 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
             slides[i]["_problema"] = problems
         p = job_dir / f"slide_{i + 1:02d}_v{version}.jpg"
         sfondo = slides[i].pop("_sfondo", None)
+        # 02/01: rete di sicurezza sui watermark delle altre pagine rimasti (anche nello sfondo per Canva)
+        if img is not None and not slides[i].get("e_cta"):
+            try:
+                import io as _io
+                of = _fit(Image.open(_io.BytesIO(src) if isinstance(src, (bytes, bytearray)) else src), img.size)
+                img = await asyncio.to_thread(togli_marchi_rimasti, img, of, slides[i])
+                if sfondo is not None and sfondo.size == of.size:
+                    sfondo = await asyncio.to_thread(togli_marchi_rimasti, sfondo, of, slides[i])
+            except Exception as e:
+                log.warning("Controllo marchi rimasti non riuscito sulla slide %s: %s", i + 1, e)
         # 31/12 (Gabriele: "metti tutti i post ben centrati"): slide di solo testo -> blocco al centro
         if (ok and sfondo is not None and img is not None and slides[i].get("sfondo") == "tinta_unita"
                 and slides[i].get("da_modificare", True) and not slides[i].get("e_cta")):
