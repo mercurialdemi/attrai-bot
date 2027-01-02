@@ -363,7 +363,9 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
     solo_titoli = not any(r == "testo" for r, _ in pezzi)
 
     def tit_rosso(k: int) -> bool:
-        return (not solo_titoli) and len(pezzi[k][1].replace("[[", "").replace("]]", "").split()) <= 12
+        # 02/01 sera (Gabriele: "è sempre tutto rosso e non si legge"): i titoli sono color crema come il testo;
+        # in rosso restano solo il NUMERO dei punti ("9.") e le parole evidenziate, come nel format elenco
+        return False
     fondo = Image.new("RGB", (W, H), st["fondo"])
     img = fondo.copy()
     d = ImageDraw.Draw(img)
@@ -387,7 +389,8 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
             x0 = x
             runs = []
             for j, (w, ev) in enumerate(riga):
-                col = st["accento"] if ((ruolo == "titolo" and tit_rosso(k)) or ev) else st["colore"]
+                numero = ruolo == "titolo" and riga is rr[0] and j == 0 and re.match(r"^\d+[.)°:]?$", w)
+                col = st["accento"] if ((ruolo == "titolo" and tit_rosso(k)) or ev or numero) else st["colore"]
                 d.text((x, y), w, font=(fb if ev else f), fill=col)
                 runs.append([w, list(col), bool(ev)])
                 x += larghezze[j] + (spazi[j] if j < len(spazi) else 0)
