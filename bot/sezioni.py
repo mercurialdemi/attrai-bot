@@ -758,7 +758,16 @@ def togli_sottotitolo_tweet(slides: list[dict]) -> list[str]:
         t = _pulisci(sl.get("testo") or "")
         return (t.split("\n")[0].strip() if t else "")
     conta = Counter(prima(sl) for sl in slides if prima(sl))
-    via = {r for r, n in conta.items() if (n >= 2 and len(slides) >= 2) or ("|" in r and len(r.split()) <= 8)}
+    marchi = " ".join(str(sl.get("watermark_originale") or "") for sl in slides).lower()
+
+    def e_nome(r: str) -> bool:
+        # 02/01 (Gabriele: "sotto le slide mi metti Mirk"): il nome dell'altra pagina rimasto come prima riga:
+        # una o due parole senza punteggiatura finale, o una riga che sta nel loro watermark
+        pulita = r.replace("[[", "").replace("]]", "").strip()
+        return (len(pulita.split()) <= 2 and not re.search(r"[.!?…:,]$", pulita)) or (
+            len(pulita) >= 3 and pulita.lower().lstrip("@") in marchi)
+    via = {r for r, n in conta.items() if (n >= 2 and len(slides) >= 2) or ("|" in r and len(r.split()) <= 8)
+           or e_nome(r)}
     if not via:
         return []
     for sl in slides:

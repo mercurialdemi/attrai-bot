@@ -730,6 +730,13 @@ def add_brand_mark(img: Image.Image, brand: dict, avoid: list | None = None,
 
     pos = wm.get("posizione", "basso-destra")
     x, y = _free_spot(img, total_w, d, margin, pos, avoid or [])
+    # 02/01 (Gabriele: "mi hai messo il logo in mezzo all'immagine, fa schifo"): il logo va al posto del loro
+    # watermark SOLO se quello stava vicino a un bordo; un watermark in mezzo alla foto non si imita, il logo va
+    # nell'angolo più libero
+    if at:
+        _cx, _cy = (at[0] + at[2]) / 2, (at[1] + at[3]) / 2
+        if 0.22 * W < _cx < 0.78 * W and 0.14 * H < _cy < 0.84 * H:
+            at = None
     if at:
         cx, cy = (at[0] + at[2]) / 2, (at[1] + at[3]) / 2
         ax = int(min(max(margin // 2, cx - total_w / 2), W - total_w - margin // 2))
