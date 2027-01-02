@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+from datetime import datetime
 
 import numpy as np
 import re
@@ -1496,6 +1497,18 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                                  + ([textslide.wm_box(slide, W_, H_)] if textslide.wm_box(slide, W_, H_) else [])
                                  + textslide.other_marks(slide, W_, H_), pad=0.012)
                 clean = textslide.flatten_ghosts(img, blocks)
+            try:                               # 02/01: la CTA finale del post si fa su questa foto pulita
+                _pd = config.DATA_DIR / "pulite"
+                _pd.mkdir(parents=True, exist_ok=True)
+                import time as _t
+                for _old in _pd.glob("*.jpg"):
+                    if _t.time() - _old.stat().st_mtime > 3 * 86400:
+                        _old.unlink(missing_ok=True)
+                _pf = _pd / f"{datetime.now().strftime('%Y%m%d%H%M%S%f')}_{slide.get('numero')}.jpg"
+                clean.convert("RGB").save(_pf, "JPEG", quality=92)
+                slide["_pulita"] = str(_pf)
+            except Exception:
+                pass
             img, placements, velata = sezioni.testo_su_foto(clean, slide, brand)
             slide["_canva"] = {"tipo": "testo", "righe": placements}
             slide["_via"] = "sezione-foto"

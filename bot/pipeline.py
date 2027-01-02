@@ -908,6 +908,76 @@ def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
     return (out[0], out[1] if len(out) > 1 else None) if out else None
 
 
+def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
+    """02/01 (Gabriele: "in base al format, lasciare la call to action nello stesso stile del format"): se il post
+    è fatto con un format, la CTA finale si DISEGNA con lo stesso format (stessi font, colori, fondo, posizione),
+    invece di prendere una delle CTA pronte a rotazione. Due parti (---) -> due slide. Se il post non ha un format
+    o qualcosa non va, None e si usa il giro di prima."""
+    import logging
+    from PIL import Image
+    from . import sezioni, images, dialogo
+    log_ = logging.getLogger(__name__)
+    slides = [sl for sl in post.get("slides") or [] if not sl.get("e_cta")]
+    sez = [sl.get("_sezione") for sl in slides]
+    if not any(sez):
+        return None
+    tipo = max(set(x for x in sez if x), key=lambda x: sez.count(x))
+    parti = parti_cta(post.get("_testo_cta_finale") or "")
+    if not parti:
+        return None
+    brand = writer.load_brand()
+    try:
+        with Image.open(paths[0]) as p0:
+            size = p0.size
+    except Exception:
+        size = (1080, 1350)
+    modello = next(sl for sl in slides if sl.get("_sezione") == tipo)
+    out = []
+    for k, testo in enumerate(parti, 1):
+        base = {"numero": 0, "testo": testo, "blocchi": [], "sfondo": "tinta_unita", "da_modificare": False,
+                "e_cta": False}
+        try:
+            if tipo == "testo":
+                sl = {**base, "_corpi_post": modello.get("_corpi_post"), "_fondo_post": modello.get("_fondo_post")}
+                img, _, righe = (sezioni.disegna_elenco if modello.get("_elenco") else sezioni.disegna_testo)(sl, size, brand)
+                img = images.add_brand_mark(img, brand)
+            elif tipo == "tweet":
+                sl = {**base, **{c: modello.get(c) for c in ("_fondo_tweet", "_corpi_post", "_tweet_y")}}
+                img, _, righe = sezioni.disegna_tweet(sl, size, brand)
+            elif tipo == "foto":
+                pul = next((s_.get("_pulita") for s_ in reversed(slides) if s_.get("_pulita")), None)
+                if not pul or not Path(pul).exists():
+                    return None
+                with Image.open(pul) as pi:
+                    clean = pi.convert("RGB").resize(size)
+                sl = {**base, "sfondo": "foto", **{c: modello.get(c) for c in ("_stile_foto", "_corpo_foto", "_fondo_post")}}
+                img, righe, velata = sezioni.testo_su_foto(clean, sl, brand)
+                img = images.add_brand_mark(img, brand)
+            elif tipo == "dialogo":
+                sc_p = jdir / "scena_dialogo.jpg"
+                if not sc_p.exists():
+                    return None
+                with Image.open(sc_p) as sc:
+                    sc = sc.convert("RGB")
+                    img = dialogo.slide(sc, {"chi": "personaggio", "testo": sezioni._pulisci(testo).replace("[[", "")
+                                             .replace("]]", ""), "attacco": ""}, len(slides) + k, False)
+                righe = None
+            else:
+                return None
+        except Exception:
+            log_.exception("CTA nel format %s non creata", tipo)
+            return None
+        t = jdir / f"cta_format_{k}.jpg"
+        img.convert("RGB").resize(size).save(t, "JPEG", quality=95, subsampling=0)
+        info = {"numero": 0, "testo": testo, "testo_originale": "", "watermark_originale": "", "e_cta": True,
+                "da_modificare": False, "_via": f"cta-format-{tipo}",
+                "_canva": ({"tipo": "testo", "righe": righe} if righe else {"tipo": "immagine"})}
+        out.append((t, info))
+    log_.info("CTA disegnata nel format del post (%s), %s slide", tipo, len(out))
+    return (out[0], out[1] if len(out) > 1 else None)
+
+
+
 def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Path):
     """In fondo al carosello va sempre la nostra slide CTA: sostituisce la CTA della pagina di origine
     (se c'è) oppure si aggiunge come ultima slide. Prima scelta: CTA scritta nello stesso stile del post."""
@@ -964,7 +1034,9 @@ def _apply_cta_slide(post: dict, paths: list[Path], failed: list[int], jdir: Pat
                 rif = _p.size
         except Exception:
             pass
-        scheletro = _cta_pronte(post, jdir, rif) or _cta_con_scheletro(post, parti, jdir, paths)
+        # 02/01: prima di tutto la CTA disegnata nel format del post (niente rotazione di CTA pronte)
+        scheletro = (_cta_nel_format(post, paths, jdir) or _cta_pronte(post, jdir, rif)
+                     or _cta_con_scheletro(post, parti, jdir, paths))
         if scheletro:
             styled, extra = scheletro
         try:
