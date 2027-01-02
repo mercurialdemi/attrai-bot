@@ -770,6 +770,12 @@ Il post può essere in inglese, in spagnolo o in un'altra lingua: tutto va in it
   campaign for myself" -> "Non sono in campagna elettorale" (NON "non sto facendo campagna vendita per me").
   Se una parola italiana suona strana o inventata ("fonderanno", "tocco hack", "campagna vendita"), cambiala.
   Punteggiatura: mai doppia (".!", "!.", "?.").
+- DAL PORTOGHESE/SPAGNOLO SI TRADUCE IL SENSO, NON LE PAROLE (Gabriele 02/01: "Sono single perché una donna finta,
+  da locale e viziata è anche una perdita di tempo" non significa niente). "também" / "también" spesso non è
+  "anche": rafforza ("è solo", "è comunque"); "de balada" = "da discoteca"; "falsa" (persona) = "falsa", non
+  "finta"; "mimada" = "viziata"; "perda de tempo" = "tempo perso". Rileggi la frase come la direbbe un ragazzo
+  italiano: "Sono single perché le donne false, da discoteca e viziate sono solo tempo perso." Ogni "anche"
+  deve avere qualcosa a cui riferirsi nella slide, altrimenti si toglie.
 - PUNTEGGIATURA NEI TITOLI (Gabriele 02/01): l'a capo non sostituisce la punteggiatura. "UOMINI SINGLE / LA
   RAGAZZA GIUSTA CERCA AMORE / LE ALTRE CERCANO SOLO AIUTO" -> "UOMINI SINGLE: / LA RAGAZZA GIUSTA CERCA AMORE, /
   LE ALTRE CERCANO SOLO AIUTO." Due punti dopo chi si chiama in causa, virgole tra le frasi, punto in fondo.
@@ -1319,6 +1325,10 @@ def polish_slides(out: dict) -> dict:
               "resta solo se c'era nell'originale e dà forza (viene censurata da sola con gli asterischi).\n"
               "- Vietati calchi e formule da traduzione ('il fatto è che', 'alla fine della giornata', 'fare la differenza', "
               "'in termini di', 'questo significa che'). Parole inglesi solo se un italiano le usa davvero così.\n"
+              "- SENSO, NON PAROLE (Gabriele 02/01: 'una donna finta, da locale e viziata è anche una perdita di "
+              "tempo' non significa niente): da portoghese/spagnolo 'também' spesso rafforza e non vuol dire 'anche'; "
+              "'de balada' = 'da discoteca'; 'perda de tempo' = 'tempo perso'. Ogni 'anche' deve riferirsi a qualcosa "
+              "detto nella slide, altrimenti si toglie. Ogni frase deve suonare come la direbbe un ragazzo italiano.\n"
               "- PUNTEGGIATURA NEI TITOLI (Gabriele 02/01): l'a capo non sostituisce la punteggiatura: 'UOMINI "
               "SINGLE / LA RAGAZZA GIUSTA…' -> 'UOMINI SINGLE: / LA RAGAZZA GIUSTA CERCA AMORE, / LE ALTRE CERCANO "
               "SOLO AIUTO.'\n"
