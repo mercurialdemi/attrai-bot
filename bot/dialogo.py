@@ -718,3 +718,78 @@ def make(brand: dict, rules: list[dict], recent: dict, hint: str = "") -> tuple[
     except OSError:
         pass
     return post, paths
+
+
+# ------------------------------------------------------------------ dialogo da un link (02/01)
+# Gabriele 02/01: "quando c'è un dialogo semplicemente me lo fai con lo scheletro". Un post a dialogo mandato col
+# link non si rifà slide per slide: si tengono le battute (già tradotte), si fa UNA scena con lo scheletro al posto
+# del nostro personaggio e l'altra persona, e ogni slide stringe su chi parla, col testo dal suo lato.
+
+E_DIALOGO_TOOL = {
+    "name": "battute",
+    "description": "Le battute del dialogo, divise per slide, con chi le dice",
+    "input_schema": {"type": "object", "properties": {
+        "interlocutore": DIALOGO_TOOL["input_schema"]["properties"]["interlocutore"],
+        "aspetto_interlocutore": DIALOGO_TOOL["input_schema"]["properties"]["aspetto_interlocutore"],
+        "slides": DIALOGO_TOOL["input_schema"]["properties"]["slides"]},
+        "required": ["interlocutore", "aspetto_interlocutore", "slides"], "additionalProperties": False},
+}
+
+
+def e_dialogo(post: dict) -> bool:
+    cp = post.get("chi_parla") if isinstance(post.get("chi_parla"), dict) else {}
+    return cp.get("voce") == "dialogo" and len(post.get("slides") or []) > 1
+
+
+def da_post(post: dict, originals: list[bytes], brand: dict, jdir: Path) -> list[Path] | None:
+    """Rifà un carosello a dialogo nel nostro format: una sola immagine, scheletro al posto del nostro personaggio."""
+    contenuto = [s for s in post.get("slides") or [] if not s.get("e_cta")]
+    if not contenuto:
+        return None
+    av = post.get("avatar_su") if isinstance(post.get("avatar_su"), dict) else {}
+    testi = "\n".join(f"Slide {s.get('numero')}: {s.get('testo')}" for s in contenuto)
+    img = [writer._image_block(originals[int(s.get("numero") or 1) - 1], 512) for s in contenuto
+           if 0 < int(s.get("numero") or 0) <= len(originals)][:10]
+    req = ("Questo carosello è un dialogo tra due persone. Qui sotto ci sono le slide originali (piccole) e le "
+           "battute GIÀ TRADOTTE in italiano. Dividi le battute per slide e per chi le dice.\n"
+           f"Il NOSTRO personaggio (chi ha ragione, chi insegna, chi tiene il frame) è: {av.get('chi') or 'quello che dà la lezione'}: "
+           "lui è 'personaggio'. L'altra persona è 'interlocutore'.\n"
+           "Regole: tieni il SENSO e l'ordine delle battute tradotte, non inventare contenuti nuovi. Sistema solo "
+           "l'italiano se serve: frasi complete e naturali, mai stile telegrafico, niente didascalie tra parentesi "
+           "(silenzio, ride…), niente nomi. Una battuta principale per slide; se in una slide parlano tutti e due, "
+           "la battuta dell'altro va in 'attacco' SOLO se è una domanda a cui la principale risponde, altrimenti "
+           "fai due slide. Salta le slide finali che chiedono di seguire, commentare o salvare.\n\nBATTUTE:\n" + testi)
+    try:
+        d = writer._tool_call("Impagini caroselli a dialogo per la pagina Instagram " + str(brand.get("nome", "")) + ".",
+                              img + [{"type": "text", "text": req}], E_DIALOGO_TOOL, model=config.CLAUDE_MODEL,
+                              max_tokens=3000)
+    except Exception:
+        log.exception("Battute del dialogo non divise")
+        return None
+    slides = [s for s in d.get("slides") or [] if (s.get("testo") or "").strip()]
+    for s in slides:
+        s["testo"] = re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s*\([^)]*\)\s*", " ", s["testo"])).strip()
+    if len(slides) < 2:
+        return None
+    sc = scena(d, jdir)
+    if sc is None:
+        return None
+    from . import images
+    paths, nuove = [], []
+    for k, s in enumerate(slides, 1):
+        im = slide(sc, s, k, k == 1)
+        if k == 1:
+            try:
+                im = images.add_brand_mark(im, brand)
+            except Exception:
+                log.exception("Marchio non messo sul dialogo")
+        p = jdir / f"dialogo_{k:02d}.jpg"
+        im.convert("RGB").save(p, "JPEG", quality=95, subsampling=0)
+        paths.append(p)
+        voce = "Personaggio" if s["chi"] == "personaggio" else "Lui" if d.get("interlocutore") == "uomo" else "Lei"
+        testo = (f"{s['attacco']}\n" if s.get("attacco") else "") + f"{voce}: {s['testo']}"
+        nuove.append({"numero": k, "testo": testo, "testo_originale": "", "da_modificare": False, "e_cta": False,
+                      "_via": "dialogo", "_sezione": "dialogo", "_canva": {"tipo": "immagine"}})
+    post["slides"] = nuove
+    log.info("Dialogo da link rifatto nel format: %s slide, una scena", len(nuove))
+    return paths

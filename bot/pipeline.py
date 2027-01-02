@@ -82,6 +82,21 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
                 post["_fallite"] = []
                 return post, [fr], []
 
+    # Gabriele 02/01: un dialogo mandato col link si rifà nel format dialogo, con lo scheletro e UNA sola scena
+    from . import dialogo as _dlg
+    if len(originals) > 1 and _dlg.e_dialogo(post):
+        await status("È un dialogo: lo rifaccio con il nostro personaggio, una sola scena…")
+        try:
+            dp = await asyncio.to_thread(_dlg.da_post, post, originals, brand, jdir)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Dialogo da link non riuscito")
+            dp = None
+        if dp:
+            paths, failed = apply_cta_slide(post, dp, [], jdir)
+            post["_fallite"] = failed
+            return post, paths, failed
+
     # Gabriele 30/12: post riadattato = hook della prima slide migliorato e prima immagine simile ma diversa
     if len(originals) > 1 and brand.get("riadatta_copertina", True):
         await status("Miglioro l'hook della prima slide…")
