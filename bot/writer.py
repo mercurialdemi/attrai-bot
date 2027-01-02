@@ -1431,6 +1431,11 @@ def polish_slides(out: dict) -> dict:
               "- Negli elenchi numerati (5 errori, 3 segnali) ogni punto resta un punto, ma la frase che lo spiega deve "
               "suonare collegata al titolo del carosello.\n"
               "- I ponti sono l'unica aggiunta permessa: poche parole, nessuna idea nuova.\n"
+              "- AGGANCIO TRA LE SLIDE (Gabriele 02/01): leggi la copertina e poi la slide 2 di fila. Se la slide "
+              "2 e le seguenti sono pezzi che da soli non si capiscono (un elenco di frasi senza verbo, 'Passare altri "
+              "5 anni con una che…', 'Vederla flirtare con altri'), la copertina deve finire con la frase che le "
+              "introduce ('Il peggio è:', 'Ecco i segnali:'), o la slide 2 deve iniziare con quella. Ogni slide deve "
+              "avere senso come seguito di quella prima.\n"
               "- PROVA DEL SENSO (Gabriele 02/01: 'Non cambia niente più di un uomo che conosce il proprio valore' "
               "non vuol dire niente): leggi ogni frase come un ragazzo italiano che NON conosce l'originale. Se non "
               "capisce subito chi fa cosa, la frase è un calco: riscrivila con il senso giusto ('Nothing changes her "
@@ -2518,7 +2523,11 @@ def migliora_hook(post: dict, brand: dict) -> None:
         "stesso NUMERO di pezzi, nello stesso ordine; ogni pezzo con una lunghezza simile all'originale (massimo "
         "+20% di caratteri, perché deve stare nello stesso spazio); tieni i segni [[ ]] e {{ }} sulle parole da "
         "evidenziare (puoi spostarli sulle parole nuove più forti) e gli a capo; niente emoji, niente trattini "
-        "lunghi.\n\nMODO DI PENSARE DELLA PAGINA:\n" + guida_pagina(brand)[:4000])
+        "lunghi.\nAGGANCIO (Gabriele 02/01: 'ci deve essere l'aggancio tra la prima slide e le altre'): la "
+        "copertina deve PORTARE alla slide 2. Se le slide dopo sono frasi che completano un discorso (un elenco di "
+        "cose 'peggiori', di segnali, di errori…), l'ultima frase della copertina deve introdurle in modo esplicito "
+        "(es. 'Credi che vederla andare avanti sia il peggio? Ti sbagli. Il peggio è:'), così chi scorre capisce "
+        "subito che cosa sono le slide dopo.\n\nMODO DI PENSARE DELLA PAGINA:\n" + guida_pagina(brand)[:4000])
     req = ("PEZZI DI TESTO DELLA PRIMA SLIDE (in ordine):\n" + json.dumps(pezzi, ensure_ascii=False)
            + "\n\nDI COSA PARLA IL RESTO DEL CAROSELLO:\n" + resto)
     try:
@@ -2532,7 +2541,7 @@ def migliora_hook(post: dict, brand: dict) -> None:
     if not (0 <= k < len(var)):
         return
     nuovi = [clean_text(x) for x in var[k]]
-    if len(nuovi) != len(pezzi) or any(len(n) > len(o) * 1.3 + 12 for n, o in zip(nuovi, pezzi)):
+    if len(nuovi) != len(pezzi) or any(len(n) > len(o) * 1.3 + 22 for n, o in zip(nuovi, pezzi)):
         log.info("Hook migliorato scartato (pezzi o lunghezze diverse): %s", nuovi)
         return
     nuovi = [censor(n, brand) for n in nuovi]
