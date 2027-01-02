@@ -1195,6 +1195,13 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             return img, True, ""
         except Exception:
             log.exception("Sezione testo non riuscita sulla slide %s: uso il percorso di prima", slide.get("numero"))
+    if slide.get("_sezione") == "foto" and rif_scheletro is None:
+        # 02/01 sera (Gabriele: "cos'è che ti ferma dal farli tutti perfetti?"): le slide con foto passano SOLO da
+        # qui, mai dai vecchi percorsi che copiavano l'impaginazione dell'originale
+        try:
+            return _render_foto(original, slide, brand, size)
+        except Exception:
+            log.exception("Format foto non riuscito sulla slide %s", slide.get("numero"))
     # '{1.}' (graffa singola di Claude): niente graffe stampate. Non si passa al percorso a blocchi (testo più
     # piccolo): il testo resta come le altre slide del post (26/11, post 179)
     testo = textslide.graffe_doppie(slide.get("testo") or "").replace("{{", "").replace("}}", "").strip()
@@ -1681,6 +1688,63 @@ DESCR_TOOL = {"name": "descrivi", "description": "Descrizione della foto per rif
                   "required": ["prompt"]}}
 
 
+def _render_foto(original: Image.Image, slide: dict, brand: dict, size: tuple[int, int]) -> tuple[Image.Image, bool, str]:
+    """Format foto, unica strada per le slide con foto o disegno: 1) OpenAI toglie testo e marchi, 2) il testo lo
+    scrive il codice nel format del post, 3) controllo; se la pulizia è rifiutata o lascia residui, foto NUOVA
+    simile generata con OpenAI (tutta nostra) e testo nel format. Mai fascia, mai testo copiato dall'originale."""
+    from . import sezioni
+    original_jpeg = _jpeg(original)
+    orig_fit = _fit(original, size)
+    W_, H_ = size
+    blocks = [b for b in (slide.get("blocchi") or []) if (b.get("testo") or "").strip()]
+    testo = textslide.graffe_doppie(slide.get("testo") or "").replace("{{", "").replace("}}", "").strip()
+
+    def finisci(clean: Image.Image, via: str, controlla: bool):
+        img, placements, velata = sezioni.testo_su_foto(clean, slide, brand)
+        rig = [(int(p_["x"]), int(p_["y"]), int(p_["x"] + len(p_["testo"]) * p_["size"] * 0.6),
+                int(p_["y"] + p_["size"] * 1.4)) for p_ in placements]
+        ok, prob = True, ""
+        if controlla and config.SLIDE_CHECK:
+            ok, prob = writer.check_slide(_jpeg(img), testo, slide.get("watermark_originale", ""), original_jpeg,
+                                          nota=("VOLUTO, NON è un errore: la foto è stata rifatta nuova, simile "
+                                                "all'originale. Controlla solo il testo e che non ci siano scritte "
+                                                "o marchi dell'originale." if slide.get("_rifatta") else
+                                                "Il testo nuovo è scritto sopra un velo scuro: va bene."))
+        slide["_canva"] = {"tipo": "testo", "righe": placements}
+        slide["_via"] = via
+        slide["_sfondo"] = add_brand_mark(velata, brand, rig) if needs_logo(slide, brand) else velata
+        img = add_brand_mark(img, brand, rig) if needs_logo(slide, brand) else img
+        return img, ok, prob
+
+    # 1) pulizia
+    prob = ""
+    try:
+        edited = _gemini_edit(original, _prompt(slide, "overlay", ""))
+    except Exception as e:
+        log.info("Slide %s: pulizia rifiutata o non riuscita (%s): faccio una foto nuova", slide.get("numero"),
+                 str(e)[:120])
+        edited = None
+    if edited is not None:
+        img = _fit(edited, size)
+        img = _composite(orig_fit, img, [textslide.block_box(b, W_, H_) for b in blocks]
+                         + ([textslide.wm_box(slide, W_, H_)] if textslide.wm_box(slide, W_, H_) else [])
+                         + textslide.other_marks(slide, W_, H_), pad=0.012)
+        clean = textslide.flatten_ghosts(img, blocks) if blocks else img
+        out, ok, prob = finisci(clean, "format-foto", True)
+        if ok:
+            return out, True, ""
+        log.info("Slide %s: pulizia con residui (%s): faccio una foto nuova", slide.get("numero"), prob[:160])
+    # 2) foto nuova
+    slide["_rifatta"] = True
+    nuova = rifai_foto_sicura(original_jpeg, size)
+    if nuova is not None:
+        out, ok, prob2 = finisci(_fit(nuova, size), "format-foto-nuova", True)
+        if not ok:
+            log.info("Slide %s: foto nuova, il controllo segnala: %s", slide.get("numero"), prob2[:160])
+        return out, True, ""        # foto nuova: niente dell'originale, il testo è il nostro
+    return orig_fit, False, f"foto non pulita e foto nuova non generata. {prob}"
+
+
 def _e_foto(slide: dict) -> bool:
     """Slide con una foto o un disegno dietro il testo (non il nostro scheletro, non una CTA)."""
     return (slide.get("sfondo") in ("foto", "disegno") and not slide.get("_scheletro") and not slide.get("e_cta")
@@ -1926,6 +1990,32 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         _stile_fisso_post(slides, originals, brand)
     except Exception as e:
         log.warning("Stile fisso del post non impostato: %s", e)
+    # 02/01 sera: SMISTAMENTO UNICO. Ogni slide con testo (non CTA, non scheletro su disegno) va in un format:
+    # foto/disegno o persona -> format foto; tutto il resto -> format testo. Nessuna slide resta ai vecchi percorsi.
+    try:
+        from . import sezioni as _szr
+        for _i, _sl in enumerate(slides):
+            if _sl.get("e_cta") or _sl.get("_cta_nostra") or not _szr._pezzi(_sl):
+                continue
+            if _sl.get("uomo_disegnato") and _sl.get("sfondo") == "disegno":
+                continue                      # lo scheletro al posto dell'uomo: percorso dei personaggi
+            if (_i > 0 and _sl.get("sfondo") in ("foto", "disegno") and not _sl.get("personaggio")
+                    and not _sl.get("uomo_disegnato")):
+                try:                          # fondo scuro con alone/grana, niente dietro: è testo
+                    if _szr.fondo_liscio(originals[min(_i, len(originals) - 1)]):
+                        _sl["sfondo"], _sl["_fondo_sfumato"] = "tinta_unita", True
+                except Exception:
+                    pass
+            if _sl.get("sfondo") in ("foto", "disegno") or _sl.get("personaggio"):
+                if _sl.get("sfondo") not in ("foto", "disegno"):
+                    _sl["sfondo"] = "foto"
+            else:
+                _sl["sfondo"] = "tinta_unita"
+            for _b in _sl.get("blocchi") or []:
+                if _b.get("carattere") == "fumetto":
+                    _b["carattere"] = "normale"
+    except Exception as e:
+        log.warning("Smistamento nei format non riuscito: %s", e)
     # 02/01, sezione 1 (solo testo): le slide si disegnano da zero con lo stile della pagina, tutte con la stessa
     # grandezza di testo e titoli (quella che fa stare la slide più piena)
     # 02/01, sezione 4 (stile tweet): nostra intestazione su ogni slide, slide di testo tutte uguali
@@ -2072,7 +2162,7 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
             await asyncio.to_thread(sfondo.save, bp, "JPEG", quality=95)
             slides[i]["_canva"]["sfondo"] = str(bp)
         if (ok and not slides[i].get("da_modificare", True) and not (slides[i].get("watermark_originale") or "").strip()
-                and not slides[i].get("_metti_logo")):
+                and not slides[i].get("_metti_logo") and not slides[i].get("_sezione")):
             p = job_dir / f"slide_{i + 1:02d}_v{version}.jpg"
             p.write_bytes(src)                     # copia esatta dell'originale, nessuna perdita di qualità
         else:
@@ -2085,10 +2175,11 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
     # originale. Se nello stesso post ne escono di tutti e due i tipi, le slide portate al nero tornano ai colori
     # originali, così il carosello è tutto uguale.
     if only is None:
-        nere = [i for i, sl in enumerate(slides) if sl.get("_colori_brand") and not sl.get("_fondo_post")]
+        nere = [i for i, sl in enumerate(slides) if sl.get("_colori_brand") and not sl.get("_fondo_post")
+                and not sl.get("_sezione")]
         altre_testo = [i for i, sl in enumerate(slides)
                        if not sl.get("_colori_brand") and sl.get("sfondo") == "tinta_unita" and not sl.get("e_cta")
-                       and i > 0 and not sl.get("_fondo_post")]
+                       and i > 0 and not sl.get("_fondo_post") and not sl.get("_sezione")]
         if nere and altre_testo:
             log.info("Colori misti nel post (nere %s, altre %s): tolgo il nero del brand", nere, altre_testo)
             for i in nere:

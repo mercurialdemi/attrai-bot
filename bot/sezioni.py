@@ -54,13 +54,10 @@ def e_testo(slide: dict) -> bool:
     # restavano slide col disegno originale accanto a slide rifatte (Gabriele: "me li hai fatti esattamente come il primo")
     if slide.get("sfondo") != "tinta_unita":
         return False
-    if slide.get("e_cta") or slide.get("_cta_nostra") or slide.get("personaggio"):
+    if slide.get("e_cta") or slide.get("_cta_nostra"):
         return False
-    wr = slide.get("watermark_riquadro") or {}
-    if wr.get("h") and int(wr.get("y") or 0) < 250 and int(wr.get("w") or 0) > 0:
-        return False                          # intestazione in alto (stile tweet): sezione 4, per ora com'era
-    if any(b.get("carattere") == "fumetto" for b in (slide.get("blocchi") or [])):
-        return False
+    # 02/01 sera: niente più esclusioni (marchio in alto, fumetti): lo stile tweet si riconosce prima, a livello
+    # di post; qui ogni slide di testo su fondo pieno entra nel format
     return bool(_pezzi(slide))
 
 
@@ -619,7 +616,7 @@ def testo_in_fascia(base: Image.Image, slide: dict, brand: dict, top: int) -> tu
 # un velo scuro dietro per leggerlo.
 
 def e_foto(slide: dict) -> bool:
-    return (slide.get("sfondo") in ("foto", "disegno") and slide.get("da_modificare", True)
+    return (slide.get("sfondo") in ("foto", "disegno")
             and not slide.get("e_cta") and not slide.get("_cta_nostra") and not slide.get("_tweet_foto")
             and bool(_pezzi(slide)))
 
