@@ -283,3 +283,196 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
         if k < len(blocchi) - 1:
             y += int(s_txt * 0.9)
     return img, fondo, placements
+
+
+# ================================================================ SEZIONE 4 - STILE TWEET
+# (Gabriele 02/01: "per quale motivo mi hai lasciato il nome dell'altra pagina… alcune slide nere con lo
+# sfondo, altre solo bianche"). In un post stile tweet OGNI slide ha la nostra intestazione (avatar + nome della
+# pagina) nello stesso posto; le slide di testo si disegnano da zero, tutte con lo stesso fondo.
+
+def _riq(slide: dict, W: int, H: int):
+    r = slide.get("intestazione_riquadro") or {}
+    if not r.get("w") or not r.get("h"):
+        return None
+    return (int(r["x"] * W / 1000), int(r["y"] * H / 1000), int((r["x"] + r["w"]) * W / 1000),
+            int((r["y"] + r["h"]) * H / 1000))
+
+
+def e_post_tweet(slides: list[dict]) -> bool:
+    """Post stile tweet: almeno metà delle slide non-CTA hanno un'intestazione avatar + nome."""
+    utili = [s for s in slides if not s.get("e_cta") and not s.get("_cta_nostra")]
+    con = [s for s in utili if (s.get("intestazione_riquadro") or {}).get("h")]
+    return bool(utili) and len(con) * 2 >= len(utili)
+
+
+def _intestazione(img: Image.Image, x: int, yc: int, d_av: int, brand: dict, colore) -> tuple[int, int, int, int]:
+    """Avatar tondo + nome della pagina, centrati in altezza su yc. Restituisce il riquadro occupato."""
+    from . import images
+    av = images._circle_logo(d_av)
+    dr = ImageDraw.Draw(img)
+    if av is not None:
+        img.paste(av, (x, yc - d_av // 2), av)
+    nome = (brand or {}).get("nome") or "AttraiSeduci"
+    f = _font("bold", max(24, int(d_av * 0.34)))
+    tx = x + d_av + int(d_av * 0.18)
+    bb = dr.textbbox((0, 0), nome, font=f)
+    ty = yc - (bb[1] + bb[3]) // 2
+    dr.text((tx, ty), nome, font=f, fill=colore)
+    fine = tx + int(dr.textlength(nome, font=f))
+    if (brand or {}).get("verificato"):
+        r = int(f.size * 0.42)
+        cx, cy = fine + int(r * 1.5), yc
+        dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(29, 155, 240))
+        dr.line([(cx - r * 0.45, cy), (cx - r * 0.1, cy + r * 0.38), (cx + r * 0.5, cy - r * 0.35)],
+                fill=(255, 255, 255), width=max(2, r // 3))
+        fine = cx + r
+    return (x, yc - d_av // 2, fine, yc + d_av // 2)
+
+
+def fondo_tweet(slides: list[dict], originals: list[bytes]) -> tuple:
+    """Fondo delle slide di testo del post tweet: il più frequente tra bianco e nero negli originali."""
+    import io
+    import numpy as np
+    chiari = scuri = 0
+    for i, s in enumerate(slides):
+        if s.get("sfondo") != "tinta_unita" or s.get("e_cta"):
+            continue
+        try:
+            a = np.asarray(Image.open(io.BytesIO(originals[min(i, len(originals) - 1)])).convert("L"))
+            if float(np.median(a)) > 128:
+                chiari += 1
+            else:
+                scuri += 1
+        except Exception:
+            pass
+    return (255, 255, 255) if chiari >= scuri else (0, 0, 0)
+
+
+def disegna_tweet(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Image.Image, Image.Image, list]:
+    """Slide di testo stile tweet, da zero: intestazione nostra + testo allineato a sinistra, blocco centrato."""
+    W, H = size
+    fondo_c = tuple(slide.get("_fondo_tweet") or (255, 255, 255))
+    scuro = sum(fondo_c) < 384
+    col = (245, 245, 245) if scuro else (20, 20, 20)
+    fondo = Image.new("RGB", (W, H), fondo_c)
+    img = fondo.copy()
+    d = ImageDraw.Draw(img)
+    pezzi = [(r, t) for r, t in _pezzi(slide)]
+    larg = int(W * 0.84)
+    x0 = (W - larg) // 2
+    s_txt = (slide.get("_corpi_post") or (int(W * 0.046),))[0]
+    while True:
+        f, fb = _font("semibold", s_txt), _font("bold", s_txt)
+        righe = []
+        for k, (_, t) in enumerate(pezzi):
+            rr = _righe(d, t, f, fb, larg)
+            righe.append(rr)
+        passo = int(s_txt * 1.3)
+        alto = sum(len(rr) * passo for rr in righe) + int(s_txt * 0.9) * max(0, len(righe) - 1)
+        if alto <= H * 0.58 or s_txt <= int(W * textslide.MIN_CORPO):
+            break
+        s_txt -= 2
+    d_av = int(W * 0.12)
+    gap = int(H * 0.045)
+    tot = d_av + gap + alto
+    # intestazione sempre alla stessa altezza in tutte le slide del post (quella della slide più piena)
+    y = slide.get("_tweet_y")
+    if y is None:
+        y = max(int(H * 0.06), (H - tot) // 2)
+    y = min(y, max(int(H * 0.04), H - int(H * 0.06) - tot))
+    slide["_tweet_y_calc"] = max(int(H * 0.06), (H - tot) // 2)
+    box = _intestazione(img, x0, y + d_av // 2, d_av, brand, col)
+    _intestazione(fondo, x0, y + d_av // 2, d_av, brand, col)
+    y += d_av + gap
+    placements = []
+    for k, rr in enumerate(righe):
+        for riga in rr:
+            x = x0
+            runs = []
+            for j, (w, ev) in enumerate(riga):
+                fn = fb if ev else f
+                d.text((x, y), w, font=fn, fill=col)
+                runs.append([w, list(col), bool(ev)])
+                x += d.textlength(w, font=fn) + d.textlength(" ", font=fn)
+            placements.append({"testo": " ".join(w for w, _ in riga), "x": float(x0), "y": float(y), "size": s_txt,
+                               "weight": "semibold", "color": list(col), "runs": runs})
+            y += passo
+        y += int(s_txt * 0.9)
+    slide["_box_intestazione"] = box
+    return img, fondo, placements
+
+
+def rimetti_intestazione(img: Image.Image, slide: dict, brand: dict) -> Image.Image:
+    """Slide con foto o disegno in un post tweet: l'intestazione dell'altra pagina si cancella e al suo posto va
+    la nostra, nello stesso punto."""
+    import cv2
+    import numpy as np
+    W, H = img.size
+    r = _riq(slide, W, H)
+    if not r:
+        return img
+    x0, y0, x1, y1 = r
+    px, py = int(W * 0.02), int((y1 - y0) * 0.25)
+    X0, Y0, X1, Y1 = max(0, x0 - px), max(0, y0 - py), min(W, x1 + int(W * 0.06)), min(H, y1 + py)
+    a = cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2BGR)
+    m = np.zeros((H, W), np.uint8)
+    m[Y0:Y1, X0:X1] = 255
+    a = cv2.inpaint(a, m, 11, cv2.INPAINT_TELEA)
+    out = Image.fromarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGB))
+    zona = np.asarray(out.convert("L"))[Y0:Y1, X0:X1]
+    col = (20, 20, 20) if float(zona.mean()) > 140 else (245, 245, 245)
+    d_av = max(40, min(int(W * 0.12), int((y1 - y0) * 0.95)))
+    _intestazione(out, x0, (y0 + y1) // 2, d_av, brand, col)
+    return out
+
+
+# ================================================================ FASCIA SOTTO LA FOTO
+def testo_in_fascia(base: Image.Image, slide: dict, brand: dict, top: int) -> tuple[Image.Image, list]:
+    """02/01 (Gabriele, copertina "TI BLOCCHI QUANDO LEI È BELLISSIMA?": "scritto bassissimo… potevamo farlo più
+    largo, andando meno volte a capo, senza lasciare tutto quello spazio nero"): nella fascia scura sotto la foto
+    il testo parte subito sotto la foto, largo l'86% della slide, il più grande possibile, centrato; l'ultimo 10%
+    resta libero per il logo (e l'anteprima di Instagram lo legge tutto)."""
+    W, H = base.size
+    st = stile_pagina(brand, slide.get("_fondo_post"))
+    img = base.copy()
+    d = ImageDraw.Draw(img)
+    pezzi = _pezzi(slide)
+    larg = int(W * 0.86)
+    y0 = top + int(H * 0.025)
+    y_max = int(H * 0.90)
+    s_tit, s_txt = int(W * 0.12), int(W * 0.06)
+    while True:
+        blocchi, alto = _misura(d, pezzi, st, s_tit, s_txt, larg)
+        if y0 + alto <= y_max or s_txt <= int(W * textslide.MIN_CORPO):
+            break
+        s_tit = max(int(W * 0.05), s_tit - 3)
+        s_txt = max(int(W * textslide.MIN_CORPO), s_txt - 2)
+    if y0 + alto > y_max:                      # non ci sta: si sale (la fascia sale con il testo)
+        y0 = max(int(H * 0.08), y_max - alto)
+    y = y0
+    placements = []
+    for k, (ruolo, rr, passo) in enumerate(blocchi):
+        if ruolo == "titolo":
+            f = fb = _font(st["titolo"], s_tit)
+            size_r, peso = s_tit, st["titolo"]
+        else:
+            f, fb = _font(st["testo"], s_txt), _font(st["evidenza"], s_txt)
+            size_r, peso = s_txt, st["testo"]
+        for riga in rr:
+            lw = sum(d.textlength(w, font=(fb if ev else f)) for w, ev in riga) + \
+                 sum(d.textlength(" ", font=(fb if ev else f)) for w, ev in riga[:-1])
+            x = (W - lw) / 2
+            x0 = x
+            runs = []
+            for w, ev in riga:
+                fn = fb if ev else f
+                col = st["accento"] if ev else st["colore"]
+                d.text((x, y), w, font=fn, fill=col)
+                runs.append([w, list(col), bool(ev)])
+                x += d.textlength(w, font=fn) + d.textlength(" ", font=fn)
+            placements.append({"testo": " ".join(w for w, _ in riga), "x": float(x0), "y": float(y),
+                               "size": size_r, "weight": peso, "color": list(st["colore"]), "runs": runs})
+            y += passo
+        if k < len(blocchi) - 1:
+            y += int(s_txt * 0.9)
+    return img, placements

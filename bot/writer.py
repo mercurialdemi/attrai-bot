@@ -44,6 +44,14 @@ _SLIDE_ITEM = {
             "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer"}, "h": {"type": "integer"}},
             "required": ["x", "y", "w", "h"],
         },
+        "intestazione_riquadro": {
+            "type": "object",
+            "description": "Stile tweet: riquadro (millesimi) di TUTTA l'intestazione di una pagina in cima al testo, cioè "
+                           "avatar tondo + nome + eventuale spunta blu + @handle insieme (es. avatar e 'Uomo di parola ✓'). "
+                           "Tutti 0 se la slide non ha un'intestazione così.",
+            "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer"}, "h": {"type": "integer"}},
+            "required": ["x", "y", "w", "h"],
+        },
         "altri_marchi": {
             "type": "array",
             "description": "Riquadri (millesimi) di ALTRI watermark/handle/loghi di altre pagine sulla slide (es. la fonte della "
@@ -83,7 +91,7 @@ _SLIDE_ITEM = {
         "personaggio": {"type": "boolean", "description": "true se nell'immagine della slide si vede una persona o un personaggio (fotografato o disegnato, anche solo il volto o una sagoma riconoscibile). false se ci sono solo testo, oggetti, paesaggi o grafica."},
         "da_modificare": {"type": "boolean", "description": "true solo se la slide va cambiata: testo non in italiano, oppure CTA/handle/watermark di un'altra pagina. false se è già in italiano e non ha riferimenti ad altre pagine: in quel caso la slide resta identica all'originale."},
     },
-    "required": ["numero", "testo_originale", "testo", "sfondo", "personaggio", "watermark_originale", "watermark_riquadro", "altri_marchi", "blocchi", "e_cta", "da_modificare"],
+    "required": ["numero", "testo_originale", "testo", "sfondo", "personaggio", "watermark_originale", "watermark_riquadro", "intestazione_riquadro", "altri_marchi", "blocchi", "e_cta", "da_modificare"],
 }
 
 _CTA = {

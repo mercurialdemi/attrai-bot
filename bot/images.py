@@ -1158,6 +1158,16 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
         if needs_logo(slide, brand):
             return add_brand_mark(original, brand, _avoid_boxes(slide, *original.size), textslide.wm_box(slide, *original.size), slide.get('_wm_alto')), True, ""
         return original, True, ""
+    if slide.get("_sezione") == "tweet":
+        try:
+            from . import sezioni
+            img, fondo, righe = sezioni.disegna_tweet(slide, size, brand)
+            slide["_canva"] = {"tipo": "testo", "righe": righe}
+            slide["_sfondo"] = fondo
+            slide["_via"] = "sezione-tweet"
+            return img, True, ""
+        except Exception:
+            log.exception("Sezione tweet non riuscita sulla slide %s: uso il percorso di prima", slide.get("numero"))
     if slide.get("_sezione") == "testo" and rif_scheletro is None:
         # 02/01: sezione 1, solo testo: stile fisso della pagina, disegnata da zero (niente pixel dell'originale)
         try:
@@ -1518,7 +1528,14 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                     areas = [(0, min(a[1] for a in areas), W_, max(a[3] for a in areas))]
                 base = textslide.dark_fade(base0, orig_fit, areas)
                 placements = []
-                img = textslide.render_blocks(base, orig_fit, blocks0, placements)
+                # 02/01: testo largo e subito sotto la foto (niente fascia vuota, niente testo in fondo)
+                try:
+                    from . import sezioni
+                    img, placements = sezioni.testo_in_fascia(base, slide, brand, min(a[1] for a in areas))
+                except Exception:
+                    log.exception("Testo in fascia non riuscito: uso le posizioni dell'originale")
+                    placements = []
+                    img = textslide.render_blocks(base, orig_fit, blocks0, placements)
                 if not config.SLIDE_CHECK:
                     break
                 ok_s, prob_s = writer.check_slide(_jpeg(img), testo, slide.get("watermark_originale", ""),
@@ -1751,9 +1768,37 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         log.warning("Stile fisso del post non impostato: %s", e)
     # 02/01, sezione 1 (solo testo): le slide si disegnano da zero con lo stile della pagina, tutte con la stessa
     # grandezza di testo e titoli (quella che fa stare la slide più piena)
+    # 02/01, sezione 4 (stile tweet): nostra intestazione su ogni slide, slide di testo tutte uguali
     try:
         from . import sezioni
-        sez = [i for i, sl in enumerate(slides) if sezioni.e_testo(sl)]
+        if sezioni.e_post_tweet(slides):
+            fondo_t = sezioni.fondo_tweet(slides, originals)
+            tw = [i for i, sl in enumerate(slides) if sl.get("sfondo") == "tinta_unita" and sl.get("da_modificare", True)
+                  and not sl.get("e_cta") and not sl.get("_cta_nostra")]
+            for i, sl in enumerate(slides):
+                if i in tw:
+                    sl["_sezione"], sl["_fondo_tweet"] = "tweet", list(fondo_t)
+                elif not sl.get("e_cta") and not sl.get("_cta_nostra") and (sl.get("intestazione_riquadro") or {}).get("h"):
+                    sl["_tweet_foto"] = True
+            corpi = []
+            for i in tw:
+                with Image.open(io.BytesIO(originals[min(i, len(originals) - 1)])) as _o:
+                    dim = output_size(_o.convert("RGB"))
+                prova = dict(slides[i])
+                _, _, pl = sezioni.disegna_tweet(prova, dim, brand)
+                if pl:
+                    corpi.append((pl[0]["size"], prova.get("_tweet_y_calc")))
+            for i in tw:
+                slides[i]["_corpi_post"] = (min(c[0] for c in corpi),) if corpi else None
+                ys = [c[1] for c in corpi if c[1] is not None]
+                if ys:
+                    slides[i]["_tweet_y"] = min(ys)     # la slide più piena decide dove sta l'intestazione
+            log.info("Post stile tweet: slide di testo %s, fondo %s", [i + 1 for i in tw], fondo_t)
+    except Exception as e:
+        log.warning("Sezione tweet non impostata: %s", e)
+    try:
+        from . import sezioni
+        sez = [i for i, sl in enumerate(slides) if sezioni.e_testo(sl) and not sl.get("_sezione")]
         if sez:
             corpi = []
             for i in sez:
@@ -1811,6 +1856,14 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
                     sfondo = await asyncio.to_thread(togli_marchi_rimasti, sfondo, of, slides[i])
             except Exception as e:
                 log.warning("Controllo marchi rimasti non riuscito sulla slide %s: %s", i + 1, e)
+        if ok and img is not None and slides[i].get("_tweet_foto"):
+            try:
+                from . import sezioni
+                img = await asyncio.to_thread(sezioni.rimetti_intestazione, img, slides[i], brand)
+                if sfondo is not None:
+                    sfondo = await asyncio.to_thread(sezioni.rimetti_intestazione, sfondo, slides[i], brand)
+            except Exception as e:
+                log.warning("Intestazione non rimessa sulla slide %s: %s", i + 1, e)
         fp = slides[i].get("_fondo_post")
         if ok and fp and sfondo is not None and img is not None and sfondo.size == img.size:
             try:
