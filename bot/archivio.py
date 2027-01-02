@@ -362,7 +362,7 @@ def lezioni_scarti(pagina: str | None = None, n: int = 15) -> str:
     return ("POST CHE GABRIELE HA SCARTATO E PERCHÉ (errori da non ripetere mai):\n" + "\n".join(righe))
 
 
-def foglio_verifica(job_id, paths: list) -> None:
+def foglio_verifica(job_id, paths: list, cartella: str | None = None) -> None:
     """02/01 sera: un foglio con tutte le slide del post (piccole) salvato su GitHub (archivio/verifiche/<job>.jpg),
     così Claude può GUARDARE ogni post prodotto e controllarlo prima di Gabriele."""
     if not attivo() or not paths:
@@ -372,7 +372,7 @@ def foglio_verifica(job_id, paths: list) -> None:
     try:
         ims = []
         for p in paths:
-            with Image.open(p) as im:
+            with Image.open(io.BytesIO(p) if isinstance(p, (bytes, bytearray)) else p) as im:
                 ims.append(im.convert("RGB").resize((360, 450)))
         col = 5
         rig = (len(ims) + col - 1) // col
@@ -382,7 +382,7 @@ def foglio_verifica(job_id, paths: list) -> None:
         buf = io.BytesIO()
         foglio.save(buf, "JPEG", quality=80)
         from . import pagine
-        path = f"verifiche/{pagine.corrente()}/{job_id}.jpg"
+        path = f"verifiche/{cartella or pagine.corrente()}/{job_id}.jpg"
         with httpx.Client(timeout=60) as http, _SCRITTURA:
             _ramo(http)
             url = f"{API}/repos/{config.GITHUB_REPO}/contents/{path}"
