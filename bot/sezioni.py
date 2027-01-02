@@ -733,3 +733,28 @@ def uniforma_testo(slides: list[dict], originals: list[bytes]) -> list[int]:
         except Exception:
             continue
     return fatte
+
+
+def togli_sottotitolo_tweet(slides: list[dict]) -> list[str]:
+    """02/01 (Gabriele: "perché hai messo Relazioni | Verità per uomini? A caso"): nei post tweet sotto il nome
+    dell'altra pagina c'è spesso la sua descrizione ("Relationships | Truth for men"). Il traduttore la prende per
+    testo. Una prima riga che si ripete in più slide, o che ha il separatore |, è parte della loro intestazione: via."""
+    from collections import Counter
+    def prima(sl):
+        t = _pulisci(sl.get("testo") or "")
+        return (t.split("\n")[0].strip() if t else "")
+    conta = Counter(prima(sl) for sl in slides if prima(sl))
+    via = {r for r, n in conta.items() if (n >= 2 and len(slides) >= 2) or ("|" in r and len(r.split()) <= 8)}
+    if not via:
+        return []
+    for sl in slides:
+        r = prima(sl)
+        if r in via:
+            t = _pulisci(sl.get("testo") or "")
+            sl["testo"] = t.split("\n", 1)[1].strip() if "\n" in t else ""
+            for b in sl.get("blocchi") or []:
+                if _pulisci(b.get("testo") or "").split("\n")[0].strip() == r:
+                    bt = _pulisci(b["testo"])
+                    b["testo"] = bt.split("\n", 1)[1].strip() if "\n" in bt else ""
+                    break
+    return sorted(via)

@@ -1898,6 +1898,9 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
             fondo_t = sezioni.fondo_tweet(slides, originals)
             tw = [i for i, sl in enumerate(slides) if sl.get("sfondo") == "tinta_unita"
                   and not sl.get("e_cta") and not sl.get("_cta_nostra")]
+            _tolte = sezioni.togli_sottotitolo_tweet([slides[i] for i in tw])
+            if _tolte:
+                log.info("Post tweet: tolta la riga sotto il nome dell'altra pagina: %s", _tolte)
             for i, sl in enumerate(slides):
                 if i in tw:
                     sl["_sezione"], sl["_fondo_tweet"] = "tweet", list(fondo_t)
@@ -2013,14 +2016,15 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
             except Exception as e:
                 log.warning("Intestazione non rimessa sulla slide %s: %s", i + 1, e)
         fp = slides[i].get("_fondo_post")
-        if ok and fp and sfondo is not None and img is not None and sfondo.size == img.size:
+        if ok and fp and sfondo is not None and img is not None and sfondo.size == img.size and not slides[i].get("_sezione"):
             try:
                 img, sfondo = await asyncio.to_thread(appiattisci_fondo, img, sfondo, tuple(fp["fondo"]))
             except Exception as e:
                 log.warning("Fondo pieno non riuscito sulla slide %s: %s", i + 1, e)
         # 31/12 (Gabriele: "metti tutti i post ben centrati"): slide di solo testo -> blocco al centro
         if (ok and sfondo is not None and img is not None and slides[i].get("sfondo") == "tinta_unita"
-                and slides[i].get("da_modificare", True) and not slides[i].get("e_cta")):
+                and slides[i].get("da_modificare", True) and not slides[i].get("e_cta")
+                and not slides[i].get("_sezione")):       # 02/01: i format sono già impaginati, non si spostano
             try:
                 img = await asyncio.to_thread(textslide.centra_testo, img, sfondo,
                                               (slides[i].get("_canva") or {}).get("righe"))
