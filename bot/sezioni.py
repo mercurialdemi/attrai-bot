@@ -27,7 +27,7 @@ from __future__ import annotations
 import logging
 import re
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import config, textslide
 
@@ -250,6 +250,92 @@ def _adatta(d, pezzi, st, W, H, s_txt=None, s_tit=None):
         elif s_txt > minimo:
             s_txt -= 2
     return s_txt, s_tit, blocchi, alto
+
+
+# ---------------------------------------------------------------- SEZIONE 1B - ELENCO (02/01)
+# Gabriele 02/01 ("mi piace anche questo di format", il post "9. NIENTE VALORE, NIENTE AMORE"): per i caroselli a
+# ELENCO (titoli numerati) le slide di testo hanno: fondo scuro con un alone rosso leggero, tutto allineato a
+# sinistra, numero rosso + titolo chiaro in Anton, testo Inter regular con l'evidenziato rosso in grassetto, e
+# la frase di chiusura breve in grassetto corsivo. Si AGGIUNGE al format 1 (centrato), non lo sostituisce.
+
+def e_elenco(slides: list[dict]) -> bool:
+    num = [sl for sl in slides if (_pezzi(sl) or [("", "")])[0][0] == "titolo"
+           and re.match(r"^\s*(\[\[)?\d+\s*[.)°]", (_pezzi(sl) or [("", "")])[0][1])]
+    return len(num) >= 2
+
+
+def fondo_alone(W: int, H: int, fondo, accento) -> Image.Image:
+    img = Image.new("RGB", (W, H), fondo)
+    al = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(al)
+    d.ellipse((int(W * 0.35), int(-H * 0.25), int(W * 1.35), int(H * 0.30)), fill=120)
+    d.ellipse((int(-W * 0.4), int(H * 0.78), int(W * 0.7), int(H * 1.25)), fill=90)
+    al = al.filter(ImageFilter.GaussianBlur(W * 0.16))
+    rosso = tuple(int(c * 0.45) for c in accento)
+    return Image.composite(Image.new("RGB", (W, H), rosso), img, al)
+
+
+def _corsivo(img: Image.Image, riga, f, x: float, y: float, col, d) -> None:
+    """Riga in grassetto corsivo (Inter non ha il corsivo: si inclina la riga)."""
+    testo = " ".join(w for w, _ in riga)
+    w_ = int(d.textlength(testo, font=f)) + 40
+    h_ = int(f.size * 1.5)
+    lay = Image.new("L", (w_, h_), 0)
+    ImageDraw.Draw(lay).text((10, 0), testo, font=f, fill=255)
+    k = 0.2
+    lay = lay.transform((w_ + int(h_ * k), h_), Image.AFFINE, (1, k, -h_ * k, 0, 1, 0), Image.BICUBIC)
+    img.paste(Image.new("RGB", lay.size, col), (int(x - 10), int(y)), lay)
+
+
+def disegna_elenco(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Image.Image, Image.Image, list]:
+    W, H = size
+    st = stile_pagina(brand, slide.get("_fondo_post"))
+    st = {**st, "testo": "regular", "evidenza": "bold"}
+    pezzi = _pezzi(slide)
+    testi = [i for i, (r, _) in enumerate(pezzi) if r == "testo"]
+    chiusa = testi[-1] if len(testi) >= 2 and len(pezzi[testi[-1]][1].split()) <= 22 else None
+    fondo = fondo_alone(W, H, st["fondo"], st["accento"])
+    img = fondo.copy()
+    d = ImageDraw.Draw(img)
+    cp = slide.get("_corpi_post") or (None, None)
+    s_txt, s_tit, blocchi, alto = _adatta(d, pezzi, st, W, H, cp[0], cp[1])
+    mx = int(W * 0.095)
+    zona_alta, zona_bassa = int(H * 0.08), int(H * 0.88)
+    y = max(zona_alta, zona_alta + (zona_bassa - zona_alta - alto) // 2)
+    chiaro = (250, 246, 238)
+    placements: list = []
+    for k, (ruolo, rr, passo) in enumerate(blocchi):
+        if ruolo == "titolo":
+            f = fb = _font(st["titolo"], s_tit)
+            size_r, peso = s_tit, st["titolo"]
+        elif k == chiusa:
+            f = fb = _font("bold", s_txt)
+            size_r, peso = s_txt, "bold"
+            rr = _bilanciate(d, pezzi[k][1], f, int(W * 0.82))      # niente parola sola sull'ultima riga
+        else:
+            f, fb = _font(st["testo"], s_txt), _font(st["evidenza"], s_txt)
+            size_r, peso = s_txt, st["testo"]
+        for n_r, riga in enumerate(rr):
+            x, runs = float(mx), []
+            if k == chiusa:
+                _corsivo(img, riga, f, x, y, chiaro, d)
+                runs = [[" ".join(w for w, _ in riga), list(chiaro), True]]
+            else:
+                for j, (w, ev) in enumerate(riga):
+                    numero = ruolo == "titolo" and n_r == 0 and j == 0 and re.match(r"^\d+[.)°]?$", w)
+                    col = st["accento"] if (numero or (ruolo != "titolo" and ev)) else (chiaro if ruolo == "titolo"
+                                                                                       else st["colore"])
+                    ff = fb if (ev and ruolo != "titolo") else f
+                    d.text((x, y), w, font=ff, fill=col)
+                    runs.append([w, list(col), bool(ev)])
+                    x += d.textlength(w + " ", font=ff)
+            placements.append({"testo": " ".join(w for w, _ in riga), "x": float(mx), "y": float(y),
+                               "size": size_r, "weight": peso, "color": list(chiaro if ruolo == "titolo"
+                                                                             else st["colore"]), "runs": runs})
+            y += passo
+        if k < len(blocchi) - 1:
+            y += int(s_txt * 0.9)
+    return img, fondo, placements
 
 
 def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Image.Image, Image.Image, list]:

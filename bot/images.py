@@ -1172,9 +1172,10 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
         # 02/01: sezione 1, solo testo: stile fisso della pagina, disegnata da zero (niente pixel dell'originale)
         try:
             from . import sezioni
-            img, fondo, righe = sezioni.disegna_testo(slide, size, brand)
+            disegna = sezioni.disegna_elenco if slide.get("_elenco") else sezioni.disegna_testo
+            img, fondo, righe = disegna(slide, size, brand)
             slide["_canva"] = {"tipo": "testo", "righe": righe}
-            slide["_via"] = "sezione-testo"
+            slide["_via"] = "sezione-elenco" if slide.get("_elenco") else "sezione-testo"
             if needs_logo(slide, brand):
                 W_, H_ = img.size
                 img = add_brand_mark(img, brand, _avoid_boxes(slide, W_, H_), textslide.wm_box(slide, W_, H_),
@@ -1934,8 +1935,11 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
                     dim = output_size(_o.convert("RGB"))
                 corpi.append(sezioni.grandezze(slides[i], dim, brand))
             cp = (min(c[0] for c in corpi), min(c[1] for c in corpi))
+            elenco = sezioni.e_elenco([slides[i] for i in sez])      # 02/01: caroselli a elenco -> stile 1B
             for i in sez:
                 slides[i]["_corpi_post"] = cp
+                slides[i]["_elenco"] = elenco
+            log.info("Sezione testo (elenco=%s):", elenco)
             log.info("Sezione testo: slide %s, corpo %s, titoli %s", [i + 1 for i in sez], *cp)
     except Exception as e:
         log.warning("Sezione testo non impostata: %s", e)
