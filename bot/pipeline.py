@@ -106,7 +106,11 @@ async def build_post(src: instagram.SourcePost, brand: dict, suffix: str,
     async def progress(n, tot):
         await status(f"Preparo le slide: {n} di {tot} fatte…")
     paths, failed = await images.render_all(post, originals, brand, jdir, progress=progress)
-    if len(originals) > 1 and brand.get("riadatta_copertina", True) and paths and 1 not in failed:
+    if (len(originals) > 1 and brand.get("riadatta_copertina", True) and paths and 1 not in failed
+            and post["slides"] and post["slides"][0].get("sfondo") in ("foto", "disegno")
+            and str(post["slides"][0].get("_via") or "").startswith("format-foto")):
+        # 02/01 sera (Gabriele: "solo sfondo mono con scritte, cosa dovrebbe cambiare?"): solo se la copertina è
+        # una foto o un disegno
         await status("Rifaccio la prima immagine, simile ma diversa…")
         if await asyncio.to_thread(images.variante_copertina, paths[0], post["slides"][0]):
             post["slides"][0]["_copertina_variata"] = True
