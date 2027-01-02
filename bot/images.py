@@ -292,7 +292,9 @@ def _scheletro_al_posto_uomo(slide: dict, brand: dict) -> Image.Image | None:
     # 02/01 sera (Gabriele: "non hai capito dove mettere il nostro avatar, aveva più senso senza mai l'avatar"):
     # nei post presi dai link il personaggio della pagina NON sostituisce più nessuno. Si riaccende con
     # sostituisci_personaggio: true nella scheda della pagina.
-    if not brand.get("sostituisci_personaggio", False):
+    # Gabriele 02/01: "se capisci dove mettere l'avatar, il dialogo magari è fatto con 2 persone e basta, metti
+    # il nostro avatar": solo quando è chiaro (dialogo tra due persone e si sa chi è il nostro)
+    if not (brand.get("sostituisci_personaggio", False) or (slide.get("_avatar_sicuro") and slide.get("_avatar_chi"))):
         return None
     chi = _chi_sostituire(brand)
     flag = {"uomo": "uomo_disegnato", "donna": "donna_disegnata"}.get(chi)

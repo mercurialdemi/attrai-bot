@@ -996,8 +996,11 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
     av = out.get("avatar_su") if isinstance(out.get("avatar_su"), dict) else {}
     if (av.get("chi") or "").strip():           # l'avatar sempre sulla stessa persona in tutto il carosello
         dove = {int(n) for n in av.get("presente_in") or [] if str(n).isdigit() or isinstance(n, int)}
+        _cp = out.get("chi_parla") if isinstance(out.get("chi_parla"), dict) else {}
         for s in out["slides"]:
             s["_avatar_chi"] = av["chi"].strip()
+            if _cp.get("voce") == "dialogo":
+                s["_avatar_sicuro"] = True      # 02/01: dialogo tra due persone, si sa chi è il nostro
             if dove:
                 s["_avatar_qui"] = s.get("numero") in dove
     try:
