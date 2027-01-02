@@ -1419,6 +1419,11 @@ def polish_slides(out: dict) -> dict:
               "- Negli elenchi numerati (5 errori, 3 segnali) ogni punto resta un punto, ma la frase che lo spiega deve "
               "suonare collegata al titolo del carosello.\n"
               "- I ponti sono l'unica aggiunta permessa: poche parole, nessuna idea nuova.\n"
+              "- PROVA DEL SENSO (Gabriele 02/01: 'Non cambia niente più di un uomo che conosce il proprio valore' "
+              "non vuol dire niente): leggi ogni frase come un ragazzo italiano che NON conosce l'originale. Se non "
+              "capisce subito chi fa cosa, la frase è un calco: riscrivila con il senso giusto ('Nothing changes her "
+              "more than a man who knows his worth' = 'Niente la cambia quanto un uomo che conosce il proprio "
+              "valore'). Vale per ogni costruzione inglese/spagnola/portoghese copiata parola per parola.\n"
               "- La COPERTINA (prima slide) è l'hook: rileggila DOPO aver letto tutto il carosello. Deve annunciare "
               "il tema che le slide successive sviluppano, con la stessa parola chiave che useranno (se dopo si parla di "
               "'desiderio' e di 'lo desidera davvero', la copertina parla di quello), e suonare come un titolo detto a "
@@ -1493,7 +1498,11 @@ def polish_slides(out: dict) -> dict:
            if out.get("modi_di_dire") else "")
         + f"Slide (JSON):\n{json.dumps(items, ensure_ascii=False, indent=1)}\n\n"
         "Restituisci tutte le slide ricevute con lo strumento slide_rilette.")}]
-    res = _tool_call(system, content, POLISH_TOOL, model=modello_testo(config.CAPTION_MODEL), max_tokens=12000, cache_ora=True)
+    # 02/01 (Gabriele: "non cambia niente più di un uomo che conosce il proprio valore. Non vuol dire un cazzo in
+    # italiano"): la rilettura finale, quella che decide se l'italiano ha senso, la fa Claude Sonnet invece del
+    # modello OpenAI economico (~3 centesimi in più a post). RILETTURA_MOTORE=openai su Render torna com'era.
+    _mod_ril = (modello_testo(config.CAPTION_MODEL) if config.RILETTURA_MOTORE == "openai" else config.CLAUDE_MODEL)
+    res = _tool_call(system, content, POLISH_TOOL, model=_mod_ril, max_tokens=12000, cache_ora=True)
     by_num = {s["numero"]: s.get("blocchi") or [] for s in res.get("slides", []) if isinstance(s.get("numero"), int)}
     for sl in out.get("slides", []):
         new = by_num.get(sl.get("numero"))

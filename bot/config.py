@@ -64,6 +64,7 @@ TESTO_MOTORE = (_env("TESTO_MOTORE", "") or ("openai" if OPENAI_API_KEY else "cl
 # Si torna al mini.
 OPENAI_TEXT_MODEL = _env("OPENAI_MODELLO_TESTO", "gpt-5.4-mini")
 OPENAI_TEXT_FALLBACK = _env("OPENAI_MODELLO_RISERVA", "gpt-5.4-mini")
+RILETTURA_MOTORE = _env("RILETTURA_MOTORE", "claude").lower()   # 02/01: rilettura finale dell'italiano con Sonnet
 OPENAI_TEXT_EFFORT = _env("OPENAI_TEXT_EFFORT", "low")   # ragionamento: low | medium | high
 OPENAI_IMAGE_MODEL = _env("OPENAI_IMAGE_MODEL", "gpt-image-2.5-sunburst")   # il migliore nelle modifiche e nel testo piccolo
 OPENAI_IMAGE_QUALITY = _env("OPENAI_IMAGE_QUALITY", "high")
