@@ -535,7 +535,10 @@ def grandezza_foto(slide: dict, size: tuple[int, int], brand: dict) -> int:
     return _layout_foto(d, slide, st, W, H, None)[0]
 
 
-def testo_su_foto(clean: Image.Image, slide: dict, brand: dict) -> tuple[Image.Image, list, Image.Image]:
+def testo_su_foto(clean: Image.Image, slide: dict, brand: dict, copri_da: int | None = None
+                  ) -> tuple[Image.Image, list, Image.Image]:
+    """copri_da: y da cui il velo deve diventare quasi nero (foto rifiutata dall'AI e ripulita col codice: lì
+    sotto potevano restare pezzi del testo originale)."""
     W, H = clean.size
     st = stile_pagina(brand, slide.get("_fondo_post"))
     sf = slide.get("_stile_foto") or {}
@@ -563,6 +566,9 @@ def testo_su_foto(clean: Image.Image, slide: dict, brand: dict) -> tuple[Image.I
         peso_v = np.clip((ys - top) / max(1, H * 0.12), 0, 1) * 0.62
     if zona == "alto":
         peso_v = np.clip((bot - ys) / max(1, H * 0.12), 0, 1) * 0.62
+    if copri_da is not None:
+        forte = np.clip((ys - (copri_da - H * 0.06)) / max(1, H * 0.06), 0, 1) * 0.98
+        peso_v = np.maximum(peso_v, forte)
     a = a * (1 - peso_v[:, None, None])
     img = Image.fromarray(a.astype(np.uint8))
     velata = img.copy()

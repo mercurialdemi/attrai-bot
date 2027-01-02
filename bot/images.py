@@ -1537,6 +1537,30 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                             if m and m[3] >= top0 - H_ * 0.12]
             areas0 = areas0 + marchi_sotto
             img, base = None, base0
+            if slide.get("_sezione") == "foto":
+                # 02/01 (Gabriele: "uno me lo lasci portoghese, mi tagli la frase con un blocco di colore, le altre
+                # ci scrivi dentro"): anche la foto rifiutata segue il format foto del post; dove stava il testo
+                # originale il velo diventa quasi nero, e se restano residui sale
+                from . import sezioni
+                for k, extra in enumerate((0.0, 0.06, 0.12, 0.18)):
+                    img, placements, base = sezioni.testo_su_foto(base0, slide, brand, int(top0 - H_ * extra))
+                    if not config.SLIDE_CHECK:
+                        break
+                    ok_s, prob_s = writer.check_slide(_jpeg(img), testo, slide.get("watermark_originale", ""),
+                                                      original_jpeg)
+                    if ok_s:
+                        break
+                    log.info("Slide %s (%s, format foto) residui, velo più alto (%d): %s", slide.get("numero"),
+                             via, k + 1, prob_s)
+                else:
+                    return img, False, f"immagine rifiutata dai filtri e residui del testo originale: {prob_s}"
+                slide["_canva"] = {"tipo": "testo", "righe": placements}
+                slide["_via"] = via + "+format-foto"
+                slide["_sfondo"] = (add_brand_mark(base, brand, _avoid_boxes(slide, *base.size), None,
+                                                   slide.get('_wm_alto')) if needs_logo(slide, brand) else base)
+                img = (add_brand_mark(img, brand, _avoid_boxes(slide, *img.size), None, slide.get('_wm_alto'))
+                       if needs_logo(slide, brand) else img)
+                return img, True, ""
             for k, (su, giu) in enumerate(((0.0, 0.0), (0.0, 0.12), (0.10, 0.12), (0.15, 0.15))):
                 areas = [(a[0], max(0, int(a[1] - H_ * su)), a[2], min(H_, int(a[3] + H_ * giu))) for a in areas0]
                 if su or giu:
