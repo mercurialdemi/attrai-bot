@@ -1307,6 +1307,12 @@ async def send_post(bot, chat_id: int, job_id: int, post: dict, paths: list[Path
         if m:
             sent.append(m)
             canva_msg = m
+        try:                                 # 02/01 sera: foglio con tutte le slide, per il controllo di Claude
+            from . import archivio as _arc
+            import threading as _th
+            _th.Thread(target=_arc.foglio_verifica, args=(job_id, list(paths)), daemon=True).start()
+        except Exception:
+            pass
         if not failed:   # post completo: va nell'archivio (Gabriele 01/12)
             try:
                 from . import archivio

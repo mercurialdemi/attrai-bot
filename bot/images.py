@@ -2028,10 +2028,11 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         for _i, _sl in enumerate(slides):
             if _sl.get("e_cta") or _sl.get("_cta_nostra") or not _szr._pezzi(_sl):
                 continue
-            if _sl.get("uomo_disegnato") and _sl.get("sfondo") == "disegno":
-                continue                      # lo scheletro al posto dell'uomo: percorso dei personaggi
-            if (_i > 0 and _sl.get("sfondo") in ("foto", "disegno") and not _sl.get("personaggio")
-                    and not _sl.get("uomo_disegnato")):
+            if _i == 0 and _sl.get("uomo_disegnato") and _sl.get("sfondo") == "disegno":
+                continue                      # copertina disegnata: lo scheletro al posto dell'uomo
+            # 02/01 sera (Gabriele: "un post è sempre: prima slide immagine, poi solo scritte, mai cambiare font
+            # né sfondi"): dopo la copertina OGNI slide è testo, anche se nell'originale aveva una foto
+            if _i > 0 and _sl.get("sfondo") in ("foto", "disegno"):
                 # 02/01 sera (post "Capitolo 1…" su carta grigia: 5 foto nuove inutili): dopo la copertina, una
                 # slide di testo senza persone è TESTO, qualunque sia il fondo (alone, grana, carta, texture)
                 _sl["sfondo"], _sl["_fondo_sfumato"] = "tinta_unita", True

@@ -62,8 +62,26 @@ def e_testo(slide: dict) -> bool:
 
 
 # ---------------------------------------------------------------- testo -> pezzi con ruolo
+_GLIFI: set | None = None
+
+
+def _senza_glifi_mancanti(t: str) -> str:
+    """02/01 sera ("VERITÀ CRUDA [quadratino]"): via i caratteri che i nostri font non hanno (emoji, simboli)."""
+    global _GLIFI
+    if _GLIFI is None:
+        try:
+            from fontTools.ttLib import TTFont
+            _GLIFI = set(TTFont(str(textslide.FONTS["titolo"])).getBestCmap()) & set(
+                TTFont(str(textslide.FONTS["semibold"])).getBestCmap())
+        except Exception:
+            _GLIFI = set()
+    if not _GLIFI:
+        return re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", t)
+    return "".join(c for c in t if c in "\n\t []" or ord(c) in _GLIFI or ord(c) < 32)
+
+
 def _pulisci(t: str) -> str:
-    t = textslide.graffe_doppie(t or "").replace("{{", "").replace("}}", "")
+    t = _senza_glifi_mancanti(textslide.graffe_doppie(t or "").replace("{{", "").replace("}}", ""))
     return re.sub(r"[ \t]+", " ", t).strip()
 
 
@@ -501,9 +519,9 @@ def disegna_tweet(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
             righe.append(rr)
         passo = int(s_txt * 1.3)
         alto = sum(len(rr) * passo for rr in righe) + int(s_txt * 0.9) * max(0, len(righe) - 1)
-        if alto <= H * 0.58 or s_txt <= int(W * textslide.MIN_CORPO):
+        if alto <= H * 0.62 or s_txt <= int(W * 0.03):
             break
-        s_txt -= 2
+        s_txt -= 2                      # 02/01 sera: si scende anche sotto il minimo piuttosto che uscire dal bordo
     d_av = int(W * 0.12)
     gap = int(H * 0.045)
     tot = d_av + gap + alto

@@ -1263,7 +1263,9 @@ _CTA_INTERNA = re.compile(
     r"[^.!?\n]*(?:\bseguimi\b|\bseguici\b|\bsegui(?:\s+la\s+pagina|\s+il\s+profilo|\s+@|\s+per\s+(?:altr|non\s+perder|più))"
     r"|\bsalva(?:lo|telo|\s+(?:questo|il)\s+(?:post|carosello|contenuto)|\s+per\s+dopo)"
     r"|\bcondividi(?:lo)?\s+(?:con|questo|il\s+post|a\s+chi)|\bmanda(?:lo)?\s+(?:questo\s+(?:post|carosello)\s+|il\s+post\s+)?a\s+(?:un|chi|quell)|\binvialo\b|\btagga"
-    r"|link\s+in\s+bio|\bcommenta\s+(?:[\x22\u201c\u00ab']|qui\b|sotto\b|con\s|la\s+parola|se\s|(?-i:[A-ZÀ-Ý]{2,}\b))|\bscrivi(?:mi)?\s+nei\s+commenti|\biscriviti\b|attiva\s+le\s+notifiche"
+    r"|link\s+(?:in|nella|della|nel|del)\s+(?:mia\s+|la\s+|mio\s+)?(?:bio|profilo)|\bclicca\b|\bclick\b|nella\s+(?:mia\s+)?bio\b"
+    r"|prima\s+che\s+(?:la|lo|li)\s+censurino|link\s+in\s+bio"
+    r"|(?-i:\b[A-ZÀ-Ý]{3,}(?:\s+[A-ZÀ-Ý]{3,})+)\s+(?:ti\s+(?:insegna|spiega|mostra|aiuta|svela)|è\s+il\s+(?:mio\s+)?(?:libro|manuale|corso|ebook))|\bcommenta\s+(?:[\x22\u201c\u00ab']|qui\b|sotto\b|con\s|la\s+parola|se\s|(?-i:[A-ZÀ-Ý]{2,}\b))|\bscrivi(?:mi)?\s+nei\s+commenti|\biscriviti\b|attiva\s+le\s+notifiche"
     r"|nel\s+prossimo\s+(?:post|carosello|video)|alla\s+prossima|\bti\s+aspetto\s+nel"
     r"|\bfollow\b|\bsave\s+(?:this|for)|\bshare\s+(?:this|with)|\bcomment\s+(?:[\x22\u201c\u00ab']|below\b|if\s|(?-i:[A-Z]{2,}\b))|\blink\s+in\s+(?:my\s+)?bio"
     r"|\bsíguenos\b|\bsígueme\b|\bguarda\s+este|\bcomparte\b|\bcomenta\s+(?:[\x22\u201c\u00ab']|(?-i:[A-ZÁ-Ú]{2,}\b))|\bsegue\s+(?:a\s+p|o\s+p)|\bsalve\s+esse)"
@@ -1289,8 +1291,16 @@ def sistema_segni(slides: list[dict]) -> None:
 
 def togli_cta_interne(slides: list[dict]) -> list[int]:
     tolte = []
+    contenuto = [sl for sl in slides if not sl.get("e_cta") and not sl.get("_cta_nostra")]
+    ultime = {id(sl) for sl in contenuto[-2:]}
     for sl in slides:
         if sl.get("e_cta") or sl.get("_cta_nostra"):
+            continue
+        # 02/01 sera ("VERITÀ CRUDA… clicca sul LINK della mia BIO"): una delle ultime 2 slide che contiene un
+        # invito dell'altra pagina è la LORO slide promozionale (col loro prodotto): via tutta
+        if id(sl) in ultime and _CTA_INTERNA.search(sl.get("testo") or ""):
+            sl["e_cta"] = True
+            tolte.append(sl.get("numero"))
             continue
         cambiata = False
         for b in sl.get("blocchi") or []:

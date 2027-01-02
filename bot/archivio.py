@@ -360,3 +360,37 @@ def lezioni_scarti(pagina: str | None = None, n: int = 15) -> str:
     if not righe:
         return ""
     return ("POST CHE GABRIELE HA SCARTATO E PERCHÉ (errori da non ripetere mai):\n" + "\n".join(righe))
+
+
+def foglio_verifica(job_id, paths: list) -> None:
+    """02/01 sera: un foglio con tutte le slide del post (piccole) salvato su GitHub (archivio/verifiche/<job>.jpg),
+    così Claude può GUARDARE ogni post prodotto e controllarlo prima di Gabriele."""
+    if not attivo() or not paths:
+        return
+    import io
+    from PIL import Image
+    try:
+        ims = []
+        for p in paths:
+            with Image.open(p) as im:
+                ims.append(im.convert("RGB").resize((360, 450)))
+        col = 5
+        rig = (len(ims) + col - 1) // col
+        foglio = Image.new("RGB", (col * 370 + 10, rig * 460 + 10), (60, 60, 60))
+        for k, im in enumerate(ims):
+            foglio.paste(im, (10 + (k % col) * 370, 10 + (k // col) * 460))
+        buf = io.BytesIO()
+        foglio.save(buf, "JPEG", quality=80)
+        from . import pagine
+        path = f"verifiche/{pagine.corrente()}/{job_id}.jpg"
+        with httpx.Client(timeout=60) as http, _SCRITTURA:
+            _ramo(http)
+            url = f"{API}/repos/{config.GITHUB_REPO}/contents/{path}"
+            r = http.get(url, headers=_h(), params={"ref": RAMO})
+            body = {"message": f"foglio di verifica {job_id}", "branch": RAMO,
+                    "content": base64.b64encode(buf.getvalue()).decode()}
+            if r.status_code == 200:
+                body["sha"] = r.json()["sha"]
+            http.put(url, headers=_h(), json=body).raise_for_status()
+    except Exception as e:
+        log.warning("Foglio di verifica non salvato: %s", e)
