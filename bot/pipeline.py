@@ -1069,7 +1069,11 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
                     img.paste(cop, ((W_ - cw) // 2, int(H_ * 0.07)), cop if cop.mode == "RGBA" else None)
                 img = images.add_brand_mark(img, brand, _riquadri_testo(righe, size))
             elif tipo == "tweet":
-                sl = {**base, **{c: modello.get(c) for c in ("_fondo_tweet", "_corpi_post", "_tweet_y")}}
+                # 02/01 (Gabriele: "non è centrato"): la CTA tweet ha lo stesso corpo delle altre slide ma il
+                # blocco intestazione+testo centrato nella slide (non all'altezza fissa delle slide corte)
+                corpi = [x.get("_corpi_post")[0] for x in slides if x.get("_sezione") == "tweet" and x.get("_corpi_post")]
+                sl = {**base, "_fondo_tweet": modello.get("_fondo_tweet"),
+                      "_corpi_post": (min(corpi),) if corpi else None}
                 img, _, righe = sezioni.disegna_tweet(sl, size, brand)
             elif tipo == "foto":
                 pul = next((s_.get("_pulita") for s_ in reversed(slides) if s_.get("_pulita")), None)

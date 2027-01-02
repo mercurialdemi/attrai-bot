@@ -748,9 +748,8 @@ def fondo_liscio(orig: bytes, soglia: float = 0.9) -> bool:
 def uniforma_testo(slides: list[dict], originals: list[bytes]) -> list[int]:
     """02/01: in un post dove ci sono slide di solo testo, una slide di testo su fondo scuro con alone o grana presa
     per "foto" (senza persone) va nello stesso format delle altre, così il post resta tutto uguale."""
-    testo = [sl for sl in slides if e_testo(sl)]
-    if len(testo) < 2:
-        return []
+    # 02/01 sera: anche quando NESSUNA slide è a tinta unita (post tutto su fondo scuro con alone): le slide dopo la
+    # copertina senza persone e col fondo liscio sono di solo testo (prima finivano nei vecchi percorsi)
     fatte = []
     for i, sl in enumerate(slides):
         if sl.get("sfondo") not in ("foto", "disegno") or sl.get("personaggio") or sl.get("uomo_disegnato"):
