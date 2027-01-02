@@ -1435,8 +1435,18 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                      else "overlay" if (mode == "codice" and has_blocks) else ("gemini" if mode == "codice" else mode))
             if slide.get("_sezione") == "foto" and rif_scheletro is None and has_blocks:
                 gmode = "overlay"            # 02/01: l'AI pulisce soltanto, il testo lo scrive il codice
-            edited = _gemini_edit(original, _prompt(slide, gmode, feedback),
-                                  [rif_scheletro] if (rif_scheletro is not None and gmode == "openai-testo") else None)
+            if slide.get("_rifai_foto") and not slide.get("_rifatta"):
+                # 02/01 (Gabriele: "non facciamo prima a generare direttamente un'immagine con OpenAI se dà
+                # problemi? Così è completamente nostra"): la pulizia non è passata -> foto nuova, simile
+                slide["_rifatta"] = True
+                edited = rifai_foto_sicura(original_jpeg, size)
+                if edited is None:
+                    raise RuntimeError("foto nuova non generata")
+                gmode = "overlay"
+                log.info("Slide %s: pulizia non riuscita, foto rifatta nuova", slide.get("numero"))
+            else:
+                edited = _gemini_edit(original, _prompt(slide, gmode, feedback),
+                                      [rif_scheletro] if (rif_scheletro is not None and gmode == "openai-testo") else None)
         except Exception as e:  # rete, quota, filtri di sicurezza
             log.warning("Gemini tentativo %s fallito: %s", attempt + 1, e)
             problems = f"{_motore()} non ha risposto ({str(e)[:140]})"
@@ -1520,6 +1530,8 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             if not ok:
                 log.info("Slide %s scartata al controllo (tentativo %s): %s", slide.get("numero"), attempt + 1, problems)
                 feedback, best = problems, img
+                if slide.get("_sezione") == "foto" and not slide.get("_rifatta") and rif_scheletro is None:
+                    slide["_rifai_foto"] = True       # al prossimo tentativo una foto nuova, non un'altra pulizia
                 continue
         img = (add_brand_mark(img, brand, _avoid_boxes(slide, *img.size), textslide.wm_box(slide, *img.size),
                               slide.get('_wm_alto'), originale=orig_fit if gmode == "openai-testo" else None)
@@ -1634,7 +1646,7 @@ def rifai_foto_sicura(original_jpeg: bytes, size: tuple[int, int]) -> Image.Imag
         d = writer._tool_call("Descrivi questa foto per rifarne una molto simile che rispetti le regole sui "
                               "contenuti (niente nudità, niente pose provocanti).",
                               [writer._image_block(original_jpeg, 768)], DESCR_TOOL,
-                              model=config.CAPTION_MODEL, max_tokens=600)
+                              model=config.CLAUDE_MODEL, max_tokens=600)
         descr = (d.get("prompt") or "").strip()
         if not descr:
             return None
