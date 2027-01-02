@@ -2016,6 +2016,29 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
                     _b["carattere"] = "normale"
     except Exception as e:
         log.warning("Smistamento nei format non riuscito: %s", e)
+    # 02/01: palette monocolore a rotazione (una per post) per le slide di testo/elenco e la CTA disegnata
+    try:
+        _pal = brand.get("palette_testo") or []
+        if _pal and only is None:
+            import json as _json
+            from . import pagine as _pg
+            _pf = config.DATA_DIR / "palette_rotazione.json"
+            try:
+                _st = _json.loads(_pf.read_text())
+            except Exception:
+                _st = {}
+            _k = _pg.corrente()
+            _n = int(_st.get(_k, -1)) + 1
+            _st[_k] = _n
+            _pf.write_text(_json.dumps(_st))
+            _p = _pal[_n % len(_pal)]
+            _h = lambda x: [int(str(x).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+            _fp = {"fondo": _h(_p["fondo"]), "testo": _h(_p["testo"]), "accento": _h(_p["accento"])}
+            for _sl in slides:
+                _sl["_palette"] = _fp
+            log.info("Palette del post: %s", _p.get("nome"))
+    except Exception as e:
+        log.warning("Palette non scelta: %s", e)
     # 02/01, sezione 1 (solo testo): le slide si disegnano da zero con lo stile della pagina, tutte con la stessa
     # grandezza di testo e titoli (quella che fa stare la slide più piena)
     # 02/01, sezione 4 (stile tweet): nostra intestazione su ogni slide, slide di testo tutte uguali

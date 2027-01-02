@@ -238,7 +238,7 @@ def _misura(d, pezzi, st, s_tit, s_txt, larg):
 def grandezze(slide: dict, size: tuple[int, int], brand: dict) -> tuple[int, int]:
     """Corpo del testo e del titolo che fanno stare la slide (il più grande possibile)."""
     W, H = size
-    st = stile_pagina(brand, slide.get("_fondo_post"))
+    st = stile_pagina(brand, slide.get("_palette") or slide.get("_fondo_post"))
     d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     return _adatta(d, _pezzi(slide), st, W, H)[:2]
 
@@ -247,8 +247,9 @@ def _adatta(d, pezzi, st, W, H, s_txt=None, s_tit=None, alto_frac: float = 0.70)
     larg = int(W * 0.82)
     alto_max = int(H * alto_frac)
     minimo = int(W * textslide.MIN_CORPO)
-    s_txt = s_txt or int(W * 0.050)
-    s_tit = s_tit or int(W * (0.085 if any(r == "testo" for r, _ in pezzi) else 0.11))
+    # 02/01: si parte più grandi (si deve leggere dall'anteprima) e si scende solo se non sta
+    s_txt = s_txt or int(W * 0.062)
+    s_tit = s_tit or int(W * (0.095 if any(r == "testo" for r, _ in pezzi) else 0.11))
     while True:
         blocchi, alto = _misura(d, pezzi, st, s_tit, s_txt, larg)
         troppe = any(r == "titolo" and len(rr) > 4 for r, rr, _ in blocchi)
@@ -308,7 +309,7 @@ def _corsivo(img: Image.Image, riga, f, x: float, y: float, col, d) -> None:
 
 def disegna_elenco(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Image.Image, Image.Image, list]:
     W, H = size
-    st = stile_pagina(brand, slide.get("_fondo_post"))
+    st = stile_pagina(brand, slide.get("_palette") or slide.get("_fondo_post"))
     st = {**st, "testo": "regular", "evidenza": "bold"}
     pezzi = _pezzi(slide)
     testi = [i for i, (r, _) in enumerate(pezzi) if r == "testo"]
@@ -364,7 +365,7 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
     """(slide finita, sfondo pieno senza testo, righe per il file Canva). Con slide["_corpi_post"] tutte le slide
     del post hanno la stessa grandezza del testo e dei titoli."""
     W, H = size
-    st = stile_pagina(brand, slide.get("_fondo_post"))
+    st = stile_pagina(brand, slide.get("_palette") or slide.get("_fondo_post"))
     pezzi = _pezzi(slide)
     # 02/01 (Gabriele: "perché me l'hai messo in rosso a caso?"): il rosso è per il TITOLETTO corto sopra un
     # testo. Una slide fatta solo di frasi in maiuscolo (nessun testo sotto) o un blocco lungo in maiuscolo non è

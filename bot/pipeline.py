@@ -1055,7 +1055,8 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
                 "e_cta": False, "_senza_titoli": True}
         try:
             if tipo == "testo":
-                sl = {**base, "_corpi_post": cp_cta, "_fondo_post": modello.get("_fondo_post")}
+                sl = {**base, "_corpi_post": cp_cta, "_fondo_post": modello.get("_fondo_post"),
+                      "_palette": modello.get("_palette")}
                 cop = _copertina_manuale(post) if k == len(parti) else None
                 if cop is not None:                 # 02/01: sull'ultima slide della CTA la copertina del manuale
                     sl["_zona_testo"] = (0.43, 0.88)

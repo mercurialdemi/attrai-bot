@@ -257,3 +257,10 @@ personaggio_al_posto: uomo
 storie_leve:             # Gabriele 22/12: esempi di dolori su cui fare leva nelle storie (si aggiungono, non sostituiscono)
   - "Sentiva dentro di sé che qualcosa stava cambiando, eppure si è fidato di lei. E aveva ragione: lei si stava davvero allontanando. Ma non sa quali sono i segnali da osservare per riconoscerlo prima e non ripetere lo stesso errore con la prossima."
   - "Non è diventato poco attraente da un giorno all'altro: è cambiata la sua persona (il bisogno di lei, il modo di porsi), e finché resta quella persona non può essere attraente ai suoi occhi."
+
+# 02/01 (Gabriele: "3 palette monocolore da alternare"): le slide di testo/elenco e la CTA disegnata usano una di
+# queste, a rotazione post dopo post (fondo, testo, accento)
+palette_testo:
+  - {nome: nero, fondo: "#0E0B09", testo: "#F4EAD2", accento: "#DE0014"}
+  - {nome: bordeaux, fondo: "#34090E", testo: "#F6EBDD", accento: "#E8B25A"}
+  - {nome: antracite, fondo: "#262524", testo: "#F4EAD2", accento: "#E63428"}
