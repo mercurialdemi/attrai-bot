@@ -195,13 +195,13 @@ def _righe(d: ImageDraw.ImageDraw, t: str, f, fb, larg: int) -> list[list[tuple[
     return righe
 
 
-def _bilanciate(d, t, f, larg):
+def _bilanciate(d, t, f, larg, minimo: int = 50):
     """Righe del titolo lunghe più o meno uguali (niente 'IL SUO CAOS RICHIEDE LA / TUA CALMA.')."""
     rr = _righe(d, t, f, f, larg)
     if len(rr) < 2:
         return rr
     meglio = rr
-    for k in range(95, 50, -5):
+    for k in range(95, minimo, -5):
         prova = _righe(d, t, f, f, int(larg * k / 100))
         if len(prova) != len(rr):
             break
@@ -632,15 +632,17 @@ def _layout_foto(d, slide: dict, st: dict, W: int, H: int, size: int | None):
     sf = slide.get("_stile_foto") or {}
     maiu = sf.get("maiuscolo", True)
     peso = st["titolo"] if maiu else st["testo"]
-    larg = int(W * 0.86)
-    alto_max = int(H * 0.38)
+    # 02/01 (Gabriele: "puoi usare tutto lo spazio a destra e a sinistra fino al bordo dell'anteprima"): il
+    # testo usa quasi tutta la larghezza (l'anteprima di Instagram taglia solo ~3% per lato), niente colonna stretta
+    larg = int(W * 0.88)
+    alto_max = int(H * 0.36)
     s = size or int(W * (0.085 if maiu else 0.058))
     minimo = int(W * textslide.MIN_CORPO)
     while True:
         f = _font(peso, s)
         fb = f if maiu else _font(st["evidenza"], s)
         passo = int(s * (1.08 if maiu else 1.3))
-        blocchi = [_bilanciate(d, t.upper(), f, larg) if maiu else _righe(d, t, f, fb, larg) for t in pezzi]
+        blocchi = [_bilanciate(d, t.upper(), f, larg, 80) if maiu else _righe(d, t, f, fb, larg) for t in pezzi]
         alto = sum(len(rr) * passo for rr in blocchi) + int(s * 0.6) * max(0, len(blocchi) - 1)
         if alto <= alto_max or s <= minimo:
             return s, f, fb, passo, blocchi, alto
@@ -670,7 +672,7 @@ def testo_su_foto(clean: Image.Image, slide: dict, brand: dict, copri_da: int | 
     elif zona == "centro":
         y0 = (H - alto) // 2
     else:
-        y0 = int(H * 0.88) - alto
+        y0 = int(H * 0.84) - alto          # 02/01: sotto resta spazio per il logo, staccato dal testo
     # velo scuro dietro al testo (sfuma verso la foto)
     import numpy as np
     a = np.asarray(img, dtype=np.float32)
