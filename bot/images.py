@@ -1433,6 +1433,8 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             # con Gemini, che sbaglia le lettere, Gemini pulisce e il testo lo scrive il codice
             gmode = ("openai-testo" if ((_openai_scrive(slide) or rif_scheletro is not None) and mode in ("codice", "gemini"))
                      else "overlay" if (mode == "codice" and has_blocks) else ("gemini" if mode == "codice" else mode))
+            if slide.get("_sezione") == "foto" and rif_scheletro is None and has_blocks:
+                gmode = "overlay"            # 02/01: l'AI pulisce soltanto, il testo lo scrive il codice
             edited = _gemini_edit(original, _prompt(slide, gmode, feedback),
                                   [rif_scheletro] if (rif_scheletro is not None and gmode == "openai-testo") else None)
         except Exception as e:  # rete, quota, filtri di sicurezza
@@ -1464,7 +1466,20 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             continue
         img = _fit(edited, size)
         blocks = [b for b in (slide.get("blocchi") or []) if (b.get("testo") or "").strip()]
-        if gmode == "openai-testo":
+        if slide.get("_sezione") == "foto" and gmode == "overlay" and blocks:
+            from . import sezioni
+            W_, H_ = size
+            img = _composite(orig_fit, img, [textslide.block_box(b, W_, H_) for b in blocks]
+                             + ([textslide.wm_box(slide, W_, H_)] if textslide.wm_box(slide, W_, H_) else [])
+                             + textslide.other_marks(slide, W_, H_), pad=0.012)
+            clean = textslide.flatten_ghosts(img, blocks)
+            img, placements, velata = sezioni.testo_su_foto(clean, slide, brand)
+            slide["_canva"] = {"tipo": "testo", "righe": placements}
+            slide["_via"] = "sezione-foto"
+            avoid = _avoid_boxes(slide, *velata.size)
+            slide["_sfondo"] = (add_brand_mark(velata, brand, avoid, textslide.wm_box(slide, *velata.size),
+                                               slide.get('_wm_alto')) if needs_logo(slide, brand) else velata)
+        elif gmode == "openai-testo":
             slide["_via"] = "openai-testo"
         elif mode == "codice" and blocks:
             W_, H_ = size
@@ -1796,6 +1811,25 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
             log.info("Post stile tweet: slide di testo %s, fondo %s", [i + 1 for i in tw], fondo_t)
     except Exception as e:
         log.warning("Sezione tweet non impostata: %s", e)
+    # 02/01, sezione 2 (foto e disegni con testo): testo scritto dal codice, uguale su tutte le foto del post
+    try:
+        from . import sezioni
+        ft = [i for i, sl in enumerate(slides) if not sl.get("_sezione") and sezioni.e_foto(sl)]
+        if ft:
+            stf = sezioni.stile_foto_post(slides, ft)
+            for i in ft:
+                slides[i]["_sezione"], slides[i]["_stile_foto"] = "foto", stf
+            corpi = []
+            for i in ft:
+                with Image.open(io.BytesIO(originals[min(i, len(originals) - 1)])) as _o:
+                    dim = output_size(_o.convert("RGB"))
+                corpi.append(sezioni.grandezza_foto(slides[i], dim, brand))
+            for i in ft:
+                slides[i]["_corpo_foto"] = min(corpi)
+            log.info("Sezione foto: slide %s, zona %s, maiuscolo %s, corpo %s", [i + 1 for i in ft], stf["zona"],
+                     stf["maiuscolo"], min(corpi))
+    except Exception as e:
+        log.warning("Sezione foto non impostata: %s", e)
     try:
         from . import sezioni
         sez = [i for i, sl in enumerate(slides) if sezioni.e_testo(sl) and not sl.get("_sezione")]

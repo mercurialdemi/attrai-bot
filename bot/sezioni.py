@@ -476,3 +476,116 @@ def testo_in_fascia(base: Image.Image, slide: dict, brand: dict, top: int) -> tu
         if k < len(blocchi) - 1:
             y += int(s_txt * 0.9)
     return img, placements
+
+
+# ================================================================ SEZIONE 2 - FOTO (E DISEGNI) CON TESTO
+# (Gabriele 02/01: "l'altra slide me la fai con un font diverso… abbiamo parlato apposta di farlo uguale").
+# L'AI pulisce SOLO la foto (testo e marchi via); il testo lo scrive il codice, uguale su tutte le foto del post:
+# stesso carattere, stessa grandezza, stessa zona (alto / centro / basso), colore crema + evidenziato rosso,
+# un velo scuro dietro per leggerlo.
+
+def e_foto(slide: dict) -> bool:
+    return (slide.get("sfondo") in ("foto", "disegno") and slide.get("da_modificare", True)
+            and not slide.get("e_cta") and not slide.get("_cta_nostra") and not slide.get("_tweet_foto")
+            and bool(_pezzi(slide)))
+
+
+def zona_testo(slide: dict) -> str:
+    """Dove stava il testo nell'originale: alto, centro o basso."""
+    bl = [b for b in (slide.get("blocchi") or []) if (b.get("testo") or "").strip()]
+    if not bl:
+        return "basso"
+    y0 = min(int(b.get("y") or 0) for b in bl)
+    y1 = max(int(b.get("y") or 0) + int(b.get("h") or 0) for b in bl)
+    c = (y0 + y1) / 2
+    return "alto" if c < 380 else ("basso" if c > 600 else "centro")
+
+
+def stile_foto_post(slides: list[dict], idx: list[int]) -> dict:
+    from collections import Counter
+    zone = Counter(zona_testo(slides[i]) for i in idx)
+    maiu = sum(1 for i in idx if _maiuscolo(" ".join(t for _, t in _pezzi(slides[i]))))
+    return {"zona": zone.most_common(1)[0][0] if zone else "basso", "maiuscolo": maiu * 2 >= len(idx)}
+
+
+def _layout_foto(d, slide: dict, st: dict, W: int, H: int, size: int | None):
+    pezzi = [t for _, t in _pezzi(slide)]
+    sf = slide.get("_stile_foto") or {}
+    maiu = sf.get("maiuscolo", True)
+    peso = st["titolo"] if maiu else st["testo"]
+    larg = int(W * 0.86)
+    alto_max = int(H * 0.38)
+    s = size or int(W * (0.085 if maiu else 0.058))
+    minimo = int(W * textslide.MIN_CORPO)
+    while True:
+        f = _font(peso, s)
+        fb = f if maiu else _font(st["evidenza"], s)
+        passo = int(s * (1.08 if maiu else 1.3))
+        blocchi = [_bilanciate(d, t.upper(), f, larg) if maiu else _righe(d, t, f, fb, larg) for t in pezzi]
+        alto = sum(len(rr) * passo for rr in blocchi) + int(s * 0.6) * max(0, len(blocchi) - 1)
+        if alto <= alto_max or s <= minimo:
+            return s, f, fb, passo, blocchi, alto
+        s -= 2
+
+
+def grandezza_foto(slide: dict, size: tuple[int, int], brand: dict) -> int:
+    W, H = size
+    st = stile_pagina(brand, slide.get("_fondo_post"))
+    d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    return _layout_foto(d, slide, st, W, H, None)[0]
+
+
+def testo_su_foto(clean: Image.Image, slide: dict, brand: dict) -> tuple[Image.Image, list, Image.Image]:
+    W, H = clean.size
+    st = stile_pagina(brand, slide.get("_fondo_post"))
+    sf = slide.get("_stile_foto") or {}
+    img = clean.convert("RGB").copy()
+    d = ImageDraw.Draw(img)
+    s, f, fb, passo, blocchi, alto = _layout_foto(d, slide, st, W, H, slide.get("_corpo_foto"))
+    zona = sf.get("zona", "basso")
+    if zona == "alto":
+        y0 = int(H * 0.08)
+    elif zona == "centro":
+        y0 = (H - alto) // 2
+    else:
+        y0 = int(H * 0.88) - alto
+    # velo scuro dietro al testo (sfuma verso la foto)
+    import numpy as np
+    a = np.asarray(img, dtype=np.float32)
+    ys = np.arange(H, dtype=np.float32)
+    top, bot = y0 - int(H * 0.10), y0 + alto + int(H * 0.08)
+    if zona == "basso":
+        bot = H
+    if zona == "alto":
+        top = 0
+    peso_v = np.clip(np.minimum((ys - top) / max(1, H * 0.10), (bot - ys) / max(1, H * 0.08)), 0, 1) * 0.62
+    if zona == "basso":
+        peso_v = np.clip((ys - top) / max(1, H * 0.12), 0, 1) * 0.62
+    if zona == "alto":
+        peso_v = np.clip((bot - ys) / max(1, H * 0.12), 0, 1) * 0.62
+    a = a * (1 - peso_v[:, None, None])
+    img = Image.fromarray(a.astype(np.uint8))
+    velata = img.copy()
+    d = ImageDraw.Draw(img)
+    y = y0
+    placements = []
+    for k, rr in enumerate(blocchi):
+        for riga in rr:
+            lw = sum(d.textlength(w, font=(fb if ev else f)) for w, ev in riga) + \
+                 sum(d.textlength(" ", font=(fb if ev else f)) for w, ev in riga[:-1])
+            x = (W - lw) / 2
+            x0 = x
+            runs = []
+            for w, ev in riga:
+                fn = fb if ev else f
+                col = st["accento"] if ev else st["colore"]
+                d.text((x, y), w, font=fn, fill=col, stroke_width=max(1, s // 40), stroke_fill=(0, 0, 0))
+                runs.append([w, list(col), bool(ev)])
+                x += d.textlength(w, font=fn) + d.textlength(" ", font=fn)
+            placements.append({"testo": " ".join(w for w, _ in riga), "x": float(x0), "y": float(y), "size": s,
+                               "weight": st["titolo"] if sf.get("maiuscolo", True) else st["testo"],
+                               "color": list(st["colore"]), "runs": runs})
+            y += passo
+        y += int(s * 0.6)
+    slide["_box_testo_foto"] = (int(W * 0.07), y0, int(W * 0.93), y0 + alto)
+    return img, placements, velata
