@@ -1007,6 +1007,7 @@ def translate_slides(caption: str, owner: str, images: list[bytes], brand: dict,
     togli_ripetizioni(out["slides"])                       # 23/12: controlli fissi, non affidati all'AI
     restano = ritraduci_inglese(out["slides"], brand)
     togli_ripetizioni(out["slides"])
+    togli_cta_interne(out["slides"])
     if restano:
         out["_in_inglese"] = restano
         log.warning("Slide ancora in lingua straniera dopo la ritraduzione: %s", restano)
@@ -1250,6 +1251,49 @@ def togli_ripetizioni(slides: list[dict]) -> int:
             sl["testo"] = "\n\n".join(b["testo"] for b in sl["blocchi"] if (b.get("testo") or "").strip())
     if tolte:
         log.info("Tolte %d frasi ripetute tra blocchi della stessa slide", tolte)
+    return tolte
+
+
+# 02/01 (Gabriele: "non ci devono mai essere altre call to action oltre a quella che mettiamo noi"). La regola
+# c'era solo nelle istruzioni all'AI; ora la fa anche il codice: ogni frase che invita a seguire, salvare,
+# condividere, commentare, taggare, andare al link o "al prossimo post" si toglie dalle slide di contenuto
+# (in italiano e nelle lingue d'origine). Una slide che resta vuota è una CTA dell'altra pagina: e_cta.
+_CTA_INTERNA = re.compile(
+    r"[^.!?\n]*(?:\bseguimi\b|\bseguici\b|\bsegui(?:\s+la\s+pagina|\s+il\s+profilo|\s+@|\s+per\s+(?:altr|non\s+perder|più))"
+    r"|\bsalva(?:lo|telo|\s+(?:questo|il)\s+(?:post|carosello|contenuto)|\s+per\s+dopo)"
+    r"|\bcondividi(?:lo)?\s+(?:con|questo|il\s+post|a\s+chi)|\bmanda(?:lo)?\s+(?:questo\s+(?:post|carosello)\s+|il\s+post\s+)?a\s+(?:un|chi|quell)|\binvialo\b|\btagga"
+    r"|link\s+in\s+bio|\bcommenta\s+(?:[\x22\u201c\u00ab']|qui\b|sotto\b|con\s|la\s+parola|se\s|(?-i:[A-ZÀ-Ý]{2,}\b))|\bscrivi(?:mi)?\s+nei\s+commenti|\biscriviti\b|attiva\s+le\s+notifiche"
+    r"|nel\s+prossimo\s+(?:post|carosello|video)|alla\s+prossima|\bti\s+aspetto\s+nel"
+    r"|\bfollow\b|\bsave\s+(?:this|for)|\bshare\s+(?:this|with)|\bcomment\s+(?:[\x22\u201c\u00ab']|below\b|if\s|(?-i:[A-Z]{2,}\b))|\blink\s+in\s+(?:my\s+)?bio"
+    r"|\bsíguenos\b|\bsígueme\b|\bguarda\s+este|\bcomparte\b|\bcomenta\s+(?:[\x22\u201c\u00ab']|(?-i:[A-ZÁ-Ú]{2,}\b))|\bsegue\s+(?:a\s+p|o\s+p)|\bsalve\s+esse)"
+    r"[^.!?\n]*[.!?]*", re.I)
+
+
+def togli_cta_interne(slides: list[dict]) -> list[int]:
+    tolte = []
+    for sl in slides:
+        if sl.get("e_cta") or sl.get("_cta_nostra"):
+            continue
+        cambiata = False
+        for b in sl.get("blocchi") or []:
+            t = b.get("testo") or ""
+            n = _CTA_INTERNA.sub("", t)
+            if n != t:
+                b["testo"] = re.sub(r"[ \t]{2,}", " ", n).strip()
+                cambiata = True
+        t = sl.get("testo") or ""
+        n = _CTA_INTERNA.sub("", t)
+        if n != t:
+            sl["testo"] = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{2,}", " ", n)).strip()
+            cambiata = True
+        if cambiata:
+            if sl.get("blocchi"):
+                sl["testo"] = "\n\n".join(b["testo"] for b in sl["blocchi"] if (b.get("testo") or "").strip())
+            tolte.append(sl.get("numero"))
+            if not _parole_norm(sl.get("testo") or ""):
+                sl["e_cta"] = True                    # era solo una CTA dell'altra pagina
+    if tolte:
+        log.info("CTA dell'altra pagina tolte dalle slide %s", tolte)
     return tolte
 
 
