@@ -2557,3 +2557,84 @@ def migliora_hook(post: dict, brand: dict) -> None:
         s["testo"] = plain(nuovi[0])
     s["da_modificare"] = True
     log.info("Hook migliorato: %r -> %r (%s)", s["_hook_originale"][:80], s["testo"][:80], r.get("perche", "")[:100])
+
+
+PONTE_TOOL = {
+    "name": "ponte_e_cta",
+    "description": "Slide ponte e slide CTA finali del carosello, scritte su misura per questo post",
+    "input_schema": {"type": "object", "properties": {
+        "dolore": {"type": "string", "description": "il dolore preciso del lettore che questo post tocca, in una riga"},
+        "frase_chiave": {"type": "string", "description": "la frase/idea più forte del post da riprendere in chiusura"},
+        "ponte": {"type": "object", "properties": {
+            "titolo": {"type": "string"}, "testo": {"type": "string"}, "chiusura": {"type": "string"}},
+            "required": ["titolo", "testo", "chiusura"]},
+        "cta": {"type": "object", "properties": {
+            "titolo": {"type": "string"}, "risultato": {"type": "string"}, "dove": {"type": "string"},
+            "chiusura": {"type": "string"}},
+            "required": ["titolo", "risultato", "dove", "chiusura"]},
+    }, "required": ["dolore", "frase_chiave", "ponte", "cta"]},
+}
+
+
+def ponte_e_cta(post: dict, brand: dict, manuale_id: str, cta_approvata: str = "") -> list[str] | None:
+    """Gabriele 02/01 (post di Convincimi): la CTA non va attaccata in fondo, il post deve PORTARE al libro.
+    Due slide scritte per ogni post: PONTE (gira il discorso sul lettore: 'e se quello sei tu?' + il dolore in
+    concreto + 'ci sono passato anch'io') e CTA ('per questo ho scritto…' + risultato legato al dolore del post +
+    digitale e anonimo + dove + chiusura che riprende la frase chiave del post). Restituisce i testi delle 2 slide."""
+    man = next((m for m in brand.get("manuali") or [] if str(m.get("id")) == str(manuale_id)), None)
+    if not man:
+        return None
+    titolo = (man.get("titoli") or [man.get("nome") or ""])[0]
+    corpo = "\n".join(f"{i}. {x.get('testo', '')[:300]}" for i, x in enumerate(post.get("slides") or [], 1)
+                      if not x.get("e_cta") and (x.get("testo") or "").strip())
+    system = (
+        f"Sei il copywriter della pagina Instagram {brand.get('nome', '')}. Scrivi le ULTIME DUE slide di un "
+        "carosello, quelle che trasformano chi ha letto in chi compra il manuale. Non sono pubblicità attaccate in "
+        "fondo: sono la continuazione naturale del post.\n\n"
+        "SLIDE PONTE: gira il discorso sul lettore. Il post ha parlato in generale (le donne di oggi, le coppie, "
+        "gli errori degli uomini): ora la domanda diventa personale.\n"
+        "- titolo: una domanda corta che mette il lettore dentro il problema del post (es. 'E se il bravo ragazzo "
+        "rimasto solo sei tu?'), massimo 9 parole;\n"
+        "- testo: il dolore in concreto, con azioni che lui fa davvero e il risultato che subisce (es. 'Le paghi la "
+        "cena, le scrivi per primo, ci sei sempre. Lei prende tutto e poi sceglie uno che non le offre niente.'), "
+        "massimo 30 parole;\n"
+        "- chiusura: l'autore della pagina si mette dalla sua parte, in prima persona (es. 'Ci sono passato anch'io. "
+        "Davo tutto e pensavo bastasse. Per lei ero solo quello comodo.'), massimo 22 parole. Adatta il genere al "
+        "pubblico della pagina.\n\n"
+        "SLIDE CTA:\n"
+        "- titolo: la risposta alla slide ponte (es. 'Per questo ho scritto un manuale.'), massimo 7 parole;\n"
+        f"- risultato: il titolo esatto del manuale ('{titolo}') e la TRASFORMAZIONE che dà, detta con le parole del "
+        "dolore di QUESTO post (es. 'mi ha fatto smettere di comprare le sue attenzioni e iniziare a essere scelto'); "
+        "mai descrivere il manuale (capitoli, pagine, contenuti), massimo 32 parole;\n"
+        "- dove: che è digitale e anonimo, e dove si prende. Usa ESATTAMENTE il posto e la parola chiave della CTA "
+        "approvata qui sotto (link in bio, parola da scrivere nei commenti o in DM…), massimo 22 parole;\n"
+        "- chiusura: una frase di scelta a contrasto che riprende la frase chiave del post (es. post su 'pretendi "
+        "rispetto' -> 'Prendilo se vuoi una donna che ti rispetta, non una che ti usa.'), massimo 16 parole.\n\n"
+        "REGOLE: italiano parlato, crudo, diretto, maschile (o femminile se la pagina è per donne); frasi corte; "
+        "niente numeri, prezzi, sconti, testimonianze o urgenze inventate; niente emoji, niente trattini lunghi; "
+        "metti [[ ]] su 2-4 parole da evidenziare in rosso per slide (nel titolo le ultime parole forti). Il titolo "
+        "in MAIUSCOLO.\n\nMODO DI PENSARE DELLA PAGINA:\n" + guida_pagina(brand)[:3500]
+        + "\n\nMANUALE: " + str(man.get("nome") or "") + "\nA chi serve: " + str(man.get("dolori") or "")[:900]
+        + ("\nCome si vende: " + str(man.get("vendita"))[:600] if man.get("vendita") else ""))
+    req = ("TESTO DEL CAROSELLO (slide per slide):\n" + corpo[:6000]
+           + "\n\nCTA APPROVATA DI QUESTO MANUALE (prendi da qui SOLO dove si compra e la parola chiave):\n"
+           + (cta_approvata or "(nessuna: scrivi 'lo trovi al link in bio')")[:1500])
+    try:
+        r = _tool_call(system, [{"type": "text", "text": req}], PONTE_TOOL, model=config.CLAUDE_MODEL,
+                       max_tokens=1500)
+    except Exception:
+        log.exception("Ponte e CTA non scritti")
+        return None
+    p, c = r.get("ponte") or {}, r.get("cta") or {}
+    def _t(x):
+        return censor(clean_text(str(x or "")).strip(), brand)
+    def _su(x):                               # titolo in maiuscolo, i [[ ]] restano
+        return _t(x).upper()
+    ponte = "\n\n".join(y for y in (_su(p.get("titolo")), _t(p.get("testo")), _t(p.get("chiusura"))) if y)
+    cta = "\n\n".join(y for y in (_su(c.get("titolo")), _t(c.get("risultato")), _t(c.get("dove")),
+                                  _t(c.get("chiusura"))) if y)
+    if len(ponte.split()) < 12 or len(cta.split()) < 15 or len(ponte.split()) > 80 or len(cta.split()) > 95:
+        log.info("Ponte/CTA scartati (lunghezze): %r / %r", ponte[:80], cta[:80])
+        return None
+    log.info("Ponte e CTA su misura (%s): dolore %r", manuale_id, str(r.get("dolore"))[:100])
+    return [ponte, cta]

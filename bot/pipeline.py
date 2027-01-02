@@ -1030,13 +1030,24 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
     except Exception:
         log_.exception("Testo della CTA approvata non letto")
         parti = []
+    # Gabriele 02/01 sera (post di Convincimi, "dobbiamo agganciare molto meglio le CTA"): per i post che
+    # vendono un manuale, slide PONTE + CTA scritte su misura per il post (il testo approvato dà solo dove si
+    # compra e la parola chiave). Se non riesce, il testo approvato come prima.
+    su_misura = False
+    if scelta and tipo in ("testo", "tweet", "foto"):
+        try:
+            pc = writer.ponte_e_cta(post, writer.load_brand(), str(scelta).split("/")[0], "\n\n".join(parti))
+            if pc:
+                parti, su_misura = pc, True
+        except Exception:
+            log_.exception("Ponte e CTA su misura non scritti")
     if not parti:
         parti = parti_cta(post.get("_testo_cta_finale") or "")
     if not parti:
         return None
     # 02/01: una CTA troppo lunga per una slide sola (dentro i bordi, lontano dal logo) va su due slide, divisa
     # tra paragrafi
-    if len(parti) == 1 and len(parti[0].split()) > 75:
+    if not su_misura and len(parti) == 1 and len(parti[0].split()) > 75:
         par = [x for x in re.split(r"\n\s*\n", parti[0]) if x.strip()]
         if len(par) >= 2:
             tot, acc, cut = sum(len(x.split()) for x in par), 0, 1
@@ -1058,7 +1069,7 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
     cp_cta = None
     if tipo == "testo":
         try:
-            gr = [sezioni.grandezze({"testo": t_, "_senza_titoli": True, "_corpi_post": modello.get("_corpi_post")},
+            gr = [sezioni.grandezze({"testo": t_, "_senza_titoli": not su_misura, "_corpi_post": modello.get("_corpi_post")},
                                     size, brand) for t_ in parti]
             cp_cta = (min(g[0] for g in gr), min(g[1] for g in gr))
             if modello.get("_corpi_post"):
@@ -1067,19 +1078,19 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
             cp_cta = modello.get("_corpi_post")
     for k, testo in enumerate(parti, 1):
         base = {"numero": 0, "testo": testo, "blocchi": [], "sfondo": "tinta_unita", "da_modificare": False,
-                "e_cta": False, "_senza_titoli": True}
+                "e_cta": False, "_senza_titoli": not su_misura}
         try:
             if tipo == "testo":
                 sl = {**base, "_corpi_post": cp_cta, "_fondo_post": modello.get("_fondo_post"),
                       "_palette": modello.get("_palette")}
                 cop = _copertina_manuale(post) if k == len(parti) else None
                 if cop is not None:                 # 02/01: sull'ultima slide della CTA la copertina del manuale
-                    sl["_zona_testo"] = (0.43, 0.88)
+                    sl["_zona_testo"] = (0.37, 0.90) if su_misura else (0.43, 0.88)
                     sl["_corpi_post"] = None
                 img, _, righe = (sezioni.disegna_elenco if modello.get("_elenco") else sezioni.disegna_testo)(sl, size, brand)
                 if cop is not None:
                     W_, H_ = size
-                    ch = int(H_ * 0.31)
+                    ch = int(H_ * (0.25 if su_misura else 0.31))
                     cw = int(cop.width * ch / cop.height)
                     cop = cop.resize((cw, ch))
                     img.paste(cop, ((W_ - cw) // 2, int(H_ * 0.07)), cop if cop.mode == "RGBA" else None)
@@ -1120,8 +1131,8 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
                 "da_modificare": False, "_via": f"cta-format-{tipo}", "_cta_approvata": scelta,
                 "_canva": ({"tipo": "testo", "righe": righe} if righe else {"tipo": "immagine"})}
         out.append((t, info))
-    log_.info("CTA disegnata nel format del post (%s), %s slide, testo %s", tipo, len(out),
-              scelta or "scritto dal bot")
+    log_.info("CTA disegnata nel format del post (%s), %s slide, testo %s%s", tipo, len(out),
+              scelta or "scritto dal bot", " (ponte + CTA su misura)" if su_misura else "")
     return (out[0], out[1] if len(out) > 1 else None)
 
 
