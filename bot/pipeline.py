@@ -850,7 +850,7 @@ def _cta_piu_adatta(post: dict, d: Path, liberi: list[str]) -> str | None:
     return None
 
 
-def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
+def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None, solo_scelta: bool = False):
     """Gabriele 16/12 ("CTA definitive"): per i manuali che hanno le CTA già fatte in immagine (1 o 2 slide), il bot
     usa quelle, a rotazione e senza ripetere finché non sono uscite tutte. Niente testo generato, niente grafica
     rifatta: sono definitive. File: assets/cta_pronte/<pagina>/<manuale>/NN_1.jpg (+ NN_2.jpg se sono due slide)."""
@@ -896,6 +896,8 @@ def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
         st_f.write_text(json.dumps(st))
     except OSError:
         pass
+    if solo_scelta:                          # 02/01: la CTA nel format usa il TESTO di questa CTA approvata
+        return sorted(d.glob(f"{g}_*.jpg")), f"{chiave}/{g}"
     out = []
     for f in sorted(d.glob(f"{g}_*.jpg")):
         t = jdir / f"cta_pronta_{f.name}"
@@ -906,6 +908,38 @@ def _cta_pronte(post: dict, jdir: Path, rif: tuple[int, int] | None = None):
     import logging
     logging.getLogger(__name__).info("CTA pronta: %s/%s gruppo %s (%d slide)", pagine.corrente(), chiave, g, len(out))
     return (out[0], out[1] if len(out) > 1 else None) if out else None
+
+
+def _testo_cta_immagine(f: Path) -> str:
+    """Testo ESATTO di una CTA pronta (approvata da Gabriele), letto una volta sola dall'immagine e messo da parte,
+    con le parole in rosso tra [[ ]] e i paragrafi separati da una riga vuota."""
+    import json
+    from . import pagine
+    cf = pagine._base_data() / "cta_pronte_testi_slide.json"
+    try:
+        cache = json.loads(cf.read_text())
+    except Exception:
+        cache = {}
+    k = f"{f.relative_to(config.ROOT)}:{int(f.stat().st_mtime)}"
+    if k in cache:
+        return cache[k]
+    r = writer._tool_call(
+        "Trascrivi ESATTAMENTE il testo italiano dell'immagine, parola per parola, senza cambiare niente. Metti tra "
+        "[[ ]] le parole scritte in un colore diverso (rosso o evidenziate). Separa i paragrafi (gruppi di righe "
+        "staccati) con una riga vuota; dentro un paragrafo niente a capo. Non trascrivere il nome della pagina o il "
+        "logo.", [writer._image_block(f.read_bytes(), 1280)],
+        {"name": "testo_cta", "description": "Testo della CTA",
+         "input_schema": {"type": "object", "properties": {"testo": {"type": "string"}},
+                          "required": ["testo"], "additionalProperties": False}},
+        model=config.CLAUDE_MODEL, max_tokens=1500)
+    t = (r.get("testo") or "").strip()
+    if t:
+        cache[k] = t
+        try:
+            cf.write_text(json.dumps(cache, ensure_ascii=False))
+        except OSError:
+            pass
+    return t
 
 
 def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
@@ -922,7 +956,24 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
     if not any(sez):
         return None
     tipo = max(set(x for x in sez if x), key=lambda x: sez.count(x))
-    parti = parti_cta(post.get("_testo_cta_finale") or "")
+    if tipo not in ("testo", "tweet", "foto", "dialogo"):
+        return None
+    # Gabriele 02/01: "i testi devono rimanere uguali e usare la CTA giusta per ogni post": si sceglie la CTA
+    # approvata giusta per il post (manuale giusto, quella che riprende il suo dolore) e se ne usa il TESTO
+    # esatto, slide per slide; cambia solo la grafica. Le pagine senza CTA approvate usano il testo scritto dal bot.
+    parti, scelta = [], None
+    try:
+        sc_ = _cta_pronte(post, jdir, None, solo_scelta=True)
+        if sc_:
+            files, scelta = sc_
+            parti = [_testo_cta_immagine(f) for f in files]
+            if not all(parti):
+                parti = []
+    except Exception:
+        log_.exception("Testo della CTA approvata non letto")
+        parti = []
+    if not parti:
+        parti = parti_cta(post.get("_testo_cta_finale") or "")
     if not parti:
         return None
     brand = writer.load_brand()
@@ -970,10 +1021,11 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
         t = jdir / f"cta_format_{k}.jpg"
         img.convert("RGB").resize(size).save(t, "JPEG", quality=95, subsampling=0)
         info = {"numero": 0, "testo": testo, "testo_originale": "", "watermark_originale": "", "e_cta": True,
-                "da_modificare": False, "_via": f"cta-format-{tipo}",
+                "da_modificare": False, "_via": f"cta-format-{tipo}", "_cta_approvata": scelta,
                 "_canva": ({"tipo": "testo", "righe": righe} if righe else {"tipo": "immagine"})}
         out.append((t, info))
-    log_.info("CTA disegnata nel format del post (%s), %s slide", tipo, len(out))
+    log_.info("CTA disegnata nel format del post (%s), %s slide, testo %s", tipo, len(out),
+              scelta or "scritto dal bot")
     return (out[0], out[1] if len(out) > 1 else None)
 
 
