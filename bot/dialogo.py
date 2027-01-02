@@ -9,6 +9,7 @@ La struttura e' fissa (e' un formato), l'AI scrive solo dentro il formato."""
 from __future__ import annotations
 
 import json
+import re
 import logging
 import random
 from datetime import datetime, timezone
@@ -343,6 +344,9 @@ def _system(brand: dict, rules: list[dict]) -> str:
         "verbi. Si scrive: 'Hai detto la stessa idea nella stessa riunione: quando l'hai detta tu nessuno ha "
         "fiatato, quando l'ha ripetuta lui tutti hanno detto \"ottima idea\". Se conta solo il contenuto, cosa è "
         "cambiato?'\n"
+        "- SOLO PAROLE DETTE (Gabriele 02/01: '(…silenzio) Ok. Allora dimmi:' non si capisce): mai didascalie "
+        "tra parentesi, mai '(silenzio)', '(ride)', '(pausa)'. Una battuta è UN turno di parola: se serve un "
+        "silenzio o una risposta, va in un'altra slide.\n"
         "- ORDINE DI LETTURA NELLA SLIDE (Gabriele 02/01): si legge prima l'attacco in alto e poi la battuta. "
         "L'attacco è SOLO una domanda dell'altro a cui la battuta risponde. Se una battuta risponde alla slide "
         "prima, va in una slide sua.\n"
@@ -434,6 +438,13 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
             s = {**s, "attacco": ""}
         divise.append(s)
     slides = divise
+    # 02/01: via le didascalie tra parentesi ("(…silenzio)", "(ride)"): nei dialoghi si leggono solo le parole dette
+    didascalia = re.compile(r"\s*\((?:\.{2,}|…)?\s*(?:silenzio|pausa|ride|sorride|sospira|tace|[^)]{0,25}\.{3})[^)]{0,30}\)\s*",
+                            re.I)
+    for s in slides:
+        s["testo"] = re.sub(r"\s{2,}", " ", didascalia.sub(" ", s.get("testo") or "")).strip()
+        s["attacco"] = re.sub(r"\s{2,}", " ", didascalia.sub(" ", s.get("attacco") or "")).strip()
+    slides = [s for s in slides if s["testo"]]
     for s in slides:
         s["testo"] = writer.censor(writer.clean_text(s["testo"]), brand)
         s["attacco"] = writer.censor(writer.clean_text(s.get("attacco") or ""), brand)
