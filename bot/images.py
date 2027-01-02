@@ -1684,8 +1684,12 @@ DESCR_TOOL = {"name": "descrivi", "description": "Descrizione della foto per rif
                   "prompt": {"type": "string", "description": "Prompt IN INGLESE per generare una foto nuova molto "
                              "simile: soggetto (età, capelli, espressione, posa), inquadratura, luogo, luce, colori, "
                              "atmosfera. Vestiti SEMPRE completi e normali (se nell'originale la persona è scoperta, "
-                             "descrivila vestita in modo elegante). Niente di sessuale o provocante. Niente testo."}},
-                  "required": ["prompt"]}}
+                             "descrivila vestita in modo elegante). Niente di sessuale o provocante. Niente testo."},
+                  "c_e_un_uomo": {"type": "boolean", "description": "true se nella foto c'è un uomo adulto ben visibile"},
+                  "prompt_senza_uomo": {"type": "string", "description": "Lo stesso prompt IN INGLESE ma dove l'uomo "
+                                        "è sostituito dalla parola CHARACTER (stessa posa, stesso posto nella scena), "
+                                        "vuoto se non c'è un uomo"}},
+                  "required": ["prompt", "c_e_un_uomo", "prompt_senza_uomo"]}}
 
 
 def _render_foto(original: Image.Image, slide: dict, brand: dict, size: tuple[int, int]) -> tuple[Image.Image, bool, str]:
@@ -1766,6 +1770,33 @@ def rifai_foto_sicura(original_jpeg: bytes, size: tuple[int, int]) -> Image.Imag
         descr = (d.get("prompt") or "").strip()
         if not descr:
             return None
+        # 02/01 (Gabriele: "non so perché non ci hai messo il mio scheletro"): nella foto nuova l'uomo diventa il
+        # personaggio della pagina (lo scheletro su AttraiSeduci), con la sua immagine come riferimento
+        try:
+            from .cta_illustrata import personaggio_pagina, _descrizione_personaggio
+            pers = personaggio_pagina() if d.get("c_e_un_uomo") and (d.get("prompt_senza_uomo") or "").strip() else None
+        except Exception:
+            pers = None
+        if pers is not None:
+            desc_p, _ = _descrizione_personaggio()
+            chi = ("an elegant skeleton in a dark pinstripe suit, white shirt, tie, red rose, BLACK hat with a RED "
+                   "band, confident" if _ else desc_p)
+            pr = (f"Vertical photograph, realistic, cinematic light. {d['prompt_senza_uomo']} CHARACTER = the "
+                  f"character from the reference image: {chi}. Keep him clearly recognizable. Everyone fully and "
+                  "normally dressed; nothing sexual or suggestive. No text, no letters, no logos, no watermark. "
+                  "Leave calm space in the lower third of the image.")
+            ref = pers.convert("RGB")
+            r_ = min(1024 / ref.width, 1536 / ref.height)
+            ref = ref.resize((int(ref.width * r_), int(ref.height * r_)))
+            base = Image.new("RGB", (1024, 1536), (14, 10, 8))
+            base.paste(ref, ((1024 - ref.width) // 2, (1536 - ref.height) // 2))
+            try:
+                im = _openai_edit(base, pr)
+                if im is not None:
+                    log.info("Foto nuova con il personaggio della pagina al posto dell'uomo")
+                    return _cover(im.convert("RGB"), size)
+            except Exception as e:
+                log.warning("Foto nuova col personaggio non riuscita: %s", str(e)[:120])
         prompt = (f"Vertical photograph, realistic, natural light, Instagram aesthetic. {descr} "
                   "The person is fully and normally dressed; nothing sexual or suggestive. "
                   "No text, no letters, no logos, no watermark. Leave calm space in the lower part of the image.")
@@ -2001,11 +2032,9 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
                 continue                      # lo scheletro al posto dell'uomo: percorso dei personaggi
             if (_i > 0 and _sl.get("sfondo") in ("foto", "disegno") and not _sl.get("personaggio")
                     and not _sl.get("uomo_disegnato")):
-                try:                          # fondo scuro con alone/grana, niente dietro: è testo
-                    if _szr.fondo_liscio(originals[min(_i, len(originals) - 1)]):
-                        _sl["sfondo"], _sl["_fondo_sfumato"] = "tinta_unita", True
-                except Exception:
-                    pass
+                # 02/01 sera (post "Capitolo 1…" su carta grigia: 5 foto nuove inutili): dopo la copertina, una
+                # slide di testo senza persone è TESTO, qualunque sia il fondo (alone, grana, carta, texture)
+                _sl["sfondo"], _sl["_fondo_sfumato"] = "tinta_unita", True
             if _sl.get("sfondo") in ("foto", "disegno") or _sl.get("personaggio"):
                 if _sl.get("sfondo") not in ("foto", "disegno"):
                     _sl["sfondo"] = "foto"

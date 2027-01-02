@@ -680,6 +680,8 @@ def testo_su_foto(clean: Image.Image, slide: dict, brand: dict, copri_da: int | 
     d = ImageDraw.Draw(img)
     s, f, fb, passo, blocchi, alto = _layout_foto(d, slide, st, W, H, slide.get("_corpo_foto"))
     zona = sf.get("zona", "basso")
+    if slide.get("_rifatta") or zona == "centro":
+        zona = "basso"     # 02/01 (Gabriele: "perché l'hai messo lì e non un po' più in basso?"): mai sui volti
     if zona == "alto":
         y0 = int(H * 0.08)
     elif zona == "centro":
