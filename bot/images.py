@@ -2063,6 +2063,7 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
             _k = _pg.corrente()
             _n = int(_st.get(_k, -1)) + 1
             _st[_k] = _n
+            _pf.parent.mkdir(parents=True, exist_ok=True)
             _pf.write_text(_json.dumps(_st))
             _p = _pal[_n % len(_pal)]
             _h = lambda x: [int(str(x).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
