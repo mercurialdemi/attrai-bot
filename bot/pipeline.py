@@ -997,6 +997,18 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
         parti = parti_cta(post.get("_testo_cta_finale") or "")
     if not parti:
         return None
+    # 02/01: una CTA troppo lunga per una slide sola (dentro i bordi, lontano dal logo) va su due slide, divisa
+    # tra paragrafi
+    if len(parti) == 1 and len(parti[0].split()) > 75:
+        par = [x for x in re.split(r"\n\s*\n", parti[0]) if x.strip()]
+        if len(par) >= 2:
+            tot, acc, cut = sum(len(x.split()) for x in par), 0, 1
+            for j, x in enumerate(par):
+                acc += len(x.split())
+                if acc >= tot / 2:
+                    cut = min(len(par) - 1, max(1, j + 1))
+                    break
+            parti = ["\n\n".join(par[:cut]), "\n\n".join(par[cut:])]
     brand = writer.load_brand()
     try:
         with Image.open(paths[0]) as p0:
@@ -1005,12 +1017,23 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
         size = (1080, 1350)
     modello = next(sl for sl in slides if sl.get("_sezione") == tipo)
     out = []
+    # 02/01: le slide della CTA hanno tutte la stessa grandezza di testo (quella che fa stare la più piena)
+    cp_cta = None
+    if tipo == "testo":
+        try:
+            gr = [sezioni.grandezze({"testo": t_, "_senza_titoli": True, "_corpi_post": modello.get("_corpi_post")},
+                                    size, brand) for t_ in parti]
+            cp_cta = (min(g[0] for g in gr), min(g[1] for g in gr))
+            if modello.get("_corpi_post"):
+                cp_cta = (min(cp_cta[0], modello["_corpi_post"][0]), min(cp_cta[1], modello["_corpi_post"][1]))
+        except Exception:
+            cp_cta = modello.get("_corpi_post")
     for k, testo in enumerate(parti, 1):
         base = {"numero": 0, "testo": testo, "blocchi": [], "sfondo": "tinta_unita", "da_modificare": False,
-                "e_cta": False}
+                "e_cta": False, "_senza_titoli": True}
         try:
             if tipo == "testo":
-                sl = {**base, "_corpi_post": modello.get("_corpi_post"), "_fondo_post": modello.get("_fondo_post")}
+                sl = {**base, "_corpi_post": cp_cta, "_fondo_post": modello.get("_fondo_post")}
                 img, _, righe = (sezioni.disegna_elenco if modello.get("_elenco") else sezioni.disegna_testo)(sl, size, brand)
                 img = images.add_brand_mark(img, brand, _riquadri_testo(righe, size))
             elif tipo == "tweet":

@@ -89,7 +89,10 @@ def _pezzi(slide: dict) -> list[tuple[str, str]]:
         parole = len(t.replace("[[", "").replace("]]", "").split())
         titolo = (car in ("titolo", "stretto") or (_maiuscolo(t) and parole <= 16)
                   or (k == 0 and len(grezzi) > 1 and parole <= 10
-                      and (re.match(r"^\s*\d+\s*[.)°]", t) or not re.search(r"[.!?…]$", t.strip()))))
+                      and (re.match(r"^\s*\d+\s*[.)°]", t)
+                           or not re.search(r"[.!?…:]$", t.replace("[[", "").replace("]]", "").strip()))))
+        if slide.get("_senza_titoli"):
+            titolo = False                    # 02/01: la CTA non ha titoletti
         out.append(("titolo" if titolo else "testo", t))
     return out
 
@@ -243,7 +246,15 @@ def _adatta(d, pezzi, st, W, H, s_txt=None, s_tit=None):
     while True:
         blocchi, alto = _misura(d, pezzi, st, s_tit, s_txt, larg)
         troppe = any(r == "titolo" and len(rr) > 4 for r, rr, _ in blocchi)
-        if (alto <= alto_max and not troppe) or (s_txt <= minimo and s_tit <= int(W * 0.055)):
+        if alto <= alto_max and not troppe:
+            break
+        # 02/01 (Gabriele: "ci sono dei bordi in Instagram, manteniamoli"): il testo non esce MAI dalla zona
+        # 8%-88% e non va sul logo: sotto il minimo di leggibilità si scende ancora un po' piuttosto che sforare
+        if s_txt <= minimo and s_tit <= int(W * 0.055):
+            if s_txt > int(W * 0.034) and alto > alto_max:
+                s_txt -= 2
+                s_tit = max(int(W * 0.045), s_tit - 2)
+                continue
             break
         if s_txt > int(W * 0.042):
             s_txt -= 2
