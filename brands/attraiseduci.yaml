@@ -59,7 +59,7 @@ crea:
 
 # Caroselli a dialogo in automatico ogni mattina (Gabriele 28/12: "me li fai in automatico")
 dialoghi:
-  al_giorno: 2
+  al_giorno: 0            # 02/01 Gabriele: "li togliamo" (solo a mano con /dialogo)
   ora: "09:20"
 
 # Studio automatico della pagina (stile, CTA, risultati dei post del bot): ogni settimana

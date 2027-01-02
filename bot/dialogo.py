@@ -375,7 +375,7 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
               "volere il manuale senza che nessuno glielo descriva."
             + ("\nDialoghi già fatti (non ripetere):\n" + gia if gia else ""))
     try:
-        piano = writer._tool_call(system, [{"type": "text", "text": preq}], PIANO_TOOL, model=config.CAPTION_MODEL,
+        piano = writer._tool_call(system, [{"type": "text", "text": preq}], PIANO_TOOL, model=config.CLAUDE_MODEL,
                                   max_tokens=1500, cache_ora=True)
     except Exception:
         log.exception("Piano del dialogo non fatto")
@@ -396,10 +396,12 @@ def scrivi(brand: dict, rules: list[dict], hint: str = "") -> dict:
             "Sei il miglior stratega di contenuti Instagram che fanno crescere una pagina e vendere prodotti. "
             "Giudica senza pietà questo carosello a dialogo: un 8 è un post che va virale.",
             [{"type": "text", "text": "PROGETTO:\n" + json.dumps(piano, ensure_ascii=False) + "\n\nDIALOGO:\n"
-              + bozza}], GIUDIZIO_TOOL, model=config.CAPTION_MODEL, max_tokens=2000)
+              + bozza}], GIUDIZIO_TOOL, model=config.CLAUDE_MODEL, max_tokens=2000)
         voti = {k: int(g.get(k) or 0) for k in CRITERI}
         log.info("Dialogo, voti: %s", voti)
-        if min(voti.values()) < 8:
+        # 02/01 Gabriele ("non possiamo spendere 30 centesimi"): progetto e giudizio con Sonnet, scrittura con
+        # Opus una volta sola; si riscrive solo se un voto è davvero basso
+        if min(voti.values()) <= 5:
             content.append({"type": "text", "text": "La prima versione aveva questi voti: " + json.dumps(voti)
                             + "\nRiscrivila da capo correggendo così:\n" + g.get("correzioni", "")})
             d = writer._tool_call(system, content, DIALOGO_TOOL, model=config.CAPTION_MODEL, max_tokens=6000,
