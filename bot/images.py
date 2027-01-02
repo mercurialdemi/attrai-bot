@@ -1446,7 +1446,9 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                 # 02/01: prima della fascia scura si prova Gemini, che di solito accetta le foto solo sensuali.
                 # Gemini pulisce soltanto (testo e marchi via); il testo italiano lo scrive il codice.
                 edited = None
-                if config.GEMINI_API_KEY and not slide.get("_gemini_provato") and mode == "codice" and blocks0:
+                # Gabriele 02/01: Gemini non lo usiamo (la chiave c'è ma resta ferma): solo se il motore scelto è Gemini
+                if (config.MOTORE_IMMAGINI != "openai" and config.GEMINI_API_KEY and not slide.get("_gemini_provato")
+                        and mode == "codice" and blocks0):
                     slide["_gemini_provato"] = True
                     gmode = "overlay"
                     try:
