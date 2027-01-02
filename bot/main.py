@@ -1389,16 +1389,19 @@ async def cmd_rifai_scartati(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not await _authorized(update):
         return
     from . import valutazioni
+    # 02/01 sera (Gabriele: "mi fai fare solo 2 dei vecchi post, non 50.000 sbagliati tutti insieme"):
+    # /rifai_scartati [quanti], di base 2, dagli ultimi 7 giorni
     try:
-        giorni = int((context.args or ["7"])[0])
+        quanti = max(1, int((context.args or ["2"])[0]))
     except ValueError:
-        giorni = 7
-    lista = valutazioni.scartati_da_rifare(giorni)
+        quanti = 2
+    giorni = 7
+    lista = valutazioni.scartati_da_rifare(giorni)[:quanti]
     if not lista:
         await update.effective_message.reply_text(f"Nessun post buttato da rifare negli ultimi {giorni} giorni.")
         return
     await update.effective_message.reply_text(
-        f"Rifaccio {len(lista)} post buttati negli ultimi {giorni} giorni (circa {len(lista) * 0.15:.2f} €), uno "
+        f"Rifaccio {len(lista)} post buttati (circa {len(lista) * 0.15:.2f} €), uno "
         "alla volta, ognuno nel gruppo della sua pagina. Quelli buttati per il contenuto non li rifaccio.")
 
     async def lavoro():
