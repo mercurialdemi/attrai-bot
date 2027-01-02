@@ -125,3 +125,29 @@ def _riepilogo(giorni: int = 30) -> str:
                      f"({eur / preparati:.2f} € a post). Con lo scarto che segni ({scarto:.0%}), "
                      f"un post buono costa circa {eur / preparati / max(1 - scarto, 0.05):.2f} €.")
     return "\n".join(righe)
+
+
+def scartati_da_rifare(giorni: int = 7) -> list[tuple[str, str, str]]:
+    """02/01 (Gabriele: "quelli che ho già dato da buttare su Telegram, le possiamo rifare?"): i post buttati negli
+    ultimi giorni e non ancora rifatti, tranne quelli buttati per il contenuto (lì il problema è il post di
+    partenza). [(job_id, pagina, motivo)] dal più vecchio."""
+    limite = dt.datetime.now() - dt.timedelta(days=giorni)
+    out = []
+    for j, v in _leggi().items():
+        if v.get("voto") != "giu" or v.get("rifatto") or v.get("motivo") == "contenuto":
+            continue
+        try:
+            if dt.datetime.fromisoformat(v.get("quando", "")) < limite:
+                continue
+        except ValueError:
+            continue
+        out.append((j, v.get("pagina", ""), v.get("motivo", "")))
+    return sorted(out, key=lambda x: int(x[0]) if x[0].isdigit() else 0)
+
+
+def segna_rifatto(job_id: str) -> None:
+    with _lock:
+        d = _leggi()
+        if job_id in d:
+            d[job_id]["rifatto"] = dt.datetime.now().isoformat(timespec="seconds")
+            _file().write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding="utf-8")

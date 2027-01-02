@@ -126,6 +126,8 @@ def _row_to_job(row) -> dict | None:
         "id": row["id"],
         "source_url": row["source_url"],
         "source_owner": row["source_owner"],
+        "chat_id": row["chat_id"],
+        "user_id": row["user_id"],
         "post": json.loads(row["post_json"]),
         "slide_paths": [Path(p) for p in json.loads(row["slide_paths"])],
     }

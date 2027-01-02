@@ -1382,6 +1382,48 @@ def _schedule_dialoghi(app: Application, slug: str):
     log.info("%s: dialoghi programmati, %s ogni giorno alle %s", slug, n, cfg["ora"])
 
 
+
+async def cmd_rifai_scartati(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """02/01 (Gabriele): rifà con il codice di adesso i post buttati su Telegram (👎), uno alla volta, ognuno nel
+    gruppo della sua pagina. /rifai_scartati [giorni] (di base 7). Non rifà quelli buttati per il contenuto."""
+    if not await _authorized(update):
+        return
+    from . import valutazioni
+    try:
+        giorni = int((context.args or ["7"])[0])
+    except ValueError:
+        giorni = 7
+    lista = valutazioni.scartati_da_rifare(giorni)
+    if not lista:
+        await update.effective_message.reply_text(f"Nessun post buttato da rifare negli ultimi {giorni} giorni.")
+        return
+    await update.effective_message.reply_text(
+        f"Rifaccio {len(lista)} post buttati negli ultimi {giorni} giorni (circa {len(lista) * 0.15:.2f} €), uno "
+        "alla volta, ognuno nel gruppo della sua pagina. Quelli buttati per il contenuto non li rifaccio.")
+
+    async def lavoro():
+        cur = pagine.corrente()
+        fatti = 0
+        for jid, slug, motivo in lista:
+            try:
+                pagine.imposta(slug or cur)
+                job = storage.get_job(int(jid))
+                if not job or not job.get("source_url"):
+                    continue
+                log.info("Rifaccio il post scartato %s (%s, %s): %s", jid, slug, motivo, job["source_url"])
+                await context.bot.send_message(job["chat_id"], f"♻️ Rifaccio il post che avevi buttato "
+                                               f"({valutazioni.MOTIVI.get(motivo, motivo) or 'senza motivo'}), "
+                                               "con i format nuovi.")
+                await _elabora_link(context.bot, job["chat_id"], job.get("user_id") or update.effective_user.id, 0,
+                                    job["source_url"])
+                valutazioni.segna_rifatto(jid)
+                fatti += 1
+            except Exception:
+                log.exception("Post scartato %s non rifatto", jid)
+        pagine.imposta(cur)
+        await context.bot.send_message(update.effective_chat.id, f"Fatto: {fatti} post rifatti su {len(lista)}.")
+    context.application.create_task(lavoro())
+
 async def cmd_pose(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/pose [n] | /pose elenco | /pose togli N: pose del personaggio nel logo, una diversa per post (30/12)."""
     if not await _authorized(update):
@@ -2611,6 +2653,7 @@ def main():
     app.add_handler(CommandHandler("crea", cmd_crea))
     app.add_handler(CommandHandler("dialogo", cmd_dialogo))
     app.add_handler(CommandHandler("pose", cmd_pose))
+    app.add_handler(CommandHandler("rifai_scartati", cmd_rifai_scartati))
     app.add_handler(CommandHandler("schemivideo", cmd_schemivideo))
     app.add_handler(CommandHandler("video", cmd_video))
     app.add_handler(CommandHandler(["storie", "storia"], cmd_storie))     # /storia: errore di battitura comune
