@@ -1478,7 +1478,7 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
                     if edited is not None:
                         _ULTIMO_MOTORE["nome"] = "Gemini"
                         log.info("Slide %s: OpenAI l'ha rifiutata, ripulita con Gemini", slide.get("numero"))
-                if edited is None and slide.get("_sezione") == "foto" and not slide.get("_rifatta"):
+                if edited is None and _e_foto(slide) and not slide.get("_rifatta"):
                     # 02/01: la foto si rifà da zero, simile ma nei limiti dei filtri
                     slide["_rifatta"] = True
                     edited = rifai_foto_sicura(original_jpeg, size)
@@ -1495,7 +1495,7 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             continue
         img = _fit(edited, size)
         blocks = [b for b in (slide.get("blocchi") or []) if (b.get("testo") or "").strip()]
-        if slide.get("_sezione") == "foto" and gmode == "overlay" and blocks:
+        if (slide.get("_sezione") == "foto" or slide.get("_rifatta")) and gmode == "overlay" and blocks:
             from . import sezioni
             W_, H_ = size
             if slide.get("_rifatta"):
@@ -1552,7 +1552,7 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             if not ok:
                 log.info("Slide %s scartata al controllo (tentativo %s): %s", slide.get("numero"), attempt + 1, problems)
                 feedback, best = problems, img
-                if slide.get("_sezione") == "foto" and not slide.get("_rifatta") and rif_scheletro is None:
+                if _e_foto(slide) and not slide.get("_rifatta") and rif_scheletro is None:
                     slide["_rifai_foto"] = True       # al prossimo tentativo una foto nuova, non un'altra pulizia
                 continue
         img = (add_brand_mark(img, brand, _avoid_boxes(slide, *img.size), textslide.wm_box(slide, *img.size),
@@ -1566,6 +1566,30 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
         except Exception as e:
             log.warning("Immagine sostitutiva non riuscita: %s", e)
             sost = None
+        if _e_foto(slide) and not slide.get("_rifatta") and blocks0:
+            # 02/01 (Gabriele: "se non riesce facciamo fare l'immagine da OpenAI, almeno abbiamo l'immagine
+            # nuova"): prima della vecchia fascia scura, una FOTO NUOVA simile, tutta nostra, col testo del format
+            slide["_rifatta"] = True
+            nuova = rifai_foto_sicura(original_jpeg, size)
+            if nuova is not None:
+                from . import sezioni
+                img_n, placements_n, velata_n = sezioni.testo_su_foto(_fit(nuova, size), slide, brand)
+                ok_n, prob_n = (True, "")
+                if config.SLIDE_CHECK:
+                    ok_n, prob_n = writer.check_slide(
+                        _jpeg(img_n), testo, slide.get("watermark_originale", ""), original_jpeg,
+                        nota="VOLUTO, NON è un errore: la foto è stata rifatta nuova, simile all'originale. Controlla "
+                             "solo il testo e che non ci siano scritte o marchi dell'originale.")
+                if ok_n:
+                    log.info("Slide %s: pulizia non riuscita, foto nuova generata", slide.get("numero"))
+                    slide["_canva"] = {"tipo": "testo", "righe": placements_n}
+                    slide["_via"] = "foto-nuova+format-foto"
+                    rig = [(int(p_["x"]), int(p_["y"]), int(p_["x"] + len(p_["testo"]) * p_["size"] * 0.6),
+                            int(p_["y"] + p_["size"] * 1.4)) for p_ in placements_n]
+                    slide["_sfondo"] = add_brand_mark(velata_n, brand, rig) if needs_logo(slide, brand) else velata_n
+                    img_n = add_brand_mark(img_n, brand, rig) if needs_logo(slide, brand) else img_n
+                    return img_n, True, ""
+                log.info("Slide %s: anche la foto nuova scartata al controllo: %s", slide.get("numero"), prob_n)
         if sost is not None:
             base0, via = sost
             W_, H_ = base0.size
@@ -1655,6 +1679,12 @@ DESCR_TOOL = {"name": "descrivi", "description": "Descrizione della foto per rif
                              "atmosfera. Vestiti SEMPRE completi e normali (se nell'originale la persona è scoperta, "
                              "descrivila vestita in modo elegante). Niente di sessuale o provocante. Niente testo."}},
                   "required": ["prompt"]}}
+
+
+def _e_foto(slide: dict) -> bool:
+    """Slide con una foto o un disegno dietro il testo (non il nostro scheletro, non una CTA)."""
+    return (slide.get("sfondo") in ("foto", "disegno") and not slide.get("_scheletro") and not slide.get("e_cta")
+            and not slide.get("_cta_nostra"))
 
 
 def rifai_foto_sicura(original_jpeg: bytes, size: tuple[int, int]) -> Image.Image | None:
