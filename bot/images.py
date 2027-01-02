@@ -2025,20 +2025,34 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
     # foto/disegno o persona -> format foto; tutto il resto -> format testo. Nessuna slide resta ai vecchi percorsi.
     try:
         from . import sezioni as _szr
+        # 02/01 sera (Gabriele): "se c'è l'immagine in tutte le slide, togliamo il testo e lo riscriviamo in
+        # italiano impaginato bene; se solo la prima ha l'immagine e le altre sono monocolore, format monocolore".
+        # Si decide per TUTTO il post: immagine su almeno 2/3 delle slide dopo la copertina -> post di foto.
+        _dopo = [x for x in slides[1:] if not x.get("e_cta") and not x.get("_cta_nostra") and _szr._pezzi(x)]
+        # conta come "immagine" solo una foto/disegno con qualcuno dentro (una carta grigia, un alone, una
+        # texture dietro al testo NON sono immagini: il post "Capitolo 1…" faceva 6 foto nuove inutili)
+        _con_img = [x for x in _dopo if x.get("sfondo") in ("foto", "disegno")
+                    and (x.get("personaggio") or x.get("uomo_disegnato"))]
+        _post_di_foto = bool(_dopo) and len(_con_img) * 3 >= len(_dopo) * 2
+        log.info("Post %s", "di foto (immagine su ogni slide)" if _post_di_foto else
+                 "copertina + slide monocolore")
         for _i, _sl in enumerate(slides):
             if _sl.get("e_cta") or _sl.get("_cta_nostra") or not _szr._pezzi(_sl):
                 continue
-            if _i == 0 and _sl.get("uomo_disegnato") and _sl.get("sfondo") == "disegno":
-                continue                      # copertina disegnata: lo scheletro al posto dell'uomo
+            if (_i == 0 or _post_di_foto) and _sl.get("uomo_disegnato") and _sl.get("sfondo") == "disegno":
+                continue                      # disegno con un uomo: lo scheletro al posto dell'uomo
             # 02/01 sera (Gabriele: "un post è sempre: prima slide immagine, poi solo scritte, mai cambiare font
             # né sfondi"): dopo la copertina OGNI slide è testo, anche se nell'originale aveva una foto
-            if _i > 0 and _sl.get("sfondo") in ("foto", "disegno"):
+            if _i > 0 and _sl.get("sfondo") in ("foto", "disegno") and not (
+                    _post_di_foto and (_sl.get("personaggio") or _sl.get("uomo_disegnato"))):
                 # 02/01 sera (post "Capitolo 1…" su carta grigia: 5 foto nuove inutili): dopo la copertina, una
                 # slide di testo senza persone è TESTO, qualunque sia il fondo (alone, grana, carta, texture)
                 _sl["sfondo"], _sl["_fondo_sfumato"] = "tinta_unita", True
-            if _i > 0:
-                _sl["sfondo"] = "tinta_unita"   # dopo la copertina: SEMPRE testo (anche se c'è una persona)
+            if _i > 0 and not _post_di_foto:
+                _sl["sfondo"] = "tinta_unita"   # solo la copertina ha l'immagine: tutte le altre monocolore
                 _sl["personaggio"] = False
+            elif _i > 0:
+                pass                            # post con l'immagine su ogni slide: ogni slide resta foto
             elif _sl.get("sfondo") in ("foto", "disegno") or _sl.get("personaggio"):
                 if _sl.get("sfondo") not in ("foto", "disegno"):
                     _sl["sfondo"] = "foto"
