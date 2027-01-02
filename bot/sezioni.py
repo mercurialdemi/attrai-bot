@@ -104,6 +104,7 @@ def _font(peso: str, size: int) -> ImageFont.FreeTypeFont:
 
 def _parole(t: str) -> list[tuple[str, bool]]:
     out, ev = [], False
+    aperta = ""
     for tok in re.split(r"(\[\[|\]\])", t):
         if tok == "[[":
             ev = True
@@ -112,10 +113,18 @@ def _parole(t: str) -> list[tuple[str, bool]]:
             ev = False
             continue
         for w in tok.split():
-            if out and re.match(r"^[,.;:!?…»”\")]+$", w):
+            chiusa = w == '"' and sum(x.count('"') for x, _ in out) % 2 == 1   # " che chiude una citazione
+            if re.match(r"^[«“\"(]+$", w) and not chiusa:           # virgolette/parentesi APERTE: vanno sulla parola DOPO
+                aperta += w
+                continue
+            if aperta:
+                w, aperta = aperta + w, ""
+            if out and (chiusa or re.match(r"^[,.;:!?…»”\")]+$", w)):
                 out[-1] = (out[-1][0] + w, out[-1][1])
             else:
                 out.append((w, ev))
+    if aperta and out:
+        out[-1] = (out[-1][0] + aperta, out[-1][1])
     return out
 
 
@@ -237,9 +246,9 @@ def grandezze(slide: dict, size: tuple[int, int], brand: dict) -> tuple[int, int
     return _adatta(d, _pezzi(slide), st, W, H)[:2]
 
 
-def _adatta(d, pezzi, st, W, H, s_txt=None, s_tit=None):
+def _adatta(d, pezzi, st, W, H, s_txt=None, s_tit=None, alto_frac: float = 0.70):
     larg = int(W * 0.82)
-    alto_max = int(H * 0.70)
+    alto_max = int(H * alto_frac)
     minimo = int(W * textslide.MIN_CORPO)
     s_txt = s_txt or int(W * 0.050)
     s_tit = s_tit or int(W * (0.085 if any(r == "testo" for r, _ in pezzi) else 0.11))
@@ -311,9 +320,12 @@ def disegna_elenco(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Ima
     img = fondo.copy()
     d = ImageDraw.Draw(img)
     cp = slide.get("_corpi_post") or (None, None)
-    s_txt, s_tit, blocchi, alto = _adatta(d, pezzi, st, W, H, cp[0], cp[1])
+    _zt = slide.get("_zona_testo")
+    s_txt, s_tit, blocchi, alto = _adatta(d, pezzi, st, W, H, cp[0], cp[1],
+                                          (_zt[1] - _zt[0] - 0.10) if _zt else 0.70)
     mx = int(W * 0.095)
-    zona_alta, zona_bassa = int(H * 0.08), int(H * 0.88)
+    _z = slide.get("_zona_testo") or (0.08, 0.88)
+    zona_alta, zona_bassa = int(H * _z[0]), int(H * _z[1])
     y = max(zona_alta, zona_alta + (zona_bassa - zona_alta - alto) // 2)
     chiaro = (250, 246, 238)
     placements: list = []
@@ -370,8 +382,11 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
     img = fondo.copy()
     d = ImageDraw.Draw(img)
     cp = slide.get("_corpi_post") or (None, None)
-    s_txt, s_tit, blocchi, alto = _adatta(d, pezzi, st, W, H, cp[0], cp[1])
-    zona_alta, zona_bassa = int(H * 0.08), int(H * 0.88)
+    _zt = slide.get("_zona_testo")
+    s_txt, s_tit, blocchi, alto = _adatta(d, pezzi, st, W, H, cp[0], cp[1],
+                                          (_zt[1] - _zt[0] - 0.10) if _zt else 0.70)
+    _z = slide.get("_zona_testo") or (0.08, 0.88)
+    zona_alta, zona_bassa = int(H * _z[0]), int(H * _z[1])
     y = max(zona_alta, zona_alta + (zona_bassa - zona_alta - alto) // 2)
     placements: list = []
     for k, (ruolo, rr, passo) in enumerate(blocchi):

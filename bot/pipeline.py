@@ -915,7 +915,7 @@ def _testo_cta_immagine(f: Path) -> str:
     con le parole in rosso tra [[ ]] e i paragrafi separati da una riga vuota."""
     import json
     from . import pagine
-    cf = pagine._base_data() / "cta_pronte_testi_slide.json"
+    cf = pagine._base_data() / "cta_pronte_testi_slide_v2.json"     # v2 02/01: senza il testo della copertina
     try:
         cache = json.loads(cf.read_text())
     except Exception:
@@ -924,10 +924,12 @@ def _testo_cta_immagine(f: Path) -> str:
     if k in cache:
         return cache[k]
     r = writer._tool_call(
-        "Trascrivi ESATTAMENTE il testo italiano dell'immagine, parola per parola, senza cambiare niente. Metti tra "
-        "[[ ]] le parole scritte in un colore diverso (rosso o evidenziate). Separa i paragrafi (gruppi di righe "
-        "staccati) con una riga vuota; dentro un paragrafo niente a capo. Non trascrivere il nome della pagina o il "
-        "logo.", [writer._image_block(f.read_bytes(), 1280)],
+        "Trascrivi ESATTAMENTE il testo della CTA nell'immagine, parola per parola, senza cambiare niente. Metti tra "
+        "[[ ]] le parole scritte in un colore diverso (rosso o evidenziate). Separa i paragrafi con una riga vuota: "
+        "un paragrafo è una FRASE intera, anche se nell'immagine è spezzata su più righe o ha una parola in grande "
+        "(es. 'commenta \"ATTRAZIONE\" e te lo invio in DM' è UN paragrafo). NON trascrivere: il testo scritto sulla "
+        "copertina del libro o sul prodotto disegnato (titolo, sottotitolo, nome dell'autore), il nome della pagina, "
+        "il logo, le frecce. Solo il testo che parla al lettore.", [writer._image_block(f.read_bytes(), 1280)],
         {"name": "testo_cta", "description": "Testo della CTA",
          "input_schema": {"type": "object", "properties": {"testo": {"type": "string"}},
                           "required": ["testo"], "additionalProperties": False}},
@@ -940,6 +942,26 @@ def _testo_cta_immagine(f: Path) -> str:
         except OSError:
             pass
     return t
+
+
+def _copertina_manuale(post: dict):
+    """Copertina del manuale della CTA (assets/manuali/<id>.png), o None."""
+    from PIL import Image
+    cta = post.get("cta") or {}
+    man = str(cta.get("manuale") or "") if cta.get("tipo") == "manuale" else ""
+    if not man:
+        return None
+    # 02/01 (Gabriele: "il nostro libro si chiama in un altro modo"): prima le copertine NUOVE (bordeaux)
+    f = config.ROOT / "assets" / "manuali" / "nuove" / f"{man}.jpg"
+    if not f.exists():
+        f = config.ROOT / "assets" / "manuali" / f"{man}.png"
+    if not f.exists():
+        return None
+    try:
+        with Image.open(f) as im:
+            return im.convert("RGBA").copy()
+    except Exception:
+        return None
 
 
 def _riquadri_testo(righe: list | None, size: tuple[int, int]) -> list:
@@ -1034,7 +1056,17 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
         try:
             if tipo == "testo":
                 sl = {**base, "_corpi_post": cp_cta, "_fondo_post": modello.get("_fondo_post")}
+                cop = _copertina_manuale(post) if k == len(parti) else None
+                if cop is not None:                 # 02/01: sull'ultima slide della CTA la copertina del manuale
+                    sl["_zona_testo"] = (0.43, 0.88)
+                    sl["_corpi_post"] = None
                 img, _, righe = (sezioni.disegna_elenco if modello.get("_elenco") else sezioni.disegna_testo)(sl, size, brand)
+                if cop is not None:
+                    W_, H_ = size
+                    ch = int(H_ * 0.31)
+                    cw = int(cop.width * ch / cop.height)
+                    cop = cop.resize((cw, ch))
+                    img.paste(cop, ((W_ - cw) // 2, int(H_ * 0.07)), cop if cop.mode == "RGBA" else None)
                 img = images.add_brand_mark(img, brand, _riquadri_testo(righe, size))
             elif tipo == "tweet":
                 sl = {**base, **{c: modello.get(c) for c in ("_fondo_tweet", "_corpi_post", "_tweet_y")}}
