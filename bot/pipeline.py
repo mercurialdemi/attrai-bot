@@ -956,7 +956,10 @@ def _copertina_manuale(post: dict):
     if not man:
         return None
     # 02/01 (Gabriele: "il nostro libro si chiama in un altro modo"): prima le copertine NUOVE (bordeaux)
-    f = config.ROOT / "assets" / "manuali" / "nuove" / f"{man}.jpg"
+    from . import pagine as _pg
+    f = config.ROOT / "assets" / "manuali" / "nuove" / _pg.corrente() / f"{man}.jpg"   # copertina della pagina
+    if not f.exists():
+        f = config.ROOT / "assets" / "manuali" / "nuove" / f"{man}.jpg"
     if not f.exists():
         f = config.ROOT / "assets" / "manuali" / f"{man}.png"
     if not f.exists():

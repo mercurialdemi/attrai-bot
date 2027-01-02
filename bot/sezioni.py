@@ -266,7 +266,7 @@ def _adatta(d, pezzi, st, W, H, s_txt=None, s_tit=None, alto_frac: float = 0.70)
     alto_max = int(H * alto_frac)
     minimo = int(W * textslide.MIN_CORPO)
     # 02/01: si parte più grandi (si deve leggere dall'anteprima) e si scende solo se non sta
-    s_txt = s_txt or int(W * 0.062)
+    s_txt = s_txt or int(W * 0.072)     # frasi brevi belle grandi; se non sta si scende
     s_tit = s_tit or int(W * (0.095 if any(r == "testo" for r, _ in pezzi) else 0.11))
     while True:
         blocchi, alto = _misura(d, pezzi, st, s_tit, s_txt, larg)
