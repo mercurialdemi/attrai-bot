@@ -1081,7 +1081,15 @@ def _cta_nel_format(post: dict, paths: list[Path], jdir: Path):
                 "e_cta": False, "_senza_titoli": not su_misura}
         try:
             if tipo == "testo":
-                sl = {**base, "_corpi_post": cp_cta, "_fondo_post": modello.get("_fondo_post"),
+                cp_k = cp_cta
+                if su_misura and tipo == "testo" and modello.get("_corpi_post"):
+                    # Gabriele 02/01: la slide ponte ha le STESSE grandezze di titolo e paragrafi del post
+                    try:
+                        g_ = sezioni.grandezze({"testo": testo, "_corpi_post": modello.get("_corpi_post")}, size, brand)
+                        cp_k = (min(g_[0], modello["_corpi_post"][0]), min(g_[1], modello["_corpi_post"][1]))
+                    except Exception:
+                        pass
+                sl = {**base, "_corpi_post": cp_k, "_fondo_post": modello.get("_fondo_post"),
                       "_palette": modello.get("_palette")}
                 cop = _copertina_manuale(post) if k == len(parti) else None
                 if cop is not None:                 # 02/01: sull'ultima slide della CTA la copertina del manuale

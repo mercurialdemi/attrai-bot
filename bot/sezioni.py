@@ -99,6 +99,8 @@ def _pezzi(slide: dict) -> list[tuple[str, str]]:
         grezzi = [("normale", p) for p in re.split(r"\n\s*\n", _pulisci(slide.get("testo") or "")) if p.strip()]
     # un blocco con righe vuote dentro sono più paragrafi
     grezzi = [(car, p.strip()) for car, t in grezzi for p in re.split(r"\n\s*\n", t) if p.strip()]
+    # 02/01 sera: via i crediti dell'immagine dell'originale ("Immagine di copertina: La Sylphe (1903)…")
+    grezzi = [(car, p) for car, p in grezzi if not _CREDITI.search(p.replace("[[", "").replace("]]", ""))]
     out = []
     for k, (car, t) in enumerate(grezzi):
         parole = len(t.replace("[[", "").replace("]]", "").split())
@@ -108,8 +110,34 @@ def _pezzi(slide: dict) -> list[tuple[str, str]]:
                            or not re.search(r"[.!?…:]$", t.replace("[[", "").replace("]]", "").strip()))))
         if slide.get("_senza_titoli"):
             titolo = False                    # 02/01: la CTA non ha titoletti
+        # Gabriele 02/01 sera ("ci sono titoli e poi paragrafi, perché non li mantieni?"): UN solo titolo per
+        # slide, il primo; tutto il resto è paragrafo (prima, se l'originale era tutto in maiuscolo, ogni pezzo
+        # diventava titolo e la slide era un muro di titoli)
+        if titolo and any(r == "titolo" for r, _ in out):
+            titolo = False
+        if not titolo and _maiuscolo(t) and len(t.replace("[[", "").replace("]]", "").split()) >= 4:
+            t = _frase_normale(t)             # paragrafo scritto tutto in maiuscolo -> maiuscole normali
         out.append(("titolo" if titolo else "testo", t))
     return out
+
+
+_CREDITI = re.compile(r"(immagine di copertina|immagine:|foto di copertina|cover image|image credit|credits?:|"
+                      r"dipinto:|opera:|\bolio su tela\b|\(\d{4}\)\s*$)", re.I)
+
+
+def _frase_normale(t: str) -> str:
+    """'SPESSO CHI ACCETTA. POI…' -> 'Spesso chi accetta. Poi…' (tiene i segni [[ ]])."""
+    low = t.lower()
+    out, su = [], True
+    for ch in low:
+        if su and ch.isalpha():
+            out.append(ch.upper())
+            su = False
+        else:
+            out.append(ch)
+        if ch in ".!?…:\n":
+            su = True
+    return "".join(out)
 
 
 # ---------------------------------------------------------------- disegno
@@ -343,6 +371,8 @@ def disegna_elenco(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Ima
     _z = slide.get("_zona_testo") or (0.08, 0.88)
     zona_alta, zona_bassa = int(H * _z[0]), int(H * _z[1])
     y = max(zona_alta, zona_alta + (zona_bassa - zona_alta - alto) // 2)
+    if not _zt and alto <= zona_bassa - int(H * 0.26):      # 02/01 sera: stessa altezza di partenza ovunque
+        y = int(H * 0.26)
     chiaro = (250, 246, 238)
     placements: list = []
     for k, (ruolo, rr, passo) in enumerate(blocchi):
@@ -404,6 +434,10 @@ def disegna_testo(slide: dict, size: tuple[int, int], brand: dict) -> tuple[Imag
     _z = slide.get("_zona_testo") or (0.08, 0.88)
     zona_alta, zona_bassa = int(H * _z[0]), int(H * _z[1])
     y = max(zona_alta, zona_alta + (zona_bassa - zona_alta - alto) // 2)
+    # Gabriele 02/01 sera (come Convincimi): il titolo parte SEMPRE alla stessa altezza in tutte le slide, non
+    # centrato slide per slide (così si spostava su e giù). Solo se il testo non ci sta si centra.
+    if not _zt and alto <= zona_bassa - int(H * 0.26):
+        y = int(H * 0.26)
     placements: list = []
     for k, (ruolo, rr, passo) in enumerate(blocchi):
         if ruolo == "titolo":
