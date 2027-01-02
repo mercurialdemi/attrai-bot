@@ -673,13 +673,24 @@ def storia_finale(blocchi: list[str], slug: str, mid: str, pal: dict, layout: st
             y_top = int(H - 40 - bbox[3] * ws / sc.width)
         rt = max(0.0, (top_need - y_top) / hs)
     else:
-        hs = min(sc.height, int((bot - top_need) / max(rb - rt, 0.2)))
-        ws = int(sc.width * hs / sc.height)
+        hs = max(200, min(sc.height, int(max(1, bot - top_need) / max(rb - rt, 0.2))))
+        ws = max(1, int(sc.width * hs / sc.height))
+    # 02/01 (Gabriele: "guarda come è uscita male", testo sopra lo scheletro e il libro): la scena non può salire
+    # sotto il testo. Il taglio alto della scena parte dopo la fine del testo; se così il libro esce dal fondo,
+    # la scena si rimpicciolisce invece di finire sotto le scritte.
+    limite = max(top_need, fine + 40)
+    bb0 = bbox
+    for _ in range(12):
+        y0_try = max(top_need - int(rt * hs), limite - int(rt * hs))
+        if y0_try + bb0[3] * hs / sc.height <= H - 40 or hs < 300:
+            break
+        hs, ws = int(hs * 0.92), int(ws * 0.92)
+    hs, ws = max(1, hs), max(1, ws)
     scs = sc.resize((ws, hs), Image.LANCZOS)
     f = hs / sc.height
     bbox = tuple(v * f for v in bbox)
     x0 = (W - ws) // 2
-    y0 = top_need - int(rt * hs)
+    y0 = max(top_need - int(rt * hs), limite - int(rt * hs))
     m = Image.new("L", (ws, hs), 255)
     dm = ImageDraw.Draw(m)
     fx = 90 if ws < W else 0
@@ -688,11 +699,13 @@ def storia_finale(blocchi: list[str], slug: str, mid: str, pal: dict, layout: st
     for q in range(fx):
         dm.line([(q, 0), (q, hs)], fill=int(255 * q / fx))
         dm.line([(ws - 1 - q, 0), (ws - 1 - q, hs)], fill=int(255 * q / fx))
-    ft = max(1, top_need - y0)
+    # sopra la fine del testo la scena è invisibile; poi compare sfumando in 120 px
     tm = Image.new("L", (ws, hs), 255)
     dt = ImageDraw.Draw(tm)
-    for q in range(ft):
-        dt.line([(0, q), (ws, q)], fill=int(255 * q / ft))
+    nasc = max(0, fine + 20 - y0)
+    for q in range(min(hs, nasc + 120)):
+        a = 0 if q < nasc else int(255 * (q - nasc) / 120)
+        dt.line([(0, q), (ws, q)], fill=a)
     base.paste(scs, (x0, y0), ImageChops.multiply(m, tm))
     if timbro:
         _timbro(base, (bbox[0] + x0, bbox[1] + y0, bbox[2] + x0, bbox[3] + y0), timbro, pal)
