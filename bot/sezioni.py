@@ -175,7 +175,17 @@ def _righe(d: ImageDraw.ImageDraw, t: str, f, fb, larg: int) -> list[list[tuple[
     si sceglie il modo migliore per tutto il paragrafo, preferendo andare a capo dopo punto e virgola e mai
     dopo un articolo o una preposizione. Le righe dell'originale che iniziano un elenco restano a sé."""
     righe: list = []
-    for riga_orig in t.split("\n"):
+    # 02/01 (Gabriele: "vedi che è una frase, si vede male"): gli a capo dell'originale spesso spezzano la frase
+    # ("le riversa addosso attenzioni / e le gonfia l'ego"). Si tengono solo se la riga prima finisce con un punto
+    # (. ! ? : …) o se la riga dopo inizia un elenco; altrimenti la frase si riunisce e va a capo il codice.
+    pezzi_r: list[str] = []
+    for r in [x.strip() for x in t.split("\n") if x.strip()]:
+        if pezzi_r and not re.search(r"[.!?:…»\"”]\W*$", pezzi_r[-1].replace("]]", "")) \
+                and not re.match(r"^(\d+\s*[.)°]|[-–•·✓✔❌✅→])", r):
+            pezzi_r[-1] += " " + r
+        else:
+            pezzi_r.append(r)
+    for riga_orig in pezzi_r:
         righe.extend(_a_capo_migliore(d, _parole(riga_orig), f, fb, larg))
     return righe
 
