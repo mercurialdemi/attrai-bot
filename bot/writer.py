@@ -85,7 +85,7 @@ _SLIDE_ITEM = {
         },
         "e_cta": {"type": "boolean", "description": "true se la slide è una call to action (segui la pagina, salva, condividi, link in bio, acquista), di qualsiasi pagina. true anche per le slide finali che parlano a chi è arrivato in fondo invece di dare contenuto (es. 'Arrivare fino alla fine dice qualcosa su di te', 'Ho una sfida speciale per te', 'Se sei arrivato qui...', 'Commenta…', 'Ti aspetto nella prossima'): sono la chiusura della pagina di origine e vanno sostituite dalla nostra CTA."},
         "sfondo": {"type": "string", "enum": ["tinta_unita", "foto", "disegno"],
-                   "description": "Che cosa c'è dietro il testo: tinta_unita = colore pieno o sfumatura semplice; foto = fotografia vera; disegno = illustrazione, fumetto, vignetta, grafica disegnata."},
+                   "description": "Che cosa c'è dietro il testo: tinta_unita = colore pieno o sfumatura semplice, ANCHE un fondo scuro con alone colorato, vignettatura, grana o texture leggera, purché dietro il testo non ci siano persone, oggetti o scene (02/01: queste slide sono di SOLO TESTO); foto = fotografia vera; disegno = illustrazione, fumetto, vignetta, grafica disegnata."},
         "uomo_disegnato": {"type": "boolean", "description": "true se la slide è un DISEGNO (illustrazione, fumetto, anime, pittura digitale; non una foto) in cui compare un uomo adulto. false per foto, slide di solo testo, o disegni senza uomini."},
         "donna_disegnata": {"type": "boolean", "description": "true se la slide è un DISEGNO (illustrazione, fumetto, anime, pittura digitale; non una foto) in cui compare una donna adulta. false per foto, slide di solo testo, o disegni senza donne."},
         "personaggio": {"type": "boolean", "description": "true se nell'immagine della slide si vede una persona o un personaggio (fotografato o disegnato, anche solo il volto o una sagoma riconoscibile). false se ci sono solo testo, oggetti, paesaggi o grafica."},
@@ -1177,9 +1177,39 @@ def portoghese_rimasto(t: str) -> bool:
     return len(pt) >= 3 or (0 < len(ws) <= 5 and len(pt) >= 2)
 
 
+# 02/01 (Gabriele: "aggiungici tutto il vocabolario"): oltre alle liste, il vocabolario INTERO di inglese, spagnolo e
+# portoghese (wordfreq: frequenza di ogni parola in ogni lingua). Una parola è straniera se in italiano quasi non si
+# usa e in una di quelle lingue sì. I nomi propri (con la maiuscola) e i prestiti comuni (target, pancake) passano.
+_PRESTITI = set("""reel reels post story stories follower followers like hook ghosting friendzone red flag flags
+crush dating date match single gym mindset coach coaching alpha beta sigma simp ex partner feeling vibe vibes cringe
+hater haters glow outfit selfie bio link dm direct""".split())
+
+
+def parole_straniere(t: str) -> list[str]:
+    try:
+        from wordfreq import zipf_frequency as z
+    except Exception:
+        return []
+    fuori = []
+    for m in re.finditer(r"[A-Za-zÀ-ÿ']+", _SEGNI.sub("", t or "")):
+        w = m.group(0).strip("'")
+        if len(w) < 3 or (w[0].isupper() and not w.isupper()):
+            continue
+        lw = w.lower().replace("’", "'")
+        if lw in _PRESTITI or z(lw, "it") >= 2.5:
+            continue
+        if max(z(lw, "en"), z(lw, "es"), z(lw, "pt")) >= 3.3:
+            fuori.append(lw)
+    return fuori
+
+
 def straniero_rimasto(t: str) -> bool:
     """Testo rimasto (anche in parte) nella lingua del post di origine: inglese, spagnolo o portoghese."""
-    return inglese_rimasto(t) or spagnolo_rimasto(t) or portoghese_rimasto(t)
+    if inglese_rimasto(t) or spagnolo_rimasto(t) or portoghese_rimasto(t):
+        return True
+    ws = _parole_norm(t)
+    f = parole_straniere(t)
+    return len(f) >= 2 or (0 < len(ws) <= 4 and len(f) >= 1)
 
 
 def _togli_frase(testo: str, frase: str) -> str:
