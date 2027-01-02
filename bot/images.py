@@ -1209,8 +1209,14 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             lay.size = int(slide["_size_post"])
             lay.width = min(max(lay.width, int(slide.get("_width_post") or 0)),
                             W_o - max(lay.left, int(W_o * textslide.SAFE_X)) - int(W_o * textslide.SAFE_X))
+        fp = slide.get("_fondo_post")
+        if lay and fp:
+            lay.bg, lay.color = tuple(fp["fondo"]), tuple(fp["testo"])
+            lay.head_color = tuple(fp["accento"]) if lay.head_color else None
+            lay.para_colors = None
+            slide["_colori_brand"] = True
         cb = colori_brand(brand)
-        if lay and cb and textslide._is_flat(original, lay) and not slide.get("_niente_colori_brand"):
+        if lay and not fp and cb and textslide._is_flat(original, lay) and not slide.get("_niente_colori_brand"):
             # fondo pieno della pagina di origine -> nero del brand, testo crema, titoletto rosso
             lay.bg, lay.color = cb["sfondo"], cb["testo"]
             lay.head_color = cb["accento"] if lay.head_color else None
@@ -1242,7 +1248,18 @@ def _render_slide(original_bytes: bytes, slide: dict, brand: dict, mode: str) ->
             if (b.get("carattere") or "normale") == "normale":
                 b["peso"] = (b.get("peso") or "bold").partition("_")[0] + ("_" + fam if fam else "")
     st_post = slide.get("_stile_post") or {}
-    if st_post.get("colore") and slide.get("sfondo") == "tinta_unita":
+    fp = slide.get("_fondo_post")
+    if fp:
+        # 02/01: testo normale in un colore, titoli/maiuscolo/parole evidenziate nell'altro, su tutte le slide
+        def _hx(c):
+            return "#%02X%02X%02X" % tuple(int(x) for x in c)
+        for b in blocks0:
+            t = (b.get("testo") or "").replace("[[", "").replace("]]", "")
+            lettere = [ch for ch in t if ch.isalpha()]
+            evid = (b.get("carattere") in ("titolo", "stretto")
+                    or (lettere and sum(ch.isupper() for ch in lettere) / len(lettere) > 0.8))
+            b["colore"] = _hx(fp["accento"] if evid else fp["testo"])
+    elif st_post.get("colore") and slide.get("sfondo") == "tinta_unita":
         # ogni blocco prende il colore del post più vicino al suo: testo o titoletto (es. bianco / rosso)
         def _hex(c):
             return "#%02X%02X%02X" % tuple(int(x) for x in c)
@@ -1640,6 +1657,58 @@ def _sem() -> asyncio.Semaphore:
     return _SEM
 
 
+def _slide_di_testo(sl: dict) -> bool:
+    return (sl.get("sfondo") == "tinta_unita" and sl.get("da_modificare", True) and not sl.get("e_cta")
+            and not sl.get("_cta_nostra"))
+
+
+def _stile_fisso_post(slides: list[dict], originals: list[bytes], brand: dict) -> None:
+    testo = [i for i, sl in enumerate(slides) if _slide_di_testo(sl)]
+    if not testo:
+        return
+    cb = colori_brand(brand)
+    if cb:
+        fondo, col, acc = tuple(cb["sfondo"]), tuple(cb["testo"]), tuple(cb["accento"])
+    else:
+        fondi = []
+        for i in testo:
+            try:
+                im = np.asarray(Image.open(io.BytesIO(originals[min(i, len(originals) - 1)])).convert("RGB"))
+                bordo = np.concatenate([im[:20].reshape(-1, 3), im[-20:].reshape(-1, 3)])
+                fondi.append(tuple(int(v) for v in np.median(bordo, axis=0)))
+            except Exception:
+                pass
+        if not fondi:
+            return
+        fondo = max(fondi, key=lambda c: sum(1 for o in fondi if max(abs(a - b) for a, b in zip(c, o)) < 30))
+        lum = 0.299 * fondo[0] + 0.587 * fondo[1] + 0.114 * fondo[2]
+        st = (slides[testo[0]].get("_stile_post") or {})
+        col = tuple(st.get("colore") or ((245, 240, 230) if lum < 128 else (25, 25, 25)))
+        acc = tuple(st.get("titolo_colore") or (210, 40, 40))
+    for i in testo:
+        slides[i]["_fondo_post"] = {"fondo": list(fondo), "testo": list(col), "accento": list(acc)}
+
+
+def appiattisci_fondo(img: Image.Image, sfondo: Image.Image, fondo: tuple) -> tuple[Image.Image, Image.Image]:
+    """Slide di solo testo: il fondo diventa un colore pieno vero. Restano solo il testo (ciò che la slide ha in
+    più rispetto al suo sfondo) e le cose nette dello sfondo (il nostro logo); spariscono le scritte fantasma e i
+    marchi sbiaditi dell'originale."""
+    from PIL import ImageFilter as _F
+    a = np.asarray(img.convert("RGB")).astype(np.int16)
+    b = np.asarray(sfondo.convert("RGB")).astype(np.int16)
+    f = np.array(fondo, dtype=np.int16)
+    testo = np.abs(a - b).max(axis=2) > 22
+    netto_s = np.abs(b - f).max(axis=2) > 70
+    netto_i = np.abs(a - f).max(axis=2) > 70
+    tieni = testo | (netto_s & netto_i)
+    m = Image.fromarray((tieni * 255).astype(np.uint8)).filter(_F.MaxFilter(3)).filter(_F.GaussianBlur(0.8))
+    piatto = Image.new("RGB", img.size, tuple(int(v) for v in fondo))
+    out = Image.composite(img.convert("RGB"), piatto, m)
+    ms = Image.fromarray((netto_s * 255).astype(np.uint8)).filter(_F.MaxFilter(3)).filter(_F.GaussianBlur(0.8))
+    sf = Image.composite(sfondo.convert("RGB"), piatto, ms)
+    return out, sf
+
+
 async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: Path,
                      only: set[int] | None = None,
                      existing: list[Path] | None = None, progress=None) -> tuple[list[Path], list[int]]:
@@ -1656,6 +1725,13 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
         post["_peso_testo"] = peso
         for sl in slides:
             sl["_peso_post"] = peso
+    # 02/01 (Gabriele: "quando lo sfondo è monocolore tenerlo monocolore… cambia sempre qualcosa, non rimane mai
+    # costante"): tutte le slide di solo testo del post su UN fondo pieno, con UN colore per il testo e UNO per
+    # l'evidenziato. Con i colori della pagina se ci sono, altrimenti quelli più frequenti nell'originale.
+    try:
+        _stile_fisso_post(slides, originals, brand)
+    except Exception as e:
+        log.warning("Stile fisso del post non impostato: %s", e)
     # firma dell'altra pagina sfuggita a Claude: la si cerca col codice (gratis)
     try:
         await asyncio.to_thread(trova_firme, slides, originals)
@@ -1700,6 +1776,12 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
                     sfondo = await asyncio.to_thread(togli_marchi_rimasti, sfondo, of, slides[i])
             except Exception as e:
                 log.warning("Controllo marchi rimasti non riuscito sulla slide %s: %s", i + 1, e)
+        fp = slides[i].get("_fondo_post")
+        if ok and fp and sfondo is not None and img is not None and sfondo.size == img.size:
+            try:
+                img, sfondo = await asyncio.to_thread(appiattisci_fondo, img, sfondo, tuple(fp["fondo"]))
+            except Exception as e:
+                log.warning("Fondo pieno non riuscito sulla slide %s: %s", i + 1, e)
         # 31/12 (Gabriele: "metti tutti i post ben centrati"): slide di solo testo -> blocco al centro
         if (ok and sfondo is not None and img is not None and slides[i].get("sfondo") == "tinta_unita"
                 and slides[i].get("da_modificare", True) and not slides[i].get("e_cta")):
@@ -1726,10 +1808,10 @@ async def render_all(post: dict, originals: list[bytes], brand: dict, job_dir: P
     # originale. Se nello stesso post ne escono di tutti e due i tipi, le slide portate al nero tornano ai colori
     # originali, così il carosello è tutto uguale.
     if only is None:
-        nere = [i for i, sl in enumerate(slides) if sl.get("_colori_brand")]
+        nere = [i for i, sl in enumerate(slides) if sl.get("_colori_brand") and not sl.get("_fondo_post")]
         altre_testo = [i for i, sl in enumerate(slides)
                        if not sl.get("_colori_brand") and sl.get("sfondo") == "tinta_unita" and not sl.get("e_cta")
-                       and i > 0]
+                       and i > 0 and not sl.get("_fondo_post")]
         if nere and altre_testo:
             log.info("Colori misti nel post (nere %s, altre %s): tolgo il nero del brand", nere, altre_testo)
             for i in nere:
